@@ -36,11 +36,12 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
     return json({ error: 'Invalid search term or page number.' }, { status: 400 });
   }
 
-  const date = rawDate ? normalizePortalDate(rawDate) : '';
-  if (rawDate && !date) {
+  const normalizedDate = rawDate ? normalizePortalDate(rawDate) : '';
+  if (normalizedDate === null) {
     return json({ error: 'Enter a valid date such as 27 Nov 2026.' }, { status: 400 });
   }
 
+  const date = normalizedDate;
   const params = new URLSearchParams({
     SDate: date,
     deptId,
