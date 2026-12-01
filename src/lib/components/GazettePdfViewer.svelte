@@ -15,7 +15,7 @@
   type ExtractedPage = { page: number; text: string };
 
   let { record, onClose }: { record: GazetteRecord; onClose: () => void } = $props();
-  let canvas: HTMLCanvasElement;
+  let canvas = $state<HTMLCanvasElement | undefined>(undefined);
   let loading = $state(true);
   let error = $state('');
   let pageNumber = $state(1);
@@ -27,11 +27,11 @@
   let extractionWarning = $state('');
   let findTerm = $state('');
   let copyMessage = $state('');
-  let pdfDocument: any = null;
-  let renderTask: any = null;
+  let pdfDocument = $state<any>(null);
+  let renderTask = $state<any>(null);
   let destroyed = false;
 
-  const proxyUrl = '/api/pdf?url=' + encodeURIComponent(record.pdfUrl);
+  const proxyUrl = $derived('/api/pdf?url=' + encodeURIComponent(record.pdfUrl));
 
   const matches = $derived(
     findTerm.trim()
@@ -146,8 +146,7 @@
       pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
       const task = pdfjs.getDocument({
         url: proxyUrl,
-        rangeChunkSize: 65536,
-        isEvalSupported: false
+        rangeChunkSize: 65536
       });
       pdfDocument = await task.promise;
       if (destroyed) {
@@ -179,7 +178,7 @@
 <div class="fixed inset-0 z-50 flex items-stretch justify-center bg-black/60 p-0 backdrop-blur-sm sm:p-4" role="presentation" onclick={(event) => {
   if (event.target === event.currentTarget) onClose();
 }}>
-  <section class="flex h-full w-full max-w-[1500px] flex-col overflow-hidden border border-[var(--line)] bg-[var(--page)] shadow-2xl sm:rounded-2xl" role="dialog" aria-modal="true" aria-labelledby="pdf-title">
+  <div class="flex h-full w-full max-w-[1500px] flex-col overflow-hidden border border-[var(--line)] bg-[var(--page)] shadow-2xl sm:rounded-2xl" role="dialog" aria-modal="true" aria-labelledby="pdf-title" tabindex="-1">
     <header class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-4 py-3 sm:px-6">
       <div class="min-w-0 flex-1">
         <div class="font-mono text-[9px] tracking-widest text-[var(--ink-muted)]">GAZETTE NO. {record.gazetteNumber || '—'} · {record.date || 'DATE NOT LISTED'}</div>
@@ -217,7 +216,7 @@
             <a class="mt-4 inline-flex min-h-10 items-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-white no-underline" href={record.pdfUrl} target="_blank" rel="noreferrer">Open original PDF ↗</a>
           </div>
         {:else}
-          <div class="mx-auto w-fit bg-white shadow-xl"><canvas bind:this={canvas} aria-label={'Gazette PDF page ' + pageNumber} /></div>
+          <div class="mx-auto w-fit bg-white shadow-xl"><canvas bind:this={canvas} aria-label={'Gazette PDF page ' + pageNumber}></canvas></div>
         {/if}
       </div>
 
@@ -252,5 +251,5 @@
         </div>
       </aside>
     </div>
-  </section>
+  </div>
 </div>
