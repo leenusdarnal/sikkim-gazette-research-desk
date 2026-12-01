@@ -81,7 +81,7 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
       sourceUrl: string;
     }> = [];
 
-    $('tr').each((_, row) => {
+    $('#DataGrid tbody tr').each((_, row) => {
       const cells = $(row).find('th, td');
       if (cells.length < 6) return;
 
