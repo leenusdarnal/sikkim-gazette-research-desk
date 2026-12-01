@@ -12,7 +12,7 @@ The application is built and deployed on Vercel:
 - Vercel Blob for document/object storage when persistent copies are introduced
 - Vercel Marketplace storage integrations only where a dedicated database or queue is required
 
-No Cloudflare services are part of this architecture.
+
 
 ## Requirements
 
