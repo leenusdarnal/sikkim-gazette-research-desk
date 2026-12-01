@@ -1,15 +1,23 @@
 # Gazette Desk
 
-A SvelteKit research interface for discovering Sikkim Government Gazette records from the official portal.
+A SvelteKit 3 research interface for discovering Sikkim Government Gazette records from the official portal.
 
-**Status:** initial application foundation. Search currently retrieves and parses portal listing metadata; PDF content verification, OCR, persistent indexing and advanced research features are planned and are not yet implemented.
+## Platform
 
-## Stack
+The application is built and deployed on Vercel:
 
-- SvelteKit + Svelte 5 + TypeScript
-- Vercel adapter
-- Cheerio for server-side HTML parsing
-- GitHub Actions for type-check and build verification
+- SvelteKit 3 with Svelte 5 and TypeScript
+- Vercel adapter and Vercel Functions for server-side routes
+- Vercel deployments, previews, build logs and environment configuration
+- Vercel Blob for document/object storage when persistent copies are introduced
+- Vercel Marketplace storage integrations only where a dedicated database or queue is required
+
+No Cloudflare services are part of this architecture.
+
+## Requirements
+
+- Node.js 22.17 or newer
+- npm
 
 ## Development
 
@@ -36,6 +44,6 @@ The application is an independent research interface and is not an official Gove
 1. Harden portal parsing against upstream markup changes and add fixture-based tests.
 2. Verify Gazette metadata against extracted PDF text; flag mismatches for review.
 3. Add PDF preview, text extraction and OCR fallback for scanned documents.
-4. Build an incremental Gazette index and full-text search.
+4. Build incremental Gazette indexing and full-text search using Vercel-compatible services.
 5. Add source provenance, duplicate detection, saved records and export.
 6. Add accessibility, mobile and cross-browser end-to-end tests.
