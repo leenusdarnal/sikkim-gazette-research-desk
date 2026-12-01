@@ -110,7 +110,7 @@
           </label>
           <label class="field">
             <span>Gazette date</span>
-            <input type="date" bind:value={gazetteDate} />
+            <input type="text" bind:value={gazetteDate} placeholder="e.g. 27 Nov 2026" />
           </label>
           <label class="field search-field">
             <span>Search term / Gazette number</span>
