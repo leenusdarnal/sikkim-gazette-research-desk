@@ -11,6 +11,17 @@ function clean(value: string | undefined) {
   return (value ?? '').replace(/\s+/g, ' ').trim();
 }
 
+function safePdfUrl(href: string) {
+  try {
+    const url = new URL(href, PDF_ORIGIN);
+    if (url.protocol !== 'https:' || url.hostname !== 'www.sikkim.gov.in') return null;
+    if (!/^\/uploads\/Gazette\//i.test(url.pathname) || !/\.pdf$/i.test(url.pathname)) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
 export const GET: RequestHandler = async ({ url, fetch }) => {
   const deptId = url.searchParams.get('deptId') ?? '0';
   const classificationId = url.searchParams.get('ClassificationID') ?? '0';
@@ -38,7 +49,7 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
 
   try {
     const response = await fetch(`${PORTAL}?${params.toString()}`, {
-      headers: { 'User-Agent': 'GazetteDesk/0.1 (public Gazette research interface)', Accept: 'text/html' },
+      headers: { 'User-Agent': 'GazetteDesk/0.2 (public Gazette research interface)', Accept: 'text/html' },
       signal: AbortSignal.timeout(15000)
     });
     if (!response.ok) {
@@ -59,23 +70,25 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
 
     $('tr').each((_, row) => {
       const cells = $(row).find('td');
-      const links = $(row).find('a[href]');
-      const pdfLink = links.toArray().map((link) => $(link).attr('href') ?? '').find((href) => /\.pdf(?:$|\?)/i.test(href));
-      if (!pdfLink || cells.length === 0) return;
+      if (cells.length < 6) return;
 
       const values = cells.toArray().map((cell) => clean($(cell).text()));
-      const title = values.filter(Boolean).join(' · ');
-      const pdfUrl = new URL(pdfLink, PDF_ORIGIN).toString();
-      if (!pdfUrl.startsWith(PDF_ORIGIN + '/')) return;
+      const pdfHref = $(cells[5]).find('a[href]').first().attr('href')
+        ?? $(row).find('a[href]').toArray().map((link) => $(link).attr('href') ?? '').find((href) => /\.pdf(?:$|\?)/i.test(href));
+      if (!pdfHref) return;
 
-      const dateMatch = title.match(/\b\d{1,2}[/-]\d{1,2}[/-]\d{4}\b|\b\d{1,2}\s+[A-Za-z]+\s+\d{4}\b/);
-      const numberMatch = title.match(/(?:gazette\s*(?:no\.?|number)?\s*[:#-]?\s*)([\w/-]+)/i) ?? title.match(/\b(\d{1,4})\b/);
+      const pdfUrl = safePdfUrl(pdfHref);
+      if (!pdfUrl) return;
+
+      const [gazetteNumber, title, classification, department, recordDate] = values;
+      if (!gazetteNumber && !title) return;
+
       records.push({
-        title: title || 'Gazette record',
-        gazetteNumber: numberMatch?.[1] ?? '',
-        date: dateMatch?.[0] ?? '',
-        department: values.find((value) => /department|secretariat|office/i.test(value)) ?? '',
-        classification: '',
+        title: title || 'Title not listed',
+        gazetteNumber,
+        date: recordDate,
+        department,
+        classification,
         pdfUrl,
         sourceUrl: PORTAL
       });
@@ -94,7 +107,7 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
       totalPages,
       source: PORTAL,
       fetchedAt: new Date().toISOString(),
-      note: 'Portal metadata only. Verify each Gazette PDF before relying on its contents.'
+      note: 'Portal listing metadata only. Verify each Gazette PDF before relying on its contents.'
     }, {
       headers: {
         'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300'
