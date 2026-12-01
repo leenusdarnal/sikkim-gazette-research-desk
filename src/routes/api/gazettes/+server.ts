@@ -12,6 +12,18 @@ function clean(value: string | undefined) {
   return (value ?? '').replace(/\s+/g, ' ').trim();
 }
 
+function isSupportedPortalDate(value: string) {
+  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {
+    const date = new Date(`${value}T00:00:00Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  }
+  const match = value.match(/^(\\d{1,2})\\s+([A-Za-z]{3,9})\\s+(\\d{4})$/);
+  if (!match) return false;
+  const date = new Date(`${match[2]} ${match[1]}, ${match[3]} UTC`);
+  return !Number.isNaN(date.getTime()) &&
+    date.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long' }).toLowerCase().startsWith(match[2].slice(0, 3).toLowerCase());
+}
+
 function safePdfUrl(href: string) {
   try {
     const url = new URL(href, PDF_ORIGIN);
@@ -36,8 +48,8 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
   if (searchTerm.length > 120 || !Number.isInteger(pageNo) || pageNo < 1 || pageNo > 500) {
     return json({ error: 'Invalid search term or page number.' }, { status: 400 });
   }
-  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    return json({ error: 'Date must use YYYY-MM-DD format.' }, { status: 400 });
+  if (date && !isSupportedPortalDate(date)) {
+    return json({ error: 'Enter a date such as 27 Nov 2026.' }, { status: 400 });
   }
 
   const params = new URLSearchParams({
