@@ -33,6 +33,13 @@ npm run check
 npm run build
 ```
 
+
+## Project planning
+
+- [Implementation roadmap](ROADMAP.md) — phased delivery order, dependencies and release gates.
+- [Implementation tracker](IMPLEMENTATION_TRACKER.md) — stable task IDs and repository-visible status.
+- The editable tracker workbook is maintained as a project working file and should be kept in sync with the task IDs above.
+
 ## Source
 
 Official Gazette portal: https://www.sikkim.gov.in/mygovernment/gazettes
