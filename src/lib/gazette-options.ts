@@ -1,5 +1,5 @@
 export const departments = [
-  { id: '0', name: 'All departments' },
+  { id: '0', name: '-- Department --' },
   { id: '77', name: 'Administrative Reforms Commission' },
   { id: '148', name: 'Administrative Training Institute' },
   { id: '137', name: 'Agriculture and Horticulture Department' },
@@ -113,7 +113,7 @@ export const departments = [
 ] as const;
 
 export const classifications = [
-  { id: '0', name: 'All classifications' },
+  { id: '0', name: '-- Classification --' },
   { id: '11', name: 'State Acts/Ordinance' },
   { id: '12', name: 'Statutory Rules & Regulations' },
   { id: '13', name: 'Constitutional & Statutory Appointments' },
