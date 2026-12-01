@@ -138,8 +138,12 @@
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const updateFromSystem = () => { if (themePreference === 'system') applyTheme('system'); };
     media.addEventListener('change', updateFromSystem);
+    window.addEventListener('popstate', restoreFromUrl);
     restoreFromUrl();
-    return () => media.removeEventListener('change', updateFromSystem);
+    return () => {
+      media.removeEventListener('change', updateFromSystem);
+      window.removeEventListener('popstate', restoreFromUrl);
+    };
   });
 </script>
 
