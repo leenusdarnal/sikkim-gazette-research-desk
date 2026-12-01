@@ -132,17 +132,20 @@
     <section class="intro">
       <div class="eyebrow"><span></span> GOVERNMENT RECORDS · RESEARCH INTERFACE</div>
       <h1>Find the <em>notification.</em><br />Follow the source.</h1>
-      <p class="lede">A focused search desk for Sikkim Government Gazettes. Discover notifications, rules, orders and amendments from the official portal.</p>
-      <div class="trust-note"><span>↳</span> Every result links back to its original Gazette PDF and source listing.</div>
+      
     </section>
 
     <section class="search-panel" aria-label="Search Gazette records">
       <div class="panel-heading">
         <div><span class="section-kicker">RESEARCH TOOLS</span><h2>Search the Gazette</h2></div>
-        <span class="panel-index">01 / DISCOVER</span>
+        <span class="panel-index">OFFICIAL REGISTER</span>
       </div>
       <form onsubmit={(event) => { event.preventDefault(); search(1); }}>
         <div class="field-grid">
+          <label class="field search-field">
+            <span>Search all Gazette records</span>
+            <input type="search" bind:value={searchTerm} name="query" autocomplete="off" aria-label="Search Gazette records" placeholder="Search title, Gazette number, notification or rule…" />
+          </label>
           <label class="field">
             <span>Department</span>
             <select bind:value={department}>
@@ -159,11 +162,36 @@
             <span>Gazette date</span>
             <input type="text" bind:value={gazetteDate} placeholder="e.g. 27 Nov 2026" />
           </label>
-          <label class="field search-field">
-            <span>Search term / Gazette number</span>
-            <input bind:value={searchTerm} placeholder="e.g. Excise Rules, 210, notification…" />
-          </label>
+
         </div>
+        <div class="filter-toggle-row">
+          <button class="text-button filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="advanced-filters" onclick={() => filtersOpen = !filtersOpen}>
+            {filtersOpen ? 'Hide filters' : 'Department, type and date filters'} <span aria-hidden="true">{filtersOpen ? '−' : '+'}</span>
+          </button>
+          {#if activeFilters.length > 0}
+            <span class="active-filter-count">{activeFilters.length} active</span>
+          {/if}
+        </div>
+        {#if filtersOpen}
+          <div class="field-grid advanced-filters" id="advanced-filters">
+          <label class="field">
+            <span>Department</span>
+            <select bind:value={department}>
+              {#each departments as item}<option value={item.id}>{item.name}</option>{/each}
+            </select>
+          </label>
+          <label class="field">
+            <span>Classification</span>
+            <select bind:value={classification}>
+              {#each classifications as item}<option value={item.id}>{item.name}</option>{/each}
+            </select>
+          </label>
+          <label class="field">
+            <span>Gazette date</span>
+            <input type="text" bind:value={gazetteDate} placeholder="e.g. 27 Nov 2026" />
+          </label>
+          </div>
+        {/if}
         <div class="form-actions">
           <button class="primary-button" type="submit" disabled={loading}>{loading ? 'Searching…' : 'Search Gazettes'} <span aria-hidden="true">→</span></button>
           <button class="text-button" type="button" onclick={clearFilters}>Clear filters</button>
@@ -180,9 +208,13 @@
           <span class="result-count">{records.length} records on this page</span>
         </div>
         {#if loading}
-          <div class="empty-state">Retrieving records from the official portal…</div>
+          <div class="empty-state" role="status">Retrieving records from the official portal…</div>
         {:else if records.length === 0}
-          <div class="empty-state"><strong>No matching records found.</strong><span>Try a broader term or remove one of the filters.</span></div>
+          <div class="empty-state">
+            <strong>No matching Gazette records.</strong>
+            <span>Try a different Gazette number or title, or remove a department or date filter.</span>
+            <button class="text-button" type="button" onclick={clearFilters}>Clear all filters</button>
+          </div>
         {:else}
           <div class="results-list">
             {#each records as record, index}
@@ -198,11 +230,11 @@
               </article>
             {/each}
           </div>
-          <div class="pagination">
-            <button type="button" onclick={() => search(page - 1)} disabled={page <= 1 || loading}>← Previous</button>
+          <nav class="pagination" aria-label="Gazette result pages">
+            <button type="button" onclick={() => search(page - 1)} disabled={page <= 1 || loading}>← Previous page</button>
             <span>Page <strong>{page}</strong> of {totalPages}</span>
-            <button type="button" onclick={() => search(page + 1)} disabled={page >= totalPages || loading}>Next →</button>
-          </div>
+            <button type="button" onclick={() => search(page + 1)} disabled={page >= totalPages || loading}>Next page →</button>
+          </nav>
         {/if}
         <p class="disclaimer">Search results reflect metadata published by the official portal. Always verify the contents and legal effect against the original PDF before relying on a notification.</p>
       </section>
@@ -223,63 +255,104 @@
 
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap');
-  :global(*){box-sizing:border-box}
-  :global(body){margin:0;background:#f4f0e8;color:#25251f;font-family:'DM Sans',sans-serif}
-  :global(button),:global(input),:global(select){font:inherit}
-  .page-shell{max-width:1160px;margin:0 auto;padding:0 42px}
-  .topbar{height:86px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d9d3c8}
-  .brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
-  .brand-mark{display:grid;place-items:center;width:38px;height:38px;background:#782e2b;color:#fff;font-family:'Newsreader',serif;font-size:25px}
-  .brand strong{display:block;font-size:15px;letter-spacing:-.3px}
-  .brand small{display:block;margin-top:3px;color:#77766d;font:9px 'DM Mono',monospace;letter-spacing:1.1px}
-  .source-link,footer a{color:#6e302c;text-decoration:none;font-size:12px;font-weight:600}
-  .intro{padding:76px 0 48px;max-width:720px}
-  .eyebrow,.section-kicker,.panel-index,.record-meta,.pdf-tag,footer>span:first-child{font:10px 'DM Mono',monospace;letter-spacing:1.15px;color:#77766d}
-  .eyebrow{display:flex;align-items:center;gap:9px}
-  .eyebrow span{width:7px;height:7px;border-radius:50%;background:#8b3c35}
-  h1{font:500 clamp(48px,7vw,76px)/.98 'Newsreader',serif;letter-spacing:-2.7px;margin:25px 0 19px}
-  h1 em{color:#853b34;font-weight:400}
-  .lede{max-width:590px;color:#626158;font-size:16px;line-height:1.7;margin:0}
-  .trust-note{margin-top:24px;color:#77766d;font-size:11px}.trust-note span{color:#853b34;margin-right:7px}
-  .search-panel{background:#fffdf8;border:1px solid #ded8cd;padding:30px 32px 27px;box-shadow:0 10px 30px #33271908}
-  .panel-heading,.results-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
-  h2{font:500 29px 'Newsreader',serif;letter-spacing:-.5px;margin:5px 0 0}
-  .field-grid{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:18px}
-  .field{display:flex;flex-direction:column;gap:8px;color:#68665e;font-size:11px;font-weight:600}
-  .field input,.field select{width:100%;height:44px;border:1px solid #ded9cf;background:#fffefa;padding:0 12px;color:#302f29;border-radius:2px;font-size:13px;outline:none}
-  .field input:focus,.field select:focus{border-color:#853b34;box-shadow:0 0 0 2px #853b3418}
-  .search-field{grid-column:span 2}
-  .form-actions{display:flex;align-items:center;gap:20px;margin-top:22px}
-  .primary-button{height:44px;padding:0 19px;background:#782e2b;border:0;color:white;font-weight:600;font-size:12px;cursor:pointer}
-  .primary-button span{margin-left:20px}.primary-button:disabled{opacity:.6;cursor:wait}
-  .text-button{background:none;border:0;color:#77766d;font-size:12px;cursor:pointer}
-  .below-fold{display:grid;grid-template-columns:1fr 1.1fr;gap:60px;padding:76px 0 82px}
-  .below-fold h2{font-size:34px;line-height:1.1;margin-top:13px}
-  .feature-list{border-top:1px solid #d9d3c8}
-  .feature-list>div{display:grid;grid-template-columns:35px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid #d9d3c8}
-  .feature-list>div>span{font:10px 'DM Mono',monospace;color:#9a5149;padding-top:3px}
-  .feature-list p{margin:0;color:#77766d;font-size:12px;line-height:1.6}
-  .feature-list strong{display:block;color:#302f29;font-size:13px;margin-bottom:3px}
-  .results-section{padding:54px 0 72px}
-  .results-heading{margin-bottom:17px}.result-count{font:11px 'DM Mono',monospace;color:#77766d}
-  .results-list{border-top:1px solid #d9d3c8}
-  .result-card{display:grid;grid-template-columns:42px 1fr auto;gap:17px;padding:23px 4px;border-bottom:1px solid #d9d3c8}
-  .record-number{font:11px 'DM Mono',monospace;color:#a09b90;padding-top:3px}
-  .record-meta{display:flex;gap:17px;font-size:9px}
-  .record-meta span:first-child{color:#853b34}
-  .record-content h3{font:500 22px/1.2 'Newsreader',serif;margin:9px 0 5px}
-  .record-content p{margin:0;color:#77766d;font-size:11px}
-  .record-links{display:flex;gap:17px;margin-top:13px}
-  .record-links a{font-size:11px;font-weight:600;color:#7b3731;text-decoration:none}
-  .pdf-tag{border:1px solid #ded8cd;padding:5px 7px;height:max-content;font-size:9px}
-  .pagination{display:flex;justify-content:space-between;align-items:center;padding:19px 0;font-size:11px;color:#77766d}
-  .pagination button{border:1px solid #d9d3c8;background:#fffdf8;padding:9px 12px;color:#37362f;cursor:pointer;font-size:11px}
-  .pagination button:disabled{opacity:.4;cursor:not-allowed}
-  .disclaimer{font-size:10px;line-height:1.6;color:#89867d;max-width:750px}
-  .empty-state,.notice{padding:30px;background:#fffdf8;border:1px solid #ded8cd;color:#77766d;font-size:13px}
-  .empty-state strong,.empty-state span{display:block}.empty-state span{margin-top:7px}
-  .notice{display:flex;gap:12px;align-items:center;margin:30px 0}.notice strong{color:#782e2b}.notice a{color:#782e2b}
-  footer{display:flex;justify-content:space-between;gap:20px;align-items:center;border-top:1px solid #d9d3c8;padding:22px 0 27px;color:#858278;font-size:10px}
-  @media(max-width:720px){.page-shell{padding:0 20px}.topbar{height:72px}.source-link{font-size:10px}.intro{padding:57px 0 35px}h1{font-size:55px}.lede{font-size:14px}.search-panel{padding:23px 19px}.field-grid{grid-template-columns:1fr 1fr}.search-field{grid-column:span 2}.below-fold{grid-template-columns:1fr;gap:30px;padding:55px 0}.result-card{grid-template-columns:25px 1fr auto;gap:10px}.record-content h3{font-size:19px}.record-meta{flex-wrap:wrap;gap:7px 12px}footer{flex-wrap:wrap;line-height:1.5}}
-  @media(max-width:420px){.field-grid{grid-template-columns:1fr}.search-field{grid-column:auto}.panel-index{display:none}.form-actions{gap:12px}.primary-button{padding:0 13px}.source-link{max-width:105px;text-align:right}}
+
+  :global(*) { box-sizing: border-box; }
+  :global(body) { margin: 0; background: #f4f0e8; color: #25251f; font-family: 'DM Sans', sans-serif; }
+  :global(button), :global(input), :global(select) { font: inherit; }
+  :global(button:focus-visible), :global(a:focus-visible), :global(input:focus-visible), :global(select:focus-visible) { outline: 3px solid #a45a4d; outline-offset: 3px; }
+  .page-shell { max-width: 1160px; margin: 0 auto; padding: 0 42px; }
+  .topbar { min-height: 78px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #d9d3c8; gap: 18px; }
+  .brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; min-height: 44px; }
+  .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; background: #782e2b; color: #fff; font-family: 'Newsreader', serif; font-size: 25px; }
+  .brand strong { display: block; font-size: 15px; letter-spacing: -.3px; }
+  .brand small { display: block; margin-top: 3px; color: #77766d; font: 9px 'DM Mono', monospace; letter-spacing: 1.1px; }
+  .source-link, footer a { color: #6e302c; text-decoration: none; font-size: 12px; font-weight: 600; }
+  .intro { padding: 66px 0 32px; max-width: 760px; }
+  .eyebrow, .section-kicker, .panel-index, .record-meta, .pdf-tag, footer > span:first-child { font: 10px 'DM Mono', monospace; letter-spacing: 1.15px; color: #77766d; }
+  .eyebrow { display: flex; align-items: center; gap: 9px; }
+  .eyebrow span { width: 7px; height: 7px; border-radius: 50%; background: #8b3c35; }
+  h1 { font: 500 clamp(46px, 6.5vw, 72px)/.99 'Newsreader', serif; letter-spacing: -2.5px; margin: 23px 0 0; }
+  h1 em { color: #853b34; font-weight: 400; }
+  .search-panel { background: #fffdf8; border: 1px solid #ded8cd; padding: 27px 30px 24px; box-shadow: 0 10px 30px #33271908; }
+  .panel-heading, .results-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  h2 { font: 500 28px 'Newsreader', serif; letter-spacing: -.5px; margin: 5px 0 0; }
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .field { display: flex; flex-direction: column; gap: 7px; color: #68665e; font-size: 11px; font-weight: 600; min-width: 0; }
+  .field input, .field select { width: 100%; min-width: 0; height: 44px; border: 1px solid #ded9cf; background: #fffefa; padding: 0 12px; color: #302f29; border-radius: 2px; font-size: 13px; outline: none; }
+  .field input:focus, .field select:focus { border-color: #853b34; box-shadow: 0 0 0 2px #853b3418; }
+  .search-field { grid-column: 1 / -1; }
+  .search-field input { height: 50px; font-size: 15px; }
+  .filter-toggle-row { display: flex; align-items: center; gap: 12px; margin-top: 15px; }
+  .filter-toggle { padding: 8px 0; }
+  .filter-toggle span { margin-left: 9px; color: #853b34; font-size: 16px; }
+  .active-filter-count { color: #77766d; font: 10px 'DM Mono', monospace; }
+  .advanced-filters { margin-top: 10px; padding: 17px 0 4px; border-top: 1px solid #ebe6dc; }
+  .form-actions { display: flex; align-items: center; gap: 20px; margin-top: 13px; }
+  .primary-button { min-height: 46px; padding: 0 19px; background: #782e2b; border: 0; color: white; font-weight: 600; font-size: 12px; cursor: pointer; }
+  .primary-button span { margin-left: 20px; }
+  .primary-button:disabled { opacity: .6; cursor: wait; }
+  .text-button { min-height: 44px; background: none; border: 0; color: #77766d; font-size: 12px; cursor: pointer; text-align: left; }
+  .below-fold { display: grid; grid-template-columns: 1fr 1.1fr; gap: 60px; padding: 65px 0 75px; }
+  .below-fold h2 { font-size: 34px; line-height: 1.1; margin-top: 13px; }
+  .feature-list { border-top: 1px solid #d9d3c8; }
+  .feature-list > div { display: grid; grid-template-columns: 35px 1fr; gap: 14px; padding: 16px 0; border-bottom: 1px solid #d9d3c8; }
+  .feature-list > div > span { font: 10px 'DM Mono', monospace; color: #9a5149; padding-top: 3px; }
+  .feature-list p { margin: 0; color: #77766d; font-size: 12px; line-height: 1.6; }
+  .feature-list strong { display: block; color: #302f29; font-size: 13px; margin-bottom: 3px; }
+  .results-section { padding: 50px 0 68px; }
+  .results-heading { margin-bottom: 17px; }
+  .result-count { font: 11px 'DM Mono', monospace; color: #77766d; font-variant-numeric: tabular-nums; }
+  .results-list { border-top: 1px solid #d9d3c8; }
+  .result-card { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 17px; padding: 23px 4px; border-bottom: 1px solid #d9d3c8; }
+  .record-number { font: 11px 'DM Mono', monospace; color: #a09b90; padding-top: 3px; }
+  .record-meta { display: flex; flex-wrap: wrap; gap: 8px 17px; font-size: 9px; }
+  .record-meta span:first-child { color: #853b34; }
+  .record-content h3 { font: 500 22px/1.25 'Newsreader', serif; margin: 9px 0 5px; }
+  .record-content p { margin: 0; color: #77766d; font-size: 11px; line-height: 1.5; }
+  .record-links { display: flex; flex-wrap: wrap; gap: 8px 17px; margin-top: 13px; }
+  .record-links a { display: inline-flex; align-items: center; min-height: 32px; font-size: 11px; font-weight: 600; color: #7b3731; text-decoration: none; }
+  .pdf-tag { border: 1px solid #ded8cd; padding: 5px 7px; height: max-content; font-size: 9px; }
+  .pagination { display: flex; justify-content: space-between; align-items: center; padding: 19px 0; font-size: 11px; color: #77766d; gap: 10px; }
+  .pagination button { min-height: 44px; border: 1px solid #d9d3c8; background: #fffdf8; padding: 9px 12px; color: #37362f; cursor: pointer; font-size: 11px; }
+  .pagination button:disabled { opacity: .4; cursor: not-allowed; }
+  .disclaimer { font-size: 10px; line-height: 1.6; color: #77766d; max-width: 750px; }
+  .empty-state, .notice { padding: 30px; background: #fffdf8; border: 1px solid #ded8cd; color: #68665e; font-size: 13px; line-height: 1.6; }
+  .empty-state strong, .empty-state span { display: block; }
+  .empty-state span { margin-top: 7px; }
+  .empty-state button { margin-top: 10px; color: #782e2b; }
+  .notice { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 30px 0; }
+  .notice strong { color: #782e2b; }
+  .notice a { color: #782e2b; }
+  footer { display: flex; justify-content: space-between; gap: 16px; align-items: center; border-top: 1px solid #d9d3c8; padding: 22px 0 27px; color: #77766d; font-size: 10px; }
+  @media (max-width: 720px) {
+    .page-shell { padding: 0 20px; }
+    .topbar { min-height: 70px; }
+    .source-link { font-size: 10px; }
+    .intro { padding: 50px 0 30px; }
+    h1 { font-size: clamp(44px, 10vw, 58px); letter-spacing: -1.8px; }
+    .search-panel { padding: 22px 18px; }
+    .field-grid { grid-template-columns: 1fr 1fr; }
+    .search-field { grid-column: 1 / -1; }
+    .below-fold { grid-template-columns: 1fr; gap: 28px; padding: 50px 0; }
+    .result-card { grid-template-columns: 25px minmax(0, 1fr) auto; gap: 10px; }
+    .record-content h3 { font-size: 20px; }
+    footer { flex-wrap: wrap; line-height: 1.5; }
+  }
+  @media (max-width: 440px) {
+    .field-grid { grid-template-columns: 1fr; }
+    .search-field { grid-column: auto; }
+    .panel-index { display: none; }
+    .form-actions { gap: 12px; }
+    .primary-button { padding: 0 13px; }
+    .source-link { max-width: 105px; text-align: right; }
+    .result-card { grid-template-columns: 20px minmax(0, 1fr); }
+    .pdf-tag { display: none; }
+    .pagination button { padding: 8px; }
+    footer > span:nth-child(2) { order: 3; width: 100%; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .primary-button, .record-links a, .text-button { transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease; }
+    .primary-button:hover { background: #642320; }
+    .record-links a:hover, footer a:hover { text-decoration: underline; }
+  }
 </style>
