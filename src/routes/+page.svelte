@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { departments, classifications } from '#lib/gazette-options.ts';
+
   type Gazette = {
     title: string;
     gazetteNumber: string;
@@ -8,28 +10,6 @@
     pdfUrl: string;
     sourceUrl: string;
   };
-
-  const departments = [
-    { id: '0', name: 'All departments' },
-    { id: '26', name: 'Excise Department' }
-  ];
-
-  const classifications = [
-    { id: '0', name: 'All classifications' },
-    { id: '11', name: 'State Acts / Ordinances' },
-    { id: '12', name: 'Statutory Rules & Regulations' },
-    { id: '13', name: 'Constitutional & Statutory Appointments' },
-    { id: '14', name: 'Commissions & Statutory Committees' },
-    { id: '15', name: 'Policy Decisions' },
-    { id: '16', name: 'Appointment / Promotion / Suspension Orders' },
-    { id: '17', name: 'Executive Orders' },
-    { id: '18', name: 'General' },
-    { id: '19', name: 'Land Acquisition' },
-    { id: '20', name: 'Not Classified' },
-    { id: '21', name: 'Corrigendum / Amendment' },
-    { id: '22', name: 'Orders under Statutes / Rules' },
-    { id: '23', name: 'Judiciary' }
-  ];
 
   let department = $state('0');
   let classification = $state('0');
