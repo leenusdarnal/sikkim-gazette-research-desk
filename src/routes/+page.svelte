@@ -223,7 +223,7 @@
         {#if loading}
           <div class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-sm text-[var(--ink-secondary)]" role="status">Retrieving records from the official portal…</div>
         {:else if records.length === 0}
-          <div class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-6 py-12 text-center shadow-[var(--shadow-card)]"><span class="mx-auto grid size-12 place-items-center rounded-2xl bg-[var(--surface-soft)] text-[var(--ink-muted)]">⌕</span><strong class="mt-4 block text-lg font-semibold">No matching Gazette records</strong><span class="mt-2 block text-sm text-[var(--ink-secondary)]">Try another Gazette number or title, or remove one of your filters.</span><button class="mt-4 min-h-11 rounded-xl px-4 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]" type="button" onclick={clearFilters}>Clear all filters</button></div>
+          <div class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-6 py-12 text-center shadow-[var(--shadow-card)]"><span class="mx-auto grid size-12 place-items-center rounded-2xl bg-[var(--surface-soft)] text-[var(--ink-muted)]">⌕</span><strong class="mt-4 block text-lg font-semibold">No matching Gazette records</strong><button class="mt-4 min-h-11 rounded-xl px-4 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]" type="button" onclick={clearFilters}>Clear all filters</button></div>
         {:else}
           <div class="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow-card)]">
             {#each records as record, index}
@@ -236,7 +236,7 @@
           </div>
           <nav class="mt-5 flex flex-wrap items-center justify-between gap-3" aria-label="Gazette result pages"><button class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-40" type="button" onclick={() => search(page - 1)} disabled={page <= 1 || loading}>← Previous page</button><span class="font-mono text-xs text-[var(--ink-muted)]">PAGE <strong class="text-[var(--ink)]">{page}</strong> OF {totalPages}</span><button class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-40" type="button" onclick={() => search(page + 1)} disabled={page >= totalPages || loading}>Next page →</button></nav>
         {/if}
-        <p class="mt-5 max-w-3xl text-xs leading-6 text-[var(--ink-muted)]">Official portal details help locate records. Verify the complete text and legal effect in the original PDF before relying on a notification.</p>
+        <p class="mt-5 max-w-3xl text-xs leading-6 text-[var(--ink-muted)]">Verify the complete text and legal effect in the original PDF before relying on a notification.</p>
       </section>
     {:else}
       
