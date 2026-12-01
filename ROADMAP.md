@@ -135,7 +135,7 @@ Not in the initial critical path: generative summaries, embeddings/semantic sear
 
 ## Tracking
 
-- **Editable tracker:** download the [Gazette Desk Implementation Tracker workbook](sandbox:/mnt/data/Gazette_Desk_Implementation_Tracker.xlsx).
+- **Editable tracker:** use the companion Gazette Desk Implementation Tracker workbook shared with this roadmap; it contains the dashboard, dropdown statuses, dependencies, acceptance criteria and estimate fields.
 - **Repository task register:** [IMPLEMENTATION_TRACKER.md](IMPLEMENTATION_TRACKER.md).
 - Task IDs are stable and should be reused in commits, pull requests and future issues.
 - Status definitions and update rules are in the tracker workbook's **How to Use** sheet.
