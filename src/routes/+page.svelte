@@ -236,14 +236,10 @@
           </div>
           <nav class="mt-5 flex flex-wrap items-center justify-between gap-3" aria-label="Gazette result pages"><button class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-40" type="button" onclick={() => search(page - 1)} disabled={page <= 1 || loading}>← Previous page</button><span class="font-mono text-xs text-[var(--ink-muted)]">PAGE <strong class="text-[var(--ink)]">{page}</strong> OF {totalPages}</span><button class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-40" type="button" onclick={() => search(page + 1)} disabled={page >= totalPages || loading}>Next page →</button></nav>
         {/if}
-        <p class="mt-5 max-w-3xl text-xs leading-6 text-[var(--ink-muted)]">Search results reflect details published by the official portal. Always verify the contents and legal effect against the original PDF before relying on a notification.</p>
+        <p class="mt-5 max-w-3xl text-xs leading-6 text-[var(--ink-muted)]">Official portal details help locate records. Verify the complete text and legal effect in the original PDF before relying on a notification.</p>
       </section>
     {:else}
-      <section class="mt-12 grid gap-4 sm:grid-cols-3">
-        <article class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"><span class="font-mono text-[10px] tracking-widest text-[var(--ink-muted)]">01 / DISCOVER</span><h2 class="mt-4 text-base font-semibold">Department-led search</h2><p class="mt-2 text-sm leading-6 text-[var(--ink-secondary)]">Filter Gazette listings by department, classification and date.</p></article>
-        <article class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"><span class="font-mono text-[10px] tracking-widest text-[var(--ink-muted)]">02 / VERIFY</span><h2 class="mt-4 text-base font-semibold">Original documents</h2><p class="mt-2 text-sm leading-6 text-[var(--ink-secondary)]">Open the PDF and corresponding listing directly from the official portal.</p></article>
-        <article class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"><span class="font-mono text-[10px] tracking-widest text-[var(--ink-muted)]">03 / CITE</span><h2 class="mt-4 text-base font-semibold">Evidence over inference</h2><p class="mt-2 text-sm leading-6 text-[var(--ink-secondary)]">Use Gazette listing details to discover records; verify legal content in the PDF.</p></article>
-      </section>
+      
     {/if}
   </main>
 
