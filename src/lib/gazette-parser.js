@@ -6,6 +6,7 @@ const ALLOWED_PDF_HOSTS = new Set(['sikkim.gov.in', 'www.sikkim.gov.in']);
 const GAZETTE_PAGE_SIZE = 10;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+/** @param {string | undefined | null} value */
 function clean(value) {
   return (value ?? '').replace(/\s+/g, ' ').trim();
 }
@@ -111,6 +112,7 @@ export function safePdfUrl(href) {
  */
 export function parseGazetteListing(html) {
   const $ = load(html);
+  /** @type {Array<{ gazetteNumber: string; title: string; classification: string; department: string; date: string; pdfUrl: string; sourceUrl: string }>} */
   const records = [];
   let rowCount = 0;
 
