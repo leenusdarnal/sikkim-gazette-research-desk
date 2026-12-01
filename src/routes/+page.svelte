@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { departments, classifications } from '#lib/gazette-options.ts';
 
   type Gazette = {
@@ -110,249 +111,145 @@
     }
   }
 
-  import { onMount } from 'svelte';
-  onMount(restoreFromUrl);
+  type ThemePreference = 'light' | 'dark' | 'system';
+  let themePreference = $state<ThemePreference>('system');
+  let resolvedTheme = $state<'light' | 'dark'>('light');
+
+  function applyTheme(preference: ThemePreference) {
+    themePreference = preference;
+    const dark = preference === 'dark' || (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    resolvedTheme = dark ? 'dark' : 'light';
+    document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0c1220' : '#f7f8fb');
+    try { localStorage.setItem('gazette-desk-theme', preference); } catch { /* Storage may be disabled. */ }
+  }
+
+  function cycleTheme() {
+    const next: ThemePreference = themePreference === 'system' ? 'light' : themePreference === 'light' ? 'dark' : 'system';
+    applyTheme(next);
+  }
+
+  onMount(() => {
+    let saved: string | null = null;
+    try { saved = localStorage.getItem('gazette-desk-theme'); } catch { /* Storage may be disabled. */ }
+    const preference: ThemePreference = saved === 'light' || saved === 'dark' ? saved : 'system';
+    applyTheme(preference);
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const updateFromSystem = () => { if (themePreference === 'system') applyTheme('system'); };
+    media.addEventListener('change', updateFromSystem);
+    restoreFromUrl();
+    return () => media.removeEventListener('change', updateFromSystem);
+  });
 </script>
 
 <svelte:head>
-  <title>Gazette Desk — Sikkim Government Gazette Search</title>
+  <title>Gazette Desk — Sikkim Government Gazette Research</title>
   <meta name="description" content="Search and research official Sikkim Government Gazette notifications, rules, orders and amendments." />
 </svelte:head>
 
-<div class="page-shell">
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="Gazette Desk home">
-      <span class="brand-mark">G</span>
-      <span><strong>Gazette Desk</strong><small>SIKKIM · OFFICIAL RECORDS</small></span>
-    </a>
-    <a class="source-link" href="https://www.sikkim.gov.in/mygovernment/gazettes" target="_blank" rel="noreferrer">Official Gazette portal <span aria-hidden="true">↗</span></a>
+<div class="min-h-screen bg-[var(--page)] text-[var(--ink)]">
+  <div class="pointer-events-none fixed inset-x-0 top-0 z-0 h-80 bg-[radial-gradient(ellipse_at_top,var(--accent-soft),transparent_68%)] opacity-70"></div>
+  <header class="relative z-10 border-b border-[var(--line)] bg-[var(--page)]/90 backdrop-blur-xl">
+    <div class="mx-auto flex min-h-[76px] max-w-[1440px] items-center justify-between gap-5 px-5 sm:px-8 xl:px-12">
+      <a class="group flex min-h-11 items-center gap-3 text-inherit no-underline" href="/" aria-label="Gazette Desk home">
+        <span class="grid size-11 place-items-center rounded-2xl bg-[var(--accent)] text-lg font-bold text-white shadow-lg shadow-indigo-950/15 transition-transform group-hover:-rotate-3">G</span>
+        <span><strong class="block text-[15px] font-bold tracking-[-0.04em]">Gazette Desk</strong><small class="mt-0.5 block font-mono text-[9px] tracking-[0.18em] text-[var(--ink-muted)]">SIKKIM · RESEARCH ARCHIVE</small></span>
+      </a>
+      <nav class="hidden items-center gap-7 md:flex" aria-label="Main navigation">
+        <a class="text-sm font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent)]" href="#search">Search archive</a>
+        <a class="text-sm font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent)]" href="https://www.sikkim.gov.in/mygovernment/gazettes" target="_blank" rel="noreferrer">Official portal ↗</a>
+      </nav>
+      <button class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]" type="button" onclick={cycleTheme} aria-label="Change colour theme" title="Theme: {themePreference}. Click to cycle.">
+        {#if resolvedTheme === 'dark'}
+          <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        {:else}
+          <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.2 15.3A8.7 8.7 0 0 1 8.7 3.8 8.8 8.8 0 1 0 20.2 15.3Z"/></svg>
+        {/if}
+        <span>{themePreference === 'system' ? 'System' : themePreference === 'dark' ? 'Dark' : 'Light'}</span>
+      </button>
+    </div>
   </header>
 
-  <main>
-    <section class="intro">
-      <div class="eyebrow"><span></span> GOVERNMENT RECORDS · RESEARCH INTERFACE</div>
-      <h1>Find the <em>notification.</em><br />Follow the source.</h1>
-      
+  <main class="relative z-10 mx-auto max-w-[1440px] px-5 pb-16 pt-12 sm:px-8 sm:pt-16 xl:px-12">
+    <section class="mb-9 grid gap-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+      <div class="max-w-3xl">
+        <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 font-mono text-[10px] tracking-[0.14em] text-[var(--ink-muted)] shadow-sm"><span class="size-1.5 rounded-full bg-emerald-500"></span> GOVERNMENT RECORDS · RESEARCH INTERFACE</div>
+        <h1 class="max-w-3xl text-5xl font-semibold leading-[0.98] tracking-[-0.065em] sm:text-6xl lg:text-[4.5rem]">Find the record.<br /><span class="bg-gradient-to-r from-[var(--accent)] to-violet-400 bg-clip-text text-transparent">Follow the source.</span></h1>
+        <p class="mt-5 max-w-2xl text-sm leading-7 text-[var(--ink-secondary)] sm:text-base">Search Sikkim Government Gazette notifications, rules and orders. Open the original document and verify every detail at its source.</p>
+      </div>
+      <a class="inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-semibold text-[var(--ink-secondary)] no-underline shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent)] lg:self-end" href="https://www.sikkim.gov.in/mygovernment/gazettes" target="_blank" rel="noreferrer">Official Gazette portal ↗</a>
     </section>
 
-    <section class="search-panel" aria-label="Search Gazette records">
-      <div class="panel-heading">
-        <div><span class="section-kicker">RESEARCH TOOLS</span><h2>Search the Gazette</h2></div>
-        <span class="panel-index">OFFICIAL REGISTER</span>
+    <section id="search" class="overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow-card)]" aria-label="Search Gazette records">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] px-5 py-5 sm:px-7">
+        <div class="flex items-center gap-3"><span class="grid size-10 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></span><div><span class="font-mono text-[9px] tracking-[0.15em] text-[var(--ink-muted)]">ARCHIVE SEARCH</span><h2 class="mt-0.5 text-lg font-semibold tracking-tight">Search the Gazette</h2></div></div>
+        <span class="rounded-full bg-[var(--surface-soft)] px-3 py-1.5 font-mono text-[9px] tracking-wider text-[var(--ink-muted)]">OFFICIAL REGISTER</span>
       </div>
-      <form onsubmit={(event) => { event.preventDefault(); search(1); }}>
-        <div class="field-grid">
-          <label class="field search-field">
-            <span>Search all Gazette records</span>
-            <input type="search" bind:value={searchTerm} name="query" autocomplete="off" aria-label="Search Gazette records" placeholder="Search title, Gazette number, notification or rule…" />
-          </label>
-          <label class="field">
-            <span>Department</span>
-            <select bind:value={department}>
-              {#each departments as item}<option value={item.id}>{item.name}</option>{/each}
-            </select>
-          </label>
-          <label class="field">
-            <span>Classification</span>
-            <select bind:value={classification}>
-              {#each classifications as item}<option value={item.id}>{item.name}</option>{/each}
-            </select>
-          </label>
-          <label class="field">
-            <span>Gazette date</span>
-            <input type="text" bind:value={gazetteDate} placeholder="e.g. 27 Nov 2026" />
-          </label>
 
-        </div>
-        <div class="filter-toggle-row">
-          <button class="text-button filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="advanced-filters" onclick={() => filtersOpen = !filtersOpen}>
-            {filtersOpen ? 'Hide filters' : 'Department, type and date filters'} <span aria-hidden="true">{filtersOpen ? '−' : '+'}</span>
+      <form class="p-5 sm:p-7" onsubmit={(event) => { event.preventDefault(); search(1); }}>
+        <label class="block">
+          <span class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]">Search all Gazette records</span>
+          <span class="flex min-h-[58px] items-center gap-3 rounded-2xl border border-[var(--line-strong)] bg-[var(--page)] px-4 transition focus-within:border-[var(--accent)] focus-within:ring-4 focus-within:ring-[var(--accent-soft)]">
+            <svg viewBox="0 0 24 24" class="size-5 shrink-0 text-[var(--ink-muted)]" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+            <input class="min-w-0 flex-1 bg-transparent text-base text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]" type="search" bind:value={searchTerm} name="query" autocomplete="off" aria-label="Search Gazette records" placeholder="Search by title, Gazette number, notification or rule…" />
+            <kbd class="hidden rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2 py-1 font-mono text-[10px] text-[var(--ink-muted)] sm:block">ENTER</kbd>
+          </span>
+        </label>
+
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <button class="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]" type="button" aria-expanded={filtersOpen} aria-controls="advanced-filters" onclick={() => filtersOpen = !filtersOpen}>
+            <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4"/></svg>Refine search <span class="rounded-full bg-[var(--surface-soft)] px-2 py-0.5 font-mono text-[10px]">{activeFilters.length}</span><span aria-hidden="true">{filtersOpen ? '−' : '+'}</span>
           </button>
-          {#if activeFilters.length > 0}
-            <span class="active-filter-count">{activeFilters.length} active</span>
-          {/if}
+          <div class="flex items-center gap-2">
+            <button class="min-h-10 rounded-xl px-3 text-xs font-semibold text-[var(--ink-muted)] transition hover:text-[var(--ink)]" type="button" onclick={clearFilters}>Reset</button>
+            <button class="inline-flex min-h-12 items-center gap-3 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-white shadow-lg shadow-indigo-950/15 transition hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] disabled:cursor-wait disabled:opacity-60" type="submit" disabled={loading}>{loading ? 'Searching…' : 'Search Gazettes'} <span aria-hidden="true">→</span></button>
+          </div>
         </div>
+
         {#if filtersOpen}
-          <div class="field-grid advanced-filters" id="advanced-filters">
-          <label class="field">
-            <span>Department</span>
-            <select bind:value={department}>
-              {#each departments as item}<option value={item.id}>{item.name}</option>{/each}
-            </select>
-          </label>
-          <label class="field">
-            <span>Classification</span>
-            <select bind:value={classification}>
-              {#each classifications as item}<option value={item.id}>{item.name}</option>{/each}
-            </select>
-          </label>
-          <label class="field">
-            <span>Gazette date</span>
-            <input type="text" bind:value={gazetteDate} placeholder="e.g. 27 Nov 2026" />
-          </label>
+          <div id="advanced-filters" class="mt-5 grid gap-4 rounded-2xl border border-[var(--line)] bg-[var(--page)] p-4 sm:grid-cols-3 sm:p-5">
+            <label class="block min-w-0"><span class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]">Department</span><select class="h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]" bind:value={department}>{#each departments as item}<option value={item.id}>{item.name}</option>{/each}</select></label>
+            <label class="block min-w-0"><span class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]">Classification</span><select class="h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]" bind:value={classification}>{#each classifications as item}<option value={item.id}>{item.name}</option>{/each}</select></label>
+            <label class="block min-w-0"><span class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]">Gazette date</span><input class="h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)]" type="text" bind:value={gazetteDate} placeholder="e.g. 27 Nov 2026" /></label>
           </div>
         {/if}
-        <div class="form-actions">
-          <button class="primary-button" type="submit" disabled={loading}>{loading ? 'Searching…' : 'Search Gazettes'} <span aria-hidden="true">→</span></button>
-          <button class="text-button" type="button" onclick={clearFilters}>Clear filters</button>
-        </div>
       </form>
     </section>
 
     {#if error}
-      <div class="notice error" role="alert"><strong>Search unavailable</strong><span>{error}</span><a href="https://www.sikkim.gov.in/mygovernment/gazettes" target="_blank" rel="noreferrer">Open the official portal ↗</a></div>
+      <div class="mt-7 flex flex-wrap items-center gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/5 p-5 text-sm" role="alert"><span class="grid size-9 place-items-center rounded-xl bg-rose-500/10 text-rose-500">!</span><div class="min-w-0 flex-1"><strong class="block font-semibold text-[var(--ink)]">Search unavailable</strong><span class="mt-1 block text-[var(--ink-secondary)]">{error}</span></div><a class="font-semibold text-[var(--accent)] underline underline-offset-4" href="https://www.sikkim.gov.in/mygovernment/gazettes" target="_blank" rel="noreferrer">Open official portal ↗</a></div>
     {:else if searched}
-      <section class="results-section">
-        <div class="results-heading">
-          <div><span class="section-kicker">SEARCH RESULTS</span><h2>Gazette records</h2></div>
-          <span class="result-count">{records.length} records on this page</span>
-        </div>
+      <section class="mt-12" aria-labelledby="results-title">
+        <div class="mb-5 flex flex-wrap items-end justify-between gap-3"><div><span class="font-mono text-[10px] tracking-[0.15em] text-[var(--ink-muted)]">SEARCH RESULTS</span><h2 id="results-title" class="mt-1 text-2xl font-semibold tracking-tight">Gazette records</h2></div><span class="font-mono text-xs tabular-nums text-[var(--ink-muted)]">{records.length} records on this page</span></div>
         {#if loading}
-          <div class="empty-state" role="status">Retrieving records from the official portal…</div>
+          <div class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-sm text-[var(--ink-secondary)]" role="status">Retrieving records from the official portal…</div>
         {:else if records.length === 0}
-          <div class="empty-state">
-            <strong>No matching Gazette records.</strong>
-            <span>Try a different Gazette number or title, or remove a department or date filter.</span>
-            <button class="text-button" type="button" onclick={clearFilters}>Clear all filters</button>
-          </div>
+          <div class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-6 py-12 text-center shadow-[var(--shadow-card)]"><span class="mx-auto grid size-12 place-items-center rounded-2xl bg-[var(--surface-soft)] text-[var(--ink-muted)]">⌕</span><strong class="mt-4 block text-lg font-semibold">No matching Gazette records</strong><span class="mt-2 block text-sm text-[var(--ink-secondary)]">Try another Gazette number or title, or remove one of your filters.</span><button class="mt-4 min-h-11 rounded-xl px-4 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]" type="button" onclick={clearFilters}>Clear all filters</button></div>
         {:else}
-          <div class="results-list">
+          <div class="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow-card)]">
             {#each records as record, index}
-              <article class="result-card">
-                <div class="record-number">{String((page - 1) * 10 + index + 1).padStart(2, '0')}</div>
-                <div class="record-content">
-                  <div class="record-meta"><span>GAZETTE NO. {record.gazetteNumber || '—'}</span><span>{formatDate(record.date)}</span></div>
-                  <h3>{record.title}</h3>
-                  <p>{record.department || 'Department not stated'}{record.classification ? ` · ${record.classification}` : ''}</p>
-                  <div class="record-links"><a href={record.pdfUrl} target="_blank" rel="noreferrer">Open PDF ↗</a><a href={record.sourceUrl} target="_blank" rel="noreferrer">Source listing ↗</a></div>
-                </div>
-                <span class="pdf-tag">PDF</span>
+              <article class="group grid gap-4 border-b border-[var(--line)] p-5 last:border-b-0 sm:grid-cols-[44px_minmax(0,1fr)_auto] sm:items-start sm:p-6">
+                <div class="hidden pt-1 font-mono text-xs tabular-nums text-[var(--ink-muted)] sm:block">{String((page - 1) * 10 + index + 1).padStart(2, '0')}</div>
+                <div class="min-w-0"><div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] tracking-[0.11em] text-[var(--ink-muted)]"><span class="font-semibold text-[var(--accent)]">GAZETTE NO. {record.gazetteNumber || '—'}</span><span class="size-1 rounded-full bg-[var(--line-strong)]"></span><span>{formatDate(record.date)}</span></div><h3 class="mt-2 text-lg font-semibold leading-snug tracking-[-0.025em] text-[var(--ink)] sm:text-xl">{record.title}</h3><p class="mt-2 text-xs leading-6 text-[var(--ink-secondary)]">{record.department || 'Department not stated'}{record.classification ? ` · ${record.classification}` : ''}</p><div class="mt-4 flex flex-wrap items-center gap-2"><a class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:brightness-95" href={record.pdfUrl} target="_blank" rel="noreferrer">Open original PDF ↗</a><a class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--ink-secondary)] no-underline transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]" href={record.sourceUrl} target="_blank" rel="noreferrer">Source listing ↗</a></div></div>
+                <span class="inline-flex w-fit items-center gap-1.5 rounded-full border border-[var(--line)] px-2.5 py-1 font-mono text-[9px] tracking-wider text-[var(--ink-muted)]"><span class="size-1.5 rounded-full bg-rose-500"></span>PDF</span>
               </article>
             {/each}
           </div>
-          <nav class="pagination" aria-label="Gazette result pages">
-            <button type="button" onclick={() => search(page - 1)} disabled={page <= 1 || loading}>← Previous page</button>
-            <span>Page <strong>{page}</strong> of {totalPages}</span>
-            <button type="button" onclick={() => search(page + 1)} disabled={page >= totalPages || loading}>Next page →</button>
-          </nav>
+          <nav class="mt-5 flex flex-wrap items-center justify-between gap-3" aria-label="Gazette result pages"><button class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-40" type="button" onclick={() => search(page - 1)} disabled={page <= 1 || loading}>← Previous page</button><span class="font-mono text-xs text-[var(--ink-muted)]">PAGE <strong class="text-[var(--ink)]">{page}</strong> OF {totalPages}</span><button class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-40" type="button" onclick={() => search(page + 1)} disabled={page >= totalPages || loading}>Next page →</button></nav>
         {/if}
-        <p class="disclaimer">Search results reflect metadata published by the official portal. Always verify the contents and legal effect against the original PDF before relying on a notification.</p>
+        <p class="mt-5 max-w-3xl text-xs leading-6 text-[var(--ink-muted)]">Search results reflect metadata published by the official portal. Always verify the contents and legal effect against the original PDF before relying on a notification.</p>
       </section>
     {:else}
-      <section class="below-fold">
-        <div><span class="section-kicker">BUILT FOR RESEARCH</span><h2>From a Gazette number<br />to the original document.</h2></div>
-        <div class="feature-list">
-          <div><span>01</span><p><strong>Department-led discovery</strong>Filter official listings by department, classification and date.</p></div>
-          <div><span>02</span><p><strong>Direct source access</strong>Open the original PDF and the corresponding portal record.</p></div>
-          <div><span>03</span><p><strong>Evidence before inference</strong>Metadata is a starting point; the PDF remains the authoritative document.</p></div>
-        </div>
+      <section class="mt-12 grid gap-4 sm:grid-cols-3">
+        <article class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"><span class="font-mono text-[10px] tracking-widest text-[var(--ink-muted)]">01 / DISCOVER</span><h2 class="mt-4 text-base font-semibold">Department-led search</h2><p class="mt-2 text-sm leading-6 text-[var(--ink-secondary)]">Filter Gazette listings by department, classification and date.</p></article>
+        <article class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"><span class="font-mono text-[10px] tracking-widest text-[var(--ink-muted)]">02 / VERIFY</span><h2 class="mt-4 text-base font-semibold">Original documents</h2><p class="mt-2 text-sm leading-6 text-[var(--ink-secondary)]">Open the PDF and corresponding listing directly from the official portal.</p></article>
+        <article class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"><span class="font-mono text-[10px] tracking-widest text-[var(--ink-muted)]">03 / CITE</span><h2 class="mt-4 text-base font-semibold">Evidence over inference</h2><p class="mt-2 text-sm leading-6 text-[var(--ink-secondary)]">Use portal metadata to discover records; verify legal content in the PDF.</p></article>
       </section>
     {/if}
   </main>
 
-  <footer><span>GAZETTE DESK</span><span>An independent research interface · Not an official Government of Sikkim website</span><a href="https://www.sikkim.gov.in/mygovernment/gazettes" target="_blank" rel="noreferrer">Official source ↗</a></footer>
+  <footer class="relative z-10 border-t border-[var(--line)] bg-[var(--surface)]">
+    <div class="mx-auto flex max-w-[1440px] flex-col gap-3 px-5 py-6 text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8 xl:px-12"><span class="font-mono text-[10px] font-semibold tracking-[0.16em]">GAZETTE DESK</span><span>An independent research interface · Not an official Government of Sikkim website</span><a class="font-semibold text-[var(--accent)] no-underline hover:underline" href="https://www.sikkim.gov.in/mygovernment/gazettes" target="_blank" rel="noreferrer">Official source ↗</a></div>
+  </footer>
 </div>
-
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap');
-
-  :global(*) { box-sizing: border-box; }
-  :global(body) { margin: 0; background: #f4f0e8; color: #25251f; font-family: 'DM Sans', sans-serif; }
-  :global(button), :global(input), :global(select) { font: inherit; }
-  :global(button:focus-visible), :global(a:focus-visible), :global(input:focus-visible), :global(select:focus-visible) { outline: 3px solid #a45a4d; outline-offset: 3px; }
-  .page-shell { max-width: 1160px; margin: 0 auto; padding: 0 42px; }
-  .topbar { min-height: 78px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #d9d3c8; gap: 18px; }
-  .brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; min-height: 44px; }
-  .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; background: #782e2b; color: #fff; font-family: 'Newsreader', serif; font-size: 25px; }
-  .brand strong { display: block; font-size: 15px; letter-spacing: -.3px; }
-  .brand small { display: block; margin-top: 3px; color: #77766d; font: 9px 'DM Mono', monospace; letter-spacing: 1.1px; }
-  .source-link, footer a { color: #6e302c; text-decoration: none; font-size: 12px; font-weight: 600; }
-  .intro { padding: 66px 0 32px; max-width: 760px; }
-  .eyebrow, .section-kicker, .panel-index, .record-meta, .pdf-tag, footer > span:first-child { font: 10px 'DM Mono', monospace; letter-spacing: 1.15px; color: #77766d; }
-  .eyebrow { display: flex; align-items: center; gap: 9px; }
-  .eyebrow span { width: 7px; height: 7px; border-radius: 50%; background: #8b3c35; }
-  h1 { font: 500 clamp(46px, 6.5vw, 72px)/.99 'Newsreader', serif; letter-spacing: -2.5px; margin: 23px 0 0; }
-  h1 em { color: #853b34; font-weight: 400; }
-  .search-panel { background: #fffdf8; border: 1px solid #ded8cd; padding: 27px 30px 24px; box-shadow: 0 10px 30px #33271908; }
-  .panel-heading, .results-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
-  h2 { font: 500 28px 'Newsreader', serif; letter-spacing: -.5px; margin: 5px 0 0; }
-  .field-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
-  .field { display: flex; flex-direction: column; gap: 7px; color: #68665e; font-size: 11px; font-weight: 600; min-width: 0; }
-  .field input, .field select { width: 100%; min-width: 0; height: 44px; border: 1px solid #ded9cf; background: #fffefa; padding: 0 12px; color: #302f29; border-radius: 2px; font-size: 13px; outline: none; }
-  .field input:focus, .field select:focus { border-color: #853b34; box-shadow: 0 0 0 2px #853b3418; }
-  .search-field { grid-column: 1 / -1; }
-  .search-field input { height: 50px; font-size: 15px; }
-  .filter-toggle-row { display: flex; align-items: center; gap: 12px; margin-top: 15px; }
-  .filter-toggle { padding: 8px 0; }
-  .filter-toggle span { margin-left: 9px; color: #853b34; font-size: 16px; }
-  .active-filter-count { color: #77766d; font: 10px 'DM Mono', monospace; }
-  .advanced-filters { margin-top: 10px; padding: 17px 0 4px; border-top: 1px solid #ebe6dc; }
-  .form-actions { display: flex; align-items: center; gap: 20px; margin-top: 13px; }
-  .primary-button { min-height: 46px; padding: 0 19px; background: #782e2b; border: 0; color: white; font-weight: 600; font-size: 12px; cursor: pointer; }
-  .primary-button span { margin-left: 20px; }
-  .primary-button:disabled { opacity: .6; cursor: wait; }
-  .text-button { min-height: 44px; background: none; border: 0; color: #77766d; font-size: 12px; cursor: pointer; text-align: left; }
-  .below-fold { display: grid; grid-template-columns: 1fr 1.1fr; gap: 60px; padding: 65px 0 75px; }
-  .below-fold h2 { font-size: 34px; line-height: 1.1; margin-top: 13px; }
-  .feature-list { border-top: 1px solid #d9d3c8; }
-  .feature-list > div { display: grid; grid-template-columns: 35px 1fr; gap: 14px; padding: 16px 0; border-bottom: 1px solid #d9d3c8; }
-  .feature-list > div > span { font: 10px 'DM Mono', monospace; color: #9a5149; padding-top: 3px; }
-  .feature-list p { margin: 0; color: #77766d; font-size: 12px; line-height: 1.6; }
-  .feature-list strong { display: block; color: #302f29; font-size: 13px; margin-bottom: 3px; }
-  .results-section { padding: 50px 0 68px; }
-  .results-heading { margin-bottom: 17px; }
-  .result-count { font: 11px 'DM Mono', monospace; color: #77766d; font-variant-numeric: tabular-nums; }
-  .results-list { border-top: 1px solid #d9d3c8; }
-  .result-card { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 17px; padding: 23px 4px; border-bottom: 1px solid #d9d3c8; }
-  .record-number { font: 11px 'DM Mono', monospace; color: #a09b90; padding-top: 3px; }
-  .record-meta { display: flex; flex-wrap: wrap; gap: 8px 17px; font-size: 9px; }
-  .record-meta span:first-child { color: #853b34; }
-  .record-content h3 { font: 500 22px/1.25 'Newsreader', serif; margin: 9px 0 5px; }
-  .record-content p { margin: 0; color: #77766d; font-size: 11px; line-height: 1.5; }
-  .record-links { display: flex; flex-wrap: wrap; gap: 8px 17px; margin-top: 13px; }
-  .record-links a { display: inline-flex; align-items: center; min-height: 32px; font-size: 11px; font-weight: 600; color: #7b3731; text-decoration: none; }
-  .pdf-tag { border: 1px solid #ded8cd; padding: 5px 7px; height: max-content; font-size: 9px; }
-  .pagination { display: flex; justify-content: space-between; align-items: center; padding: 19px 0; font-size: 11px; color: #77766d; gap: 10px; }
-  .pagination button { min-height: 44px; border: 1px solid #d9d3c8; background: #fffdf8; padding: 9px 12px; color: #37362f; cursor: pointer; font-size: 11px; }
-  .pagination button:disabled { opacity: .4; cursor: not-allowed; }
-  .disclaimer { font-size: 10px; line-height: 1.6; color: #77766d; max-width: 750px; }
-  .empty-state, .notice { padding: 30px; background: #fffdf8; border: 1px solid #ded8cd; color: #68665e; font-size: 13px; line-height: 1.6; }
-  .empty-state strong, .empty-state span { display: block; }
-  .empty-state span { margin-top: 7px; }
-  .empty-state button { margin-top: 10px; color: #782e2b; }
-  .notice { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 30px 0; }
-  .notice strong { color: #782e2b; }
-  .notice a { color: #782e2b; }
-  footer { display: flex; justify-content: space-between; gap: 16px; align-items: center; border-top: 1px solid #d9d3c8; padding: 22px 0 27px; color: #77766d; font-size: 10px; }
-  @media (max-width: 720px) {
-    .page-shell { padding: 0 20px; }
-    .topbar { min-height: 70px; }
-    .source-link { font-size: 10px; }
-    .intro { padding: 50px 0 30px; }
-    h1 { font-size: clamp(44px, 10vw, 58px); letter-spacing: -1.8px; }
-    .search-panel { padding: 22px 18px; }
-    .field-grid { grid-template-columns: 1fr 1fr; }
-    .search-field { grid-column: 1 / -1; }
-    .below-fold { grid-template-columns: 1fr; gap: 28px; padding: 50px 0; }
-    .result-card { grid-template-columns: 25px minmax(0, 1fr) auto; gap: 10px; }
-    .record-content h3 { font-size: 20px; }
-    footer { flex-wrap: wrap; line-height: 1.5; }
-  }
-  @media (max-width: 440px) {
-    .field-grid { grid-template-columns: 1fr; }
-    .search-field { grid-column: auto; }
-    .panel-index { display: none; }
-    .form-actions { gap: 12px; }
-    .primary-button { padding: 0 13px; }
-    .source-link { max-width: 105px; text-align: right; }
-    .result-card { grid-template-columns: 20px minmax(0, 1fr); }
-    .pdf-tag { display: none; }
-    .pagination button { padding: 8px; }
-    footer > span:nth-child(2) { order: 3; width: 100%; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .primary-button, .record-links a, .text-button { transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease; }
-    .primary-button:hover { background: #642320; }
-    .record-links a:hover, footer a:hover { text-decoration: underline; }
-  }
-</style>
