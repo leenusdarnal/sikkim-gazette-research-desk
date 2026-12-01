@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { departments, classifications } from '#lib/gazette-options.ts';
+  import GazettePdfViewer from '#lib/components/GazettePdfViewer.svelte';
 
   type Gazette = {
     title: string;
@@ -24,6 +25,9 @@
   let error = $state('');
   let filtersOpen = $state(false);
   let lastQuery = $state('');
+  let savedRecords = $state<Gazette[]>([]);
+  let selectedRecord = $state<Gazette | null>(null);
+  let showSaved = $state(false);
 
   const activeFilters = $derived([
     department !== '0' ? departments.find((item) => item.id === department)?.name : '',
@@ -89,6 +93,21 @@
     search(1);
   }
 
+  function isSaved(pdfUrl: string) {
+    return savedRecords.some((item) => item.pdfUrl === pdfUrl);
+  }
+
+  function toggleSaved(record: Gazette) {
+    savedRecords = isSaved(record.pdfUrl)
+      ? savedRecords.filter((item) => item.pdfUrl !== record.pdfUrl)
+      : [record, ...savedRecords].slice(0, 200);
+    try { localStorage.setItem('gazette-desk-saved', JSON.stringify(savedRecords)); } catch { /* Local storage may be unavailable or full. */ }
+  }
+
+  function openReader(record: Gazette) {
+    selectedRecord = record;
+  }
+
   function formatDate(value: string) {
     if (!value) return 'Date not listed';
     const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -136,6 +155,12 @@
     try { saved = localStorage.getItem('gazette-desk-theme'); } catch { /* Storage may be disabled. */ }
     const preference: ThemePreference = saved === 'light' || saved === 'dark' ? saved : 'system';
     applyTheme(preference);
+    try {
+      const stored = JSON.parse(localStorage.getItem('gazette-desk-saved') ?? '[]');
+      if (Array.isArray(stored)) {
+        savedRecords = stored.filter((item) => item && typeof item.pdfUrl === 'string' && typeof item.title === 'string').slice(0, 200);
+      }
+    } catch { /* Ignore malformed local bookmarks. */ }
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const updateFromSystem = () => { if (themePreference === 'system') applyTheme('system'); };
     media.addEventListener('change', updateFromSystem);
@@ -165,6 +190,7 @@
         <a class="text-sm font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent)]" href="#search">Search archive</a>
         <a class="text-sm font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent)]" href="https://www.sikkim.gov.in/mygovernment/gazettes" target="_blank" rel="noreferrer">Official portal ↗</a>
       </nav>
+      <button class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]" type="button" onclick={() => showSaved = !showSaved} aria-expanded={showSaved} aria-label="Toggle saved Gazettes" title="Saved Gazettes"><span>Saved</span><span class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]">{savedRecords.length}</span></button>
       <button class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]" type="button" onclick={cycleTheme} aria-label="Change colour theme" title="Theme: {themePreference}. Click to cycle.">
         {#if resolvedTheme === 'dark'}
           <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
@@ -184,6 +210,21 @@
       </div>
       <a class="inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-semibold text-[var(--ink-secondary)] no-underline shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent)] lg:self-end" href="https://www.sikkim.gov.in/mygovernment/gazettes" target="_blank" rel="noreferrer">Official Gazette portal ↗</a>
     </section>
+
+    {#if showSaved}
+      <section class="mb-7 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]">
+        <div class="flex items-center justify-between gap-3 border-b border-[var(--line)] px-5 py-4"><h2 class="text-base font-semibold">Saved Gazettes</h2><button class="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)]" type="button" onclick={() => showSaved = false}>Close</button></div>
+        {#if savedRecords.length === 0}
+          <p class="p-5 text-sm text-[var(--ink-secondary)]">No saved Gazettes yet. Save a record from your search results to keep it here on this device.</p>
+        {:else}
+          <div class="divide-y divide-[var(--line)]">
+            {#each savedRecords as saved}
+              <div class="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5"><div class="min-w-0 flex-1"><div class="font-mono text-[9px] tracking-widest text-[var(--ink-muted)]">GAZETTE NO. {saved.gazetteNumber || '—'} · {formatDate(saved.date)}</div><div class="mt-1 text-sm font-semibold text-[var(--ink)]">{saved.title}</div><div class="mt-1 text-xs text-[var(--ink-secondary)]">{saved.department || 'Department not stated'}</div></div><div class="flex items-center gap-2"><button class="min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white" type="button" onclick={() => openReader(saved)}>Read PDF</button><button class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)]" type="button" onclick={() => toggleSaved(saved)}>Remove</button></div></div>
+            {/each}
+          </div>
+        {/if}
+      </section>
+    {/if}
 
     <section id="search" class="overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow-card)]" aria-label="Search Gazette records">
       <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] px-5 py-5 sm:px-7">
@@ -234,7 +275,7 @@
             {#each records as record, index}
               <article class="group grid gap-4 border-b border-[var(--line)] p-5 last:border-b-0 sm:grid-cols-[44px_minmax(0,1fr)_auto] sm:items-start sm:p-6">
                 <div class="hidden pt-1 font-mono text-xs tabular-nums text-[var(--ink-muted)] sm:block">{String((page - 1) * 10 + index + 1).padStart(2, '0')}</div>
-                <div class="min-w-0"><div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] tracking-[0.11em] text-[var(--ink-muted)]"><span class="font-semibold text-[var(--accent)]">GAZETTE NO. {record.gazetteNumber || '—'}</span><span class="size-1 rounded-full bg-[var(--line-strong)]"></span><span>{formatDate(record.date)}</span></div><h3 class="mt-2 text-lg font-semibold leading-snug tracking-[-0.025em] text-[var(--ink)] sm:text-xl">{record.title}</h3><p class="mt-2 text-xs leading-6 text-[var(--ink-secondary)]">{record.department || 'Department not stated'}{record.classification ? ` · ${record.classification}` : ''}</p><div class="mt-4 flex flex-wrap items-center gap-2"><a class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:brightness-95" href={record.pdfUrl} target="_blank" rel="noreferrer">Open original PDF ↗</a><a class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--ink-secondary)] no-underline transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]" href={record.sourceUrl} target="_blank" rel="noreferrer">Source listing ↗</a></div></div>
+                <div class="min-w-0"><div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] tracking-[0.11em] text-[var(--ink-muted)]"><span class="font-semibold text-[var(--accent)]">GAZETTE NO. {record.gazetteNumber || '—'}</span><span class="size-1 rounded-full bg-[var(--line-strong)]"></span><span>{formatDate(record.date)}</span></div><h3 class="mt-2 text-lg font-semibold leading-snug tracking-[-0.025em] text-[var(--ink)] sm:text-xl">{record.title}</h3><p class="mt-2 text-xs leading-6 text-[var(--ink-secondary)]">{record.department || 'Department not stated'}{record.classification ? ` · ${record.classification}` : ''}</p><div class="mt-4 flex flex-wrap items-center gap-2"><button class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white" type="button" onclick={() => openReader(record)}>Read &amp; search PDF</button><button class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)]" type="button" onclick={() => toggleSaved(record)}>{isSaved(record.pdfUrl) ? 'Saved ✓' : 'Save'}</button><a class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:brightness-95" href={record.pdfUrl} target="_blank" rel="noreferrer">Original PDF ↗</a><a class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--ink-secondary)] no-underline transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]" href={record.sourceUrl} target="_blank" rel="noreferrer">Source listing ↗</a></div></div>
                 <span class="inline-flex w-fit items-center gap-1.5 rounded-full border border-[var(--line)] px-2.5 py-1 font-mono text-[9px] tracking-wider text-[var(--ink-muted)]"><span class="size-1.5 rounded-full bg-rose-500"></span>PDF</span>
               </article>
             {/each}
@@ -249,4 +290,7 @@
   <footer class="relative z-10 border-t border-[var(--line)] bg-[var(--surface)]">
     <div class="mx-auto flex max-w-[1440px] flex-col gap-3 px-5 py-6 text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8 xl:px-12"><span class="font-mono text-[10px] font-semibold tracking-[0.16em]">GAZETTE DESK</span><span>An independent research interface · Not an official Government of Sikkim website</span><a class="font-semibold text-[var(--accent)] no-underline hover:underline" href="https://www.sikkim.gov.in/mygovernment/gazettes" target="_blank" rel="noreferrer">Official source ↗</a></div>
   </footer>
+  {#if selectedRecord}
+    <GazettePdfViewer record={selectedRecord} onClose={() => selectedRecord = null} />
+  {/if}
 </div>
