@@ -21,25 +21,42 @@
   let loading = $state(false);
   let searched = $state(false);
   let error = $state('');
+  let filtersOpen = $state(false);
+  let lastQuery = $state('');
+
+  const activeFilters = $derived([
+    department !== '0' ? departments.find((item) => item.id === department)?.name : '',
+    classification !== '0' ? classifications.find((item) => item.id === classification)?.name : '',
+    gazetteDate,
+    searchTerm.trim()
+  ].filter(Boolean));
 
   async function search(nextPage = 1) {
+    if (loading) return;
     loading = true;
     error = '';
     searched = true;
     page = nextPage;
+
+    const params = new URLSearchParams({
+      deptId: department,
+      ClassificationID: classification,
+      SearchTerm: searchTerm.trim(),
+      SDate: gazetteDate.trim(),
+      PageNo: String(nextPage)
+    });
+    lastQuery = params.toString();
+
     try {
-      const params = new URLSearchParams({
-        deptId: department,
-        ClassificationID: classification,
-        SearchTerm: searchTerm.trim(),
-        SDate: gazetteDate,
-        PageNo: String(nextPage)
-      });
-      const response = await fetch(`/api/gazettes?${params}`);
+      const response = await fetch(`/api/gazettes?${lastQuery}`);
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Unable to retrieve Gazette records.');
-      records = data.records;
-      totalPages = data.totalPages || 1;
+      records = Array.isArray(data.records) ? data.records : [];
+      totalPages = Math.max(1, Number(data.totalPages) || 1);
+      const state = new URLSearchParams(lastQuery);
+      state.delete('PageNo');
+      const shareable = state.toString();
+      history.replaceState(null, '', shareable ? `/?${shareable}&PageNo=${page}` : `/?PageNo=${page}`);
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'Something went wrong.';
       records = [];
@@ -58,13 +75,43 @@
     searched = false;
     error = '';
     page = 1;
+    lastQuery = '';
+    history.replaceState(null, '', '/');
+  }
+
+  function removeFilter(kind: 'department' | 'classification' | 'date' | 'term') {
+    if (kind === 'department') department = '0';
+    if (kind === 'classification') classification = '0';
+    if (kind === 'date') gazetteDate = '';
+    if (kind === 'term') searchTerm = '';
+    search(1);
   }
 
   function formatDate(value: string) {
     if (!value) return 'Date not listed';
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }).format(date);
+    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (match) {
+      const [, year, month, day] = match;
+      return new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
+        .format(new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))));
+    }
+    return value;
   }
+
+  function restoreFromUrl() {
+    const params = new URLSearchParams(location.search);
+    department = params.get('deptId') ?? '0';
+    classification = params.get('ClassificationID') ?? '0';
+    searchTerm = params.get('SearchTerm') ?? '';
+    gazetteDate = params.get('SDate') ?? '';
+    const restoredPage = Number(params.get('PageNo') ?? '1');
+    if (params.has('deptId') || params.has('ClassificationID') || params.has('SearchTerm') || params.has('SDate') || params.has('PageNo')) {
+      search(Number.isInteger(restoredPage) && restoredPage > 0 ? restoredPage : 1);
+    }
+  }
+
+  import { onMount } from 'svelte';
+  onMount(restoreFromUrl);
 </script>
 
 <svelte:head>
