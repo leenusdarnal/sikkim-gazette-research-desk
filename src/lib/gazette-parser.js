@@ -7,7 +7,7 @@ const GAZETTE_PAGE_SIZE = 10;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 function clean(value) {
-  return (value ?? '').replace(/\\s+/g, ' ').trim();
+  return (value ?? '').replace(/\s+/g, ' ').trim();
 }
 
 /**
@@ -24,13 +24,13 @@ export function normalizePortalDate(value) {
   let year;
   let month;
   let day;
-  const iso = input.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+  const iso = input.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (iso) {
     year = Number(iso[1]);
     month = Number(iso[2]);
     day = Number(iso[3]);
   } else {
-    const portal = input.match(/^(\\d{1,2})\\s+([A-Za-z]{3,9})\\s+(\\d{4})$/);
+    const portal = input.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})$/);
     if (!portal) return null;
 
     day = Number(portal[1]);
@@ -53,7 +53,7 @@ export function normalizePortalDate(value) {
     return null;
   }
 
-  return `${day} ${MONTHS[month - 1]} ${year}`;
+  return String(day) + ' ' + MONTHS[month - 1] + ' ' + String(year);
 }
 
 /**
@@ -82,11 +82,11 @@ export function safePdfUrl(href) {
       return null;
     }
 
-    if (!/^\\/uploads\\/Gazette\\/[A-Za-z0-9._-]+\\.pdf$/i.test(pathname) || pathname.includes('..')) {
+    if (!/^\/uploads\/Gazette\/[A-Za-z0-9._-]+\.pdf$/i.test(pathname) || pathname.includes('..')) {
       return null;
     }
 
-    return `https://${url.hostname.toLowerCase()}${pathname}`;
+    return 'https://' + url.hostname.toLowerCase() + pathname;
   } catch {
     return null;
   }
@@ -126,7 +126,7 @@ export function parseGazetteListing(html) {
 
     const downloadCell = cells.eq(5);
     const pdfHref = downloadCell.find('a[href]').first().attr('href')
-      ?? $(row).find('a[href]').toArray().map((link) => $(link).attr('href') ?? '').find((href) => /\\.pdf(?:$|\\?)/i.test(href));
+      ?? $(row).find('a[href]').toArray().map((link) => $(link).attr('href') ?? '').find((href) => /\.pdf(?:$|\?)/i.test(href));
     if (!pdfHref) return;
 
     const pdfUrl = safePdfUrl(pdfHref);
