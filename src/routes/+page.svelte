@@ -243,9 +243,7 @@
         {/if}
         <p class="mt-5 max-w-3xl text-xs leading-6 text-[var(--ink-muted)]">Verify the complete text and legal effect in the original PDF before relying on a notification.</p>
       </section>
-    {:else}
-      
-    {/if}
+  {/if}
   </main>
 
   <footer class="relative z-10 border-t border-[var(--line)] bg-[var(--surface)]">
