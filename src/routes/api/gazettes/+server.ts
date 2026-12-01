@@ -70,7 +70,7 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
     }> = [];
 
     $('tr').each((_, row) => {
-      const cells = $(row).find('td');
+      const cells = $(row).find('th, td');
       if (cells.length < 6) return;
 
       const values = cells.toArray().map((cell) => clean($(cell).text()));
