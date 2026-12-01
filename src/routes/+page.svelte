@@ -176,7 +176,6 @@
       <div class="max-w-3xl">
         <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 font-mono text-[10px] tracking-[0.14em] text-[var(--ink-muted)] shadow-sm"><span class="size-1.5 rounded-full bg-emerald-500"></span> GOVERNMENT RECORDS · RESEARCH INTERFACE</div>
         <h1 class="max-w-3xl text-5xl font-semibold leading-[0.98] tracking-[-0.065em] sm:text-6xl lg:text-[4.5rem]">Find the record.<br /><span class="bg-gradient-to-r from-[var(--accent)] to-violet-400 bg-clip-text text-transparent">Follow the source.</span></h1>
-        <p class="mt-5 max-w-2xl text-sm leading-7 text-[var(--ink-secondary)] sm:text-base">Search Sikkim Government Gazette notifications, rules and orders. Open the original document and verify every detail at its source.</p>
       </div>
       <a class="inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-semibold text-[var(--ink-secondary)] no-underline shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent)] lg:self-end" href="https://www.sikkim.gov.in/mygovernment/gazettes" target="_blank" rel="noreferrer">Official Gazette portal ↗</a>
     </section>
@@ -193,8 +192,7 @@
           <span class="flex min-h-[58px] items-center gap-3 rounded-2xl border border-[var(--line-strong)] bg-[var(--page)] px-4 transition focus-within:border-[var(--accent)] focus-within:ring-4 focus-within:ring-[var(--accent-soft)]">
             <svg viewBox="0 0 24 24" class="size-5 shrink-0 text-[var(--ink-muted)]" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
             <input class="min-w-0 flex-1 bg-transparent text-base text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]" type="search" bind:value={searchTerm} name="query" autocomplete="off" aria-label="Search Gazette records" placeholder="Search by title, Gazette number, notification or rule…" />
-            <kbd class="hidden rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2 py-1 font-mono text-[10px] text-[var(--ink-muted)] sm:block">ENTER</kbd>
-          </span>
+            </span>
         </label>
 
         <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
@@ -238,13 +236,13 @@
           </div>
           <nav class="mt-5 flex flex-wrap items-center justify-between gap-3" aria-label="Gazette result pages"><button class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-40" type="button" onclick={() => search(page - 1)} disabled={page <= 1 || loading}>← Previous page</button><span class="font-mono text-xs text-[var(--ink-muted)]">PAGE <strong class="text-[var(--ink)]">{page}</strong> OF {totalPages}</span><button class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-40" type="button" onclick={() => search(page + 1)} disabled={page >= totalPages || loading}>Next page →</button></nav>
         {/if}
-        <p class="mt-5 max-w-3xl text-xs leading-6 text-[var(--ink-muted)]">Search results reflect metadata published by the official portal. Always verify the contents and legal effect against the original PDF before relying on a notification.</p>
+        <p class="mt-5 max-w-3xl text-xs leading-6 text-[var(--ink-muted)]">Search results reflect details published by the official portal. Always verify the contents and legal effect against the original PDF before relying on a notification.</p>
       </section>
     {:else}
       <section class="mt-12 grid gap-4 sm:grid-cols-3">
         <article class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"><span class="font-mono text-[10px] tracking-widest text-[var(--ink-muted)]">01 / DISCOVER</span><h2 class="mt-4 text-base font-semibold">Department-led search</h2><p class="mt-2 text-sm leading-6 text-[var(--ink-secondary)]">Filter Gazette listings by department, classification and date.</p></article>
         <article class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"><span class="font-mono text-[10px] tracking-widest text-[var(--ink-muted)]">02 / VERIFY</span><h2 class="mt-4 text-base font-semibold">Original documents</h2><p class="mt-2 text-sm leading-6 text-[var(--ink-secondary)]">Open the PDF and corresponding listing directly from the official portal.</p></article>
-        <article class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"><span class="font-mono text-[10px] tracking-widest text-[var(--ink-muted)]">03 / CITE</span><h2 class="mt-4 text-base font-semibold">Evidence over inference</h2><p class="mt-2 text-sm leading-6 text-[var(--ink-secondary)]">Use portal metadata to discover records; verify legal content in the PDF.</p></article>
+        <article class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"><span class="font-mono text-[10px] tracking-widest text-[var(--ink-muted)]">03 / CITE</span><h2 class="mt-4 text-base font-semibold">Evidence over inference</h2><p class="mt-2 text-sm leading-6 text-[var(--ink-secondary)]">Use Gazette listing details to discover records; verify legal content in the PDF.</p></article>
       </section>
     {/if}
   </main>
