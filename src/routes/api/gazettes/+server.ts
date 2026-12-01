@@ -1,11 +1,12 @@
 import { json } from '@sveltejs/kit';
 import { load } from 'cheerio';
 import type { RequestHandler } from './$types';
+import { departments, classifications } from '#lib/gazette-options.ts';
 
 const PORTAL = 'https://www.sikkim.gov.in/mygovernment/gazettes';
 const PDF_ORIGIN = 'https://www.sikkim.gov.in';
-const ALLOWED_DEPARTMENTS = new Set(['0', '26']);
-const ALLOWED_CLASSIFICATIONS = new Set(['0', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23']);
+const ALLOWED_DEPARTMENTS = new Set<string>(departments.map((department) => department.id));
+const ALLOWED_CLASSIFICATIONS = new Set<string>(classifications.map((classification) => classification.id));
 
 function clean(value: string | undefined) {
   return (value ?? '').replace(/\s+/g, ' ').trim();
