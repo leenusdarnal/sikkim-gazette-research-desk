@@ -1,0 +1,32 @@
+name: Format CI repair
+on:
+  push:
+    branches:
+      - fix/restore-prettier-ci
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/restore-prettier-ci
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.17.0
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx prettier --write src/lib/components/GazettePdfViewer.svelte src/lib/ocr-limits.js tests/ocr-limits.test.js
+      - name: Commit formatting
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/lib/components/GazettePdfViewer.svelte src/lib/ocr-limits.js tests/ocr-limits.test.js
+          if git diff --cached --quiet; then
+            echo "No formatting changes required"
+          else
+            git commit -m "style: restore Prettier formatting for CI"
+            git push origin HEAD:fix/restore-prettier-ci
+          fi
