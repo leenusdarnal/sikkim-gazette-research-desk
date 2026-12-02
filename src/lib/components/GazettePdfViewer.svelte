@@ -3,6 +3,7 @@
   import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
   import { compareGazetteMetadata } from "#lib/gazette-metadata.js";
   import { buildGazetteCitation } from "#lib/gazette-citation.js";
+  import { getPdfPageAnnouncement } from "#lib/pdf-viewer-accessibility.js";
   import {
     averageOcrConfidence,
     findPdfTextMatches,
@@ -606,7 +607,7 @@
     <div
       class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-4 py-2 sm:px-6"
     >
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2" role="group" aria-label="PDF page navigation">
         <button
           class="min-h-9 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)] disabled:opacity-40"
           type="button"
@@ -621,7 +622,8 @@
             min="1"
             max={pageCount}
             bind:value={pageNumber}
-            onchange={() => renderPage()}
+            disabled={!pageCount || loading}
+            onchange={() => goToPage(pageNumber)}
           />
           of {pageCount || "—"}</label
         >
@@ -632,7 +634,7 @@
           disabled={pageNumber >= pageCount}>Next</button
         >
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2" role="group" aria-label="PDF zoom and text search">
         <button
           class="grid size-9 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)]"
           type="button"
@@ -699,8 +701,22 @@
           <div class="mx-auto w-fit bg-white shadow-xl">
             <canvas
               bind:this={canvas}
-              aria-label={"Gazette PDF page " + pageNumber}
-            ></canvas>
+              role="img"
+              aria-label="Rendered Gazette PDF page"
+              aria-describedby="pdf-page-announcement"
+            >
+              Your browser cannot display the PDF page canvas. Use the original
+              PDF link or extract the document text.
+            </canvas>
+            <p
+              id="pdf-page-announcement"
+              class="sr-only"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {getPdfPageAnnouncement(pageNumber, pageCount)}
+            </p>
           </div>
         {/if}
       </div>
