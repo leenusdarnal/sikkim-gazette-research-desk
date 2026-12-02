@@ -37,12 +37,12 @@ const HEADLINE_OPTIONS =
   ",MaxWords=30,MinWords=12,MaxFragments=1";
 
 function tsQuery(query: string) {
-  return `sql`websearch_to_tsquery('simple', ${query})`;
+  return sql`websearch_to_tsquery('simple', ${query})`;
 }
 
 function pageMatchExists(query: string) {
   const parsed = tsQuery(query);
-  return `sql<boolean>`
+  return sql<boolean>`
     exists (
       select 1
       from ${gazetteRecordDocuments} as record_document
@@ -67,7 +67,7 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
     const parsed = tsQuery(input.query);
     conditions.push(
       or(
-        `sql<boolean>`${gazetteRecords.searchVector} @@ ${parsed}`,
+        sql<boolean>`${gazetteRecords.searchVector} @@ ${parsed}`,
         pageMatchExists(input.query),
       )!,
     );
@@ -87,7 +87,7 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
 
   const parsed = input.query ? tsQuery(input.query) : null;
   const score = parsed
-    ? `sql<number>`
+    ? sql<number>`
         greatest(
           ts_rank_cd(${gazetteRecords.searchVector}, ${parsed}),
           coalesce((
@@ -99,10 +99,10 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
           ), 0)
         )
       `
-    : `sql<number>`0::real`;
+    : sql<number>`0::real`;
 
   const matchedPage = parsed
-    ? `sql<number | null>`(
+    ? sql<number | null>`(
         select archive_page.page_number
         from ${gazetteRecordDocuments} as record_document
         inner join ${gazettePages} as archive_page
@@ -114,10 +114,10 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
           archive_page.page_number asc
         limit 1
       )`
-    : `sql<number | null>`null::integer`;
+    : sql<number | null>`null::integer`;
 
   const snippet = parsed
-    ? `sql<string | null>`coalesce(
+    ? sql<string | null>`coalesce(
         (
           select ts_headline(
             'simple',
@@ -148,7 +148,7 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
           ${HEADLINE_OPTIONS}
         )
       )`
-    : `sql<string | null>`null::text`;
+    : sql<string | null>`null::text`;
 
   const sortOrder =
     input.sort === "oldest"
@@ -175,7 +175,7 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
       score,
       matchedPage,
       snippet,
-      totalCount: `sql<number>`count(*) over()`,
+      totalCount: sql<number>`count(*) over()`,
     })
     .from(gazetteRecords)
     .where(conditions.length > 0 ? and(...conditions) : undefined)
