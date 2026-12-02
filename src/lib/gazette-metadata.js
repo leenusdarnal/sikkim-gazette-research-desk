@@ -82,7 +82,7 @@ export function compareGazetteMetadata(listing, firstPageText) {
   const warnings = [];
 
   const normalizeGazetteNumber = (value) => {
-    const normalized = String(value ?? "").trim().replace(/^0+(?=\\d)/, "");
+    const normalized = String(value ?? "").trim().replace(/^0+(?=\d)/, "");
     return normalized;
   };
   const listingNumber = normalizeGazetteNumber(listing.gazetteNumber);
