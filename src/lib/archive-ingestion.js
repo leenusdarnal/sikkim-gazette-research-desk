@@ -55,6 +55,13 @@ export async function ingestGazettePage(records, options) {
     throw new Error("Gazette ingestion page exceeds its record limit.");
   }
 
+  /** @type {Array<{
+   *   index: number;
+   *   identityKey?: string;
+   *   status: "persisted" | "failed";
+   *   stage?: "validation" | "persistence";
+   *   reason?: string;
+   * }>} */
   const results = [];
   let recordsPersisted = 0;
   let recordsFailed = 0;
