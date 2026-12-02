@@ -124,4 +124,3 @@ export const GET: RequestHandler = async ({ url, request, fetch }) => {
     );
   }
 };
-
