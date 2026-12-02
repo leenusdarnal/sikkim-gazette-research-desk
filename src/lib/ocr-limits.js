@@ -9,7 +9,10 @@ export const MAX_OCR_SCALE = 1.6;
  */
 export function getOcrPageLimit(pageCount, limit = MAX_OCR_PAGES) {
   if (!Number.isFinite(pageCount) || !Number.isFinite(limit)) return 0;
-  return Math.max(0, Math.min(Math.floor(pageCount), Math.floor(limit), MAX_OCR_PAGES));
+  return Math.max(
+    0,
+    Math.min(Math.floor(pageCount), Math.floor(limit), MAX_OCR_PAGES),
+  );
 }
 
 /**
@@ -18,7 +21,12 @@ export function getOcrPageLimit(pageCount, limit = MAX_OCR_PAGES) {
  * @param {number} height
  */
 export function getOcrRenderScale(width, height) {
-  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+  if (
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    width <= 0 ||
+    height <= 0
+  ) {
     throw new TypeError("OCR page dimensions must be positive finite numbers.");
   }
   return Math.min(MAX_OCR_SCALE, Math.sqrt(MAX_OCR_PIXELS / (width * height)));

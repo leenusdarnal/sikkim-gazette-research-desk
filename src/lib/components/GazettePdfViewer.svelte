@@ -2,7 +2,11 @@
   import { onMount, onDestroy } from "svelte";
   import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
   import { compareGazetteMetadata } from "#lib/gazette-metadata.js";
-  import { getOcrPageLimit, getOcrRenderScale, MAX_OCR_PAGES } from "#lib/ocr-limits.js";
+  import {
+    getOcrPageLimit,
+    getOcrRenderScale,
+    MAX_OCR_PAGES,
+  } from "#lib/ocr-limits.js";
 
   type GazetteRecord = {
     title: string;
@@ -310,7 +314,7 @@
           if (typeof message.progress === "number") {
             pageProgress = message.progress;
             ocrProgress = Math.round(
-              (((activePage - 1) + pageProgress) / maxPages) * 100,
+              ((activePage - 1 + pageProgress) / maxPages) * 100,
             );
           }
         },
@@ -399,8 +403,7 @@
       ocrProgress = 100;
       ocrStage = "Document OCR complete";
       if (pdfDocument.numPages > maxPages) {
-        extractionWarning =
-          `OCR processed scanned pages within the first ${maxPages} pages. The remaining ${pdfDocument.numPages - maxPages} pages were not processed to limit browser memory and CPU use.`;
+        extractionWarning = `OCR processed scanned pages within the first ${maxPages} pages. The remaining ${pdfDocument.numPages - maxPages} pages were not processed to limit browser memory and CPU use.`;
       }
     } catch (cause) {
       if (!destroyed) {
@@ -802,10 +805,18 @@
         {/if}
         {#if extracted}
           {#if extractedPages.some((item) => item.page <= MAX_OCR_PAGES && item.text.length < 40) && !fullOcrComplete}
-            <section class="mb-4 rounded-xl border border-[var(--line)] bg-[var(--page)] p-3">
-              <strong class="text-xs font-semibold text-[var(--ink)]">Search scanned pages with OCR</strong>
+            <section
+              class="mb-4 rounded-xl border border-[var(--line)] bg-[var(--page)] p-3"
+            >
+              <strong class="text-xs font-semibold text-[var(--ink)]"
+                >Search scanned pages with OCR</strong
+              >
               <p class="mt-2 text-xs leading-5 text-[var(--ink-secondary)]">
-                OCR runs locally in this browser and adds recognized text to page search. It processes scanned pages within the first {MAX_OCR_PAGES} pages only; later pages are left untouched to limit memory and CPU use. The OCR engine and English model are downloaded from public CDNs. The PDF is not uploaded.
+                OCR runs locally in this browser and adds recognized text to
+                page search. It processes scanned pages within the first {MAX_OCR_PAGES}
+                pages only; later pages are left untouched to limit memory and CPU
+                use. The OCR engine and English model are downloaded from public CDNs.
+                The PDF is not uploaded.
               </p>
               <button
                 class="mt-3 min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white disabled:opacity-50"
@@ -813,20 +824,35 @@
                 onclick={runDocumentOcr}
                 disabled={ocring}
               >
-                {ocring ? "Processing document…" : "OCR scanned pages (up to " + MAX_OCR_PAGES + ")"}
+                {ocring
+                  ? "Processing document…"
+                  : "OCR scanned pages (up to " + MAX_OCR_PAGES + ")"}
               </button>
               {#if ocring}
-                <p class="mt-2 text-xs text-[var(--ink-muted)]" role="status" aria-live="polite">
+                <p
+                  class="mt-2 text-xs text-[var(--ink-muted)]"
+                  role="status"
+                  aria-live="polite"
+                >
                   {ocrStage} · {ocrProgress}%
                 </p>
               {/if}
               {#if ocrError}
-                <p class="mt-2 text-xs leading-5 text-amber-700 dark:text-amber-300" role="alert">{ocrError}</p>
+                <p
+                  class="mt-2 text-xs leading-5 text-amber-700 dark:text-amber-300"
+                  role="alert"
+                >
+                  {ocrError}
+                </p>
               {/if}
             </section>
           {:else if fullOcrComplete}
-            <p class="mb-4 rounded-lg border border-[var(--line)] p-3 text-xs leading-5 text-[var(--ink-secondary)]">
-              OCR finished. Recognized text was added for {fullOcrPageCount} scanned pages. Confidence is approximate; verify the original PDF before relying on the text.
+            <p
+              class="mb-4 rounded-lg border border-[var(--line)] p-3 text-xs leading-5 text-[var(--ink-secondary)]"
+            >
+              OCR finished. Recognized text was added for {fullOcrPageCount} scanned
+              pages. Confidence is approximate; verify the original PDF before relying
+              on the text.
             </p>
           {/if}
 

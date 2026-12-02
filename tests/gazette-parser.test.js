@@ -441,7 +441,10 @@ test("recognizes the live short final Excise page and stops pagination", () => {
   assert.equal(result.hasNextPage, false);
 });
 
-import { findRepeatedPdfUrls, getKnownAttachmentIssue } from "../src/lib/gazette-integrity.js";
+import {
+  findRepeatedPdfUrls,
+  getKnownAttachmentIssue,
+} from "../src/lib/gazette-integrity.js";
 
 test("flags an exact PDF link reused by two Excise portal rows", () => {
   const result = parseGazetteListing(excisePageTwo);

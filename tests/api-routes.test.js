@@ -31,7 +31,11 @@ function mockFetch(handler) {
   return { fetchImpl, calls };
 }
 
-function trackedPortalResponse({ status = 200, contentType = "text/html", contentLength } = {}) {
+function trackedPortalResponse({
+  status = 200,
+  contentType = "text/html",
+  contentLength,
+} = {}) {
   let cancelled = false;
   const body = new ReadableStream({
     start(controller) {

@@ -47,7 +47,6 @@ export function findRepeatedPdfUrls(records) {
  * @param {{ pdfUrl?: string | null }} record
  */
 export function getKnownAttachmentIssue(record) {
-  const pdfUrl =
-    typeof record?.pdfUrl === "string" ? record.pdfUrl.trim() : "";
+  const pdfUrl = typeof record?.pdfUrl === "string" ? record.pdfUrl.trim() : "";
   return KNOWN_ATTACHMENT_ISSUES.get(pdfUrl) ?? null;
 }

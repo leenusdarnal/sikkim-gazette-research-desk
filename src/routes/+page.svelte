@@ -2,7 +2,10 @@
   import { onMount } from "svelte";
   import { departments, classifications } from "#lib/gazette-options.ts";
   import { getGazetteRecordKey } from "#lib/gazette-identity.js";
-  import { findRepeatedPdfUrls, getKnownAttachmentIssue } from "#lib/gazette-integrity.js";
+  import {
+    findRepeatedPdfUrls,
+    getKnownAttachmentIssue,
+  } from "#lib/gazette-integrity.js";
   import GazettePdfViewer from "#lib/components/GazettePdfViewer.svelte";
 
   type Gazette = {
@@ -59,9 +62,8 @@
     const parts = [
       params.get("SearchTerm")?.trim(),
       departments.find((item) => item.id === params.get("deptId"))?.name,
-      classifications.find(
-        (item) => item.id === params.get("ClassificationID"),
-      )?.name,
+      classifications.find((item) => item.id === params.get("ClassificationID"))
+        ?.name,
       params.get("SDate")?.trim(),
     ].filter(Boolean);
     const item: RecentSearch = {
@@ -74,7 +76,10 @@
       ...recentSearches.filter((entry) => entry.query !== query),
     ].slice(0, 10);
     try {
-      localStorage.setItem("gazette-desk-recent-searches", JSON.stringify(recentSearches));
+      localStorage.setItem(
+        "gazette-desk-recent-searches",
+        JSON.stringify(recentSearches),
+      );
     } catch {
       /* Recent searches are a convenience and must not block search. */
     }
@@ -383,7 +388,10 @@
         title="Recent searches"
       >
         <span class="hidden sm:inline">Recent</span>
-        <span class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]">{recentSearches.length}</span>
+        <span
+          class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]"
+          >{recentSearches.length}</span
+        >
       </button>
       <button
         class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
@@ -517,25 +525,53 @@
     {/if}
 
     {#if showRecent}
-      <section class="mb-7 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]" aria-labelledby="recent-searches-title">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] px-5 py-4">
-          <h2 id="recent-searches-title" class="text-base font-semibold">Recent searches</h2>
+      <section
+        class="mb-7 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]"
+        aria-labelledby="recent-searches-title"
+      >
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] px-5 py-4"
+        >
+          <h2 id="recent-searches-title" class="text-base font-semibold">
+            Recent searches
+          </h2>
           <div class="flex items-center gap-4">
-            <button class="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-40" type="button" onclick={clearRecentSearches} disabled={recentSearches.length === 0}>Clear history</button>
-            <button class="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)]" type="button" onclick={() => (showRecent = false)}>Close</button>
+            <button
+              class="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-40"
+              type="button"
+              onclick={clearRecentSearches}
+              disabled={recentSearches.length === 0}>Clear history</button
+            >
+            <button
+              class="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)]"
+              type="button"
+              onclick={() => (showRecent = false)}>Close</button
+            >
           </div>
         </div>
         {#if recentSearches.length === 0}
-          <p class="p-5 text-sm text-[var(--ink-secondary)]">Your recent searches will appear here on this device.</p>
+          <p class="p-5 text-sm text-[var(--ink-secondary)]">
+            Your recent searches will appear here on this device.
+          </p>
         {:else}
           <div class="divide-y divide-[var(--line)]">
             {#each recentSearches as item}
-              <div class="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5">
+              <div
+                class="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5"
+              >
                 <div class="min-w-0">
-                  <p class="text-sm font-medium text-[var(--ink)]">{item.label}</p>
-                  <p class="mt-1 text-[10px] text-[var(--ink-muted)]">{new Date(item.searchedAt).toLocaleString()}</p>
+                  <p class="text-sm font-medium text-[var(--ink)]">
+                    {item.label}
+                  </p>
+                  <p class="mt-1 text-[10px] text-[var(--ink-muted)]">
+                    {new Date(item.searchedAt).toLocaleString()}
+                  </p>
                 </div>
-                <button class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-soft)]" type="button" onclick={() => runRecentSearch(item)}>Run search</button>
+                <button
+                  class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-soft)]"
+                  type="button"
+                  onclick={() => runRecentSearch(item)}>Run search</button
+                >
               </div>
             {/each}
           </div>
@@ -808,13 +844,28 @@
                       class="mt-3 rounded-xl border border-rose-500/30 bg-rose-500/5 px-3 py-3 text-xs leading-5 text-[var(--ink-secondary)]"
                       role="alert"
                     >
-                      <p class="font-semibold text-rose-500">Verified PDF attachment mismatch</p>
-                      <p class="mt-1">{getKnownAttachmentIssue(record)?.detail}</p>
-                      <p class="mt-1">Portal department: {getKnownAttachmentIssue(record)?.listingDepartment}. PDF department: {getKnownAttachmentIssue(record)?.pdfDepartment}.</p>
-                      <p class="mt-1">Do not rely on this PDF as the Excise notification. The portal listing is retained, but its attachment is quarantined.</p>
+                      <p class="font-semibold text-rose-500">
+                        Verified PDF attachment mismatch
+                      </p>
+                      <p class="mt-1">
+                        {getKnownAttachmentIssue(record)?.detail}
+                      </p>
+                      <p class="mt-1">
+                        Portal department: {getKnownAttachmentIssue(record)
+                          ?.listingDepartment}. PDF department: {getKnownAttachmentIssue(
+                          record,
+                        )?.pdfDepartment}.
+                      </p>
+                      <p class="mt-1">
+                        Do not rely on this PDF as the Excise notification. The
+                        portal listing is retained, but its attachment is
+                        quarantined.
+                      </p>
                     </div>
                   {:else}
-                    <p class="mt-2 text-[10px] leading-5 text-[var(--ink-muted)]">
+                    <p
+                      class="mt-2 text-[10px] leading-5 text-[var(--ink-muted)]"
+                    >
                       The original PDF opens directly. Use the in-app reader to
                       compare its first-page Gazette number, date and department
                       with this listing.
@@ -834,7 +885,9 @@
                       type="button"
                       onclick={() => openReader(record)}
                       disabled={Boolean(getKnownAttachmentIssue(record))}
-                      >{getKnownAttachmentIssue(record) ? "PDF quarantined" : "Read &amp; search PDF"}</button
+                      >{getKnownAttachmentIssue(record)
+                        ? "PDF quarantined"
+                        : "Read &amp; search PDF"}</button
                     ><button
                       class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)]"
                       type="button"
@@ -844,7 +897,10 @@
                       class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:brightness-95"
                       href={record.pdfUrl}
                       target="_blank"
-                      rel="noreferrer">{getKnownAttachmentIssue(record) ? "Open mismatched PDF ↗" : "Original PDF ↗"}</a
+                      rel="noreferrer"
+                      >{getKnownAttachmentIssue(record)
+                        ? "Open mismatched PDF ↗"
+                        : "Original PDF ↗"}</a
                     ><a
                       class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--ink-secondary)] no-underline transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]"
                       href={record.sourceUrl}
