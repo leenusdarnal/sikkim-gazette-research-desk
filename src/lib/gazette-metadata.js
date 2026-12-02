@@ -87,4 +87,3 @@ export function compareGazetteMetadata(listing, firstPageText) {
     warnings,
   };
 }
-
