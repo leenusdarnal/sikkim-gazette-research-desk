@@ -42,15 +42,17 @@ export function isViewerPageShortcutTarget(target) {
 
   const element = /** @type {HTMLElement} */ (target);
   const tagName = String(element.tagName ?? "").toUpperCase();
-  const editableAncestor =
+  const interactiveAncestor =
     typeof element.closest === "function"
-      ? element.closest('[contenteditable="true"]')
+      ? element.closest(
+          'a, button, input, select, textarea, [role="button"], [role="link"], [role="textbox"], [contenteditable="true"]',
+        )
       : null;
 
   return !(
     INTERACTIVE_TARGETS.has(tagName) ||
     element.isContentEditable ||
     element.getAttribute?.("role") === "textbox" ||
-    editableAncestor
+    interactiveAncestor
   );
 }
