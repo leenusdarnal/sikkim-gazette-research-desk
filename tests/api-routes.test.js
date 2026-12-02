@@ -169,6 +169,49 @@ test("Gazette API maps upstream HTTP and content-type failures to gateway errors
   assert.match((await typeResponse.json()).error, /unexpected response format/);
 });
 
+test("Gazette API retries a transient server response after cancelling its body", async () => {
+  const unavailable = trackedPortalResponse({ status: 503 });
+  const mock = mockFetch((_input, _init, call) =>
+    call === 1
+      ? unavailable.response
+      : new Response(fixture, {
+          headers: { "Content-Type": "text/html; charset=utf-8" },
+        }),
+  );
+  const response = await handleGazetteListRequest({
+    url: apiUrl("/api/gazettes"),
+    fetchImpl: mock.fetchImpl,
+    allowedDepartments,
+    allowedClassifications,
+    sleepImpl: async () => {},
+  });
+
+  assert.equal(response.status, 200);
+  assert.equal(mock.calls.length, 2);
+  assert.equal(unavailable.wasCancelled(), true);
+});
+
+test("Gazette API retries a transient network failure once", async () => {
+  const mock = mockFetch((_input, _init, call) => {
+    if (call === 1) {
+      throw new TypeError("temporary socket failure");
+    }
+    return new Response(fixture, {
+      headers: { "Content-Type": "text/html; charset=utf-8" },
+    });
+  });
+  const response = await handleGazetteListRequest({
+    url: apiUrl("/api/gazettes"),
+    fetchImpl: mock.fetchImpl,
+    allowedDepartments,
+    allowedClassifications,
+    sleepImpl: async () => {},
+  });
+
+  assert.equal(response.status, 200);
+  assert.equal(mock.calls.length, 2);
+});
+
 test("Gazette API rejects oversized upstream responses", async () => {
   const largeMock = mockFetch(
     () =>
