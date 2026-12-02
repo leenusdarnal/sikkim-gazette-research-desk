@@ -53,7 +53,7 @@ During production verification on 2 December 2026, two source mismatches were id
 
 ## Known limitations
 
-- Scanned/image-only PDFs are detected by very low extracted text, but OCR is not implemented.
+- Scanned/image-only PDFs are detected by very low extracted text. The in-app reader offers opt-in OCR for the first page to help compare Gazette metadata; OCR of the complete document is not implemented. The first-page OCR engine/model are fetched from public CDNs and run in the browser worker; the PDF itself is not uploaded.
 - Text extraction is bounded to 200 pages or 1 million characters per PDF session.
 - Bookmarks are local to a browser/device; they are not synchronized.
 - There is no persistent Gazette index, scheduled backfill, user account, or shared collection yet. These require a separate Vercel-compatible storage/provider decision.
