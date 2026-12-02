@@ -80,4 +80,3 @@ select:focus-visible {
 ::selection {
   background: color-mix(in oklab, var(--accent) 24%, transparent);
 }
-
