@@ -100,7 +100,7 @@ test("records resumable ingestion cursors and row-level outcomes", async () => {
     /cursorPage: pageResult\.nextPage \?\? pageResult\.page/,
   );
   assert.match(repository, /status: "queued"/);
-  assert.match(repository, /status: "partial"/);
+  assert.match(repository, /\? "partial"/);
   assert.match(repository, /attempts: sql/);
   assert.match(repository, /invalid-row:/);
 });
