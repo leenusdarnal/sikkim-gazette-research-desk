@@ -15,7 +15,7 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 ## Current implementation snapshot — 2 December 2026
 
-The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#20 and release, reliability and accessibility PRs #22–#36 are merged into `main`. The current code includes:
+The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#20 and release, reliability and accessibility PRs #22–#38 are merged into `main`. The current code includes:
 - Search/filtering against the official Gazette portal with strict validation and a pure HTML parser.
 - Same-origin PDF proxy with exact government-host/path allowlisting, bounded redirects, byte ranges, a 25 MB response cap and cancellation of rejected upstream response bodies.
 - PDF.js reader with page navigation, zoom, page-linked text extraction/search and original-source fallback.
@@ -102,7 +102,7 @@ Work sequence:
 ## Phase 3 — Indexed Gazette archive
 
 1. **Provider recommendation:** Neon through the Vercel Marketplace for the initial $0 prototype; Supabase is the alternative if Mumbai-region data locality outweighs its smaller free database quota and inactivity pause. Neon provisioning and region selection remain subject to owner authorization and Vercel function-region alignment.
-2. Draft the PostgreSQL archive schema for Gazette records, source documents, page text, relations and resumable ingestion runs. The SQL migration is prepared; Drizzle runtime mapping remains pending installation of the database dependencies and approved connection configuration.
+2. Define the PostgreSQL archive schema for Gazette records, source documents, page text, relations and resumable ingestion runs. The SQL migration and typed Drizzle schema are now in the implementation branch; live migration execution remains pending an authorized database connection.
 3. Build resumable, idempotent backfill and incremental ingestion.
 4. Schedule bounded incremental sync with Vercel Cron and secure the scheduled route.
 5. Deduplicate by normalized source URL and content hash without merging distinct Gazette records.
