@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { departments, classifications } from "#lib/gazette-options.ts";
   import { getGazetteRecordKey } from "#lib/gazette-identity.js";
   import {
@@ -43,8 +43,10 @@
   let savedRecords = $state<Gazette[]>([]);
   let selectedRecord = $state<Gazette | null>(null);
   let showSaved = $state(false);
+  let savedToggleButton: HTMLButtonElement | undefined = $state(undefined);
   let recentSearches = $state<RecentSearch[]>([]);
   let showRecent = $state(false);
+  let recentToggleButton: HTMLButtonElement | undefined = $state(undefined);
 
   const repeatedPdfUrls = $derived.by(() => findRepeatedPdfUrls(records));
 
@@ -97,6 +99,18 @@
     gazetteDate = params.get("SDate") ?? "";
     showRecent = false;
     search(1);
+  }
+
+  async function closeSavedPanel() {
+    showSaved = false;
+    await tick();
+    savedToggleButton?.focus();
+  }
+
+  async function closeRecentPanel() {
+    showRecent = false;
+    await tick();
+    recentToggleButton?.focus();
   }
 
   function clearRecentSearches() {
@@ -325,6 +339,10 @@
 </svelte:head>
 
 <div class="min-h-screen bg-[var(--page)] text-[var(--ink)]">
+  <a
+    class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--surface)] focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[var(--ink)] focus:shadow-lg"
+    href="#main-content">Skip to main content</a
+  >
   <div
     class="pointer-events-none fixed inset-x-0 top-0 z-0 h-80 bg-[radial-gradient(ellipse_at_top,var(--accent-soft),transparent_68%)] opacity-70"
   ></div>
@@ -370,8 +388,10 @@
       <button
         class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
         type="button"
+        bind:this={savedToggleButton}
         onclick={() => (showSaved = !showSaved)}
         aria-expanded={showSaved}
+        aria-controls="saved-gazettes-panel"
         aria-label="Toggle saved Gazettes"
         title="Saved Gazettes"
         ><span class="hidden sm:inline">Saved</span><span
@@ -382,8 +402,10 @@
       <button
         class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
         type="button"
+        bind:this={recentToggleButton}
         onclick={() => (showRecent = !showRecent)}
         aria-expanded={showRecent}
+        aria-controls="recent-searches-panel"
         aria-label="Toggle recent searches"
         title="Recent searches"
       >
@@ -437,6 +459,8 @@
   </header>
 
   <main
+    id="main-content"
+    tabindex="-1"
     class="relative z-10 mx-auto max-w-[1440px] px-5 pb-16 pt-12 sm:px-8 sm:pt-16 xl:px-12"
   >
     <section
@@ -468,16 +492,20 @@
 
     {#if showSaved}
       <section
+        id="saved-gazettes-panel"
         class="mb-7 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]"
+        aria-labelledby="saved-gazettes-title"
       >
         <div
           class="flex items-center justify-between gap-3 border-b border-[var(--line)] px-5 py-4"
         >
-          <h2 class="text-base font-semibold">Saved Gazettes</h2>
+          <h2 id="saved-gazettes-title" class="text-base font-semibold">
+            Saved Gazettes
+          </h2>
           <button
             class="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)]"
             type="button"
-            onclick={() => (showSaved = false)}>Close</button
+            onclick={closeSavedPanel}>Close</button
           >
         </div>
         {#if savedRecords.length === 0}
@@ -526,6 +554,7 @@
 
     {#if showRecent}
       <section
+        id="recent-searches-panel"
         class="mb-7 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]"
         aria-labelledby="recent-searches-title"
       >
@@ -545,7 +574,7 @@
             <button
               class="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)]"
               type="button"
-              onclick={() => (showRecent = false)}>Close</button
+              onclick={closeRecentPanel}>Close</button
             >
           </div>
         </div>
