@@ -31,7 +31,7 @@ export async function ingestOfficialGazettePage(fetchImpl: typeof fetch, page: n
 
   if (!response.ok) {
     return {
-      ok: false,
+      ok: false as const,
       status: response.status,
     };
   }
@@ -49,5 +49,5 @@ export async function ingestOfficialGazettePage(fetchImpl: typeof fetch, page: n
     persistRecord: persistGazetteRecord,
   });
 
-  return { ok: true, result };
+  return { ok: true as const, result };
 }
