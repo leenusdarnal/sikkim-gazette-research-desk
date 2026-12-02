@@ -89,3 +89,22 @@ test("keeps an unmarked or malformed snippet as ordinary text", () => {
     { text: "text \uE000open", matched: false },
   ]);
 });
+
+
+import { safeArchiveEvidenceUrl } from "../src/lib/archive-search.js";
+
+test("allows only credential-free HTTPS evidence links", () => {
+  assert.equal(
+    safeArchiveEvidenceUrl("https://example.org/evidence?id=12"),
+    "https://example.org/evidence?id=12",
+  );
+  assert.equal(safeArchiveEvidenceUrl("http://example.org/evidence"), null);
+  assert.equal(safeArchiveEvidenceUrl("javascript:alert(1)"), null);
+  assert.equal(safeArchiveEvidenceUrl("data:text/html,hello"), null);
+  assert.equal(
+    safeArchiveEvidenceUrl("https://user:pass@example.org/evidence"),
+    null,
+  );
+  assert.equal(safeArchiveEvidenceUrl("not a URL"), null);
+  assert.equal(safeArchiveEvidenceUrl("x".repeat(4097)), null);
+});
