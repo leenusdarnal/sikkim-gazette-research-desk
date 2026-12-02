@@ -22,7 +22,8 @@ export function isAuthorizedCronRequest(authorization, configuredSecret) {
 
   let difference = 0;
   for (let index = 0; index < configuredSecret.length; index += 1) {
-    difference |= supplied.charCodeAt(index) ^ configuredSecret.charCodeAt(index);
+    difference |=
+      supplied.charCodeAt(index) ^ configuredSecret.charCodeAt(index);
   }
   return difference === 0;
 }

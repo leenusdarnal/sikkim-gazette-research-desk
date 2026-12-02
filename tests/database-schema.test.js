@@ -73,7 +73,6 @@ test("adds full-text GIN indexes to Gazette metadata and page text", () => {
   assert.match(migration, /USING gin/);
 });
 
-
 test("prevents concurrent scheduled ingestion runs at the database level", () => {
   assert.match(schema, /uniqueIndex\("ingestion_runs_one_active_idx"\)/);
   assert.match(schema, /IN \('queued', 'running'\)/);
@@ -96,7 +95,10 @@ test("records resumable ingestion cursors and row-level outcomes", async () => {
     new URL("../src/lib/server/db/ingestion-repository.ts", import.meta.url),
     "utf8",
   );
-  assert.match(repository, /cursorPage: pageResult\.nextPage \?\? pageResult\.page/);
+  assert.match(
+    repository,
+    /cursorPage: pageResult\.nextPage \?\? pageResult\.page/,
+  );
   assert.match(repository, /status: "queued"/);
   assert.match(repository, /status: "partial"/);
   assert.match(repository, /attempts: sql/);

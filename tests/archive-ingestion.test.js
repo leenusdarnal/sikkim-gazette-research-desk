@@ -123,7 +123,6 @@ test("validates page limits and empty final pages", async () => {
   );
 });
 
-
 test("reports whether an atomic upsert inserted or updated a Gazette row", async () => {
   const inserted = await ingestGazettePage([record(10)], {
     page: 1,

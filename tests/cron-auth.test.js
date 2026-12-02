@@ -19,7 +19,10 @@ test("fails closed when the configured secret is missing or too short", () => {
   assert.equal(isAuthorizedCronRequest(`Bearer ${secret}`, ""), false);
   assert.equal(isAuthorizedCronRequest("Bearer short", "short"), false);
   assert.equal(isAuthorizedCronRequest(null, secret), false);
-  assert.equal(isAuthorizedCronRequest(`Bearer ${secret}`, "x".repeat(513)), false);
+  assert.equal(
+    isAuthorizedCronRequest(`Bearer ${secret}`, "x".repeat(513)),
+    false,
+  );
 });
 
 test("rejects malformed and blank authorization values", () => {

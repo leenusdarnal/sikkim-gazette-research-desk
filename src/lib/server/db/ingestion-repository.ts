@@ -33,10 +33,7 @@ export async function claimCronIngestionRun(now: Date = new Date()) {
       .update(ingestionRuns)
       .set({ status: "queued", startedAt: null })
       .where(
-        and(
-          eq(ingestionRuns.id, run.id),
-          eq(ingestionRuns.status, "running"),
-        ),
+        and(eq(ingestionRuns.id, run.id), eq(ingestionRuns.status, "running")),
       );
   }
 
@@ -87,10 +84,7 @@ export async function claimCronIngestionRun(now: Date = new Date()) {
       errorSummary: null,
     })
     .where(
-      and(
-        eq(ingestionRuns.id, run.id),
-        eq(ingestionRuns.status, "queued"),
-      ),
+      and(eq(ingestionRuns.id, run.id), eq(ingestionRuns.status, "queued")),
     )
     .returning();
 
@@ -103,7 +97,9 @@ export async function claimCronIngestionRun(now: Date = new Date()) {
  */
 export async function recordCronIngestionPage(
   runId: string,
-  pageResult: Awaited<ReturnType<typeof import("#lib/archive-ingestion.js").ingestGazettePage>>,
+  pageResult: Awaited<
+    ReturnType<typeof import("#lib/archive-ingestion.js").ingestGazettePage>
+  >,
 ) {
   const database = getDatabase();
 

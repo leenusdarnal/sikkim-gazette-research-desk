@@ -25,10 +25,7 @@ export const GET: RequestHandler = async ({ request, fetch }) => {
   }
 
   if (!isAuthorizedCronRequest(request.headers.get("authorization"), secret)) {
-    return json(
-      { error: "Unauthorized." },
-      { status: 401, headers: NO_STORE },
-    );
+    return json({ error: "Unauthorized." }, { status: 401, headers: NO_STORE });
   }
 
   let runId: string | undefined;
@@ -47,7 +44,10 @@ export const GET: RequestHandler = async ({ request, fetch }) => {
       );
     }
 
-    const pageResult = await ingestOfficialGazettePage(fetch, claim.run.cursorPage);
+    const pageResult = await ingestOfficialGazettePage(
+      fetch,
+      claim.run.cursorPage,
+    );
     if (!pageResult.ok) {
       await queueCronIngestionRetry(
         runId,
