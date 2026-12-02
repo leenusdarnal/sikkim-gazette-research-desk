@@ -24,13 +24,14 @@ test("wraps reverse Tab from the first dialog control to the last", () => {
 test(
   "moves focus into the dialog when focus is on the dialog container",
   () => {
-  const first = {};
-  const last = {};
-  const dialog = {};
+    const first = {};
+    const last = {};
+    const dialog = {};
 
-  assert.equal(getFocusTrapDestination([first, last], dialog, false), first);
-  assert.equal(getFocusTrapDestination([first, last], dialog, true), last);
-});
+    assert.equal(getFocusTrapDestination([first, last], dialog, false), first);
+    assert.equal(getFocusTrapDestination([first, last], dialog, true), last);
+  },
+);
 
 test("leaves normal Tab movement alone between controls", () => {
   const first = {};
@@ -50,8 +51,9 @@ test("leaves normal Tab movement alone between controls", () => {
 test(
   "does not attempt to trap focus when the dialog has no focusable controls",
   () => {
-  assert.equal(getFocusTrapDestination([], null, false), null);
-});
+    assert.equal(getFocusTrapDestination([], null, false), null);
+  },
+);
 
 test("does not intercept page-turn shortcuts on interactive controls", () => {
   for (const tagName of ["A", "BUTTON", "INPUT", "SELECT", "TEXTAREA"]) {
@@ -73,6 +75,10 @@ test("does not intercept page-turn shortcuts in editable content", () => {
   );
   assert.equal(
     isViewerPageShortcutTarget({ tagName: "SPAN", closest: () => ({}) }),
+    false,
+  );
+  assert.equal(
+    isViewerPageShortcutTarget({ tagName: "SVG", closest: () => ({}) }),
     false,
   );
 });
