@@ -52,16 +52,21 @@ try {
     .map((part) => part.trim())
     .find((part) => part.startsWith("script-src "));
   security.checks.contentSecurityPolicyPresent = Boolean(csp);
-  security.checks.defaultSourceRestricted = hasCspDirectiveValue(csp, 
+  security.checks.defaultSourceRestricted = hasCspDirectiveValue(
+    csp,
     "default-src",
     "'self'",
   );
-  security.checks.objectSourceDisabled = hasDirectiveValue(
+  security.checks.objectSourceDisabled = hasCspDirectiveValue(csp, 
     "object-src",
     "'none'",
   );
-  security.checks.baseUriRestricted = hasDirectiveValue("base-uri", "'self'");
-  security.checks.formActionRestricted = hasDirectiveValue(
+  security.checks.baseUriRestricted = hasCspDirectiveValue(
+    csp,
+    "base-uri",
+    "'self'",
+  );
+  security.checks.formActionRestricted = hasCspDirectiveValue(csp, 
     "form-action",
     "'self'",
   );
@@ -69,7 +74,7 @@ try {
     Boolean(scriptDirective) &&
     !scriptDirective.includes("'unsafe-inline'") &&
     !scriptDirective.includes("'unsafe-eval'");
-  security.checks.frameAncestorsDenied = hasDirectiveValue(
+  security.checks.frameAncestorsDenied = hasCspDirectiveValue(csp, 
     "frame-ancestors",
     "'none'",
   );
