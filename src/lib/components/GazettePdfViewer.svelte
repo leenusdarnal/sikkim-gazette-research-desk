@@ -422,30 +422,37 @@
     const pages: ExtractedPage[] = [];
     let totalCharacters = 0;
     const maxPages = Math.min(pdfDocument.numPages, 200);
+    const warnings: string[] = [];
     try {
       for (let number = 1; number <= maxPages; number += 1) {
         if (destroyed) return;
+        const remainingCharacters = Math.max(0, 1_000_000 - totalCharacters);
         const text = await readPageText(number);
-        totalCharacters += text.length;
-        pages.push({ page: number, text });
-        if (totalCharacters > 1_000_000) {
-          extractionWarning =
-            "Text extraction stopped at 1 million characters to keep the browser responsive.";
+        const boundedText = text.slice(0, remainingCharacters);
+        totalCharacters += boundedText.length;
+        pages.push({ page: number, text: boundedText });
+        if (boundedText.length < text.length) {
+          warnings.push(
+            "Text extraction stopped at 1 million characters to keep the browser responsive; the final page's text is partial.",
+          );
           break;
         }
       }
       if (pdfDocument.numPages > maxPages) {
-        extractionWarning =
-          "This document has more than 200 pages. Only the first 200 pages were searched.";
+        warnings.push(
+          "This document has more than 200 pages. Only the first 200 pages were searched.",
+        );
       }
       extractedPages = pages;
       metadataCheck = compareGazetteMetadata(record, pages[0]?.text ?? "");
       needsOcr = metadataCheck.status === "not-compared";
       extracted = true;
       if (totalCharacters < 120) {
-        extractionWarning =
-          "Very little selectable text was found. This may be a scanned document. You can optionally run OCR on the first page to compare its printed metadata.";
+        warnings.push(
+          "Very little selectable text was found. This may be a scanned document. You can optionally run OCR on the first page to compare its printed metadata.",
+        );
       }
+      extractionWarning = warnings.join(" ");
     } catch (cause) {
       extractionWarning =
         cause instanceof Error
