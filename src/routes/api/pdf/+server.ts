@@ -27,6 +27,7 @@ export const GET: RequestHandler = async ({ url, request, fetch }) => {
       method: "GET",
       headers,
       credentials: "omit",
+      redirect: "error",
       signal: AbortSignal.timeout(20000),
     });
 
