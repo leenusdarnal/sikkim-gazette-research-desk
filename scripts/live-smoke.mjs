@@ -57,7 +57,8 @@ try {
     "default-src",
     "'self'",
   );
-  security.checks.objectSourceDisabled = hasCspDirectiveValue(csp, 
+  security.checks.objectSourceDisabled = hasCspDirectiveValue(
+    csp,
     "object-src",
     "'none'",
   );
@@ -66,7 +67,8 @@ try {
     "base-uri",
     "'self'",
   );
-  security.checks.formActionRestricted = hasCspDirectiveValue(csp, 
+  security.checks.formActionRestricted = hasCspDirectiveValue(
+    csp,
     "form-action",
     "'self'",
   );
@@ -74,7 +76,8 @@ try {
     Boolean(scriptDirective) &&
     !scriptDirective.includes("'unsafe-inline'") &&
     !scriptDirective.includes("'unsafe-eval'");
-  security.checks.frameAncestorsDenied = hasCspDirectiveValue(csp, 
+  security.checks.frameAncestorsDenied = hasCspDirectiveValue(
+    csp,
     "frame-ancestors",
     "'none'",
   );
