@@ -32,3 +32,5 @@ The Excise page-21 request and a no-match keyword search both returned the no-re
 ## Malformed markup fixture
 
 `gazette-malformed-rows.html` is a purpose-built parser edge-case fixture. It contains a short row, an unsafe external PDF URL, a blank row, a malformed percent-encoded URL, and one relative official Gazette link. It is not a copy of a portal response; it tests defensive behavior if upstream HTML changes or contains unexpected values.
+
+| `gazette-date-filtered-home.html` | `SDate=27 Nov 2026`, Home Department (`deptId=58`), page 1 | 1 | Verifies the exact date + department filter combination |
