@@ -79,10 +79,13 @@ test("does not infer metadata when neither a Gazette nor government heading is r
   assert.deepEqual(result.warnings, []);
 });
 
-
 test("normalizes leading zeroes in Gazette identifiers before comparison", () => {
   const result = compareGazetteMetadata(
-    { gazetteNumber: "0384", date: "10 Aug 2026", department: "Home Department" },
+    {
+      gazetteNumber: "0384",
+      date: "10 Aug 2026",
+      department: "Home Department",
+    },
     "SIKKIM GOVERNMENT GAZETTE Gangtok Monday 10th August, 2026 No. 384 " +
       "GOVERNMENT OF SIKKIM HOME DEPARTMENT GANGTOK " +
       "S.G.P.G.-384/Com.15/Gazette/13 Nos./Dt:-10.08.2026.",
