@@ -51,7 +51,9 @@ export async function readVerifiedGazettePdf(response) {
   }
 
   if (!new TextDecoder().decode(bytes.subarray(0, 1024)).includes("%PDF-")) {
-    throw new Error("The official source did not return a valid PDF signature.");
+    throw new Error(
+      "The official source did not return a valid PDF signature.",
+    );
   }
 
   return {
@@ -71,7 +73,11 @@ export async function readVerifiedGazettePdf(response) {
  * @param {string} rawPdfUrl
  * @param {typeof fetch} [fetchImpl]
  */
-export async function archiveGazettePdf(recordId, rawPdfUrl, fetchImpl = fetch) {
+export async function archiveGazettePdf(
+  recordId,
+  rawPdfUrl,
+  fetchImpl = fetch,
+) {
   const canonicalPdfUrl = canonicalizeGazettePdfUrl(rawPdfUrl);
   const proxyUrl = new URL("https://gazette-desk.internal/api/pdf");
   proxyUrl.searchParams.set("url", canonicalPdfUrl);
