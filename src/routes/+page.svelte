@@ -3,6 +3,10 @@
   import { departments, classifications } from "#lib/gazette-options.ts";
   import { getGazetteRecordKey } from "#lib/gazette-identity.js";
   import {
+    sanitizeSavedGazetteRecord,
+    sanitizeSavedGazetteRecords,
+  } from "#lib/gazette-bookmarks.js";
+  import {
     findRepeatedPdfUrls,
     getKnownAttachmentIssue,
   } from "#lib/gazette-integrity.js";
@@ -171,10 +175,13 @@
   }
 
   function toggleSaved(record: Gazette) {
-    const key = getGazetteRecordKey(record);
-    savedRecords = isSaved(record)
+    const safeRecord = sanitizeSavedGazetteRecord(record);
+    if (!safeRecord) return;
+
+    const key = getGazetteRecordKey(safeRecord);
+    savedRecords = isSaved(safeRecord)
       ? savedRecords.filter((item) => getGazetteRecordKey(item) !== key)
-      : [record, ...savedRecords].slice(0, 200);
+      : sanitizeSavedGazetteRecords([safeRecord, ...savedRecords]);
     try {
       localStorage.setItem("gazette-desk-saved", JSON.stringify(savedRecords));
     } catch {
@@ -183,7 +190,8 @@
   }
 
   function openReader(record: Gazette) {
-    selectedRecord = record;
+    const safeRecord = sanitizeSavedGazetteRecord(record);
+    if (safeRecord) selectedRecord = safeRecord;
   }
 
   function formatDate(value: string) {
@@ -289,16 +297,8 @@
       const stored = JSON.parse(
         localStorage.getItem("gazette-desk-saved") ?? "[]",
       );
-      if (Array.isArray(stored)) {
-        savedRecords = stored
-          .filter(
-            (item) =>
-              item &&
-              typeof item.pdfUrl === "string" &&
-              typeof item.title === "string",
-          )
-          .slice(0, 200);
-      }
+      savedRecords = sanitizeSavedGazetteRecords(stored);
+      localStorage.setItem("gazette-desk-saved", JSON.stringify(savedRecords));
     } catch {
       /* Ignore malformed local bookmarks. */
     }
