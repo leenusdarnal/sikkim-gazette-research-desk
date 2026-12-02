@@ -2,7 +2,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { joinPdfTextItems } from "../src/lib/pdf-text-limits.js";
+import {
+  joinPdfTextItems,
+  MAX_PDF_PAGE_TEXT_CHARACTERS,
+  MAX_PDF_TEXT_CHARACTERS,
+  MAX_PDF_TEXT_PAGES,
+} from "../src/lib/pdf-text-limits.js";
 
 test("joins PDF text items and normalizes whitespace", () => {
   assert.equal(
@@ -29,4 +34,10 @@ test("caps joined text at the requested character budget", () => {
 test("handles empty items and invalid limits safely", () => {
   assert.equal(joinPdfTextItems([]), "");
   assert.equal(joinPdfTextItems([{ str: "Gazette" }], Infinity), "Gazette");
+});
+
+test("exposes conservative PDF text extraction budgets", () => {
+  assert.equal(MAX_PDF_TEXT_PAGES, 200);
+  assert.equal(MAX_PDF_TEXT_CHARACTERS, 1_000_000);
+  assert.equal(MAX_PDF_PAGE_TEXT_CHARACTERS, 100_000);
 });
