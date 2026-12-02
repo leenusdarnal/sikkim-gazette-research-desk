@@ -2,9 +2,15 @@
 
 **Snapshot:** 2 December 2026  
 **Task count:** 46  
-**Completed:** 18 · **In progress:** 11 · **Needs verification:** 7 · **Decision needed:** 3 · **Not started:** 7 · **Blocked:** 0
+**Completed:** 18 · **In progress:** 13 · **Needs verification:** 7 · **Decision needed:** 3 · **Not started:** 5 · **Blocked:** 0
 
 Use this file as the repository-visible status register. The downloadable workbook provides the fuller acceptance criteria, owner and estimate fields, dashboard formulas and editable dropdowns. Keep task IDs stable across this file, workbook, commits, PRs and future issues.
+
+## Phase 5 operational readiness — implementation in progress
+
+- **Operational readiness endpoint (branch `feat/operational-readiness-and-runbook`, pending PR):** `GET /api/health` now performs a real, minimal PostgreSQL `SELECT 1` check. It returns only `ok` or `unavailable`, uses no-store/nosniff headers, and does not reveal connection strings or low-level database errors. Pure readiness-state tests cover connected, missing/unavailable and per-request probe behaviour.
+- **Operations runbook draft (branch `feat/operational-readiness-and-runbook`, pending PR):** documents authorized database setup, migration application, secret handling, daily Cron/run-ledger checks, ingestion failure response, backup/restore examples, incident rollback and release acceptance. No live backup, restore, alert or provider policy is configured or claimed.
+- These changes are an operational foundation only. Actual database provisioning, a live ingestion run, backup/restore rehearsal, monitoring ownership and deployment remain pending owner authorization and production access.
 
 ## Latest implementation — 2 December 2026 (continued)
 
@@ -145,8 +151,8 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 | GD-502 | Phase 5 | Review SSRF, allowlists, XSS, input bounds, rate limits and headers                | P0       | In Progress        | GD-107; GD-201; GD-303                         |
 | GD-503 | Phase 5 | Complete WCAG 2.2 AA audit and remediate critical issues                           | P1       | In Progress        | GD-006; GD-401; GD-402                         |
 | GD-504 | Phase 5 | Test Core Web Vitals, large PDFs, mobile networks and memory                       | P1       | Not Started        | GD-202; GD-307; GD-401                         |
-| GD-505 | Phase 5 | Add production error and scheduled-ingestion monitoring                            | P1       | Not Started        | GD-304                                         |
-| GD-506 | Phase 5 | Document backup, retention, deletion and recovery policy                           | P1       | Not Started        | GD-301; GD-302; GD-303                         |
+| GD-505 | Phase 5 | Add production error and scheduled-ingestion monitoring                            | P1       | In Progress        | GD-304                                         |
+| GD-506 | Phase 5 | Document backup, retention, deletion and recovery policy                           | P1       | In Progress        | GD-301; GD-302; GD-303                         |
 | GD-601 | Phase 6 | Decide public/private access, domain and Vercel protection settings                | P1       | Decision Needed    | GD-502; GD-503                                 |
 | GD-602 | Phase 6 | Run end-to-end acceptance against a fixed Gazette test set                         | P0       | Not Started        | GD-108; GD-206; GD-401; GD-403; GD-503; GD-504 |
 | GD-603 | Phase 6 | Write deployment, rollback, ingestion and troubleshooting runbook                  | P1       | Not Started        | GD-304; GD-505; GD-506                         |
