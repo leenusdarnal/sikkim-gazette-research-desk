@@ -1,5 +1,6 @@
 import { MAX_PDF_BYTES } from "./pdf-limits.js";
 import {
+  hasPdfSignature,
   isValidPartialContentResponse,
   readCappedPdfBody,
   resolveOfficialPdfRedirect,
@@ -169,6 +170,19 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
     ) {
       return jsonResponse(
         { error: "The official PDF server returned an invalid byte range." },
+        502,
+      );
+    }
+
+    const startsAtDocumentBeginning =
+      upstream.status === 200 || (upstream.status === 206 && /^bytes=0-/.test(range ?? ""));
+    if (
+      startsAtDocumentBeginning &&
+      pdfBytes.byteLength >= 5 &&
+      !hasPdfSignature(pdfBytes)
+    ) {
+      return jsonResponse(
+        { error: "The official source did not return a valid PDF file." },
         502,
       );
     }
