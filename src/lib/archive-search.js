@@ -5,7 +5,7 @@ const DEFAULT_PAGE_SIZE = 20;
 const SORT_MODES = new Set(["relevance", "newest", "oldest", "number", "title"]);
 
 function validIsoDate(value) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
   return (
@@ -35,7 +35,7 @@ export function normalizeArchiveSearchInput(params) {
     return { ok: false, status: 400, message: "Search parameters are invalid." };
   }
 
-  const query = (params.get("q") ?? "").normalize("NFKC").replace(/\\s+/g, " ").trim();
+  const query = (params.get("q") ?? "").normalize("NFKC").replace(/\s+/g, " ").trim();
   const department = (params.get("department") ?? "").trim();
   const classification = (params.get("classification") ?? "").trim();
   const dateFrom = (params.get("dateFrom") ?? "").trim();
@@ -62,10 +62,10 @@ export function normalizeArchiveSearchInput(params) {
 
   const page = Number(rawPage);
   const pageSize = Number(rawPageSize);
-  if (!/^[1-9]\\d{0,3}$/.test(rawPage) || !Number.isSafeInteger(page) || page > 1000) {
+  if (!/^[1-9]\d{0,3}$/.test(rawPage) || !Number.isSafeInteger(page) || page > 1000) {
     return { ok: false, status: 400, message: "The requested archive page is invalid." };
   }
-  if (!/^[1-9]\\d{0,2}$/.test(rawPageSize) || !Number.isSafeInteger(pageSize) || pageSize > MAX_PAGE_SIZE) {
+  if (!/^[1-9]\d{0,2}$/.test(rawPageSize) || !Number.isSafeInteger(pageSize) || pageSize > MAX_PAGE_SIZE) {
     return { ok: false, status: 400, message: "Page size must be between 1 and 50." };
   }
   if (!SORT_MODES.has(sort)) {
@@ -87,8 +87,8 @@ export function normalizeArchiveSearchInput(params) {
  */
 export function splitArchiveSearchSnippet(value) {
   if (typeof value !== "string" || !value) return [];
-  const start = "\\uE000";
-  const end = "\\uE001";
+  const start = "\uE000";
+  const end = "\uE001";
   const parts = [];
   let cursor = 0;
 
