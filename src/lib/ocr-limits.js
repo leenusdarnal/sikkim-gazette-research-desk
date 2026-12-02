@@ -44,7 +44,8 @@ export function getOcrRenderScale(width, height) {
     const correction = Math.sqrt(
       MAX_OCR_PIXELS / (pixelWidth * pixelHeight),
     );
-    scale *= correction * (1 - Number.EPSILON * 4);
+    // Keep a practical margin to avoid repeated one-pixel corrections.
+    scale *= correction * 0.999;
     pixelWidth = Math.ceil(width * scale);
     pixelHeight = Math.ceil(height * scale);
   }
