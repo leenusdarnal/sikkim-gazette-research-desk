@@ -12,7 +12,7 @@ const INTERACTIVE_TARGETS = new Set([
  *
  * @template T
  * @param {T[]} elements
- * @param {Element | null} activeElement
+ * @param {T | null} activeElement
  * @param {boolean} shiftKey
  * @returns {T | null}
  */
