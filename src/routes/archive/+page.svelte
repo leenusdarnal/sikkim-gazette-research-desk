@@ -20,6 +20,24 @@
     return "/archive?" + params.toString();
   }
 
+  function withoutFilter(key: string) {
+    const values: Record<string, string> = {
+      q: data.search.query,
+      department: data.search.department,
+      classification: data.search.classification,
+      dateFrom: data.search.dateFrom,
+      dateTo: data.search.dateTo,
+    };
+    const params = new URLSearchParams();
+    for (const [name, value] of Object.entries(values)) {
+      if (name !== key && value) params.set(name, value);
+    }
+    params.set("page", "1");
+    params.set("pageSize", String(data.pageSize));
+    params.set("sort", data.search.sort);
+    return "/archive?" + params.toString();
+  }
+
   const totalPages = $derived(
     Math.max(1, Math.ceil(data.totalCount / data.pageSize)),
   );
@@ -184,6 +202,42 @@
       </div>
     </form>
 
+    {#if data.search.query ||
+      data.search.department ||
+      data.search.classification ||
+      data.search.dateFrom ||
+      data.search.dateTo}
+      <div class="mb-6 flex flex-wrap items-center gap-2" aria-label="Active search filters">
+        <span class="mr-1 text-xs font-semibold text-[var(--ink-muted)]">Active filters</span>
+        {#if data.search.query}
+          <a href={withoutFilter("q")} class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]">
+            Query: {data.search.query} <span aria-hidden="true">×</span><span class="sr-only">Remove search query</span>
+          </a>
+        {/if}
+        {#if data.search.department}
+          <a href={withoutFilter("department")} class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]">
+            {data.search.department} <span aria-hidden="true">×</span><span class="sr-only">Remove department filter</span>
+          </a>
+        {/if}
+        {#if data.search.classification}
+          <a href={withoutFilter("classification")} class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]">
+            {data.search.classification} <span aria-hidden="true">×</span><span class="sr-only">Remove classification filter</span>
+          </a>
+        {/if}
+        {#if data.search.dateFrom}
+          <a href={withoutFilter("dateFrom")} class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]">
+            From {data.search.dateFrom} <span aria-hidden="true">×</span><span class="sr-only">Remove start date</span>
+          </a>
+        {/if}
+        {#if data.search.dateTo}
+          <a href={withoutFilter("dateTo")} class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]">
+            To {data.search.dateTo} <span aria-hidden="true">×</span><span class="sr-only">Remove end date</span>
+          </a>
+        {/if}
+        <a href="/archive" class="ml-1 text-xs font-semibold text-[var(--accent)] underline underline-offset-4">Clear all</a>
+      </div>
+    {/if}
+
     {#if data.archiveUnavailable}
       <div
         class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5"
@@ -222,9 +276,18 @@
         <div
           class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-center"
         >
-          <h2 class="text-base font-semibold">No indexed Gazettes found</h2>
-          <p class="mt-2 text-sm text-[var(--ink-secondary)]">
-            Try a broader phrase or remove one of the filters.
+          <h2 class="text-base font-semibold">No matching indexed Gazettes</h2>
+          {#if data.search.query}
+            <p class="mt-2 text-sm text-[var(--ink-secondary)]">
+              No indexed Gazette records match “{data.search.query}”.
+            </p>
+          {:else}
+            <p class="mt-2 text-sm text-[var(--ink-secondary)]">
+              No indexed records match the selected filters.
+            </p>
+          {/if}
+          <p class="mt-2 text-xs text-[var(--ink-muted)]">
+            Remove an active filter above, broaden the phrase or widen the date range.
           </p>
         </div>
       {:else}
