@@ -175,7 +175,8 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
     }
 
     const startsAtDocumentBeginning =
-      upstream.status === 200 || (upstream.status === 206 && /^bytes=0-/.test(range ?? ""));
+      upstream.status === 200 ||
+      (upstream.status === 206 && /^bytes=0-/.test(range ?? ""));
     if (
       startsAtDocumentBeginning &&
       pdfBytes.byteLength >= 5 &&
