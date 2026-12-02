@@ -87,6 +87,26 @@ test("rejects a mismatched upstream 206 range", async () => {
   assert.match((await response.json()).error, /invalid byte range/i);
 });
 
+test("uses the actual returned byte length instead of upstream Content-Length", async () => {
+  const response = await handlePdfProxyRequest({
+    url: proxyUrl(),
+    request: proxyRequest("bytes=0-3"),
+    fetchImpl: async () =>
+      new Response(new Uint8Array([1, 2, 3, 4]), {
+        status: 206,
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Range": "bytes 0-3/10",
+          "Content-Length": "999",
+        },
+      }),
+  });
+
+  assert.equal(response.status, 206);
+  assert.equal(response.headers.get("content-length"), "4");
+  assert.equal((await response.arrayBuffer()).byteLength, 4);
+});
+
 test("preserves a valid upstream 206 response", async () => {
   const response = await handlePdfProxyRequest({
     url: proxyUrl(),
