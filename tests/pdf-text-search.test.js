@@ -68,7 +68,7 @@ test("returns no matches for empty queries, zero limits or invalid pages", () =>
 
 test("normalizes whitespace and bounds excerpt context", () => {
   const matches = findPdfTextMatches(
-    [{ page: 3, text: "before\\n  relevant\\tphrase after" }],
+    [{ page: 3, text: "before\n  relevant\tphrase after" }],
     "relevant",
     { contextBefore: 20, contextAfter: 30 },
   );
