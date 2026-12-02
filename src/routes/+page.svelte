@@ -257,7 +257,7 @@
         aria-label="Gazette Desk home"
       >
         <span
-          class="grid size-11 place-items-center rounded-2xl bg-[var(--accent)] text-lg font-bold text-white shadow-lg shadow-indigo-950/15 transition-transform group-hover:-rotate-3"
+          class="grid size-11 place-items-center rounded-2xl bg-[var(--accent)] text-lg font-bold text-[var(--accent-contrast)] shadow-lg shadow-indigo-950/15 transition-transform group-hover:-rotate-3"
           >G</span
         >
         <span
@@ -411,7 +411,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                   <button
-                    class="min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white"
+                    class="min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-[var(--accent-contrast)]"
                     type="button"
                     onclick={() => openReader(saved)}>Read PDF</button
                   ><button
@@ -532,7 +532,7 @@
               onclick={clearFilters}>Reset</button
             >
             <button
-              class="inline-flex min-h-12 items-center gap-3 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-white shadow-lg shadow-indigo-950/15 transition hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] disabled:cursor-wait disabled:opacity-60"
+              class="inline-flex min-h-12 items-center gap-3 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-contrast)] shadow-lg shadow-indigo-950/15 transition hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] disabled:cursor-wait disabled:opacity-60"
               type="submit"
               disabled={loading}
               >{loading ? "Searching…" : "Search Gazettes"}
@@ -689,7 +689,7 @@
                   </p>
                   <div class="mt-4 flex flex-wrap items-center gap-2">
                     <button
-                      class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white"
+                      class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-[var(--accent-contrast)]"
                       type="button"
                       onclick={() => openReader(record)}
                       >Read &amp; search PDF</button
