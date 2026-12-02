@@ -202,9 +202,9 @@
 
       page = await pdfDocument.getPage(1);
       const baseViewport = page.getViewport({ scale: 1 });
-      const scale = Math.min(
-        2,
-        Math.sqrt(6_000_000 / (baseViewport.width * baseViewport.height)),
+      const scale = getOcrRenderScale(
+        baseViewport.width,
+        baseViewport.height,
       );
       const viewport = page.getViewport({ scale });
       ocrCanvas = document.createElement("canvas");
