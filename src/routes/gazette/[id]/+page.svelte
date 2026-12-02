@@ -1,0 +1,346 @@
+<script lang="ts">
+  import type { PageData } from "./$types";
+  import { safeArchiveEvidenceUrl } from "#lib/archive-search.js";
+
+  let { data }: { data: PageData } = $props();
+  let citationStatus = $state("");
+
+  function pageText(value: string) {
+    return value.length > 2400 ? value.slice(0, 2400).trimEnd() + " …" : value;
+  }
+
+  function citation(
+    record: NonNullable<PageData["record"]>,
+    pageNumber?: number,
+  ) {
+    const parts = [
+      record.title,
+      record.gazetteNumber ? "Gazette No. " + record.gazetteNumber : "",
+      record.listedDateDisplay ?? "",
+      record.department ?? "",
+      pageNumber ? "PDF p. " + pageNumber : "",
+      record.sourcePdfUrl,
+    ].filter(Boolean);
+    return parts.join(", ");
+  }
+
+  async function copyCitation(pageNumber?: number) {
+    if (!data.record) return;
+    try {
+      await navigator.clipboard.writeText(citation(data.record, pageNumber));
+      citationStatus = pageNumber
+        ? "Page-specific citation copied."
+        : "Gazette citation copied.";
+    } catch {
+      citationStatus = "Clipboard access is unavailable in this browser.";
+    }
+  }
+</script>
+
+<svelte:head>
+  <title>
+    {data.record?.title
+      ? data.record.title + " — Gazette Desk"
+      : "Gazette record — Gazette Desk"}
+  </title>
+  <meta name="robots" content="noindex,follow" />
+</svelte:head>
+
+<div class="min-h-screen bg-[var(--page)] text-[var(--ink)]">
+  <header class="border-b border-[var(--line)] bg-[var(--surface)]">
+    <div
+      class="mx-auto flex min-h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6"
+    >
+      <a href="/" class="flex items-center gap-3 text-inherit no-underline">
+        <span
+          class="grid size-9 place-items-center rounded-xl bg-[var(--accent)] font-bold text-white"
+          >G</span
+        >
+        <span>
+          <strong class="block text-sm">Gazette Desk</strong>
+          <span
+            class="block text-[10px] tracking-[0.16em] text-[var(--ink-muted)]"
+            >GAZETTE RECORD</span
+          >
+        </span>
+      </a>
+      <a
+        href="/archive"
+        class="text-sm font-medium text-[var(--accent)] no-underline"
+        >Back to archive search</a
+      >
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+    {#if data.archiveUnavailable}
+      <section
+        class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-6"
+        role="status"
+      >
+        <h1 class="text-xl font-semibold">Indexed record unavailable</h1>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-[var(--ink-secondary)]">
+          {data.error}
+        </p>
+        <a
+          href="/"
+          class="mt-4 inline-flex text-sm font-semibold text-[var(--accent)] no-underline hover:underline"
+          >Search the official Gazette portal →</a
+        >
+      </section>
+    {:else if data.record}
+      <div class="mb-7">
+        <a
+          href="/archive"
+          class="text-xs font-medium text-[var(--accent)] no-underline hover:underline"
+          >← Indexed archive</a
+        >
+        <p
+          class="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]"
+        >
+          Gazette detail record
+        </p>
+        <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          {data.record.title}
+        </h1>
+        <p class="mt-3 text-sm text-[var(--ink-secondary)]">
+          Gazette {data.record.gazetteNumber || "number not listed"}
+          {#if data.record.listedDateDisplay}
+            · {data.record.listedDateDisplay}{/if}
+        </p>
+      </div>
+
+      <section
+        class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm sm:p-6"
+      >
+        <h2 class="text-sm font-semibold">Listing metadata</h2>
+        <dl class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <dt
+              class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]"
+            >
+              Department
+            </dt>
+            <dd class="mt-1 text-sm text-[var(--ink)]">
+              {data.record.department || "Not listed"}
+            </dd>
+          </div>
+          <div>
+            <dt
+              class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]"
+            >
+              Classification
+            </dt>
+            <dd class="mt-1 text-sm text-[var(--ink)]">
+              {data.record.classification || "Not listed"}
+            </dd>
+          </div>
+          <div>
+            <dt
+              class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]"
+            >
+              Portal date
+            </dt>
+            <dd class="mt-1 text-sm text-[var(--ink)]">
+              {data.record.listedDateDisplay || "Not listed"}
+            </dd>
+          </div>
+          <div>
+            <dt
+              class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]"
+            >
+              Last verified
+            </dt>
+            <dd class="mt-1 text-sm text-[var(--ink)]">
+              {data.record.lastVerifiedAt
+                ? new Date(data.record.lastVerifiedAt).toLocaleString("en-IN")
+                : "Not recorded"}
+            </dd>
+          </div>
+        </dl>
+        <div
+          class="mt-5 flex flex-wrap gap-3 border-t border-[var(--line)] pt-4"
+        >
+          <a
+            href={data.record.sourcePdfUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="inline-flex min-h-10 items-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-white no-underline"
+            >Open original Gazette PDF ↗</a
+          >
+          <a
+            href={data.record.sourceUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-secondary)] no-underline"
+            >Official listing ↗</a
+          >
+          <button
+            type="button"
+            onclick={() => copyCitation()}
+            class="inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)]"
+            >Copy citation</button
+          >
+        </div>
+        {#if citationStatus}
+          <p
+            class="mt-3 text-xs text-[var(--ink-secondary)]"
+            role="status"
+            aria-live="polite"
+          >
+            {citationStatus}
+          </p>
+        {/if}
+        <p class="mt-4 text-[11px] leading-5 text-[var(--ink-muted)]">
+          The official Gazette PDF is the authoritative source. Portal metadata
+          and extracted text are indexing aids; check the document itself before
+          relying on a field or citation.
+        </p>
+      </section>
+
+      <section class="mt-7">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-semibold">Page-linked extracted text</h2>
+            <p class="mt-1 text-xs text-[var(--ink-muted)]">
+              {data.pages.length} indexed page entries across linked source PDFs
+            </p>
+          </div>
+        </div>
+        {#if data.pages.length === 0}
+          <p
+            class="mt-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 text-sm text-[var(--ink-secondary)]"
+          >
+            No extracted page text has been stored for this Gazette yet. Open
+            the original PDF to inspect its contents.
+          </p>
+        {:else}
+          <div class="mt-4 space-y-3">
+            {#each data.pages as page}
+              <article
+                class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-xs font-semibold text-[var(--ink)]">
+                    Page {page.pageNumber}
+                    <span
+                      class="ml-2 rounded-full bg-[var(--surface-soft)] px-2 py-1 text-[10px] font-medium text-[var(--ink-muted)]"
+                      >{page.extractionMethod === "ocr"
+                        ? "OCR"
+                        : "PDF text"}</span
+                    >
+                    {#if page.ocrConfidence !== null && page.ocrConfidence !== undefined}
+                      <span class="ml-1 text-[10px] text-[var(--ink-muted)]"
+                        >{Math.round(Number(page.ocrConfidence))}% confidence</span
+                      >
+                    {/if}
+                  </div>
+                  <a
+                    href={page.sourcePdfUrl + "#page=" + page.pageNumber}
+                    target="_blank"
+                    rel="noreferrer"
+                    class="text-xs font-semibold text-[var(--accent)] no-underline hover:underline"
+                    >Open source page ↗</a
+                  >
+                  <button
+                    type="button"
+                    onclick={() => copyCitation(page.pageNumber)}
+                    class="text-xs font-semibold text-[var(--ink-muted)] underline underline-offset-4 hover:text-[var(--accent)]"
+                    >Copy page citation</button
+                  >
+                </div>
+                <p
+                  class="mt-3 whitespace-pre-wrap break-words text-xs leading-6 text-[var(--ink-secondary)]"
+                >
+                  {pageText(page.extractedText)}
+                </p>
+                {#if page.extractedText.length > 2400}
+                  <p class="mt-2 text-[10px] text-[var(--ink-muted)]">
+                    Excerpt truncated on this page; open the original PDF for
+                    the complete text.
+                  </p>
+                {/if}
+              </article>
+            {/each}
+          </div>
+        {/if}
+      </section>
+
+      <section class="mt-7">
+        <h2 class="text-lg font-semibold">Related Gazette records</h2>
+        {#if data.relationships.length === 0}
+          <p
+            class="mt-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 text-xs leading-5 text-[var(--ink-muted)]"
+          >
+            No evidenced amendment, corrigendum or related-record links have
+            been indexed for this Gazette.
+          </p>
+        {:else}
+          <div class="mt-3 space-y-2">
+            {#each data.relationships as relation}
+              <article
+                class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4"
+              >
+                <p
+                  class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]"
+                >
+                  {relation.relationshipType.replaceAll("_", " ")}
+                </p>
+                {#if relation.relatedRecord}
+                  <a
+                    href={"/gazette/" + relation.relatedRecord.id}
+                    class="mt-1 block text-sm font-semibold text-[var(--accent)] no-underline hover:underline"
+                  >
+                    {relation.relatedRecord.title}
+                  </a>
+                  <p class="mt-1 text-xs text-[var(--ink-muted)]">
+                    Gazette {relation.relatedRecord.gazetteNumber ||
+                      "number not listed"}
+                    {#if relation.relatedRecord.listedDateDisplay}
+                      · {relation.relatedRecord.listedDateDisplay}{/if}
+                  </p>
+                {:else}
+                  <p class="mt-1 text-xs text-[var(--ink-secondary)]">
+                    Related record is not present in the current index.
+                  </p>
+                {/if}
+                {#if relation.evidenceNote}
+                  <p class="mt-2 text-xs leading-5 text-[var(--ink-secondary)]">
+                    {relation.evidenceNote}
+                  </p>
+                {/if}
+                {#if safeArchiveEvidenceUrl(relation.evidenceUrl)}
+                  <a
+                    href={safeArchiveEvidenceUrl(relation.evidenceUrl) ??
+                      undefined}
+                    target="_blank"
+                    rel="noreferrer"
+                    class="mt-2 inline-flex text-[10px] font-semibold text-[var(--ink-muted)] underline underline-offset-4"
+                    >Relationship evidence ↗</a
+                  >
+                {:else}
+                  <p class="mt-2 text-[10px] text-[var(--ink-muted)]">
+                    Evidence link unavailable because it is not a valid HTTPS
+                    URL.
+                  </p>
+                {/if}
+                <span class="ml-2 text-[10px] text-[var(--ink-muted)]"
+                  >{relation.verified
+                    ? "Verified relationship"
+                    : "Unverified suggestion"}</span
+                >
+              </article>
+            {/each}
+          </div>
+        {/if}
+      </section>
+    {:else}
+      <p
+        class="rounded-xl border border-[var(--line)] p-5 text-sm"
+        role="alert"
+      >
+        This Gazette record is unavailable.
+      </p>
+    {/if}
+  </main>
+</div>

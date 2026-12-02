@@ -1,0 +1,421 @@
+<script lang="ts">
+  import type { PageData } from "./$types";
+  import { classifications, departments } from "#lib/gazette-options.ts";
+  import { splitArchiveSearchSnippet } from "#lib/archive-search.js";
+
+  let { data }: { data: PageData } = $props();
+
+  function pageHref(nextPage: number) {
+    const params = new URLSearchParams();
+    if (data.search.query) params.set("q", data.search.query);
+    if (data.search.department)
+      params.set("department", data.search.department);
+    if (data.search.classification)
+      params.set("classification", data.search.classification);
+    if (data.search.dateFrom) params.set("dateFrom", data.search.dateFrom);
+    if (data.search.dateTo) params.set("dateTo", data.search.dateTo);
+    params.set("page", String(nextPage));
+    params.set("pageSize", String(data.pageSize));
+    params.set("sort", data.search.sort);
+    return "/archive?" + params.toString();
+  }
+
+  function withoutFilter(key: string) {
+    const values: Record<string, string> = {
+      q: data.search.query,
+      department: data.search.department,
+      classification: data.search.classification,
+      dateFrom: data.search.dateFrom,
+      dateTo: data.search.dateTo,
+    };
+    const params = new URLSearchParams();
+    for (const [name, value] of Object.entries(values)) {
+      if (name !== key && value) params.set(name, value);
+    }
+    params.set("page", "1");
+    params.set("pageSize", String(data.pageSize));
+    params.set("sort", data.search.sort);
+    return "/archive?" + params.toString();
+  }
+
+  const totalPages = $derived(
+    Math.max(1, Math.ceil(data.totalCount / data.pageSize)),
+  );
+</script>
+
+<svelte:head>
+  <title>Indexed Gazette Archive — Gazette Desk</title>
+  <meta
+    name="description"
+    content="Search indexed Sikkim Government Gazette metadata and page-linked extracted PDF text."
+  />
+  <meta name="robots" content="noindex,nofollow" />
+</svelte:head>
+
+<div class="min-h-screen bg-[var(--page)] text-[var(--ink)]">
+  <header class="border-b border-[var(--line)] bg-[var(--surface)]">
+    <div
+      class="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"
+    >
+      <a href="/" class="flex items-center gap-3 text-inherit no-underline">
+        <span
+          class="grid size-9 place-items-center rounded-xl bg-[var(--accent)] font-bold text-white"
+          >G</span
+        >
+        <span>
+          <strong class="block text-sm">Gazette Desk</strong>
+          <span
+            class="block text-[10px] tracking-[0.16em] text-[var(--ink-muted)]"
+            >INDEXED RESEARCH ARCHIVE</span
+          >
+        </span>
+      </a>
+      <a href="/" class="text-sm font-medium text-[var(--accent)] no-underline"
+        >Live portal search</a
+      >
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+    <div class="mb-7 max-w-3xl">
+      <p
+        class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]"
+      >
+        Research workspace
+      </p>
+      <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        Indexed Gazette archive
+      </h1>
+      <p class="mt-3 text-sm leading-6 text-[var(--ink-secondary)]">
+        Search indexed Gazette metadata and extracted PDF text. Text matches
+        include the source page where available; the official Gazette PDF
+        remains the authoritative document.
+      </p>
+    </div>
+
+    <form
+      method="GET"
+      class="mb-8 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm sm:p-5"
+    >
+      <label class="block">
+        <span
+          class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
+          >Search terms</span
+        >
+        <input
+          name="q"
+          type="search"
+          maxlength="120"
+          value={data.search.query}
+          placeholder="Gazette number, order title, department or phrase…"
+          class="min-h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-4 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--accent)]"
+        />
+      </label>
+
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <label class="block">
+          <span
+            class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
+            >Department</span
+          >
+          <select
+            name="department"
+            value={data.search.department}
+            class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
+          >
+            <option value="">All departments</option>
+            {#each departments.filter((item) => item.id !== "0") as item}
+              <option value={item.name}>{item.name}</option>
+            {/each}
+          </select>
+        </label>
+        <label class="block">
+          <span
+            class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
+            >Classification</span
+          >
+          <select
+            name="classification"
+            value={data.search.classification}
+            class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
+          >
+            <option value="">All classifications</option>
+            {#each classifications.filter((item) => item.id !== "0") as item}
+              <option value={item.name}>{item.name}</option>
+            {/each}
+          </select>
+        </label>
+        <label class="block">
+          <span
+            class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
+            >From date</span
+          >
+          <input
+            name="dateFrom"
+            type="date"
+            value={data.search.dateFrom}
+            class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
+          />
+        </label>
+        <label class="block">
+          <span
+            class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
+            >To date</span
+          >
+          <input
+            name="dateTo"
+            type="date"
+            value={data.search.dateTo}
+            class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
+          />
+        </label>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <label
+          class="flex items-center gap-2 text-xs text-[var(--ink-secondary)]"
+        >
+          <span>Sort by</span>
+          <select
+            name="sort"
+            value={data.search.sort}
+            class="min-h-10 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2 text-xs text-[var(--ink)]"
+          >
+            <option value="relevance">Relevance</option>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="number">Gazette number</option>
+            <option value="title">Title A–Z</option>
+          </select>
+        </label>
+        <div class="flex items-center gap-2">
+          <a
+            href="/archive"
+            class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--ink-secondary)] no-underline hover:bg-[var(--surface-soft)]"
+            >Clear</a
+          >
+          <button
+            type="submit"
+            class="min-h-10 rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-white shadow-sm transition hover:brightness-110"
+            >Search archive</button
+          >
+        </div>
+      </div>
+    </form>
+
+    {#if data.search.query || data.search.department || data.search.classification || data.search.dateFrom || data.search.dateTo}
+      <div
+        class="mb-6 flex flex-wrap items-center gap-2"
+        aria-label="Active search filters"
+      >
+        <span class="mr-1 text-xs font-semibold text-[var(--ink-muted)]"
+          >Active filters</span
+        >
+        {#if data.search.query}
+          <a
+            href={withoutFilter("q")}
+            class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]"
+          >
+            Query: {data.search.query} <span aria-hidden="true">×</span><span
+              class="sr-only">Remove search query</span
+            >
+          </a>
+        {/if}
+        {#if data.search.department}
+          <a
+            href={withoutFilter("department")}
+            class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]"
+          >
+            {data.search.department} <span aria-hidden="true">×</span><span
+              class="sr-only">Remove department filter</span
+            >
+          </a>
+        {/if}
+        {#if data.search.classification}
+          <a
+            href={withoutFilter("classification")}
+            class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]"
+          >
+            {data.search.classification} <span aria-hidden="true">×</span><span
+              class="sr-only">Remove classification filter</span
+            >
+          </a>
+        {/if}
+        {#if data.search.dateFrom}
+          <a
+            href={withoutFilter("dateFrom")}
+            class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]"
+          >
+            From {data.search.dateFrom} <span aria-hidden="true">×</span><span
+              class="sr-only">Remove start date</span
+            >
+          </a>
+        {/if}
+        {#if data.search.dateTo}
+          <a
+            href={withoutFilter("dateTo")}
+            class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]"
+          >
+            To {data.search.dateTo} <span aria-hidden="true">×</span><span
+              class="sr-only">Remove end date</span
+            >
+          </a>
+        {/if}
+        <a
+          href="/archive"
+          class="ml-1 text-xs font-semibold text-[var(--accent)] underline underline-offset-4"
+          >Clear all</a
+        >
+      </div>
+    {/if}
+
+    {#if data.archiveUnavailable}
+      <div
+        class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5"
+        role="status"
+      >
+        <h2 class="text-sm font-semibold">Indexed archive is not connected</h2>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-[var(--ink-secondary)]">
+          {data.error}
+        </p>
+        <p class="mt-2 text-xs leading-5 text-[var(--ink-muted)]">
+          Live Gazette portal search is still available from the home page. No
+          search records have been fabricated.
+        </p>
+      </div>
+    {:else if data.error}
+      <p
+        class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm"
+        role="alert"
+      >
+        {data.error}
+      </p>
+    {:else}
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-[var(--ink-secondary)]" role="status">
+          <strong class="tabular-nums text-[var(--ink)]"
+            >{data.totalCount.toLocaleString("en-IN")}</strong
+          >
+          indexed Gazette records
+        </p>
+        <p class="text-xs text-[var(--ink-muted)]">
+          Page {data.page} of {totalPages}
+        </p>
+      </div>
+
+      {#if data.results.length === 0}
+        <div
+          class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-center"
+        >
+          <h2 class="text-base font-semibold">No matching indexed Gazettes</h2>
+          {#if data.search.query}
+            <p class="mt-2 text-sm text-[var(--ink-secondary)]">
+              No indexed Gazette records match “{data.search.query}”.
+            </p>
+          {:else}
+            <p class="mt-2 text-sm text-[var(--ink-secondary)]">
+              No indexed records match the selected filters.
+            </p>
+          {/if}
+          <p class="mt-2 text-xs text-[var(--ink-muted)]">
+            Remove an active filter above, broaden the phrase or widen the date
+            range.
+          </p>
+        </div>
+      {:else}
+        <div class="space-y-3">
+          {#each data.results as record}
+            <article
+              class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm transition hover:border-[var(--line-strong)] sm:p-5"
+            >
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <a
+                    href={"/gazette/" + record.id}
+                    class="text-base font-semibold leading-6 text-[var(--ink)] underline-offset-4 hover:text-[var(--accent)] hover:underline"
+                  >
+                    {record.title}
+                  </a>
+                  <p class="mt-1 text-xs text-[var(--ink-muted)]">
+                    Gazette {record.gazetteNumber || "number not listed"}
+                    {#if record.listedDateDisplay}
+                      · {record.listedDateDisplay}{/if}
+                  </p>
+                  <p class="mt-2 text-xs leading-5 text-[var(--ink-secondary)]">
+                    {record.department || "Department not listed"}
+                    {#if record.classification}
+                      · {record.classification}{/if}
+                  </p>
+                </div>
+                {#if record.matchedPage}
+                  <span
+                    class="shrink-0 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[10px] font-semibold text-[var(--accent)]"
+                  >
+                    PDF page {record.matchedPage}
+                  </span>
+                {/if}
+              </div>
+              {#if record.snippet}
+                <p
+                  class="mt-3 rounded-lg bg-[var(--page)] p-3 text-xs leading-6 text-[var(--ink-secondary)]"
+                >
+                  {#each splitArchiveSearchSnippet(record.snippet) as segment}
+                    {#if segment.matched}
+                      <mark
+                        class="rounded-sm bg-amber-300/70 text-slate-950 dark:bg-amber-300/30 dark:text-inherit"
+                        >{segment.text}</mark
+                      >
+                    {:else}
+                      {segment.text}
+                    {/if}
+                  {/each}
+                </p>
+              {/if}
+              <div class="mt-3 flex flex-wrap items-center gap-4 text-xs">
+                <a
+                  href={"/gazette/" + record.id}
+                  class="font-semibold text-[var(--accent)] no-underline hover:underline"
+                  >Open record →</a
+                >
+                <a
+                  href={record.sourcePdfUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="text-[var(--ink-muted)] underline underline-offset-4"
+                  >Original PDF ↗</a
+                >
+              </div>
+            </article>
+          {/each}
+        </div>
+
+        <nav
+          class="mt-6 flex flex-wrap items-center justify-between gap-3"
+          aria-label="Archive result pages"
+        >
+          <a
+            href={pageHref(Math.max(1, data.page - 1))}
+            aria-disabled={data.page <= 1}
+            class={"inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold no-underline " +
+              (data.page <= 1
+                ? "pointer-events-none opacity-40"
+                : "text-[var(--ink-secondary)] hover:bg-[var(--surface)]")}
+            >Previous</a
+          >
+          <span class="text-xs text-[var(--ink-muted)]"
+            >Page {data.page} / {totalPages}</span
+          >
+          <a
+            href={pageHref(data.page + 1)}
+            aria-disabled={data.page >= totalPages}
+            class={"inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold no-underline " +
+              (data.page >= totalPages
+                ? "pointer-events-none opacity-40"
+                : "text-[var(--ink-secondary)] hover:bg-[var(--surface)]")}
+            >Next</a
+          >
+        </nav>
+      {/if}
+    {/if}
+  </main>
+</div>

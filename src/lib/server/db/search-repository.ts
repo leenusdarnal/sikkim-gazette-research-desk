@@ -1,0 +1,318 @@
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  inArray,
+  lte,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
+
+import { getDatabase } from "./index.js";
+import {
+  gazettePages,
+  gazetteRecordDocuments,
+  gazetteRecords,
+  gazetteRelations,
+  sourceDocuments,
+} from "./schema.js";
+
+export type ArchiveSearchInput = {
+  query: string;
+  department: string;
+  classification: string;
+  dateFrom: string;
+  dateTo: string;
+  page: number;
+  pageSize: number;
+  sort: string;
+};
+
+const HEADLINE_OPTIONS =
+  "StartSel=" +
+  String.fromCharCode(0xe000) +
+  ",StopSel=" +
+  String.fromCharCode(0xe001) +
+  ",MaxWords=30,MinWords=12,MaxFragments=1";
+
+function tsQuery(query: string) {
+  return sql`websearch_to_tsquery('simple', ${query})`;
+}
+
+function pageMatchExists(query: string) {
+  const parsed = tsQuery(query);
+  return sql<boolean>`
+    exists (
+      select 1
+      from ${gazetteRecordDocuments} as record_document
+      inner join ${gazettePages} as archive_page
+        on archive_page.document_id = record_document.document_id
+      where record_document.record_id = ${gazetteRecords.id}
+        and archive_page.search_vector @@ ${parsed}
+    )
+  `;
+}
+
+/**
+ * Search Gazette metadata and extracted page text using the generated
+ * PostgreSQL tsvector columns and GIN indexes. Each Gazette appears once,
+ * with the best matching PDF page attached when the text search found one.
+ */
+export async function searchGazetteArchive(input: ArchiveSearchInput) {
+  const database = getDatabase();
+  const conditions: SQL[] = [];
+
+  if (input.query) {
+    const parsed = tsQuery(input.query);
+    conditions.push(
+      or(
+        sql<boolean>`${gazetteRecords.searchVector} @@ ${parsed}`,
+        pageMatchExists(input.query),
+      )!,
+    );
+  }
+  if (input.department) {
+    conditions.push(eq(gazetteRecords.department, input.department));
+  }
+  if (input.classification) {
+    conditions.push(eq(gazetteRecords.classification, input.classification));
+  }
+  if (input.dateFrom) {
+    conditions.push(gte(gazetteRecords.listedDate, input.dateFrom));
+  }
+  if (input.dateTo) {
+    conditions.push(lte(gazetteRecords.listedDate, input.dateTo));
+  }
+
+  const parsed = input.query ? tsQuery(input.query) : null;
+  const score = parsed
+    ? sql<number>`
+        greatest(
+          ts_rank_cd(${gazetteRecords.searchVector}, ${parsed}),
+          coalesce((
+            select max(ts_rank_cd(archive_page.search_vector, ${parsed}))
+            from ${gazetteRecordDocuments} as record_document
+            inner join ${gazettePages} as archive_page
+              on archive_page.document_id = record_document.document_id
+            where record_document.record_id = ${gazetteRecords.id}
+          ), 0)
+        )
+      `
+    : sql<number>`0::real`;
+
+  const matchedPage = parsed
+    ? sql<number | null>`(
+        select archive_page.page_number
+        from ${gazetteRecordDocuments} as record_document
+        inner join ${gazettePages} as archive_page
+          on archive_page.document_id = record_document.document_id
+        where record_document.record_id = ${gazetteRecords.id}
+          and archive_page.search_vector @@ ${parsed}
+        order by
+          ts_rank_cd(archive_page.search_vector, ${parsed}) desc,
+          archive_page.page_number asc
+        limit 1
+      )`
+    : sql<number | null>`null::integer`;
+
+  const snippet = parsed
+    ? sql<string | null>`coalesce(
+        (
+          select ts_headline(
+            'simple',
+            archive_page.extracted_text,
+            ${parsed},
+            ${HEADLINE_OPTIONS}
+          )
+          from ${gazetteRecordDocuments} as record_document
+          inner join ${gazettePages} as archive_page
+            on archive_page.document_id = record_document.document_id
+          where record_document.record_id = ${gazetteRecords.id}
+            and archive_page.search_vector @@ ${parsed}
+          order by
+            ts_rank_cd(archive_page.search_vector, ${parsed}) desc,
+            archive_page.page_number asc
+          limit 1
+        ),
+        ts_headline(
+          'simple',
+          concat_ws(
+            ' ',
+            coalesce(${gazetteRecords.gazetteNumber}, ''),
+            ${gazetteRecords.title},
+            coalesce(${gazetteRecords.department}, ''),
+            coalesce(${gazetteRecords.classification}, '')
+          ),
+          ${parsed},
+          ${HEADLINE_OPTIONS}
+        )
+      )`
+    : sql<string | null>`null::text`;
+
+  const sortOrder =
+    input.sort === "oldest"
+      ? [asc(gazetteRecords.listedDate), asc(gazetteRecords.gazetteNumber)]
+      : input.sort === "number"
+        ? [asc(gazetteRecords.gazetteNumber), desc(gazetteRecords.listedDate)]
+        : input.sort === "title"
+          ? [asc(gazetteRecords.title), desc(gazetteRecords.listedDate)]
+          : input.sort === "newest"
+            ? [
+                desc(gazetteRecords.listedDate),
+                asc(gazetteRecords.gazetteNumber),
+              ]
+            : [desc(score), desc(gazetteRecords.listedDate)];
+
+  const rows = await database
+    .select({
+      id: gazetteRecords.id,
+      gazetteNumber: gazetteRecords.gazetteNumber,
+      title: gazetteRecords.title,
+      department: gazetteRecords.department,
+      classification: gazetteRecords.classification,
+      listedDate: gazetteRecords.listedDate,
+      listedDateDisplay: gazetteRecords.listedDateDisplay,
+      sourceUrl: gazetteRecords.sourceUrl,
+      sourcePdfUrl: gazetteRecords.sourcePdfUrl,
+      score,
+      matchedPage,
+      snippet,
+      totalCount: sql<number>`count(*) over()`,
+    })
+    .from(gazetteRecords)
+    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .orderBy(...sortOrder)
+    .limit(input.pageSize)
+    .offset((input.page - 1) * input.pageSize);
+
+  let totalCount = Number(rows[0]?.totalCount ?? 0);
+  if (rows.length === 0) {
+    const [countRow] = await database
+      .select({ totalCount: sql<number>`count(*)::int` })
+      .from(gazetteRecords)
+      .where(conditions.length > 0 ? and(...conditions) : undefined);
+    totalCount = Number(countRow?.totalCount ?? 0);
+  }
+
+  return {
+    results: rows.map(({ totalCount: _totalCount, ...record }) => record),
+    totalCount,
+    page: input.page,
+    pageSize: input.pageSize,
+  };
+}
+
+/**
+ * Fetch a stable Gazette record page with page-linked extracted text and
+ * explicitly evidenced related-record relationships.
+ */
+export async function getArchiveGazetteById(id: string) {
+  const database = getDatabase();
+  const [record] = await database
+    .select()
+    .from(gazetteRecords)
+    .where(eq(gazetteRecords.id, id))
+    .limit(1);
+
+  if (!record) return null;
+
+  const pageRows = await database
+    .select({
+      pageNumber: gazettePages.pageNumber,
+      extractionMethod: gazettePages.extractionMethod,
+      extractedText: gazettePages.extractedText,
+      ocrConfidence: gazettePages.ocrConfidence,
+      extractedAt: gazettePages.extractedAt,
+      documentId: gazettePages.documentId,
+      sourcePdfUrl: sourceDocuments.canonicalPdfUrl,
+    })
+    .from(gazetteRecordDocuments)
+    .innerJoin(
+      sourceDocuments,
+      eq(sourceDocuments.id, gazetteRecordDocuments.documentId),
+    )
+    .innerJoin(
+      gazettePages,
+      eq(gazettePages.documentId, gazetteRecordDocuments.documentId),
+    )
+    .where(eq(gazetteRecordDocuments.recordId, id))
+    .orderBy(asc(gazettePages.pageNumber), asc(gazettePages.extractionMethod))
+    .limit(200);
+
+  // Prefer the richest extracted text when the same source page has both
+  // selectable text and OCR results. Preserve separate linked documents.
+  const pageMap = new Map();
+  for (const page of pageRows) {
+    const key = page.documentId + ":" + page.pageNumber;
+    const previous = pageMap.get(key);
+    if (
+      !previous ||
+      page.extractedText.length > previous.extractedText.length
+    ) {
+      pageMap.set(key, page);
+    }
+  }
+  const pages = [...pageMap.values()].sort(
+    (left, right) =>
+      left.documentId.localeCompare(right.documentId) ||
+      left.pageNumber - right.pageNumber,
+  );
+
+  const relationRows = await database
+    .select({
+      id: gazetteRelations.id,
+      fromRecordId: gazetteRelations.fromRecordId,
+      toRecordId: gazetteRelations.toRecordId,
+      relationshipType: gazetteRelations.relationshipType,
+      evidenceUrl: gazetteRelations.evidenceUrl,
+      evidenceNote: gazetteRelations.evidenceNote,
+      verified: gazetteRelations.verified,
+    })
+    .from(gazetteRelations)
+    .where(
+      or(
+        eq(gazetteRelations.fromRecordId, id),
+        eq(gazetteRelations.toRecordId, id),
+      ),
+    );
+
+  const relatedIds = [
+    ...new Set(
+      relationRows.map((relation) =>
+        relation.fromRecordId === id
+          ? relation.toRecordId
+          : relation.fromRecordId,
+      ),
+    ),
+  ];
+  const relatedRecords =
+    relatedIds.length > 0
+      ? await database
+          .select({
+            id: gazetteRecords.id,
+            gazetteNumber: gazetteRecords.gazetteNumber,
+            title: gazetteRecords.title,
+            department: gazetteRecords.department,
+            listedDateDisplay: gazetteRecords.listedDateDisplay,
+          })
+          .from(gazetteRecords)
+          .where(inArray(gazetteRecords.id, relatedIds))
+      : [];
+  const relatedById = new Map(
+    relatedRecords.map((related) => [related.id, related]),
+  );
+  const relationships = relationRows.map((relation) => ({
+    ...relation,
+    relatedRecord:
+      relatedById.get(
+        relation.fromRecordId === id
+          ? relation.toRecordId
+          : relation.fromRecordId,
+      ) ?? null,
+  }));
+
+  return { record, pages, relationships };
+}

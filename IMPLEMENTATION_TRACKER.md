@@ -2,9 +2,15 @@
 
 **Snapshot:** 2 December 2026  
 **Task count:** 46  
-**Completed:** 18 · **In progress:** 8 · **Needs verification:** 7 · **Decision needed:** 3 · **Not started:** 10 · **Blocked:** 0
+**Completed:** 18 · **In progress:** 11 · **Needs verification:** 7 · **Decision needed:** 3 · **Not started:** 7 · **Blocked:** 0
 
 Use this file as the repository-visible status register. The downloadable workbook provides the fuller acceptance criteria, owner and estimate fields, dashboard formulas and editable dropdowns. Keep task IDs stable across this file, workbook, commits, PRs and future issues.
+
+## Latest implementation — 2 December 2026 (continued)
+
+- **PR #67 — indexed archive search and Gazette detail pages (branch validation passed; PR pending):** adds bounded archive search parameters; PostgreSQL full-text search across metadata and page-level extracted text; ranked snippets, matched-page references, department/classification/date filters and server-side pagination; a stable Gazette detail route with metadata, page-linked extracted text, canonical source-PDF links and evidenced relationships; safe snippet highlighting; removable active-filter chips; distinct filtered-empty states; and copyable Gazette/page citations. The formatted source passed `npm run check`, `npm run lint`, `npm test` and `npm run build` in [run #46936068139](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/46936068139). These are implementation and automated test results, not live PostgreSQL or production-browser verification.
+- **Archive activation remains gated:** no live PostgreSQL instance has been provisioned or migrated. Configure the owner-authorized `DATABASE_URL`, apply `database/migrations/0001_initial.sql`, and use the already documented `CRON_SECRET` before archive search and scheduled ingestion can serve real indexed data. The new screens deliberately show an unavailable state until then.
+- **Remaining evidence gaps:** real Chromium/Firefox/Safari and physical Android/iOS testing; OCR accuracy on representative scanned Gazettes; manual screen-reader and WCAG 2.2 AA review; independent SSRF/XSS/security audit; runtime CSP and worker compatibility; mobile performance/memory; production smoke tests; monitoring and backup/restore verification. No production deployment has been initiated.
 
 ## Latest implementation — 2 December 2026
 
@@ -128,12 +134,12 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 | GD-304 | Phase 3 | Schedule incremental sync using Vercel Cron                                        | P1       | In Progress        | GD-303                                         |
 | GD-305 | Phase 3 | Add canonical URL and content-hash duplicate detection                             | P1       | Needs Verification | GD-302; GD-303                                 |
 | GD-306 | Phase 3 | Evaluate Vercel Blob for cached PDFs and extraction artifacts                      | P2       | Done               | GD-301; GD-203                                 |
-| GD-307 | Phase 3 | Implement full-text search with ranked snippets and facets                         | P1       | Not Started        | GD-302; GD-303                                 |
-| GD-401 | Phase 4 | Create stable Gazette detail page with metadata and viewer                         | P1       | Not Started        | GD-202; GD-302                                 |
+| GD-307 | Phase 3 | Implement full-text search with ranked snippets and facets                         | P1       | In Progress        | GD-302; GD-303                                 |
+| GD-401 | Phase 4 | Create stable Gazette detail page with metadata and viewer                         | P1       | In Progress        | GD-202; GD-302                                 |
 | GD-402 | Phase 4 | Add result sorting, counts and matched-text highlighting                           | P1       | In Progress        | GD-307                                         |
 | GD-403 | Phase 4 | Build citation copy/export with page references                                    | P1       | In Progress        | GD-401; GD-203                                 |
 | GD-404 | Phase 4 | Add recent searches and local bookmarks                                            | P2       | Needs Verification | GD-401; GD-402                                 |
-| GD-405 | Phase 4 | Link amendments, corrigenda and related Gazettes                                   | P1       | Not Started        | GD-206; GD-307                                 |
+| GD-405 | Phase 4 | Link amendments, corrigenda and related Gazettes                                   | P1       | In Progress        | GD-206; GD-307                                 |
 | GD-406 | Phase 4 | Evaluate private notes and saved research collections                              | P2       | Decision Needed    | GD-301; GD-404                                 |
 | GD-501 | Phase 5 | Add source provenance and discrepancy warning states                               | P0       | In Progress        | GD-206; GD-302                                 |
 | GD-502 | Phase 5 | Review SSRF, allowlists, XSS, input bounds, rate limits and headers                | P0       | In Progress        | GD-107; GD-201; GD-303                         |
