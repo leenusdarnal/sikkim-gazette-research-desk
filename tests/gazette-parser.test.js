@@ -71,3 +71,77 @@ test('does not offer another page for a short or empty result set', () => {
   assert.equal(parseGazetteListing(emptyPage).hasNextPage, false);
   assert.equal(parseGazetteListing(pageOne).hasNextPage, false);
 });
+
+import { validateGazetteQuery } from '../src/lib/gazette-query.js';
+
+test('normalizes valid search parameters before the portal request', () => {
+  const params = new URLSearchParams({
+    deptId: '77',
+    ClassificationID: '11',
+    SearchTerm: '  appointment   order ',
+    SDate: '2026-11-27',
+    PageNo: '3'
+  });
+  assert.deepEqual(
+    validateGazetteQuery(params, ['0', '77'], ['0', '11']),
+    {
+      ok: true,
+      deptId: '77',
+      classificationId: '11',
+      searchTerm: 'appointment order',
+      date: '27 Nov 2026',
+      page: 3
+    }
+  );
+});
+
+test('rejects unknown department and classification identifiers', () => {
+  const unknownDepartment = validateGazetteQuery(
+    new URLSearchParams({ deptId: '999' }), ['0', '77'], ['0', '11']
+  );
+  assert.equal(unknownDepartment.ok, false);
+  assert.equal(unknownDepartment.status, 400);
+
+  const unknownClassification = validateGazetteQuery(
+    new URLSearchParams({ ClassificationID: '999' }), ['0', '77'], ['0', '11']
+  );
+  assert.equal(unknownClassification.ok, false);
+  assert.equal(unknownClassification.status, 400);
+});
+
+test('rejects invalid, out-of-range, fractional and excessive page numbers', () => {
+  for (const page of ['0', '-1', '1.5', '501', '1x', '']) {
+    const result = validateGazetteQuery(
+      new URLSearchParams({ PageNo: page }), ['0'], ['0']
+    );
+    assert.equal(result.ok, false, 'PageNo=' + page);
+  }
+});
+
+test('rejects oversized search terms and impossible dates', () => {
+  const oversized = validateGazetteQuery(
+    new URLSearchParams({ SearchTerm: 'x'.repeat(121) }), ['0'], ['0']
+  );
+  assert.equal(oversized.ok, false);
+  assert.equal(oversized.message, 'Search term must be 120 characters or fewer.');
+
+  const invalidDate = validateGazetteQuery(
+    new URLSearchParams({ SDate: '2026-02-30' }), ['0'], ['0']
+  );
+  assert.equal(invalidDate.ok, false);
+  assert.equal(invalidDate.message, 'Enter a valid date such as 27 Nov 2026.');
+});
+
+test('defaults missing search parameters to the first unfiltered page', () => {
+  assert.deepEqual(
+    validateGazetteQuery(new URLSearchParams(), ['0'], ['0']),
+    {
+      ok: true,
+      deptId: '0',
+      classificationId: '0',
+      searchTerm: '',
+      date: '',
+      page: 1
+    }
+  );
+});
