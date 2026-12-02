@@ -47,11 +47,27 @@ try {
     .split(";")
     .map((part) => part.trim())
     .find((part) => part.startsWith("script-src "));
+  const directive = (name) =>
+    csp
+      .split(";")
+      .map((part) => part.trim())
+      .find((part) => part.startsWith(`${name} `)) ?? "";
+  const hasDirectiveValue = (name, value) =>
+    directive(name).split(/\s+/).slice(1).includes(value);
+
   security.checks.contentSecurityPolicyPresent = Boolean(csp);
+  security.checks.defaultSourceRestricted = hasDirectiveValue("default-src", "'self'");
+  security.checks.objectSourceDisabled = hasDirectiveValue("object-src", "'none'");
+  security.checks.baseUriRestricted = hasDirectiveValue("base-uri", "'self'");
+  security.checks.formActionRestricted = hasDirectiveValue("form-action", "'self'");
   security.checks.scriptPolicyRestrictsInline =
-    Boolean(scriptDirective) && !scriptDirective.includes("'unsafe-inline'");
-  security.checks.frameAncestorsDenied =
-    /(?:^|;)\s*frame-ancestors\s+'none'(?:\s|;|$)/.test(csp);
+    Boolean(scriptDirective) &&
+    !scriptDirective.includes("'unsafe-inline'") &&
+    !scriptDirective.includes("'unsafe-eval'");
+  security.checks.frameAncestorsDenied = hasDirectiveValue(
+    "frame-ancestors",
+    "'none'",
+  );
   security.checks.nosniff =
     response.headers.get("x-content-type-options") === "nosniff";
   security.checks.referrerPolicy =
@@ -59,6 +75,11 @@ try {
     "strict-origin-when-cross-origin";
   security.checks.frameOptionsDenied =
     response.headers.get("x-frame-options") === "DENY";
+  security.checks.permissionsPolicy =
+    response.headers.get("permissions-policy") ===
+    "camera=(), microphone=(), geolocation=()";
+  security.checks.crossOriginResourcePolicy =
+    response.headers.get("cross-origin-resource-policy") === "same-origin";
   security.checks.hstsOnHttps =
     baseUrl.protocol !== "https:" ||
     Boolean(response.headers.get("strict-transport-security"));
@@ -147,6 +168,7 @@ const pdfProxy = {
   byteCount: 0,
   pdfMagic: null,
   contentRange: null,
+  contentRangeValid: false,
   error: null,
 };
 
@@ -166,13 +188,28 @@ if (!samplePdfUrl) {
     pdfProxy.byteCount = bytes.byteLength;
     pdfProxy.pdfMagic = String.fromCharCode(...bytes.slice(0, 5));
     pdfProxy.contentRange = response.headers.get("content-range");
+    const rangeMatch = /^bytes (\d+)-(\d+)\/(\d+)$/i.exec(
+      pdfProxy.contentRange ?? "",
+    );
+    if (rangeMatch) {
+      const rangeStart = Number(rangeMatch[1]);
+      const rangeEnd = Number(rangeMatch[2]);
+      const totalBytes = Number(rangeMatch[3]);
+      pdfProxy.contentRangeValid =
+        rangeStart === 0 &&
+        rangeEnd >= rangeStart &&
+        rangeEnd < 1024 &&
+        totalBytes > rangeEnd &&
+        bytes.byteLength === rangeEnd - rangeStart + 1;
+    }
     if (
-      ![200, 206].includes(response.status) ||
+      response.status !== 206 ||
       !pdfProxy.contentType.startsWith("application/pdf") ||
-      pdfProxy.pdfMagic !== "%PDF-"
+      pdfProxy.pdfMagic !== "%PDF-" ||
+      !pdfProxy.contentRangeValid
     ) {
       pdfProxy.error =
-        "The PDF proxy did not return a valid PDF byte response.";
+        "The PDF proxy did not return a valid HTTP 206 PDF byte-range response.";
     }
   } catch (error) {
     pdfProxy.error =
