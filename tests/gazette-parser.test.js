@@ -441,7 +441,7 @@ test("recognizes the live short final Excise page and stops pagination", () => {
   assert.equal(result.hasNextPage, false);
 });
 
-import { findRepeatedPdfUrls } from "../src/lib/gazette-integrity.js";
+import { findRepeatedPdfUrls, getKnownAttachmentIssue } from "../src/lib/gazette-integrity.js";
 
 test("flags an exact PDF link reused by two Excise portal rows", () => {
   const result = parseGazetteListing(excisePageTwo);
@@ -507,5 +507,28 @@ test("does not throw on missing or malformed Gazette table markup", () => {
   assert.deepEqual(
     parseGazetteListing("<html><body><div>no grid</div></body></html>").records,
     [],
+  );
+});
+
+test("quarantines the verified wrong-department Gazette 347 attachment by exact PDF URL", () => {
+  const issue = getKnownAttachmentIssue({
+    pdfUrl: "https://sikkim.gov.in/uploads/Gazette/347_20250922.pdf",
+  });
+
+  assert.equal(issue?.verified, true);
+  assert.equal(issue?.listingDepartment, "Excise Department");
+  assert.equal(
+    issue?.pdfDepartment,
+    "Land Revenue and Disaster Management Department",
+  );
+  assert.match(issue?.detail ?? "", /2008 land-registration-fee corrigendum/);
+});
+
+test("does not quarantine unrelated Gazette PDFs based on similar Gazette numbers", () => {
+  assert.equal(
+    getKnownAttachmentIssue({
+      pdfUrl: "https://sikkim.gov.in/uploads/Gazette/347_other.pdf",
+    }),
+    null,
   );
 });
