@@ -52,7 +52,7 @@ npm run smoke:live
 - Keep the ten most recent searches locally on the current device and replay or clear that history.
 - Apply baseline browser security headers across server responses.
 - Copy a source citation from the PDF reader with the current page reference when a page is loaded; retain the original PDF URL in the citation. Save up to 200 records locally in the current browser profile.
-- Preview PDFs through a same-origin endpoint restricted to official Sikkim Gazette URLs, with byte-range validation, a 25 MB hard body cap, and cancellation of rejected and followed-redirect response bodies.
+- Preview PDFs through a same-origin endpoint restricted to official Sikkim Gazette URLs, with requested/upstream byte-range consistency checks, response-body length validation, a 25 MB hard body cap, and cancellation of rejected and followed-redirect response bodies.
 - Switch between System, Light and Dark appearance modes.
 - Expose saved/recent counts and search result-count changes to assistive technology; label the rendered PDF page canvas as an image.
 
@@ -71,7 +71,7 @@ During production verification on 2 December 2026, two source mismatches were id
 - The listing API retains 60-second shared caching with a 300-second stale-while-revalidate window and retries once for transient HTTP 429/5xx or fetch-level network failures. Retryable response bodies are cancelled first; validation failures, unexpected content types, oversized responses and timeouts are not retried. The live smoke command checks the production listing API for default, Excise, classification, page 2 and combined filters, verifies a strict HTTP 206 PDF byte-range response (including `Content-Range` and body-length consistency), and checks CSP plus baseline security headers. It can be run against another deployment by setting `GAZETTE_DESK_BASE_URL`.
 - Cross-browser and physical Android/iOS accessibility/performance checks remain outstanding, including screen-reader navigation, PDF reader focus behavior, OCR worker startup, CDN failures, memory and accuracy. Full-document OCR beyond page 20 is not implemented.
 - Baseline response headers are applied by the SvelteKit server hook: nosniff, frame denial, referrer policy, restricted permissions, same-origin resource policy, and HTTPS-only HSTS. A hash-based Content Security Policy is configured through SvelteKit. Runtime header verification, browser compatibility and an independent security audit remain outstanding. Local bookmark records are now checked against the official Gazette PDF allowlist before use.
-- **Deployment note (2 December 2026):** latest `main` includes commit `55b6c9d` (PR #48; includes PDF redirect stream cancellation, plus the accessibility improvements from PRs #45–#46). The READY Vercel production deployment is still on commit `b69bda3`; newer builds were previously rejected by the account build-rate limit. GitHub Actions verification does not mean these changes are live. Production deployment remains deferred until the user initiates it.
+- **Deployment note (2 December 2026):** latest `main` includes commit `681bdf1` (PR #50; includes upstream PDF range validation, plus the redirect cleanup and accessibility improvements from PRs #45–#48). The latest READY Vercel production deployment is on commit `2a39475` (PR #49); the newer main build is currently blocked by the account build-rate limit. GitHub Actions verification does not mean these changes are live. Production deployment remains deferred until the user initiates it.
 
 ## Project planning
 
