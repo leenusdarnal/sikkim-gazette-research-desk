@@ -202,39 +202,69 @@
       </div>
     </form>
 
-    {#if data.search.query ||
-      data.search.department ||
-      data.search.classification ||
-      data.search.dateFrom ||
-      data.search.dateTo}
-      <div class="mb-6 flex flex-wrap items-center gap-2" aria-label="Active search filters">
-        <span class="mr-1 text-xs font-semibold text-[var(--ink-muted)]">Active filters</span>
+    {#if data.search.query || data.search.department || data.search.classification || data.search.dateFrom || data.search.dateTo}
+      <div
+        class="mb-6 flex flex-wrap items-center gap-2"
+        aria-label="Active search filters"
+      >
+        <span class="mr-1 text-xs font-semibold text-[var(--ink-muted)]"
+          >Active filters</span
+        >
         {#if data.search.query}
-          <a href={withoutFilter("q")} class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]">
-            Query: {data.search.query} <span aria-hidden="true">×</span><span class="sr-only">Remove search query</span>
+          <a
+            href={withoutFilter("q")}
+            class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]"
+          >
+            Query: {data.search.query} <span aria-hidden="true">×</span><span
+              class="sr-only">Remove search query</span
+            >
           </a>
         {/if}
         {#if data.search.department}
-          <a href={withoutFilter("department")} class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]">
-            {data.search.department} <span aria-hidden="true">×</span><span class="sr-only">Remove department filter</span>
+          <a
+            href={withoutFilter("department")}
+            class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]"
+          >
+            {data.search.department} <span aria-hidden="true">×</span><span
+              class="sr-only">Remove department filter</span
+            >
           </a>
         {/if}
         {#if data.search.classification}
-          <a href={withoutFilter("classification")} class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]">
-            {data.search.classification} <span aria-hidden="true">×</span><span class="sr-only">Remove classification filter</span>
+          <a
+            href={withoutFilter("classification")}
+            class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]"
+          >
+            {data.search.classification} <span aria-hidden="true">×</span><span
+              class="sr-only">Remove classification filter</span
+            >
           </a>
         {/if}
         {#if data.search.dateFrom}
-          <a href={withoutFilter("dateFrom")} class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]">
-            From {data.search.dateFrom} <span aria-hidden="true">×</span><span class="sr-only">Remove start date</span>
+          <a
+            href={withoutFilter("dateFrom")}
+            class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]"
+          >
+            From {data.search.dateFrom} <span aria-hidden="true">×</span><span
+              class="sr-only">Remove start date</span
+            >
           </a>
         {/if}
         {#if data.search.dateTo}
-          <a href={withoutFilter("dateTo")} class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]">
-            To {data.search.dateTo} <span aria-hidden="true">×</span><span class="sr-only">Remove end date</span>
+          <a
+            href={withoutFilter("dateTo")}
+            class="inline-flex min-h-8 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[11px] text-[var(--ink-secondary)] no-underline hover:border-[var(--line-strong)]"
+          >
+            To {data.search.dateTo} <span aria-hidden="true">×</span><span
+              class="sr-only">Remove end date</span
+            >
           </a>
         {/if}
-        <a href="/archive" class="ml-1 text-xs font-semibold text-[var(--accent)] underline underline-offset-4">Clear all</a>
+        <a
+          href="/archive"
+          class="ml-1 text-xs font-semibold text-[var(--accent)] underline underline-offset-4"
+          >Clear all</a
+        >
       </div>
     {/if}
 
@@ -287,7 +317,8 @@
             </p>
           {/if}
           <p class="mt-2 text-xs text-[var(--ink-muted)]">
-            Remove an active filter above, broaden the phrase or widen the date range.
+            Remove an active filter above, broaden the phrase or widen the date
+            range.
           </p>
         </div>
       {:else}

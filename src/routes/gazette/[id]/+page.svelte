@@ -178,10 +178,17 @@
             type="button"
             onclick={() => copyCitation()}
             class="inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)]"
-          >Copy citation</button>
+            >Copy citation</button
+          >
         </div>
         {#if citationStatus}
-          <p class="mt-3 text-xs text-[var(--ink-secondary)]" role="status" aria-live="polite">{citationStatus}</p>
+          <p
+            class="mt-3 text-xs text-[var(--ink-secondary)]"
+            role="status"
+            aria-live="polite"
+          >
+            {citationStatus}
+          </p>
         {/if}
         <p class="mt-4 text-[11px] leading-5 text-[var(--ink-muted)]">
           The official Gazette PDF is the authoritative source. Portal metadata
@@ -238,7 +245,8 @@
                     type="button"
                     onclick={() => copyCitation(page.pageNumber)}
                     class="text-xs font-semibold text-[var(--ink-muted)] underline underline-offset-4 hover:text-[var(--accent)]"
-                  >Copy page citation</button>
+                    >Copy page citation</button
+                  >
                 </div>
                 <p
                   class="mt-3 whitespace-pre-wrap break-words text-xs leading-6 text-[var(--ink-secondary)]"
