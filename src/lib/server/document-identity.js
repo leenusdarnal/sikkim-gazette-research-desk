@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { safePdfUrl } from "../gazette-parser.js";
 import { MAX_PDF_BYTES } from "../pdf-limits.js";
 
@@ -24,13 +23,13 @@ export function canonicalizeGazettePdfUrl(value) {
 }
 
 /**
- * Hash a bounded PDF byte buffer. The caller must fetch only a canonical URL
- * and verify the PDF response before passing bytes to this function.
+ * Hash a bounded PDF byte buffer using Web Crypto. The caller must fetch only
+ * a canonical URL and verify the PDF response before passing bytes here.
  *
  * @param {ArrayBuffer | Uint8Array} input
- * @returns {string}
+ * @returns {Promise<string>}
  */
-export function hashGazettePdf(input) {
+export async function hashGazettePdf(input) {
   const bytes =
     input instanceof Uint8Array
       ? input
@@ -45,7 +44,15 @@ export function hashGazettePdf(input) {
     throw new Error("Gazette PDF exceeds the archive hashing limit.");
   }
 
-  return createHash("sha256").update(bytes).digest("hex");
+  const digestInput = new Uint8Array(bytes.byteLength);
+  digestInput.set(bytes);
+  const digest = await globalThis.crypto.subtle.digest(
+    "SHA-256",
+    digestInput.buffer,
+  );
+  return [...new Uint8Array(digest)]
+    .map((value) => value.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 /**
@@ -55,9 +62,9 @@ export function hashGazettePdf(input) {
  * @param {ArrayBuffer | Uint8Array} bytes
  * @returns {{ canonicalPdfUrl: string; sha256: string; byteSize: number }}
  */
-export function createGazetteDocumentIdentity(url, bytes) {
+export async function createGazetteDocumentIdentity(url, bytes) {
   const canonicalPdfUrl = canonicalizeGazettePdfUrl(url);
-  const sha256 = hashGazettePdf(bytes);
+  const sha256 = await hashGazettePdf(bytes);
   const byteSize = bytes.byteLength;
 
   return { canonicalPdfUrl, sha256, byteSize };
