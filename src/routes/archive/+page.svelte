@@ -49,6 +49,7 @@
     name="description"
     content="Search indexed Sikkim Government Gazette metadata and page-linked extracted PDF text."
   />
+  <meta name="robots" content="noindex,nofollow" />
 </svelte:head>
 
 <div class="min-h-screen bg-[var(--page)] text-[var(--ink)]">
