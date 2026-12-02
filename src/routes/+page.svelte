@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { departments, classifications } from '#lib/gazette-options.ts';
-  import GazettePdfViewer from '#lib/components/GazettePdfViewer.svelte';
+  import { onMount } from "svelte";
+  import { departments, classifications } from "#lib/gazette-options.ts";
+  import GazettePdfViewer from "#lib/components/GazettePdfViewer.svelte";
 
   type Gazette = {
     title: string;
@@ -13,33 +13,39 @@
     sourceUrl: string;
   };
 
-  let department = $state('0');
-  let classification = $state('0');
-  let searchTerm = $state('');
-  let gazetteDate = $state('');
+  let department = $state("0");
+  let classification = $state("0");
+  let searchTerm = $state("");
+  let gazetteDate = $state("");
   let page = $state(1);
   let records = $state<Gazette[]>([]);
   let hasNextPage = $state(false);
   let loading = $state(false);
   let searched = $state(false);
-  let error = $state('');
+  let error = $state("");
   let filtersOpen = $state(false);
-  let lastQuery = $state('');
+  let lastQuery = $state("");
   let savedRecords = $state<Gazette[]>([]);
   let selectedRecord = $state<Gazette | null>(null);
   let showSaved = $state(false);
 
-  const activeFilters = $derived([
-    department !== '0' ? departments.find((item) => item.id === department)?.name : '',
-    classification !== '0' ? classifications.find((item) => item.id === classification)?.name : '',
-    gazetteDate,
-    searchTerm.trim()
-  ].filter(Boolean));
+  const activeFilters = $derived(
+    [
+      department !== "0"
+        ? departments.find((item) => item.id === department)?.name
+        : "",
+      classification !== "0"
+        ? classifications.find((item) => item.id === classification)?.name
+        : "",
+      gazetteDate,
+      searchTerm.trim(),
+    ].filter(Boolean),
+  );
 
   async function search(nextPage = 1, fromHistory = false) {
     if (loading) return;
     loading = true;
-    error = '';
+    error = "";
     searched = true;
     page = nextPage;
 
@@ -48,22 +54,23 @@
       ClassificationID: classification,
       SearchTerm: searchTerm.trim(),
       SDate: gazetteDate.trim(),
-      PageNo: String(nextPage)
+      PageNo: String(nextPage),
     });
     lastQuery = params.toString();
-    const searchUrl = '/?' + lastQuery;
+    const searchUrl = "/?" + lastQuery;
     if (!fromHistory && location.pathname + location.search !== searchUrl) {
-      history.pushState(null, '', searchUrl);
+      history.pushState(null, "", searchUrl);
     }
 
     try {
       const response = await fetch(`/api/gazettes?${lastQuery}`);
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Unable to retrieve Gazette records.');
+      if (!response.ok)
+        throw new Error(data.error || "Unable to retrieve Gazette records.");
       records = Array.isArray(data.records) ? data.records : [];
       hasNextPage = Boolean(data.hasNextPage);
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'Something went wrong.';
+      error = cause instanceof Error ? cause.message : "Something went wrong.";
       records = [];
       hasNextPage = false;
     } finally {
@@ -72,24 +79,26 @@
   }
 
   function clearFilters() {
-    department = '0';
-    classification = '0';
-    searchTerm = '';
-    gazetteDate = '';
+    department = "0";
+    classification = "0";
+    searchTerm = "";
+    gazetteDate = "";
     records = [];
     hasNextPage = false;
     searched = false;
-    error = '';
+    error = "";
     page = 1;
-    lastQuery = '';
-    history.pushState(null, '', '/');
+    lastQuery = "";
+    history.pushState(null, "", "/");
   }
 
-  function removeFilter(kind: 'department' | 'classification' | 'date' | 'term') {
-    if (kind === 'department') department = '0';
-    if (kind === 'classification') classification = '0';
-    if (kind === 'date') gazetteDate = '';
-    if (kind === 'term') searchTerm = '';
+  function removeFilter(
+    kind: "department" | "classification" | "date" | "term",
+  ) {
+    if (kind === "department") department = "0";
+    if (kind === "classification") classification = "0";
+    if (kind === "date") gazetteDate = "";
+    if (kind === "term") searchTerm = "";
     search(1);
   }
 
@@ -101,7 +110,11 @@
     savedRecords = isSaved(record.pdfUrl)
       ? savedRecords.filter((item) => item.pdfUrl !== record.pdfUrl)
       : [record, ...savedRecords].slice(0, 200);
-    try { localStorage.setItem('gazette-desk-saved', JSON.stringify(savedRecords)); } catch { /* Local storage may be unavailable or full. */ }
+    try {
+      localStorage.setItem("gazette-desk-saved", JSON.stringify(savedRecords));
+    } catch {
+      /* Local storage may be unavailable or full. */
+    }
   }
 
   function openReader(record: Gazette) {
@@ -109,188 +122,654 @@
   }
 
   function formatDate(value: string) {
-    if (!value) return 'Date not listed';
+    if (!value) return "Date not listed";
     const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if (match) {
       const [, year, month, day] = match;
-      return new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
-        .format(new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))));
+      return new Intl.DateTimeFormat("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(
+        new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))),
+      );
     }
     return value;
   }
 
   function restoreFromUrl() {
     const params = new URLSearchParams(location.search);
-    department = params.get('deptId') ?? '0';
-    classification = params.get('ClassificationID') ?? '0';
-    searchTerm = params.get('SearchTerm') ?? '';
-    gazetteDate = params.get('SDate') ?? '';
-    const restoredPage = Number(params.get('PageNo') ?? '1');
-    if (params.has('deptId') || params.has('ClassificationID') || params.has('SearchTerm') || params.has('SDate') || params.has('PageNo')) {
-      search(Number.isInteger(restoredPage) && restoredPage > 0 ? restoredPage : 1, true);
+    department = params.get("deptId") ?? "0";
+    classification = params.get("ClassificationID") ?? "0";
+    searchTerm = params.get("SearchTerm") ?? "";
+    gazetteDate = params.get("SDate") ?? "";
+    const restoredPage = Number(params.get("PageNo") ?? "1");
+    if (
+      params.has("deptId") ||
+      params.has("ClassificationID") ||
+      params.has("SearchTerm") ||
+      params.has("SDate") ||
+      params.has("PageNo")
+    ) {
+      search(
+        Number.isInteger(restoredPage) && restoredPage > 0 ? restoredPage : 1,
+        true,
+      );
     }
   }
 
-  type ThemePreference = 'light' | 'dark' | 'system';
-  let themePreference = $state<ThemePreference>('system');
-  let resolvedTheme = $state<'light' | 'dark'>('light');
+  type ThemePreference = "light" | "dark" | "system";
+  let themePreference = $state<ThemePreference>("system");
+  let resolvedTheme = $state<"light" | "dark">("light");
 
   function applyTheme(preference: ThemePreference) {
     themePreference = preference;
-    const dark = preference === 'dark' || (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    resolvedTheme = dark ? 'dark' : 'light';
-    document.documentElement.classList.toggle('dark', dark);
-    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0c1220' : '#f7f8fb');
-    try { localStorage.setItem('gazette-desk-theme', preference); } catch { /* Storage may be disabled. */ }
+    const dark =
+      preference === "dark" ||
+      (preference === "system" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
+    resolvedTheme = dark ? "dark" : "light";
+    document.documentElement.classList.toggle("dark", dark);
+    document.documentElement.style.colorScheme = dark ? "dark" : "light";
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", dark ? "#0c1220" : "#f7f8fb");
+    try {
+      localStorage.setItem("gazette-desk-theme", preference);
+    } catch {
+      /* Storage may be disabled. */
+    }
   }
 
   function cycleTheme() {
-    const next: ThemePreference = themePreference === 'system' ? 'light' : themePreference === 'light' ? 'dark' : 'system';
+    const next: ThemePreference =
+      themePreference === "system"
+        ? "light"
+        : themePreference === "light"
+          ? "dark"
+          : "system";
     applyTheme(next);
   }
 
   onMount(() => {
     let saved: string | null = null;
-    try { saved = localStorage.getItem('gazette-desk-theme'); } catch { /* Storage may be disabled. */ }
-    const preference: ThemePreference = saved === 'light' || saved === 'dark' ? saved : 'system';
+    try {
+      saved = localStorage.getItem("gazette-desk-theme");
+    } catch {
+      /* Storage may be disabled. */
+    }
+    const preference: ThemePreference =
+      saved === "light" || saved === "dark" ? saved : "system";
     applyTheme(preference);
     try {
-      const stored = JSON.parse(localStorage.getItem('gazette-desk-saved') ?? '[]');
+      const stored = JSON.parse(
+        localStorage.getItem("gazette-desk-saved") ?? "[]",
+      );
       if (Array.isArray(stored)) {
-        savedRecords = stored.filter((item) => item && typeof item.pdfUrl === 'string' && typeof item.title === 'string').slice(0, 200);
+        savedRecords = stored
+          .filter(
+            (item) =>
+              item &&
+              typeof item.pdfUrl === "string" &&
+              typeof item.title === "string",
+          )
+          .slice(0, 200);
       }
-    } catch { /* Ignore malformed local bookmarks. */ }
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const updateFromSystem = () => { if (themePreference === 'system') applyTheme('system'); };
-    media.addEventListener('change', updateFromSystem);
-    window.addEventListener('popstate', restoreFromUrl);
+    } catch {
+      /* Ignore malformed local bookmarks. */
+    }
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const updateFromSystem = () => {
+      if (themePreference === "system") applyTheme("system");
+    };
+    media.addEventListener("change", updateFromSystem);
+    window.addEventListener("popstate", restoreFromUrl);
     restoreFromUrl();
     return () => {
-      media.removeEventListener('change', updateFromSystem);
-      window.removeEventListener('popstate', restoreFromUrl);
+      media.removeEventListener("change", updateFromSystem);
+      window.removeEventListener("popstate", restoreFromUrl);
     };
   });
 </script>
 
 <svelte:head>
   <title>Gazette Desk — Sikkim Government Gazette Research</title>
-  <meta name="description" content="Search and research official Sikkim Government Gazette notifications, rules, orders and amendments." />
+  <meta
+    name="description"
+    content="Search and research official Sikkim Government Gazette notifications, rules, orders and amendments."
+  />
 </svelte:head>
 
 <div class="min-h-screen bg-[var(--page)] text-[var(--ink)]">
-  <div class="pointer-events-none fixed inset-x-0 top-0 z-0 h-80 bg-[radial-gradient(ellipse_at_top,var(--accent-soft),transparent_68%)] opacity-70"></div>
-  <header class="relative z-10 border-b border-[var(--line)] bg-[var(--page)]/90 backdrop-blur-xl">
-    <div class="mx-auto flex min-h-[76px] max-w-[1440px] items-center justify-between gap-5 px-5 sm:px-8 xl:px-12">
-      <a class="group flex min-h-11 items-center gap-3 text-inherit no-underline" href="/" aria-label="Gazette Desk home">
-        <span class="grid size-11 place-items-center rounded-2xl bg-[var(--accent)] text-lg font-bold text-white shadow-lg shadow-indigo-950/15 transition-transform group-hover:-rotate-3">G</span>
-        <span><strong class="block text-[15px] font-bold tracking-[-0.04em]">Gazette Desk</strong><small class="mt-0.5 block font-mono text-[9px] tracking-[0.18em] text-[var(--ink-muted)]">SIKKIM · RESEARCH ARCHIVE</small></span>
+  <div
+    class="pointer-events-none fixed inset-x-0 top-0 z-0 h-80 bg-[radial-gradient(ellipse_at_top,var(--accent-soft),transparent_68%)] opacity-70"
+  ></div>
+  <header
+    class="relative z-10 border-b border-[var(--line)] bg-[var(--page)]/90 backdrop-blur-xl"
+  >
+    <div
+      class="mx-auto flex min-h-[76px] max-w-[1440px] items-center justify-between gap-5 px-5 sm:px-8 xl:px-12"
+    >
+      <a
+        class="group flex min-h-11 items-center gap-3 text-inherit no-underline"
+        href="/"
+        aria-label="Gazette Desk home"
+      >
+        <span
+          class="grid size-11 place-items-center rounded-2xl bg-[var(--accent)] text-lg font-bold text-white shadow-lg shadow-indigo-950/15 transition-transform group-hover:-rotate-3"
+          >G</span
+        >
+        <span
+          ><strong class="block text-[15px] font-bold tracking-[-0.04em]"
+            >Gazette Desk</strong
+          ><small
+            class="mt-0.5 block font-mono text-[9px] tracking-[0.18em] text-[var(--ink-muted)]"
+            >SIKKIM · RESEARCH ARCHIVE</small
+          ></span
+        >
       </a>
-      <nav class="hidden items-center gap-7 md:flex" aria-label="Main navigation">
-        <a class="text-sm font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent)]" href="#search">Search archive</a>
-        <a class="text-sm font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent)]" href="https://www.sikkim.gov.in/mygovernment/gazettes" target="_blank" rel="noreferrer">Official portal ↗</a>
+      <nav
+        class="hidden items-center gap-7 md:flex"
+        aria-label="Main navigation"
+      >
+        <a
+          class="text-sm font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent)]"
+          href="#search">Search archive</a
+        >
+        <a
+          class="text-sm font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent)]"
+          href="https://www.sikkim.gov.in/mygovernment/gazettes"
+          target="_blank"
+          rel="noreferrer">Official portal ↗</a
+        >
       </nav>
-      <button class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]" type="button" onclick={() => showSaved = !showSaved} aria-expanded={showSaved} aria-label="Toggle saved Gazettes" title="Saved Gazettes"><span>Saved</span><span class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]">{savedRecords.length}</span></button>
-      <button class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]" type="button" onclick={cycleTheme} aria-label="Change colour theme" title="Theme: {themePreference}. Click to cycle.">
-        {#if resolvedTheme === 'dark'}
-          <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      <button
+        class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+        type="button"
+        onclick={() => (showSaved = !showSaved)}
+        aria-expanded={showSaved}
+        aria-label="Toggle saved Gazettes"
+        title="Saved Gazettes"
+        ><span>Saved</span><span
+          class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]"
+          >{savedRecords.length}</span
+        ></button
+      >
+      <button
+        class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+        type="button"
+        onclick={cycleTheme}
+        aria-label="Change colour theme"
+        title="Theme: {themePreference}. Click to cycle."
+      >
+        {#if resolvedTheme === "dark"}
+          <svg
+            viewBox="0 0 24 24"
+            class="size-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+            ><circle cx="12" cy="12" r="4" /><path
+              d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+            /></svg
+          >
         {:else}
-          <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.2 15.3A8.7 8.7 0 0 1 8.7 3.8 8.8 8.8 0 1 0 20.2 15.3Z"/></svg>
+          <svg
+            viewBox="0 0 24 24"
+            class="size-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+            ><path
+              d="M20.2 15.3A8.7 8.7 0 0 1 8.7 3.8 8.8 8.8 0 1 0 20.2 15.3Z"
+            /></svg
+          >
         {/if}
-        <span>{themePreference === 'system' ? 'System' : themePreference === 'dark' ? 'Dark' : 'Light'}</span>
+        <span
+          >{themePreference === "system"
+            ? "System"
+            : themePreference === "dark"
+              ? "Dark"
+              : "Light"}</span
+        >
       </button>
     </div>
   </header>
 
-  <main class="relative z-10 mx-auto max-w-[1440px] px-5 pb-16 pt-12 sm:px-8 sm:pt-16 xl:px-12">
-    <section class="mb-9 grid gap-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+  <main
+    class="relative z-10 mx-auto max-w-[1440px] px-5 pb-16 pt-12 sm:px-8 sm:pt-16 xl:px-12"
+  >
+    <section
+      class="mb-9 grid gap-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end"
+    >
       <div class="max-w-3xl">
-        <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 font-mono text-[10px] tracking-[0.14em] text-[var(--ink-muted)] shadow-sm"><span class="size-1.5 rounded-full bg-emerald-500"></span> GOVERNMENT RECORDS · RESEARCH INTERFACE</div>
-        <h1 class="max-w-3xl text-5xl font-semibold leading-[0.98] tracking-[-0.065em] sm:text-6xl lg:text-[4.5rem]">Find the record.<br /><span class="bg-gradient-to-r from-[var(--accent)] to-violet-400 bg-clip-text text-transparent">Follow the source.</span></h1>
+        <div
+          class="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 font-mono text-[10px] tracking-[0.14em] text-[var(--ink-muted)] shadow-sm"
+        >
+          <span class="size-1.5 rounded-full bg-emerald-500"></span> GOVERNMENT RECORDS
+          · RESEARCH INTERFACE
+        </div>
+        <h1
+          class="max-w-3xl text-5xl font-semibold leading-[0.98] tracking-[-0.065em] sm:text-6xl lg:text-[4.5rem]"
+        >
+          Find the record.<br /><span
+            class="bg-gradient-to-r from-[var(--accent)] to-violet-400 bg-clip-text text-transparent"
+            >Follow the source.</span
+          >
+        </h1>
       </div>
-      <a class="inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-semibold text-[var(--ink-secondary)] no-underline shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent)] lg:self-end" href="https://www.sikkim.gov.in/mygovernment/gazettes" target="_blank" rel="noreferrer">Official Gazette portal ↗</a>
+      <a
+        class="inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-semibold text-[var(--ink-secondary)] no-underline shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent)] lg:self-end"
+        href="https://www.sikkim.gov.in/mygovernment/gazettes"
+        target="_blank"
+        rel="noreferrer">Official Gazette portal ↗</a
+      >
     </section>
 
     {#if showSaved}
-      <section class="mb-7 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]">
-        <div class="flex items-center justify-between gap-3 border-b border-[var(--line)] px-5 py-4"><h2 class="text-base font-semibold">Saved Gazettes</h2><button class="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)]" type="button" onclick={() => showSaved = false}>Close</button></div>
+      <section
+        class="mb-7 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]"
+      >
+        <div
+          class="flex items-center justify-between gap-3 border-b border-[var(--line)] px-5 py-4"
+        >
+          <h2 class="text-base font-semibold">Saved Gazettes</h2>
+          <button
+            class="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)]"
+            type="button"
+            onclick={() => (showSaved = false)}>Close</button
+          >
+        </div>
         {#if savedRecords.length === 0}
-          <p class="p-5 text-sm text-[var(--ink-secondary)]">No saved Gazettes yet. Save a record from your search results to keep it here on this device.</p>
+          <p class="p-5 text-sm text-[var(--ink-secondary)]">
+            No saved Gazettes yet. Save a record from your search results to
+            keep it here on this device.
+          </p>
         {:else}
           <div class="divide-y divide-[var(--line)]">
             {#each savedRecords as saved}
-              <div class="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5"><div class="min-w-0 flex-1"><div class="font-mono text-[9px] tracking-widest text-[var(--ink-muted)]">GAZETTE NO. {saved.gazetteNumber || '—'} · {formatDate(saved.date)}</div><div class="mt-1 text-sm font-semibold text-[var(--ink)]">{saved.title}</div><div class="mt-1 text-xs text-[var(--ink-secondary)]">{saved.department || 'Department not stated'}</div></div><div class="flex items-center gap-2"><button class="min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white" type="button" onclick={() => openReader(saved)}>Read PDF</button><button class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)]" type="button" onclick={() => toggleSaved(saved)}>Remove</button></div></div>
+              <div
+                class="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5"
+              >
+                <div class="min-w-0 flex-1">
+                  <div
+                    class="font-mono text-[9px] tracking-widest text-[var(--ink-muted)]"
+                  >
+                    GAZETTE NO. {saved.gazetteNumber || "—"} · {formatDate(
+                      saved.date,
+                    )}
+                  </div>
+                  <div class="mt-1 text-sm font-semibold text-[var(--ink)]">
+                    {saved.title}
+                  </div>
+                  <div class="mt-1 text-xs text-[var(--ink-secondary)]">
+                    {saved.department || "Department not stated"}
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button
+                    class="min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white"
+                    type="button"
+                    onclick={() => openReader(saved)}>Read PDF</button
+                  ><button
+                    class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)]"
+                    type="button"
+                    onclick={() => toggleSaved(saved)}>Remove</button
+                  >
+                </div>
+              </div>
             {/each}
           </div>
         {/if}
       </section>
     {/if}
 
-    <section id="search" class="overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow-card)]" aria-label="Search Gazette records">
-      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] px-5 py-5 sm:px-7">
-        <div class="flex items-center gap-3"><span class="grid size-10 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></span><div><span class="font-mono text-[9px] tracking-[0.15em] text-[var(--ink-muted)]">ARCHIVE SEARCH</span><h2 class="mt-0.5 text-lg font-semibold tracking-tight">Search the Gazette</h2></div></div>
-        <span class="rounded-full bg-[var(--surface-soft)] px-3 py-1.5 font-mono text-[9px] tracking-wider text-[var(--ink-muted)]">OFFICIAL REGISTER</span>
+    <section
+      id="search"
+      class="overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow-card)]"
+      aria-label="Search Gazette records"
+    >
+      <div
+        class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] px-5 py-5 sm:px-7"
+      >
+        <div class="flex items-center gap-3">
+          <span
+            class="grid size-10 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"
+            ><svg
+              viewBox="0 0 24 24"
+              class="size-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+              ><circle cx="10.8" cy="10.8" r="6.8" /><path
+                d="m16 16 4.5 4.5"
+              /></svg
+            ></span
+          >
+          <div>
+            <span
+              class="font-mono text-[9px] tracking-[0.15em] text-[var(--ink-muted)]"
+              >ARCHIVE SEARCH</span
+            >
+            <h2 class="mt-0.5 text-lg font-semibold tracking-tight">
+              Search the Gazette
+            </h2>
+          </div>
+        </div>
+        <span
+          class="rounded-full bg-[var(--surface-soft)] px-3 py-1.5 font-mono text-[9px] tracking-wider text-[var(--ink-muted)]"
+          >OFFICIAL REGISTER</span
+        >
       </div>
 
-      <form class="p-5 sm:p-7" onsubmit={(event) => { event.preventDefault(); search(1); }}>
+      <form
+        class="p-5 sm:p-7"
+        onsubmit={(event) => {
+          event.preventDefault();
+          search(1);
+        }}
+      >
         <label class="block">
-          <span class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]">Search all Gazette records</span>
-          <span class="flex min-h-[58px] items-center gap-3 rounded-2xl border border-[var(--line-strong)] bg-[var(--page)] px-4 transition focus-within:border-[var(--accent)] focus-within:ring-4 focus-within:ring-[var(--accent-soft)]">
-            <svg viewBox="0 0 24 24" class="size-5 shrink-0 text-[var(--ink-muted)]" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
-            <input class="min-w-0 flex-1 bg-transparent text-base text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]" type="search" bind:value={searchTerm} name="query" autocomplete="off" aria-label="Search Gazette records" placeholder="Search by title, Gazette number, notification or rule…" />
-            </span>
+          <span
+            class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
+            >Search all Gazette records</span
+          >
+          <span
+            class="flex min-h-[58px] items-center gap-3 rounded-2xl border border-[var(--line-strong)] bg-[var(--page)] px-4 transition focus-within:border-[var(--accent)] focus-within:ring-4 focus-within:ring-[var(--accent-soft)]"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              class="size-5 shrink-0 text-[var(--ink-muted)]"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+              ><circle cx="10.8" cy="10.8" r="6.8" /><path
+                d="m16 16 4.5 4.5"
+              /></svg
+            >
+            <input
+              class="min-w-0 flex-1 bg-transparent text-base text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]"
+              type="search"
+              bind:value={searchTerm}
+              name="query"
+              autocomplete="off"
+              aria-label="Search Gazette records"
+              placeholder="Search by title, Gazette number, notification or rule…"
+            />
+          </span>
         </label>
 
         <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <button class="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]" type="button" aria-expanded={filtersOpen} aria-controls="advanced-filters" onclick={() => filtersOpen = !filtersOpen}>
-            <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4"/></svg>Refine search <span class="rounded-full bg-[var(--surface-soft)] px-2 py-0.5 font-mono text-[10px]">{activeFilters.length}</span><span aria-hidden="true">{filtersOpen ? '−' : '+'}</span>
+          <button
+            class="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]"
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-controls="advanced-filters"
+            onclick={() => (filtersOpen = !filtersOpen)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              class="size-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4" /></svg
+            >Refine search
+            <span
+              class="rounded-full bg-[var(--surface-soft)] px-2 py-0.5 font-mono text-[10px]"
+              >{activeFilters.length}</span
+            ><span aria-hidden="true">{filtersOpen ? "−" : "+"}</span>
           </button>
           <div class="flex items-center gap-2">
-            <button class="min-h-10 rounded-xl px-3 text-xs font-semibold text-[var(--ink-muted)] transition hover:text-[var(--ink)]" type="button" onclick={clearFilters}>Reset</button>
-            <button class="inline-flex min-h-12 items-center gap-3 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-white shadow-lg shadow-indigo-950/15 transition hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] disabled:cursor-wait disabled:opacity-60" type="submit" disabled={loading}>{loading ? 'Searching…' : 'Search Gazettes'} <span aria-hidden="true">→</span></button>
+            <button
+              class="min-h-10 rounded-xl px-3 text-xs font-semibold text-[var(--ink-muted)] transition hover:text-[var(--ink)]"
+              type="button"
+              onclick={clearFilters}>Reset</button
+            >
+            <button
+              class="inline-flex min-h-12 items-center gap-3 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-white shadow-lg shadow-indigo-950/15 transition hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] disabled:cursor-wait disabled:opacity-60"
+              type="submit"
+              disabled={loading}
+              >{loading ? "Searching…" : "Search Gazettes"}
+              <span aria-hidden="true">→</span></button
+            >
           </div>
         </div>
 
         {#if filtersOpen}
-          <div id="advanced-filters" class="mt-5 grid gap-4 rounded-2xl border border-[var(--line)] bg-[var(--page)] p-4 sm:grid-cols-3 sm:p-5">
-            <label class="block min-w-0"><span class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]">Department</span><select class="h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]" bind:value={department}>{#each departments as item}<option value={item.id}>{item.name}</option>{/each}</select></label>
-            <label class="block min-w-0"><span class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]">Classification</span><select class="h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]" bind:value={classification}>{#each classifications as item}<option value={item.id}>{item.name}</option>{/each}</select></label>
-            <label class="block min-w-0"><span class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]">Gazette date</span><input class="h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)]" type="text" bind:value={gazetteDate} placeholder="e.g. 27 Nov 2026" /></label>
+          <div
+            id="advanced-filters"
+            class="mt-5 grid gap-4 rounded-2xl border border-[var(--line)] bg-[var(--page)] p-4 sm:grid-cols-3 sm:p-5"
+          >
+            <label class="block min-w-0"
+              ><span
+                class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
+                >Department</span
+              ><select
+                class="h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+                bind:value={department}
+                >{#each departments as item}<option value={item.id}
+                    >{item.name}</option
+                  >{/each}</select
+              ></label
+            >
+            <label class="block min-w-0"
+              ><span
+                class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
+                >Classification</span
+              ><select
+                class="h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+                bind:value={classification}
+                >{#each classifications as item}<option value={item.id}
+                    >{item.name}</option
+                  >{/each}</select
+              ></label
+            >
+            <label class="block min-w-0"
+              ><span
+                class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
+                >Gazette date</span
+              ><input
+                class="h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)]"
+                type="text"
+                bind:value={gazetteDate}
+                placeholder="e.g. 27 Nov 2026"
+              /></label
+            >
           </div>
         {/if}
       </form>
     </section>
 
     {#if error}
-      <div class="mt-7 flex flex-wrap items-center gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/5 p-5 text-sm" role="alert"><span class="grid size-9 place-items-center rounded-xl bg-rose-500/10 text-rose-500">!</span><div class="min-w-0 flex-1"><strong class="block font-semibold text-[var(--ink)]">Search unavailable</strong><span class="mt-1 block text-[var(--ink-secondary)]">{error}</span></div><a class="font-semibold text-[var(--accent)] underline underline-offset-4" href="https://www.sikkim.gov.in/mygovernment/gazettes" target="_blank" rel="noreferrer">Open official portal ↗</a></div>
+      <div
+        class="mt-7 flex flex-wrap items-center gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/5 p-5 text-sm"
+        role="alert"
+      >
+        <span
+          class="grid size-9 place-items-center rounded-xl bg-rose-500/10 text-rose-500"
+          >!</span
+        >
+        <div class="min-w-0 flex-1">
+          <strong class="block font-semibold text-[var(--ink)]"
+            >Search unavailable</strong
+          ><span class="mt-1 block text-[var(--ink-secondary)]">{error}</span>
+        </div>
+        <a
+          class="font-semibold text-[var(--accent)] underline underline-offset-4"
+          href="https://www.sikkim.gov.in/mygovernment/gazettes"
+          target="_blank"
+          rel="noreferrer">Open official portal ↗</a
+        >
+      </div>
     {:else if searched}
       <section class="mt-12" aria-labelledby="results-title">
-        <div class="mb-5 flex flex-wrap items-end justify-between gap-3"><div><span class="font-mono text-[10px] tracking-[0.15em] text-[var(--ink-muted)]">SEARCH RESULTS</span><h2 id="results-title" class="mt-1 text-2xl font-semibold tracking-tight">Gazette records</h2></div><span class="font-mono text-xs tabular-nums text-[var(--ink-muted)]">{records.length} records on this page</span></div>
+        <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span
+              class="font-mono text-[10px] tracking-[0.15em] text-[var(--ink-muted)]"
+              >SEARCH RESULTS</span
+            >
+            <h2
+              id="results-title"
+              class="mt-1 text-2xl font-semibold tracking-tight"
+            >
+              Gazette records
+            </h2>
+          </div>
+          <span class="font-mono text-xs tabular-nums text-[var(--ink-muted)]"
+            >{records.length} records on this page</span
+          >
+        </div>
         {#if loading}
-          <div class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-sm text-[var(--ink-secondary)]" role="status">Retrieving records from the official portal…</div>
+          <div
+            class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-sm text-[var(--ink-secondary)]"
+            role="status"
+          >
+            Retrieving records from the official portal…
+          </div>
         {:else if records.length === 0}
-          <div class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-6 py-12 text-center shadow-[var(--shadow-card)]"><span class="mx-auto grid size-12 place-items-center rounded-2xl bg-[var(--surface-soft)] text-[var(--ink-muted)]">⌕</span><strong class="mt-4 block text-lg font-semibold">{page > 1 ? 'No additional Gazette records on this page' : 'No matching Gazette records'}</strong>{#if page > 1}<button class="mt-4 min-h-11 rounded-xl px-4 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]" type="button" onclick={() => search(page - 1)}>Previous page</button>{:else}<button class="mt-4 min-h-11 rounded-xl px-4 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]" type="button" onclick={clearFilters}>Clear all filters</button>{/if}</div>
+          <div
+            class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-6 py-12 text-center shadow-[var(--shadow-card)]"
+          >
+            <span
+              class="mx-auto grid size-12 place-items-center rounded-2xl bg-[var(--surface-soft)] text-[var(--ink-muted)]"
+              >⌕</span
+            ><strong class="mt-4 block text-lg font-semibold"
+              >{page > 1
+                ? "No additional Gazette records on this page"
+                : "No matching Gazette records"}</strong
+            >{#if page > 1}<button
+                class="mt-4 min-h-11 rounded-xl px-4 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                type="button"
+                onclick={() => search(page - 1)}>Previous page</button
+              >{:else}<button
+                class="mt-4 min-h-11 rounded-xl px-4 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                type="button"
+                onclick={clearFilters}>Clear all filters</button
+              >{/if}
+          </div>
         {:else}
-          <div class="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow-card)]">
+          <div
+            class="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow-card)]"
+          >
             {#each records as record, index}
-              <article class="group grid gap-4 border-b border-[var(--line)] p-5 last:border-b-0 sm:grid-cols-[44px_minmax(0,1fr)_auto] sm:items-start sm:p-6">
-                <div class="hidden pt-1 font-mono text-xs tabular-nums text-[var(--ink-muted)] sm:block">{String((page - 1) * 10 + index + 1).padStart(2, '0')}</div>
-                <div class="min-w-0"><div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] tracking-[0.11em] text-[var(--ink-muted)]"><span class="font-semibold text-[var(--accent)]">GAZETTE NO. {record.gazetteNumber || '—'}</span><span class="size-1 rounded-full bg-[var(--line-strong)]"></span><span>{formatDate(record.date)}</span></div><h3 class="mt-2 text-lg font-semibold leading-snug tracking-[-0.025em] text-[var(--ink)] sm:text-xl">{record.title}</h3><p class="mt-2 text-xs leading-6 text-[var(--ink-secondary)]">{record.department || 'Department not stated'}{record.classification ? ` · ${record.classification}` : ''}</p><div class="mt-4 flex flex-wrap items-center gap-2"><button class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white" type="button" onclick={() => openReader(record)}>Read &amp; search PDF</button><button class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)]" type="button" onclick={() => toggleSaved(record)}>{isSaved(record.pdfUrl) ? 'Saved ✓' : 'Save'}</button><a class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:brightness-95" href={record.pdfUrl} target="_blank" rel="noreferrer">Original PDF ↗</a><a class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--ink-secondary)] no-underline transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]" href={record.sourceUrl} target="_blank" rel="noreferrer">Source listing ↗</a></div></div>
-                <span class="inline-flex w-fit items-center gap-1.5 rounded-full border border-[var(--line)] px-2.5 py-1 font-mono text-[9px] tracking-wider text-[var(--ink-muted)]"><span class="size-1.5 rounded-full bg-rose-500"></span>PDF</span>
+              <article
+                class="group grid gap-4 border-b border-[var(--line)] p-5 last:border-b-0 sm:grid-cols-[44px_minmax(0,1fr)_auto] sm:items-start sm:p-6"
+              >
+                <div
+                  class="hidden pt-1 font-mono text-xs tabular-nums text-[var(--ink-muted)] sm:block"
+                >
+                  {String((page - 1) * 10 + index + 1).padStart(2, "0")}
+                </div>
+                <div class="min-w-0">
+                  <div
+                    class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] tracking-[0.11em] text-[var(--ink-muted)]"
+                  >
+                    <span class="font-semibold text-[var(--accent)]"
+                      >GAZETTE NO. {record.gazetteNumber || "—"}</span
+                    ><span class="size-1 rounded-full bg-[var(--line-strong)]"
+                    ></span><span>{formatDate(record.date)}</span>
+                  </div>
+                  <h3
+                    class="mt-2 text-lg font-semibold leading-snug tracking-[-0.025em] text-[var(--ink)] sm:text-xl"
+                  >
+                    {record.title}
+                  </h3>
+                  <p class="mt-2 text-xs leading-6 text-[var(--ink-secondary)]">
+                    {record.department ||
+                      "Department not stated"}{record.classification
+                      ? ` · ${record.classification}`
+                      : ""}
+                  </p>
+                  <div class="mt-4 flex flex-wrap items-center gap-2">
+                    <button
+                      class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white"
+                      type="button"
+                      onclick={() => openReader(record)}
+                      >Read &amp; search PDF</button
+                    ><button
+                      class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)]"
+                      type="button"
+                      onclick={() => toggleSaved(record)}
+                      >{isSaved(record.pdfUrl) ? "Saved ✓" : "Save"}</button
+                    ><a
+                      class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:brightness-95"
+                      href={record.pdfUrl}
+                      target="_blank"
+                      rel="noreferrer">Original PDF ↗</a
+                    ><a
+                      class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--ink-secondary)] no-underline transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]"
+                      href={record.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer">Source listing ↗</a
+                    >
+                  </div>
+                </div>
+                <span
+                  class="inline-flex w-fit items-center gap-1.5 rounded-full border border-[var(--line)] px-2.5 py-1 font-mono text-[9px] tracking-wider text-[var(--ink-muted)]"
+                  ><span class="size-1.5 rounded-full bg-rose-500"
+                  ></span>PDF</span
+                >
               </article>
             {/each}
           </div>
-          <nav class="mt-5 flex flex-wrap items-center justify-between gap-3" aria-label="Gazette result pages"><button class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-40" type="button" onclick={() => search(page - 1)} disabled={page <= 1 || loading}>← Previous page</button><span class="font-mono text-xs text-[var(--ink-muted)]">PAGE <strong class="text-[var(--ink)]">{page}</strong></span><button class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-40" type="button" onclick={() => search(page + 1)} disabled={!hasNextPage || loading}>Next page →</button></nav>
+          <nav
+            class="mt-5 flex flex-wrap items-center justify-between gap-3"
+            aria-label="Gazette result pages"
+          >
+            <button
+              class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-40"
+              type="button"
+              onclick={() => search(page - 1)}
+              disabled={page <= 1 || loading}>← Previous page</button
+            ><span class="font-mono text-xs text-[var(--ink-muted)]"
+              >PAGE <strong class="text-[var(--ink)]">{page}</strong></span
+            ><button
+              class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-40"
+              type="button"
+              onclick={() => search(page + 1)}
+              disabled={!hasNextPage || loading}>Next page →</button
+            >
+          </nav>
         {/if}
-        <p class="mt-5 max-w-3xl text-xs leading-6 text-[var(--ink-muted)]">Verify the complete text and legal effect in the original PDF before relying on a notification.</p>
+        <p class="mt-5 max-w-3xl text-xs leading-6 text-[var(--ink-muted)]">
+          Verify the complete text and legal effect in the original PDF before
+          relying on a notification.
+        </p>
       </section>
-  {/if}
+    {/if}
   </main>
 
-  <footer class="relative z-10 border-t border-[var(--line)] bg-[var(--surface)]">
-    <div class="mx-auto flex max-w-[1440px] flex-col gap-3 px-5 py-6 text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8 xl:px-12"><span class="font-mono text-[10px] font-semibold tracking-[0.16em]">GAZETTE DESK</span><span>An independent research interface · Not an official Government of Sikkim website</span><a class="font-semibold text-[var(--accent)] no-underline hover:underline" href="https://www.sikkim.gov.in/mygovernment/gazettes" target="_blank" rel="noreferrer">Official source ↗</a></div>
+  <footer
+    class="relative z-10 border-t border-[var(--line)] bg-[var(--surface)]"
+  >
+    <div
+      class="mx-auto flex max-w-[1440px] flex-col gap-3 px-5 py-6 text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8 xl:px-12"
+    >
+      <span class="font-mono text-[10px] font-semibold tracking-[0.16em]"
+        >GAZETTE DESK</span
+      ><span
+        >An independent research interface · Not an official Government of
+        Sikkim website</span
+      ><a
+        class="font-semibold text-[var(--accent)] no-underline hover:underline"
+        href="https://www.sikkim.gov.in/mygovernment/gazettes"
+        target="_blank"
+        rel="noreferrer">Official source ↗</a
+      >
+    </div>
   </footer>
   {#if selectedRecord}
-    <GazettePdfViewer record={selectedRecord} onClose={() => selectedRecord = null} />
+    <GazettePdfViewer
+      record={selectedRecord}
+      onClose={() => (selectedRecord = null)}
+    />
   {/if}
 </div>
+
