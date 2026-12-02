@@ -15,9 +15,9 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 ## Current implementation snapshot — 2 December 2026
 
-The initial SvelteKit 3 + Tailwind CSS v4 + Vercel application is deployed. A feature branch now adds a testable Gazette parser, input/date validation, an official-host-only PDF proxy, a PDF.js reader with page-linked selectable-text search, local bookmarks and a deterministic CI workflow. The branch is not considered production-ready until hosted CI, the Vercel preview and live PDF/search behavior are verified.
+The initial SvelteKit 3 + Tailwind CSS v4 + Vercel application is deployed. PR #2 and PDF redirect hotfix PR #3 are merged into `main`; the production Vercel deployment is READY. The release adds a testable Gazette parser, input/date validation, an official-host-only PDF proxy with bounded allowlisted redirects, a PDF.js reader with page-linked selectable-text search, local bookmarks, first-page metadata discrepancy warnings and deterministic CI.
 
-**Verified in the scratch checkout:** 19 automated tests, Svelte diagnostics, formatting checks and a Vercel adapter production build passed on the available runtime. That runtime was Node 24.22.1, outside the project's declared Node 22.17.x engine range; a hosted Node 22.17 run remains required.
+**Verified:** 22 automated tests pass; Svelte diagnostics report 0 errors/0 warnings; Prettier passes; Vercel adapter build passes; hosted GitHub Actions CI passed on the configured Node 22.17.0 runtime. The production deployment is READY and production health/search/PDF endpoints have been smoke-tested.
 
 **Known constraints:** the portal exposes ten rows per page but currently renders a `NaN` last-page marker, so the app uses a conservative `hasNextPage` signal rather than an invented total. The fixture corpus still needs real filtered and second-page examples. OCR, persistent indexing and automated ingestion remain outstanding. The current first-page comparison flags readable Gazette number/date differences but needs broader validation and does not determine legal effect.
 
@@ -44,7 +44,7 @@ The initial SvelteKit 3 + Tailwind CSS v4 + Vercel application is deployed. A fe
 
 ## Phase 0 — Foundation
 
-**Current state:** initial foundation is deployed. The repository has SvelteKit 3, Svelte 5, TypeScript, the Vercel adapter, a first Gazette search interface, the official department/classification catalogue and a server route that fetches the official listing.
+**Current state:** the initial foundation and the verified search/PDF research release are deployed. The repository has SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS v4, the Vercel adapter, official department/classification filters, a tested portal parser, a PDF proxy/reader, page-linked text search, local bookmarks and metadata discrepancy warnings.
 
 Completed baseline items:
 
