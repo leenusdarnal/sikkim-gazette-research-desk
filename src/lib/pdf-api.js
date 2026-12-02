@@ -115,6 +115,7 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
 
     const contentType = upstream.headers.get("content-type") ?? "";
     if (!/^application\/pdf(?:\s*;|$)/i.test(contentType)) {
+      await discardUpstreamBody(upstream);
       return jsonResponse(
         { error: "The official source did not return a PDF file." },
         502,
