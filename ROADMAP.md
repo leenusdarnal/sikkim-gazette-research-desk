@@ -15,6 +15,8 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 ## Current implementation snapshot — 2 December 2026
 
+**Latest verified milestones:** PR #64 fixed the recurring Prettier CI gate and standard main CI passed after merge. PR #65 added search race cancellation, preservation of prior results during refresh, current-page sorting and safe PDF text highlighting; main CI passed in run [46933841540](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/46933841540). A protected one-page-per-invocation Gazette Cron ingestion runner is implemented on branch `feat/protected-resumable-ingestion`; its full check/lint/test/build pipeline passed in run [46934637551](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/46934637551). It is pending PR review/merge and cannot run against production until a PostgreSQL provider is authorized, the SQL migration is applied, and `DATABASE_URL` plus `CRON_SECRET` are configured. No live ingestion or database migration has been performed.
+
 The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#20 and release, reliability, accessibility and archive-foundation PRs #22–#50 are merged into `main`. The current code includes:
 - Search/filtering against the official Gazette portal with strict validation and a pure HTML parser.
 - Same-origin PDF proxy with exact government-host/path allowlisting, bounded redirects, byte ranges, a 25 MB response cap, cancellation of rejected and followed-redirect response bodies, and validation of upstream HTTP 206 Content-Range/body-length consistency.
@@ -157,8 +159,9 @@ The next implementation cycle should focus on the remaining evidence gaps, not r
 2. Test first-page and bounded multi-page OCR worker/CDN startup, offline/network failures, confidence handling, cancellation, memory use and accuracy on representative scans on desktop and physical Android/iOS; decide whether to raise the 20-page limit (GD-204/GD-205).
 3. Verify the configured hash-based CSP in real browser responses, confirm PDF.js/Tesseract worker compatibility, and run an independent SSRF/XSS/header audit (GD-502).
 4. Complete WCAG 2.2 AA, performance, memory and mobile-network testing (GD-503/GD-504).
-5. Resolve the Vercel build-rate limit, run the full GitHub Actions CI pipeline on the latest `main` commit (PR #62), then ask before production deployment.
-6. Once deployment is unblocked and approved, perform the production smoke matrix against the newest deployment, then proceed to the Vercel database/Blob decisions and indexing phase.
+5. Provision/authorize the PostgreSQL provider, apply the migration, set `DATABASE_URL` and `CRON_SECRET`, then validate one bounded scheduled-ingestion run and confirm cursor resume/idempotency against live data.
+6. Continue real-browser/device OCR, PDF, keyboard, bookmark and WCAG testing; complete independent security review, monitoring and restore evidence.
+7. Resolve the Vercel build-rate limit, run the full production smoke matrix on the newest deployment, and ask before production deployment. Do not count the cron schedule as operational until the environment secrets and database are ready.
 
 ## Scope boundaries
 

@@ -122,3 +122,19 @@ test("validates page limits and empty final pages", async () => {
     /between 1 and 10/,
   );
 });
+
+test("reports whether an atomic upsert inserted or updated a Gazette row", async () => {
+  const inserted = await ingestGazettePage([record(10)], {
+    page: 1,
+    hasNextPage: true,
+    persistRecord: async () => ({ inserted: true }),
+  });
+  const updated = await ingestGazettePage([record(11)], {
+    page: 2,
+    hasNextPage: false,
+    persistRecord: async () => ({ inserted: false }),
+  });
+
+  assert.equal(inserted.results[0].operation, "inserted");
+  assert.equal(updated.results[0].operation, "updated");
+});

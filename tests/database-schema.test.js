@@ -72,3 +72,35 @@ test("adds full-text GIN indexes to Gazette metadata and page text", () => {
   assert.match(schema, /gazette_pages_search_idx/);
   assert.match(migration, /USING gin/);
 });
+
+test("prevents concurrent scheduled ingestion runs at the database level", () => {
+  assert.match(schema, /uniqueIndex\("ingestion_runs_one_active_idx"\)/);
+  assert.match(schema, /IN \('queued', 'running'\)/);
+  assert.match(
+    migration,
+    /CREATE UNIQUE INDEX IF NOT EXISTS ingestion_runs_one_active_idx[\s\S]*WHERE status IN \('queued', 'running'\)/,
+  );
+});
+
+test("persists inserted versus updated outcomes from atomic listing upserts", async () => {
+  const repository = await readFile(
+    new URL("../src/lib/server/db/gazette-repository.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(repository, /inserted: sql<boolean>\x60\(xmax = 0\)\x60/);
+});
+
+test("records resumable ingestion cursors and row-level outcomes", async () => {
+  const repository = await readFile(
+    new URL("../src/lib/server/db/ingestion-repository.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    repository,
+    /cursorPage: pageResult\.nextPage \?\? pageResult\.page/,
+  );
+  assert.match(repository, /status: "queued"/);
+  assert.match(repository, /\? "partial"/);
+  assert.match(repository, /attempts: sql/);
+  assert.match(repository, /invalid-row:/);
+});

@@ -135,6 +135,12 @@ CREATE TABLE IF NOT EXISTS ingestion_runs (
 CREATE INDEX IF NOT EXISTS ingestion_runs_created_idx
   ON ingestion_runs (created_at DESC);
 
+-- Only one active run may exist at a time. The unique partial index makes
+-- run creation safe even when two scheduled invocations arrive together.
+CREATE UNIQUE INDEX IF NOT EXISTS ingestion_runs_one_active_idx
+  ON ingestion_runs ((true))
+  WHERE status IN ('queued', 'running');
+
 CREATE TABLE IF NOT EXISTS ingestion_run_records (
   run_id uuid NOT NULL REFERENCES ingestion_runs(id) ON DELETE CASCADE,
   identity_key text NOT NULL,

@@ -15,6 +15,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -252,6 +253,9 @@ export const ingestionRuns = pgTable(
       `,
     ),
     index("ingestion_runs_created_idx").on(table.createdAt),
+    uniqueIndex("ingestion_runs_one_active_idx")
+      .on(sql`(true)`)
+      .where(sql`${table.status} IN ('queued', 'running')`),
   ],
 );
 

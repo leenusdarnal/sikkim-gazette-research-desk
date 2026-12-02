@@ -23,6 +23,7 @@ const DEFAULT_MAX_RECORDS = 10;
  *   results: Array<{
  *     index: number;
  *     identityKey?: string;
+ *     operation?: "inserted" | "updated";
  *     status: "persisted" | "failed";
  *     stage?: "validation" | "persistence";
  *     reason?: string;
@@ -58,6 +59,7 @@ export async function ingestGazettePage(records, options) {
   /** @type {Array<{
    *   index: number;
    *   identityKey?: string;
+   *   operation?: "inserted" | "updated";
    *   status: "persisted" | "failed";
    *   stage?: "validation" | "persistence";
    *   reason?: string;
@@ -85,11 +87,18 @@ export async function ingestGazettePage(records, options) {
     }
 
     try {
-      await options.persistRecord(normalized);
+      const persisted = await options.persistRecord(normalized);
       recordsPersisted += 1;
+      const operation =
+        persisted && typeof persisted === "object" && "inserted" in persisted
+          ? persisted.inserted === true
+            ? "inserted"
+            : "updated"
+          : undefined;
       results.push({
         index,
         identityKey: normalized.identityKey,
+        ...(operation ? { operation } : {}),
         status: "persisted",
       });
     } catch {

@@ -1,3 +1,5 @@
+import { sql } from "drizzle-orm";
+
 import { getDatabase } from "./index.js";
 import { gazetteRecords } from "./schema.js";
 import type { normalizeArchiveRecord } from "#lib/archive-record.js";
@@ -11,7 +13,7 @@ type NormalizedArchiveRecord = ReturnType<typeof normalizeArchiveRecord>;
  */
 export async function persistGazetteRecord(
   record: NormalizedArchiveRecord,
-): Promise<{ id: string; identityKey: string }> {
+): Promise<{ id: string; identityKey: string; inserted: boolean }> {
   const now = new Date();
 
   const [saved] = await getDatabase()
@@ -41,6 +43,7 @@ export async function persistGazetteRecord(
     .returning({
       id: gazetteRecords.id,
       identityKey: gazetteRecords.identityKey,
+      inserted: sql<boolean>`(xmax = 0)`,
     });
 
   if (!saved) {
