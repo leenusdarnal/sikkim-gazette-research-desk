@@ -1,10 +1,10 @@
+import { MAX_PDF_BYTES } from "./pdf-limits.js";
 import {
   readCappedPdfBody,
   resolveOfficialPdfRedirect,
   validatePdfProxyRequest,
 } from "./pdf-proxy.js";
 
-const MAX_PDF_BYTES = 25 * 1024 * 1024;
 const MAX_REDIRECTS = 2;
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
