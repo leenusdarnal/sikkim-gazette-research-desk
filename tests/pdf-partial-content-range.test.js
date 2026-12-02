@@ -75,7 +75,7 @@ test("rejects mismatched offsets, lengths and totals", () => {
   );
 });
 
-test("rejects an upstream 206 response for a different requested range", async () => {
+test("rejects a mismatched upstream 206 range", async () => {
   const response = await handlePdfProxyRequest({
     url: proxyUrl(),
     request: proxyRequest("bytes=0-3"),
