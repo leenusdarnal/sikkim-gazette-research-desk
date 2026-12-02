@@ -4,6 +4,19 @@ import { validateGazetteQuery } from "./gazette-query.js";
 const PORTAL = "https://www.sikkim.gov.in/mygovernment/gazettes";
 const MAX_PORTAL_HTML_BYTES = 3_000_000;
 
+/**
+ * Release an upstream stream when its response headers make it unusable.
+ * @param {Response} response
+ */
+async function discardUpstreamBody(response) {
+  if (!response.body) return;
+  try {
+    await response.body.cancel();
+  } catch {
+    // Preserve the intended gateway error if the stream is already closed.
+  }
+}
+
 /** @param {unknown} body @param {number} [status] @param {Record<string, string>} [headers] */
 function jsonResponse(body, status = 200, headers = {}) {
   return new Response(JSON.stringify(body), {
@@ -68,6 +81,7 @@ export async function handleGazetteListRequest({
     });
 
     if (!upstream.ok) {
+      await discardUpstreamBody(upstream);
       return jsonResponse(
         {
           error:
@@ -87,6 +101,7 @@ export async function handleGazetteListRequest({
       contentLength < 0 ||
       contentLength > MAX_PORTAL_HTML_BYTES
     ) {
+      await discardUpstreamBody(upstream);
       return jsonResponse(
         {
           error: "The official Gazette portal response was unexpectedly large.",
@@ -101,6 +116,7 @@ export async function handleGazetteListRequest({
       contentType &&
       !/text\/html|application\/xhtml\+xml/i.test(contentType)
     ) {
+      await discardUpstreamBody(upstream);
       return jsonResponse(
         {
           error:
