@@ -166,9 +166,6 @@ export function isValidPartialContentResponse(
   const suffixLength = Number(suffixRange[1]);
   if (!Number.isSafeInteger(suffixLength) || suffixLength < 1) return false;
 
-  return (
-    start === Math.max(0, total - suffixLength) &&
-    end === total - 1
-  );
+  return start === Math.max(0, total - suffixLength) && end === total - 1;
 }
 
