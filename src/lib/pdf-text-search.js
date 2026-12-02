@@ -166,7 +166,6 @@ export function getOcrCandidatePages(pages, pageLimit, minimumCharacters = 40) {
   return [...candidates].sort((left, right) => left - right);
 }
 
-
 /**
  * Split a plain-text PDF excerpt into escaped-by-default segments for safe
  * highlighted rendering. The caller must render segments as text nodes.

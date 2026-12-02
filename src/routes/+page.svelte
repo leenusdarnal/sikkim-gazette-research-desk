@@ -103,9 +103,12 @@
     searchTerm = params.get("SearchTerm") ?? "";
     gazetteDate = params.get("SDate") ?? "";
     const requestedSort = params.get("sort");
-    sortMode = requestedSort === "oldest" || requestedSort === "number" || requestedSort === "title"
-      ? requestedSort
-      : "newest";
+    sortMode =
+      requestedSort === "oldest" ||
+      requestedSort === "number" ||
+      requestedSort === "title"
+        ? requestedSort
+        : "newest";
     showRecent = false;
     search(1);
   }
@@ -182,9 +185,10 @@
   }
 
   function setSortMode(value: string) {
-    sortMode = value === "oldest" || value === "number" || value === "title"
-      ? value
-      : "newest";
+    sortMode =
+      value === "oldest" || value === "number" || value === "title"
+        ? value
+        : "newest";
     if (!searched) return;
     const params = new URLSearchParams(lastQuery);
     params.set("sort", sortMode);
@@ -269,9 +273,12 @@
     searchTerm = params.get("SearchTerm") ?? "";
     gazetteDate = params.get("SDate") ?? "";
     const requestedSort = params.get("sort");
-    sortMode = requestedSort === "oldest" || requestedSort === "number" || requestedSort === "title"
-      ? requestedSort
-      : "newest";
+    sortMode =
+      requestedSort === "oldest" ||
+      requestedSort === "number" ||
+      requestedSort === "title"
+        ? requestedSort
+        : "newest";
     const restoredPage = Number(params.get("PageNo") ?? "1");
     if (
       params.has("deptId") ||
@@ -823,8 +830,13 @@
     {#if searched}
       <section class="mt-12" aria-labelledby="results-title">
         {#if loading && records.length > 0}
-          <p class="mb-4 rounded-lg bg-[var(--accent-soft)] px-3 py-2 text-xs text-[var(--ink-secondary)]" role="status" aria-live="polite">
-            Updating results. Your previous results remain visible until the new search completes.
+          <p
+            class="mb-4 rounded-lg bg-[var(--accent-soft)] px-3 py-2 text-xs text-[var(--ink-secondary)]"
+            role="status"
+            aria-live="polite"
+          >
+            Updating results. Your previous results remain visible until the new
+            search completes.
           </p>
         {/if}
         <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -840,7 +852,9 @@
               Gazette records
             </h2>
           </div>
-          <label class="flex items-center gap-2 text-xs text-[var(--ink-secondary)]">
+          <label
+            class="flex items-center gap-2 text-xs text-[var(--ink-secondary)]"
+          >
             <span class="sr-only">Sort Gazette records on this page</span>
             <select
               class="min-h-10 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2 text-xs text-[var(--ink-secondary)]"

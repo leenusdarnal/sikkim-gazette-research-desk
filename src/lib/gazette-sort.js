@@ -1,6 +1,16 @@
 const MONTHS = [
-  "jan", "feb", "mar", "apr", "may", "jun",
-  "jul", "aug", "sep", "oct", "nov", "dec",
+  "jan",
+  "feb",
+  "mar",
+  "apr",
+  "may",
+  "jun",
+  "jul",
+  "aug",
+  "sep",
+  "oct",
+  "nov",
+  "dec",
 ];
 
 /** @param {unknown} value @returns {number | null} */
@@ -32,7 +42,8 @@ function parseGazetteDate(value) {
     month > 11 ||
     day < 1 ||
     day > 31
-  ) return null;
+  )
+    return null;
 
   const timestamp = Date.UTC(year, month, day);
   const date = new Date(timestamp);
@@ -40,7 +51,8 @@ function parseGazetteDate(value) {
     date.getUTCFullYear() !== year ||
     date.getUTCMonth() !== month ||
     date.getUTCDate() !== day
-  ) return null;
+  )
+    return null;
 
   return timestamp;
 }
@@ -53,7 +65,10 @@ function parseGazetteDate(value) {
  */
 export function sortGazetteRecords(records, mode = "newest") {
   if (!Array.isArray(records)) return [];
-  const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+  const collator = new Intl.Collator("en", {
+    numeric: true,
+    sensitivity: "base",
+  });
 
   return records
     .map((record, index) => ({ record, index }))
