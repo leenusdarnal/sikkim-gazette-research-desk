@@ -453,7 +453,7 @@
         pages.push({ page: number, text: boundedText });
         if (
           boundedText.length < text.length ||
-          (totalCharacters >= 1_000_000 && number < maxPages)
+          (totalCharacters >= MAX_PDF_TEXT_CHARACTERS && number < maxPages)
         ) {
           warnings.push(
             boundedText.length < text.length
