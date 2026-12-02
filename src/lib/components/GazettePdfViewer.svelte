@@ -430,9 +430,14 @@
         const boundedText = text.slice(0, remainingCharacters);
         totalCharacters += boundedText.length;
         pages.push({ page: number, text: boundedText });
-        if (boundedText.length < text.length) {
+        if (
+          boundedText.length < text.length ||
+          (totalCharacters >= 1_000_000 && number < maxPages)
+        ) {
           warnings.push(
-            "Text extraction stopped at 1 million characters to keep the browser responsive; the final page's text is partial.",
+            boundedText.length < text.length
+              ? "Text extraction stopped at 1 million characters to keep the browser responsive; the final page's text is partial."
+              : "Text extraction reached 1 million characters. Remaining pages were not searched to keep the browser responsive.",
           );
           break;
         }
