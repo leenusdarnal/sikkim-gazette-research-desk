@@ -39,8 +39,9 @@ try {
     signal: AbortSignal.timeout(25000),
   });
   security.status = response.status;
-  security.contentSecurityPolicy =
-    response.headers.get("content-security-policy");
+  security.contentSecurityPolicy = response.headers.get(
+    "content-security-policy",
+  );
   const csp = security.contentSecurityPolicy ?? "";
   const scriptDirective = csp
     .split(";")
@@ -49,17 +50,22 @@ try {
   security.checks.contentSecurityPolicyPresent = Boolean(csp);
   security.checks.scriptPolicyRestrictsInline =
     Boolean(scriptDirective) && !scriptDirective.includes("'unsafe-inline'");
-  security.checks.frameAncestorsDenied = /(?:^|;)\s*frame-ancestors\s+'none'(?:\s|;|$)/.test(
-    csp,
-  );
-  security.checks.nosniff = response.headers.get("x-content-type-options") === "nosniff";
+  security.checks.frameAncestorsDenied =
+    /(?:^|;)\s*frame-ancestors\s+'none'(?:\s|;|$)/.test(csp);
+  security.checks.nosniff =
+    response.headers.get("x-content-type-options") === "nosniff";
   security.checks.referrerPolicy =
-    response.headers.get("referrer-policy") === "strict-origin-when-cross-origin";
-  security.checks.frameOptionsDenied = response.headers.get("x-frame-options") === "DENY";
+    response.headers.get("referrer-policy") ===
+    "strict-origin-when-cross-origin";
+  security.checks.frameOptionsDenied =
+    response.headers.get("x-frame-options") === "DENY";
   security.checks.hstsOnHttps =
     baseUrl.protocol !== "https:" ||
     Boolean(response.headers.get("strict-transport-security"));
-  if (!response.ok || Object.values(security.checks).some((passed) => !passed)) {
+  if (
+    !response.ok ||
+    Object.values(security.checks).some((passed) => !passed)
+  ) {
     security.error = "One or more production security-header checks failed.";
   }
 } catch (error) {
