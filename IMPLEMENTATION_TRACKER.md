@@ -2,7 +2,7 @@
 
 **Snapshot:** 2 December 2026  
 **Task count:** 46  
-**Completed:** 9 · **In progress:** 3 · **Needs verification:** 6 · **Decision needed:** 4 · **Not started:** 24 · **Blocked:** 0
+**Completed:** 9 · **In progress:** 5 · **Needs verification:** 6 · **Decision needed:** 4 · **Not started:** 22 · **Blocked:** 0
 
 Use this file as the repository-visible status register. The downloadable workbook provides the fuller acceptance criteria, owner and estimate fields, dashboard formulas and editable dropdowns. Keep task IDs stable across this file, workbook, commits, PRs and future issues.
 
@@ -16,9 +16,10 @@ Implemented on `feat/complete-gazette-research-workflow` (draft PR pending hoste
 - Pagination uses a ten-row `hasNextPage` signal because the official portal's rendered last-page indicator is `NaN`; exact total-page counts are not claimed.
 - Parser, query-validation and PDF-proxy regression tests, fixture samples, and hard PDF response-size limits.
 - Same-origin PDF proxy, PDF.js viewer, page-linked selectable-text extraction/search, and device-local bookmarks.
+- First-page PDF header comparison for Gazette number/date, with non-legal potential-discrepancy warnings.
 - Lockfile, formatter configuration, and CI workflow using `npm ci`, Svelte check, formatting, tests and build.
 
-**Verification still required before declaring the related tasks Done:** actual filtered and second-page HTML fixtures; API route integration tests with mocked upstream responses; a live smoke-test report; hosted CI on Node 22.17; Vercel preview review; PDF viewer testing on real PDFs and mobile browsers. OCR, persistent full-text indexing, scheduled ingestion, and PDF-vs-listing discrepancy comparison are not implemented.
+**Verification still required before declaring the related tasks Done:** actual filtered and second-page HTML fixtures; API route integration tests with mocked upstream responses; a live smoke-test report; hosted CI on Node 22.17; Vercel preview review; PDF viewer testing on real PDFs and mobile browsers. OCR, persistent full-text indexing and scheduled ingestion are not implemented. The current PDF-vs-listing check compares only readable Gazette number/date from the first-page header; it needs broader real-document validation.
 
 ## Status rules
 
@@ -57,7 +58,7 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 | GD-203 | Phase 2 | Extract searchable PDF text while retaining page boundaries                        | P0       | Needs Verification | GD-201                                         |
 | GD-204 | Phase 2 | Detect scanned PDFs and benchmark OCR approaches                                   | P1       | Not Started        | GD-203                                         |
 | GD-205 | Phase 2 | Implement bounded OCR fallback for scanned Gazettes                                | P1       | Not Started        | GD-204                                         |
-| GD-206 | Phase 2 | Compare extracted PDF content with listing metadata                                | P0       | Not Started        | GD-203                                         |
+| GD-206 | Phase 2 | Compare extracted PDF content with listing metadata                                | P0       | In Progress | GD-203                                         |
 | GD-301 | Phase 3 | Choose a Vercel Marketplace PostgreSQL provider after cost/limits review           | P1       | Decision Needed    | GD-108; GD-203                                 |
 | GD-302 | Phase 3 | Design Drizzle schema for Gazettes, files, pages, versions and runs                | P1       | Not Started        | GD-301; GD-203                                 |
 | GD-303 | Phase 3 | Build idempotent backfill and incremental ingestion                                | P1       | Not Started        | GD-302; GD-206                                 |
@@ -71,7 +72,7 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 | GD-404 | Phase 4 | Add recent searches and local bookmarks                                            | P2       | Needs Verification | GD-401; GD-402                                 |
 | GD-405 | Phase 4 | Link amendments, corrigenda and related Gazettes                                   | P1       | Not Started        | GD-206; GD-307                                 |
 | GD-406 | Phase 4 | Evaluate private notes and saved research collections                              | P2       | Decision Needed    | GD-301; GD-404                                 |
-| GD-501 | Phase 5 | Add source provenance and discrepancy warning states                               | P0       | Not Started        | GD-206; GD-302                                 |
+| GD-501 | Phase 5 | Add source provenance and discrepancy warning states                               | P0       | In Progress | GD-206; GD-302                                 |
 | GD-502 | Phase 5 | Review SSRF, allowlists, XSS, input bounds, rate limits and headers                | P0       | Not Started        | GD-107; GD-201; GD-303                         |
 | GD-503 | Phase 5 | Complete WCAG 2.2 AA audit and remediate critical issues                           | P1       | Not Started        | GD-006; GD-401; GD-402                         |
 | GD-504 | Phase 5 | Test Core Web Vitals, large PDFs, mobile networks and memory                       | P1       | Not Started        | GD-202; GD-307; GD-401                         |
