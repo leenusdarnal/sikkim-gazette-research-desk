@@ -49,7 +49,7 @@ export async function readVerifiedGazettePdf(response) {
     throw new Error("The official Gazette PDF response is empty or too large.");
   }
 
-  if (new TextDecoder().decode(bytes.subarray(0, 5)) !== "%PDF-") {
+  if (!new TextDecoder().decode(bytes.subarray(0, 1024)).includes("%PDF-")) {
     throw new Error("The official source did not return a valid PDF signature.");
   }
 
@@ -90,5 +90,9 @@ export async function archiveGazettePdf(recordId, rawPdfUrl, fetchImpl = fetch) 
     lastModified: verified.lastModified,
   });
 
-  return { ...identity, documentId: linked.documentId, alreadyLinked: linked.alreadyLinked };
+  return {
+    ...identity,
+    documentId: linked.documentId,
+    alreadyLinked: linked.alreadyLinked,
+  };
 }
