@@ -20,7 +20,7 @@ The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflo
 - Same-origin PDF proxy with exact government-host/path allowlisting, bounded redirects, byte ranges and a 25 MB response cap.
 - PDF.js reader with page navigation, zoom, page-linked text extraction/search and original-source fallback.
 - Automatic first-page metadata comparison for Gazette number, date and issuing department, including a guarded `S.G.P.G.` footer fallback when masthead text is absent.
-- Opt-in, first-page-only browser OCR using pinned Tesseract.js assets; it does not upload the PDF. Full-document OCR is not implemented.
+- Opt-in first-page OCR for metadata comparison plus bounded multi-page OCR for searchable text. Multi-page OCR processes scanned pages only within the first 20 pages and caps each temporary canvas at 2.5 million pixels; it does not upload the PDF.
 - Device-local bookmarks keyed by complete Gazette listing identity, current-page reused-PDF URL warnings, source guidance and citations.
 - Real portal fixtures for Excise pages 1/2/3/20, Home Department, State Acts/Ordinance, an exact date filter, no-record responses and malformed markup.
 - Baseline browser security headers on SvelteKit responses.
