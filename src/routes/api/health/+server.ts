@@ -7,4 +7,3 @@ export const GET: RequestHandler = () =>
     service: "Gazette Desk",
     source: "https://www.sikkim.gov.in/mygovernment/gazettes",
   });
-
