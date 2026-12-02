@@ -8,7 +8,7 @@ Use this file as the repository-visible status register. The downloadable workbo
 
 ## 2 December 2026 implementation notes
 
-Core application features were implemented in PRs #2–#20; subsequent release-hardening, reliability and PDF-reader improvements through PR #32 are merged into `main`:
+Core application features were implemented in PRs #2–#20; subsequent release-hardening, reliability and accessibility improvements through PR #34 are merged into `main`:
 
 - Pure Gazette HTML parser, calendar-safe date normalization, strict official PDF host/path validation, query bounds and graceful upstream failures.
 - Real portal fixtures cover Excise pages 1/2/3/20, Home Department page 1, State Acts/Ordinance, an exact date + department filter, and the official no-record state. A separate synthetic fixture covers short/blank rows, unsafe/malformed URLs and missing grid markup.
@@ -25,9 +25,11 @@ Core application features were implemented in PRs #2–#20; subsequent release-h
 - **PR #29 (GD-503 implementation):** PDF reader modal focus containment/restoration and safer keyboard shortcuts were added with pure routing tests; this remains subject to browser, screen-reader and WCAG verification.
 - **PR #30 (GD-403):** copied citations now include the current PDF page when available. A pure citation builder covers valid, missing and invalid page references and metadata fallbacks.
 - **PR #31 (GD-203/GD-205 regression coverage):** page-aware PDF text matching, OCR/extracted-text merging and OCR confidence averaging are isolated into pure helpers with tests for page identity, per-page result bounds, whitespace, ordering, preservation of longer selectable text and invalid confidence values. The complete GitHub CI pipeline passed, including 99 tests. These automated tests do not replace real-PDF/browser/device checks.
+- **PR #33 (GD-503):** first-page and multi-page OCR progress indicators now expose accessible progress-bar roles, labels, numeric values and text alternatives. Manual screen-reader/browser verification remains open.
+- **PR #34 (GD-503):** the application now provides a keyboard skip link to main content; Saved Gazettes and Recent searches disclosures expose `aria-controls`/expanded state and accessible panel names, and their Close actions restore focus to the originating toggle. Automated CI passed Svelte diagnostics, Prettier, tests and the production adapter build; manual WCAG verification remains open.
 - Live production smoke matrix previously passed six checks: 44 listing records had allowlisted PDF URLs, and the PDF byte-range check returned HTTP 206 with a valid PDF signature and Content-Range.
 
-**Deployment constraint:** latest `main` includes commit `bd73e00` (PR #32; includes local Gazette bookmark validation); the READY Vercel production deployment remains on commit `b69bda3`. Vercel previously rejected new deployments with a build-rate-limit status. The latest merged code is CI-verified but is not yet live. Production deployment has not been initiated.
+**Deployment constraint:** latest `main` includes commit `ee518d5` (PR #34; includes local bookmark validation and disclosure/skip-navigation accessibility improvements); the READY Vercel production deployment remains on commit `b69bda3`. Vercel previously rejected new deployments with a build-rate-limit status. The latest merged code is CI-verified but is not yet live. Production deployment has not been initiated.
 
 **Release-smoke hardening (PR #23; 2 December 2026):** the smoke script now treats the PDF byte-range check as a strict contract: HTTP 206 is required, `Content-Range` must describe the requested initial byte window, and the returned body length must match that range. Runtime security checks now also verify `default-src`, `object-src`, `base-uri`, `form-action`, Permissions-Policy and Cross-Origin-Resource-Policy in addition to the existing CSP and header checks. PR #24 extracted the CSP-token and initial byte-range assertions into pure helpers and added unit tests for valid ranges, malformed ranges, body-length mismatches and exact CSP token matching. These checks are automated but still require execution against the newly deployed commit; no deployment is initiated.
 
