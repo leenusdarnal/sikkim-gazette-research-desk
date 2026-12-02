@@ -15,10 +15,5 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npx prettier --write src/lib/gazette-metadata.js tests/gazette-metadata.test.js scripts/live-smoke.mjs
-      - name: Commit formatting
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/lib/gazette-metadata.js tests/gazette-metadata.test.js scripts/live-smoke.mjs
-          git commit -m "style: format metadata and smoke checks" || exit 0
-          git push origin HEAD:feat/release-hardening-and-metadata-validation
+      - name: Show formatting diff
+        run: git diff -- src/lib/gazette-metadata.js tests/gazette-metadata.test.js scripts/live-smoke.mjs
