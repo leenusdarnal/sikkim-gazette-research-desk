@@ -9,7 +9,7 @@
  *   department?: string | null;
  *   pdfUrl: string;
  * }} record
- * @param {number} page
+ * @param {number} [page]
  * @returns {string}
  */
 export function buildGazetteCitation(record, page) {
