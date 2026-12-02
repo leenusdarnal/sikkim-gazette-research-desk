@@ -229,7 +229,7 @@
       if (destroyed) return;
 
       ocrStage = "Recognizing first-page text";
-      const result = await ocrWorker.recognize(ocrCanvas);
+      const result = await worker.recognize(ocrCanvas);
       if (destroyed) return;
 
       const recognizedText = String(result.data.text ?? "")
@@ -349,7 +349,7 @@
           await ocrRenderTask.promise;
           if (destroyed) return;
 
-          const result = await worker.recognize(ocrCanvas);
+          const result = await ocrWorker.recognize(ocrCanvas);
           if (destroyed) return;
           const text = String(result.data.text ?? "")
             .replace(/\s+/g, " ")
