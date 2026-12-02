@@ -797,7 +797,8 @@
             heading before relying on the comparison.
           </p>
         {/if}
-        {#if extractedPages.some((item) => item.text.length < 40) && !fullOcrComplete}
+        {#if extracted}
+          {#if extractedPages.some((item) => item.text.length < 40) && !fullOcrComplete}
             <section class="mb-4 rounded-xl border border-[var(--line)] bg-[var(--page)] p-3">
               <strong class="text-xs font-semibold text-[var(--ink)]">Search scanned pages with OCR</strong>
               <p class="mt-2 text-xs leading-5 text-[var(--ink-secondary)]">
