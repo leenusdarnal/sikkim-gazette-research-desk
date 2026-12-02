@@ -22,7 +22,7 @@ const validRecord = {
   sourceUrl: officialSource,
 };
 
-test("accepts an official Gazette bookmark and fixes its source listing URL", () => {
+test("accepts an official bookmark and restores its source", () => {
   const result = sanitizeSavedGazetteRecord({
     ...validRecord,
     sourceUrl: "https://attacker.example/fake-listing",
@@ -31,7 +31,7 @@ test("accepts an official Gazette bookmark and fixes its source listing URL", ()
   assert.deepEqual(result, { ...validRecord, sourceUrl: officialSource });
 });
 
-test("rejects unsafe, non-HTTPS and lookalike PDF hosts", () => {
+test("rejects unsafe and lookalike PDF URLs", () => {
   for (const pdfUrl of [
     "javascript:alert(1)",
     "http://sikkim.gov.in/uploads/Gazette/file.pdf",
@@ -50,7 +50,7 @@ test("rejects unsafe, non-HTTPS and lookalike PDF hosts", () => {
   }
 });
 
-test("canonicalizes query and fragment data out of an official PDF URL", () => {
+test("removes query and fragment from approved PDF URLs", () => {
   const result = sanitizeSavedGazetteRecord({
     ...validRecord,
     pdfUrl: officialPdf + "?redirect=https://attacker.example#untrusted",
@@ -59,7 +59,7 @@ test("canonicalizes query and fragment data out of an official PDF URL", () => {
   assert.equal(result.pdfUrl, officialPdf);
 });
 
-test("rejects malformed bookmark records and missing titles", () => {
+test("rejects malformed bookmarks and missing titles", () => {
   for (const value of [
     null,
     undefined,
@@ -73,7 +73,7 @@ test("rejects malformed bookmark records and missing titles", () => {
   }
 });
 
-test("bounds locally stored metadata text", () => {
+test("limits stored metadata", () => {
   const result = sanitizeSavedGazetteRecord({
     ...validRecord,
     title: "x".repeat(900),
@@ -84,18 +84,19 @@ test("bounds locally stored metadata text", () => {
   assert.equal(result.department.length, 180);
 });
 
-test("filters unsafe bookmarks, deduplicates identities and caps the list", () => {
+test("filters, deduplicates and caps stored bookmarks", () => {
+  const generatedRecords = Array.from({ length: 205 }, (_, index) => ({
+    ...validRecord,
+    gazetteNumber: String(500 + index),
+    title: "Gazette " + index,
+    pdfUrl: "https://sikkim.gov.in/uploads/Gazette/" + index + ".pdf",
+  }));
   const records = sanitizeSavedGazetteRecords(
     [
       validRecord,
       { ...validRecord, pdfUrl: "https://evil.example/file.pdf" },
       { ...validRecord, sourceUrl: "https://attacker.example/" },
-      ...Array.from({ length: 205 }, (_, index) => ({
-        ...validRecord,
-        gazetteNumber: String(500 + index),
-        title: "Gazette " + index,
-        pdfUrl: "https://sikkim.gov.in/uploads/Gazette/" + index + ".pdf",
-      })),
+      ...generatedRecords,
     ],
     202,
   );
@@ -105,7 +106,7 @@ test("filters unsafe bookmarks, deduplicates identities and caps the list", () =
   assert.ok(records.every((record) => record.sourceUrl === officialSource));
 });
 
-test("returns an empty list for malformed storage payloads or limits", () => {
+test("returns empty results for invalid storage", () => {
   assert.deepEqual(sanitizeSavedGazetteRecords(null), []);
   assert.deepEqual(sanitizeSavedGazetteRecords({}, 10), []);
   assert.deepEqual(sanitizeSavedGazetteRecords([validRecord], 0), []);
