@@ -54,13 +54,13 @@ test("accepts a complete response with a PDF signature", async () => {
     url: proxyUrl(),
     request: new Request("https://gazette.example/api/pdf"),
     fetchImpl: async () =>
-      new Response("%PDF-1.7\\nfixture", {
+      new Response("%PDF-1.7\nfixture", {
         headers: { "Content-Type": "application/pdf" },
       }),
   });
 
   assert.equal(response.status, 200);
-  assert.equal(await response.text(), "%PDF-1.7\\nfixture");
+  assert.equal(await response.text(), "%PDF-1.7\nfixture");
 });
 
 test("cancels a non-PDF upstream body", async () => {
