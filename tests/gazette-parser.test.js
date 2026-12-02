@@ -340,7 +340,6 @@ test("flags the observed Gazette No. 384 listing/PDF date discrepancy", () => {
   assert.match(result.warnings[0], /PDF header shows 10 Aug 2026/);
 });
 
-
 test("detects a wrong-department Gazette attachment", () => {
   const result = compareGazetteMetadata(
     {
@@ -359,9 +358,7 @@ test("detects a wrong-department Gazette attachment", () => {
     "LAND REVENUE AND DISASTER MANAGEMENT DEPARTMENT",
   );
   assert.ok(
-    result.warnings.some((warning) =>
-      warning.includes("Excise Department"),
-    ),
+    result.warnings.some((warning) => warning.includes("Excise Department")),
   );
   assert.ok(
     result.warnings.some((warning) =>
