@@ -1,3 +1,9 @@
+import {
+  MAX_OCR_PAGES,
+  MAX_OCR_PIXELS,
+  MAX_OCR_SCALE,
+} from "./ocr-limits.js";
+
 /**
  * Find bounded, page-aware snippets in text extracted from a PDF.
  *
@@ -43,7 +49,7 @@ export function findPdfTextMatches(pages, query, options = {}) {
             Math.max(0, offset - contextBefore),
             Math.min(item.text.length, offset + term.length + contextAfter),
           )
-          .replace(/\s+/g, " ")
+          .replace(/\\s+/g, " ")
           .trim(),
       });
 
@@ -57,7 +63,8 @@ export function findPdfTextMatches(pages, query, options = {}) {
 
 /**
  * Merge OCR results without losing searchable text or its original page
- * boundaries. OCR replaces an existing page only when it yields more text.
+ * boundaries. For duplicate extracted entries, retain the longest text for
+ * each page. OCR replaces an existing page only when it yields more text.
  *
  * @param {{ page: number, text: string }[]} existingPages
  * @param {Map<number, string>} recognizedPages
@@ -72,7 +79,10 @@ export function mergeOcrPageText(existingPages, recognizedPages) {
       item.page > 0 &&
       typeof item.text === "string"
     ) {
-      pages.set(item.page, item.text);
+      const existing = pages.get(item.page);
+      if (existing === undefined || item.text.length > existing.length) {
+        pages.set(item.page, item.text);
+      }
     }
   }
 
