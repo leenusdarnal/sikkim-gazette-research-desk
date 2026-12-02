@@ -96,3 +96,68 @@ export async function readCappedPdfBody(stream, maxBytes) {
   }
   return bytes;
 }
+
+/**
+ * Validate that an upstream 206 response matches the requested single byte
+ * range and that its body length agrees with Content-Range.
+ *
+ * @param {string | null} requestedRange
+ * @param {string | null} contentRange
+ * @param {number} byteLength
+ * @returns {boolean}
+ */
+export function isValidPartialContentResponse(
+  requestedRange,
+  contentRange,
+  byteLength,
+) {
+  if (!requestedRange || !Number.isSafeInteger(byteLength) || byteLength < 1) {
+    return false;
+  }
+
+  const contentMatch = /^bytes (\d+)-(\d+)\/(\d+)$/i.exec(contentRange ?? "");
+  if (!contentMatch) return false;
+
+  const start = Number(contentMatch[1]);
+  const end = Number(contentMatch[2]);
+  const total = Number(contentMatch[3]);
+  if (
+    !Number.isSafeInteger(start) ||
+    !Number.isSafeInteger(end) ||
+    !Number.isSafeInteger(total) ||
+    start < 0 ||
+    end < start ||
+    total <= end ||
+    byteLength !== end - start + 1
+  ) {
+    return false;
+  }
+
+  const explicitRange = /^bytes=(\d+)-(\d*)$/.exec(requestedRange);
+  if (explicitRange) {
+    const requestedStart = Number(explicitRange[1]);
+    const requestedEnd = explicitRange[2]
+      ? Number(explicitRange[2])
+      : total - 1;
+    if (
+      !Number.isSafeInteger(requestedStart) ||
+      !Number.isSafeInteger(requestedEnd) ||
+      requestedStart >= total ||
+      requestedEnd < requestedStart
+    ) {
+      return false;
+    }
+
+    return (
+      start === requestedStart && end === Math.min(requestedEnd, total - 1)
+    );
+  }
+
+  const suffixRange = /^bytes=-(\d+)$/.exec(requestedRange);
+  if (!suffixRange) return false;
+
+  const suffixLength = Number(suffixRange[1]);
+  if (!Number.isSafeInteger(suffixLength) || suffixLength < 1) return false;
+
+  return start === Math.max(0, total - suffixLength) && end === total - 1;
+}

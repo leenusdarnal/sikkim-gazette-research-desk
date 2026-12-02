@@ -10,8 +10,7 @@ const viewerPath = new URL(
 const viewer = await readFile(viewerPath, "utf8");
 
 test("exposes the rendered PDF page as a labelled image", () => {
-  assert.match(
-    viewer,
-    /<canvas\s+bind:this=\{canvas\}\s+role="img"\s+aria-label=\{"Gazette PDF page " \+ pageNumber\}/,
-  );
+  assert.ok(viewer.includes('role="img"'));
+  assert.ok(viewer.includes('aria-label={"Gazette PDF page " + pageNumber}'));
+  assert.ok(viewer.includes('aria-hidden="true"'));
 });

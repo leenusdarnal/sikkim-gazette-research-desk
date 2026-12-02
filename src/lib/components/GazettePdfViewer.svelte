@@ -699,12 +699,12 @@
             >
           </div>
         {:else}
-          <div class="mx-auto w-fit bg-white shadow-xl">
-            <canvas
-              bind:this={canvas}
-              role="img"
-              aria-label={"Gazette PDF page " + pageNumber}
-            ></canvas>
+          <div
+            class="mx-auto w-fit bg-white shadow-xl"
+            role="img"
+            aria-label={"Gazette PDF page " + pageNumber}
+          >
+            <canvas bind:this={canvas} aria-hidden="true"></canvas>
           </div>
         {/if}
       </div>

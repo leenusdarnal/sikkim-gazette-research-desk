@@ -1,5 +1,6 @@
 import { MAX_PDF_BYTES } from "./pdf-limits.js";
 import {
+  isValidPartialContentResponse,
   readCappedPdfBody,
   resolveOfficialPdfRedirect,
   validatePdfProxyRequest,
@@ -155,6 +156,20 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
             "This PDF exceeds the 25 MB preview limit. Open the original source instead.",
         },
         413,
+      );
+    }
+
+    if (
+      upstream.status === 206 &&
+      !isValidPartialContentResponse(
+        range,
+        upstream.headers.get("content-range"),
+        pdfBytes.byteLength,
+      )
+    ) {
+      return jsonResponse(
+        { error: "The official PDF server returned an invalid byte range." },
+        502,
       );
     }
 
