@@ -8,6 +8,13 @@ Use this file as the repository-visible status register. The downloadable workbo
 
 ## 2 December 2026 implementation notes
 
+## CI repair — 2 December 2026
+
+- **PR #64 (merged):** restored Prettier formatting in `src/lib/components/GazettePdfViewer.svelte`, `src/lib/ocr-limits.js` and `tests/ocr-limits.test.js`. The repeated CI failure was caused by these three files failing `prettier --check`; Svelte diagnostics had passed.
+- **Full validation:** a temporary GitHub Actions validation run completed successfully on the repaired source: `npm ci`, `npm run check`, `npm run lint`, `npm test` and `npm run build` all passed. Temporary formatter/validation workflows were removed before merging. Vercel deployment remains blocked by its daily build-rate limit; no production deployment was initiated.
+- **Post-merge evidence:** PR #64 is closed and merged as `f180dc6`; the repository has no open PRs. A separate standard `main` push CI run for the merge commit has not yet appeared, so retain that as a verification follow-up rather than claiming it passed.
+
+
 Core application features were implemented in PRs #2–#20; subsequent release-hardening, reliability, accessibility and PDF-proxy improvements through PR #62 are merged into `main`:
 
 - Pure Gazette HTML parser, calendar-safe date normalization, strict official PDF host/path validation, query bounds and graceful upstream failures.
