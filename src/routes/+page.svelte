@@ -418,6 +418,10 @@
         >
         <a
           class="text-sm font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent)]"
+          href="/archive">Indexed archive</a
+        >
+        <a
+          class="text-sm font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent)]"
           href="https://www.sikkim.gov.in/mygovernment/gazettes"
           target="_blank"
           rel="noreferrer">Official portal ↗</a
