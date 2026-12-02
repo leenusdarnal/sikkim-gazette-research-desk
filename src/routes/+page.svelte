@@ -15,6 +15,12 @@
     sourceUrl: string;
   };
 
+  type RecentSearch = {
+    query: string;
+    label: string;
+    searchedAt: string;
+  };
+
   let department = $state("0");
   let classification = $state("0");
   let searchTerm = $state("");
@@ -30,6 +36,8 @@
   let savedRecords = $state<Gazette[]>([]);
   let selectedRecord = $state<Gazette | null>(null);
   let showSaved = $state(false);
+  let recentSearches = $state<RecentSearch[]>([]);
+  let showRecent = $state(false);
 
   const repeatedPdfUrls = $derived.by(() => findRepeatedPdfUrls(records));
 
@@ -46,6 +54,51 @@
     ].filter(Boolean),
   );
 
+  function rememberSearch(params: URLSearchParams) {
+    const query = params.toString();
+    const parts = [
+      params.get("SearchTerm")?.trim(),
+      departments.find((item) => item.id === params.get("deptId"))?.name,
+      classifications.find(
+        (item) => item.id === params.get("ClassificationID"),
+      )?.name,
+      params.get("SDate")?.trim(),
+    ].filter(Boolean);
+    const item: RecentSearch = {
+      query,
+      label: parts.length ? parts.join(" · ") : "All Gazette records",
+      searchedAt: new Date().toISOString(),
+    };
+    recentSearches = [
+      item,
+      ...recentSearches.filter((entry) => entry.query !== query),
+    ].slice(0, 10);
+    try {
+      localStorage.setItem("gazette-desk-recent-searches", JSON.stringify(recentSearches));
+    } catch {
+      /* Recent searches are a convenience and must not block search. */
+    }
+  }
+
+  function runRecentSearch(item: RecentSearch) {
+    const params = new URLSearchParams(item.query);
+    department = params.get("deptId") ?? "0";
+    classification = params.get("ClassificationID") ?? "0";
+    searchTerm = params.get("SearchTerm") ?? "";
+    gazetteDate = params.get("SDate") ?? "";
+    showRecent = false;
+    search(1);
+  }
+
+  function clearRecentSearches() {
+    recentSearches = [];
+    try {
+      localStorage.removeItem("gazette-desk-recent-searches");
+    } catch {
+      /* Storage may be unavailable. */
+    }
+  }
+
   async function search(nextPage = 1, fromHistory = false) {
     if (loading) return;
     loading = true;
@@ -61,6 +114,7 @@
       PageNo: String(nextPage),
     });
     lastQuery = params.toString();
+    if (!fromHistory && nextPage === 1) rememberSearch(params);
     const searchUrl = "/?" + lastQuery;
     if (!fromHistory && location.pathname + location.search !== searchUrl) {
       history.pushState(null, "", searchUrl);
@@ -209,6 +263,24 @@
       saved === "light" || saved === "dark" ? saved : "system";
     applyTheme(preference);
     try {
+      const recent = JSON.parse(
+        localStorage.getItem("gazette-desk-recent-searches") ?? "[]",
+      );
+      if (Array.isArray(recent)) {
+        recentSearches = recent
+          .filter(
+            (item) =>
+              item &&
+              typeof item.query === "string" &&
+              typeof item.label === "string" &&
+              typeof item.searchedAt === "string",
+          )
+          .slice(0, 10);
+      }
+    } catch {
+      /* Ignore malformed recent-search history. */
+    }
+    try {
       const stored = JSON.parse(
         localStorage.getItem("gazette-desk-saved") ?? "[]",
       );
@@ -302,6 +374,17 @@
           >{savedRecords.length}</span
         ></button
       >
+      <button
+        class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+        type="button"
+        onclick={() => (showRecent = !showRecent)}
+        aria-expanded={showRecent}
+        aria-label="Toggle recent searches"
+        title="Recent searches"
+      >
+        <span>Recent</span>
+        <span class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]">{recentSearches.length}</span>
+      </button>
       <button
         class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
         type="button"
@@ -426,6 +509,33 @@
                     onclick={() => toggleSaved(saved)}>Remove</button
                   >
                 </div>
+              </div>
+            {/each}
+          </div>
+        {/if}
+      </section>
+    {/if}
+
+    {#if showRecent}
+      <section class="mb-7 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]" aria-labelledby="recent-searches-title">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] px-5 py-4">
+          <h2 id="recent-searches-title" class="text-base font-semibold">Recent searches</h2>
+          <div class="flex items-center gap-4">
+            <button class="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-40" type="button" onclick={clearRecentSearches} disabled={recentSearches.length === 0}>Clear history</button>
+            <button class="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)]" type="button" onclick={() => (showRecent = false)}>Close</button>
+          </div>
+        </div>
+        {#if recentSearches.length === 0}
+          <p class="p-5 text-sm text-[var(--ink-secondary)]">Your recent searches will appear here on this device.</p>
+        {:else}
+          <div class="divide-y divide-[var(--line)]">
+            {#each recentSearches as item}
+              <div class="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5">
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-[var(--ink)]">{item.label}</p>
+                  <p class="mt-1 text-[10px] text-[var(--ink-muted)]">{new Date(item.searchedAt).toLocaleString()}</p>
+                </div>
+                <button class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-soft)]" type="button" onclick={() => runRecentSearch(item)}>Run search</button>
               </div>
             {/each}
           </div>
