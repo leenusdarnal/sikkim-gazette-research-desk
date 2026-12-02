@@ -42,7 +42,7 @@ export function normalizeArchiveSearchInput(params) {
   const dateTo = (params.get("dateTo") ?? "").trim();
   const rawPage = params.get("page") ?? "1";
   const rawPageSize = params.get("pageSize") ?? String(DEFAULT_PAGE_SIZE);
-  const sort = (params.get("sort") ?? "relevance").trim();
+  const sort = (params.get("sort") ?? (query ? "relevance" : "newest")).trim();
 
   if (query.length > MAX_SEARCH_QUERY_LENGTH) {
     return { ok: false, status: 400, message: "Search text is too long (maximum 120 characters)." };
