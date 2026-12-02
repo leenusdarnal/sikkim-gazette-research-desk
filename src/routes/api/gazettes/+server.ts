@@ -1,47 +1,22 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { departments, classifications } from '#lib/gazette-options.ts';
-import { normalizePortalDate, parseGazetteListing } from '#lib/gazette-parser.js';
+import { parseGazetteListing } from '#lib/gazette-parser.js';
+import { validateGazetteQuery } from '#lib/gazette-query.js';
 
 const PORTAL = 'https://www.sikkim.gov.in/mygovernment/gazettes';
 const ALLOWED_DEPARTMENTS = new Set<string>(departments.map((department) => department.id));
 const ALLOWED_CLASSIFICATIONS = new Set<string>(classifications.map((classification) => classification.id));
-const MAX_PAGE = 500;
-const MAX_QUERY_LENGTH = 120;
 const MAX_PORTAL_HTML_BYTES = 3_000_000;
 
-function clean(value: string | null) {
-  return (value ?? '').replace(/\s+/g, ' ').trim();
-}
-
 export const GET: RequestHandler = async ({ url, fetch }) => {
-  const deptId = url.searchParams.get('deptId') ?? '0';
-  const classificationId = url.searchParams.get('ClassificationID') ?? '0';
-  const searchTerm = clean(url.searchParams.get('SearchTerm'));
-  const rawDate = clean(url.searchParams.get('SDate'));
-  const rawPageNo = url.searchParams.get('PageNo') ?? '1';
-  const pageNo = Number(rawPageNo);
-
-  if (!ALLOWED_DEPARTMENTS.has(deptId) || !ALLOWED_CLASSIFICATIONS.has(classificationId)) {
-    return json({ error: 'Invalid department or classification filter.' }, { status: 400 });
+  const query = validateGazetteQuery(url.searchParams, [...ALLOWED_DEPARTMENTS], [...ALLOWED_CLASSIFICATIONS]);
+  if (!query.ok) {
+    return json({ error: query.message }, { status: query.status });
   }
 
-  if (
-    searchTerm.length > MAX_QUERY_LENGTH ||
-    !/^\d{1,3}$/.test(rawPageNo) ||
-    !Number.isInteger(pageNo) ||
-    pageNo < 1 ||
-    pageNo > MAX_PAGE
-  ) {
-    return json({ error: 'Invalid search term or page number.' }, { status: 400 });
-  }
+  const { deptId, classificationId, searchTerm, date, page: pageNo } = query;
 
-  const normalizedDate = rawDate ? normalizePortalDate(rawDate) : '';
-  if (normalizedDate === null) {
-    return json({ error: 'Enter a valid date such as 27 Nov 2026.' }, { status: 400 });
-  }
-
-  const date = normalizedDate;
   const params = new URLSearchParams({
     SDate: date,
     deptId,
