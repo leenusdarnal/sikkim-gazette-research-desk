@@ -326,3 +326,17 @@ test("rejects external, non-HTTPS and non-Gazette redirect targets", () => {
   );
   assert.equal(resolveOfficialPdfRedirect(source, null), null);
 });
+
+
+test("flags the observed Gazette No. 384 listing/PDF date discrepancy", () => {
+  const result = compareGazetteMetadata(
+    { gazetteNumber: "384", date: "27 Nov 2026" },
+    "SIKKIM GOVERNMENT GAZETTE Gangtok Monday 10 th August, 2026 No. 384 S.G.P.G. -384/ Com. 15/Gazette /13 Nos./ Dt:- 10.08.2026 GOVERNMENT OF SIKKIM HOME DEPARTMENT GANGTOK No: 79/Home/2026 Dated: 07.08.2026",
+  );
+
+  assert.equal(result.status, "review");
+  assert.equal(result.pdfGazetteNumber, "384");
+  assert.equal(result.pdfDate, "10 Aug 2026");
+  assert.match(result.warnings[0], /portal listing shows 27 Nov 2026/);
+  assert.match(result.warnings[0], /PDF header shows 10 Aug 2026/);
+});
