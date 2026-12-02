@@ -8,7 +8,7 @@ Use this file as the repository-visible status register. The downloadable workbo
 
 ## 2 December 2026 implementation notes
 
-Core application features were implemented in PRs #2–#20; subsequent release-hardening, reliability, accessibility and PDF-proxy improvements through PR #53 are merged into `main`:
+Core application features were implemented in PRs #2–#20; subsequent release-hardening, reliability, accessibility and PDF-proxy improvements through PR #54 are merged into `main`:
 
 - Pure Gazette HTML parser, calendar-safe date normalization, strict official PDF host/path validation, query bounds and graceful upstream failures.
 - Real portal fixtures cover Excise pages 1/2/3/20, Home Department page 1, State Acts/Ordinance, an exact date + department filter, and the official no-record state. A separate synthetic fixture covers short/blank rows, unsafe/malformed URLs and missing grid markup.
@@ -56,9 +56,9 @@ Core application features were implemented in PRs #2–#20; subsequent release-h
 
 - **PR #53 (GD-203/GD-205 text-integrity fix):** duplicate selectable-text entries for the same PDF page now retain the longest entry, preventing a shorter duplicate from replacing richer extracted text. Regression coverage checks both duplicate ordering and OCR preservation. Main CI passed in run [46914107918](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/46914107918).
 
-- **PR #54 (GD-502 incremental hardening; open):** the PDF proxy now verifies the `%PDF-` signature for complete responses and sufficiently long initial byte-range responses, rejecting non-PDF content that is mislabeled as `application/pdf`. PR CI passed in run [46914725718](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/46914725718); merge is pending. This is incremental response validation, not an independent security audit.
+- **PR #54 (GD-502 incremental hardening; merged):** the PDF proxy verifies the `%PDF-` signature for complete responses and sufficiently long initial byte-range responses, rejecting non-PDF content that is mislabeled as `application/pdf`. PR CI passed in run [46914725718](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/46914725718). The change is merged into `main` in commit `c1718f3`. This is incremental response validation, not an independent security audit.
 
-**Deployment constraint:** latest `main` includes commit `fb718c9` (PR #53), and main CI passed in run [46914107918](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/46914107918). The latest known READY Vercel production deployment is on older commit `2a39475` (PR #49). Vercel has reported the account's daily deployment build-rate limit; the latest `main` code is CI-verified but not confirmed live. No manual production deployment was initiated.
+**Deployment constraint:** latest `main` includes PR #54 merge commit `c1718f3`. GitHub Actions passed for PR #54 in run [46914725718](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/46914725718). Vercel has reported the account's daily deployment build-rate limit; the latest `main` code is CI-verified but not confirmed live. Defer production deployment and live QA until the rate limit resets; no manual production deployment was initiated.
 
 **Release-smoke hardening (PR #23; 2 December 2026):** the smoke script now treats the PDF byte-range check as a strict contract: HTTP 206 is required, `Content-Range` must describe the requested initial byte window, and the returned body length must match that range. Runtime security checks now also verify `default-src`, `object-src`, `base-uri`, `form-action`, Permissions-Policy and Cross-Origin-Resource-Policy in addition to the existing CSP and header checks. PR #24 extracted the CSP-token and initial byte-range assertions into pure helpers and added unit tests for valid ranges, malformed ranges, body-length mismatches and exact CSP token matching. These checks are automated but still require execution against the newly deployed commit; no deployment is initiated.
 
