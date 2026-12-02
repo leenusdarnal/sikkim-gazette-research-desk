@@ -66,7 +66,7 @@ test("rejects unknown sort modes and malformed parameter containers", () => {
 
 test("splits database snippet markers into safe text segments", () => {
   assert.deepEqual(
-    splitArchiveSearchSnippet("Notice \\uE000Excise Act\\uE001 applies."),
+    splitArchiveSearchSnippet("Notice \uE000Excise Act\uE001 applies."),
     [
       { text: "Notice ", matched: false },
       { text: "Excise Act", matched: true },
@@ -79,7 +79,7 @@ test("keeps an unmarked or malformed snippet as ordinary text", () => {
   assert.deepEqual(splitArchiveSearchSnippet("Plain text"), [
     { text: "Plain text", matched: false },
   ]);
-  assert.deepEqual(splitArchiveSearchSnippet("text \\uE000open"), [
-    { text: "text \\uE000open", matched: false },
+  assert.deepEqual(splitArchiveSearchSnippet("text \uE000open"), [
+    { text: "text \uE000open", matched: false },
   ]);
 });
