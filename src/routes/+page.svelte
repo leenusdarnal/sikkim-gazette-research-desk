@@ -12,6 +12,9 @@
     getKnownAttachmentIssue,
   } from "#lib/gazette-integrity.js";
   import GazettePdfViewer from "#lib/components/GazettePdfViewer.svelte";
+  import { sortGazetteRecords } from "#lib/gazette-sort.js";
+
+  type GazetteSortMode = "newest" | "oldest" | "number" | "title";
 
   type Gazette = {
     title: string;
@@ -48,8 +51,12 @@
   let recentSearches = $state<RecentSearch[]>([]);
   let showRecent = $state(false);
   let recentToggleButton: HTMLButtonElement | undefined = $state(undefined);
+  let sortMode = $state<GazetteSortMode>("newest");
+  let searchRequestId = 0;
+  let activeSearchController: AbortController | undefined;
 
   const repeatedPdfUrls = $derived.by(() => findRepeatedPdfUrls(records));
+  const sortedRecords = $derived(sortGazetteRecords(records, sortMode));
 
   const activeFilters = $derived(
     [
@@ -95,6 +102,13 @@
     classification = params.get("ClassificationID") ?? "0";
     searchTerm = params.get("SearchTerm") ?? "";
     gazetteDate = params.get("SDate") ?? "";
+    const requestedSort = params.get("sort");
+    sortMode =
+      requestedSort === "oldest" ||
+      requestedSort === "number" ||
+      requestedSort === "title"
+        ? requestedSort
+        : "newest";
     showRecent = false;
     search(1);
   }
@@ -121,12 +135,14 @@
   }
 
   async function search(nextPage = 1, fromHistory = false) {
-    if (loading) return;
+    const requestId = ++searchRequestId;
+    activeSearchController?.abort();
+    const controller = new AbortController();
+    activeSearchController = controller;
+
     loading = true;
     error = "";
     searched = true;
-    page = nextPage;
-
     const params = new URLSearchParams({
       deptId: department,
       ClassificationID: classification,
@@ -136,28 +152,55 @@
     });
     lastQuery = params.toString();
     if (!fromHistory && nextPage === 1) rememberSearch(params);
-    const searchUrl = "/?" + lastQuery;
+
+    const routeParams = new URLSearchParams(params);
+    routeParams.set("sort", sortMode);
+    const searchUrl = "/?" + routeParams.toString();
     if (!fromHistory && location.pathname + location.search !== searchUrl) {
       history.pushState(null, "", searchUrl);
     }
 
     try {
-      const response = await fetch(`/api/gazettes?${lastQuery}`);
+      const response = await fetch(`/api/gazettes?${lastQuery}`, {
+        signal: controller.signal,
+      });
       const data = await response.json();
-      if (!response.ok)
+      if (requestId !== searchRequestId) return;
+      if (!response.ok) {
         throw new Error(data.error || "Unable to retrieve Gazette records.");
+      }
       records = Array.isArray(data.records) ? data.records : [];
+      page = nextPage;
       hasNextPage = Boolean(data.hasNextPage);
     } catch (cause) {
+      if (requestId !== searchRequestId || controller.signal.aborted) return;
       error = cause instanceof Error ? cause.message : "Something went wrong.";
-      records = [];
       hasNextPage = false;
     } finally {
-      loading = false;
+      if (requestId === searchRequestId) {
+        loading = false;
+        activeSearchController = undefined;
+      }
     }
   }
 
+  function setSortMode(value: string) {
+    sortMode =
+      value === "oldest" || value === "number" || value === "title"
+        ? value
+        : "newest";
+    if (!searched) return;
+    const params = new URLSearchParams(lastQuery);
+    params.set("sort", sortMode);
+    history.replaceState(null, "", "/?" + params.toString());
+  }
+
   function clearFilters() {
+    searchRequestId += 1;
+    activeSearchController?.abort();
+    activeSearchController = undefined;
+    loading = false;
+    sortMode = "newest";
     department = "0";
     classification = "0";
     searchTerm = "";
@@ -229,6 +272,13 @@
     classification = params.get("ClassificationID") ?? "0";
     searchTerm = params.get("SearchTerm") ?? "";
     gazetteDate = params.get("SDate") ?? "";
+    const requestedSort = params.get("sort");
+    sortMode =
+      requestedSort === "oldest" ||
+      requestedSort === "number" ||
+      requestedSort === "title"
+        ? requestedSort
+        : "newest";
     const restoredPage = Number(params.get("PageNo") ?? "1");
     if (
       params.has("deptId") ||
@@ -338,7 +388,7 @@
     class="relative z-10 border-b border-[var(--line)] bg-[var(--page)]/90 backdrop-blur-xl"
   >
     <div
-      class="mx-auto flex min-h-[76px] max-w-[1440px] items-center justify-between gap-5 px-5 sm:px-8 xl:px-12"
+      class="mx-auto flex min-h-[76px] max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-5 sm:px-8 sm:py-0 xl:px-12"
     >
       <a
         class="group flex min-h-11 items-center gap-3 text-inherit no-underline"
@@ -776,8 +826,19 @@
           rel="noreferrer">Open official portal ↗</a
         >
       </div>
-    {:else if searched}
+    {/if}
+    {#if searched}
       <section class="mt-12" aria-labelledby="results-title">
+        {#if loading && records.length > 0}
+          <p
+            class="mb-4 rounded-lg bg-[var(--accent-soft)] px-3 py-2 text-xs text-[var(--ink-secondary)]"
+            role="status"
+            aria-live="polite"
+          >
+            Updating results. Your previous results remain visible until the new
+            search completes.
+          </p>
+        {/if}
         <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <span
@@ -791,6 +852,22 @@
               Gazette records
             </h2>
           </div>
+          <label
+            class="flex items-center gap-2 text-xs text-[var(--ink-secondary)]"
+          >
+            <span class="sr-only">Sort Gazette records on this page</span>
+            <select
+              class="min-h-10 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2 text-xs text-[var(--ink-secondary)]"
+              aria-label="Sort Gazette records on this page"
+              value={sortMode}
+              onchange={(event) => setSortMode(event.currentTarget.value)}
+            >
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="number">Gazette number</option>
+              <option value="title">Title A–Z</option>
+            </select>
+          </label>
           <span
             class="font-mono text-xs tabular-nums text-[var(--ink-muted)]"
             role="status"
@@ -800,7 +877,7 @@
             {records.length} records on this page
           </span>
         </div>
-        {#if loading}
+        {#if loading && records.length === 0}
           <div
             class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-sm text-[var(--ink-secondary)]"
             role="status"
@@ -832,7 +909,7 @@
           <div
             class="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow-card)]"
           >
-            {#each records as record, index}
+            {#each sortedRecords as record, index}
               <article
                 class="group grid gap-4 border-b border-[var(--line)] p-5 last:border-b-0 sm:grid-cols-[44px_minmax(0,1fr)_auto] sm:items-start sm:p-6"
               >

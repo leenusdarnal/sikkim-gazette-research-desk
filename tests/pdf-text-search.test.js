@@ -172,3 +172,24 @@ test("configures OCR text threshold and validates limits", () => {
   assert.deepEqual(getOcrCandidatePages(pages, 2, -1), []);
   assert.deepEqual(getOcrCandidatePages(null, 2), []);
 });
+
+import { splitPdfMatchExcerpt } from "../src/lib/pdf-text-search.js";
+
+test("splits PDF excerpts into safe, case-insensitive highlight segments", () => {
+  assert.deepEqual(splitPdfMatchExcerpt("The EXCISE Act applies.", "excise"), [
+    { text: "The ", matched: false },
+    { text: "EXCISE", matched: true },
+    { text: " Act applies.", matched: false },
+  ]);
+});
+
+test("returns plain text for empty queries and supports repeated matches", () => {
+  assert.deepEqual(splitPdfMatchExcerpt("Gazette gazette", ""), [
+    { text: "Gazette gazette", matched: false },
+  ]);
+  assert.deepEqual(splitPdfMatchExcerpt("Gazette gazette", "gazette"), [
+    { text: "Gazette", matched: true },
+    { text: " ", matched: false },
+    { text: "gazette", matched: true },
+  ]);
+});
