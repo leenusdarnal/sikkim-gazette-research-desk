@@ -14,8 +14,8 @@ Implemented in PR #2 and PDF redirect hotfix PR #3, both merged into `main`; pro
 - Exact HTTPS allowlist for `sikkim.gov.in` and `www.sikkim.gov.in` Gazette PDF paths.
 - Pure query validation for department, classification, date, search length and page bounds.
 - Pagination uses a ten-row `hasNextPage` signal because the official portal's rendered last-page indicator is `NaN`; exact total-page counts are not claimed.
-- 34 automated tests: parser/query validation, actual API handler responses, upstream HTTP/content-type/size/timeout failures, PDF range forwarding, allowlisted redirects and redirect escape rejection.
-- A live production smoke matrix on 2 December 2026: five listing cases, 44 returned records, 44 allowlisted PDF links; the real PDF proxy returned a valid 1,024-byte HTTP 206 range response.
+- 35 automated tests: parser/query validation, actual API handler responses, upstream HTTP/content-type/size/timeout failures, PDF range forwarding, allowlisted redirects and redirect escape rejection.
+- A live production smoke matrix on 2 December 2026: five listing cases covering 44 records and 44 allowlisted PDF links, plus a sixth PDF-proxy check that returned a valid 1,024-byte HTTP 206 range response (six checks passed).
 - Same-origin PDF proxy (25 MB cap, byte ranges, bounded official-host redirects), PDF.js viewer, page-linked selectable-text extraction/search, and device-local bookmarks.
 - First-page PDF header comparison for Gazette number/date, with non-legal potential-discrepancy warnings.
 - Lockfile, formatter configuration, and CI workflow using `npm ci`, Svelte check, formatting, tests and build; hosted Node 22.17 CI passed.
