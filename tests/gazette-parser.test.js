@@ -491,7 +491,7 @@ test("skips malformed rows and unsafe PDF links while preserving a relative offi
   assert.equal(result.records[0].gazetteNumber, "899");
   assert.equal(
     result.records[0].pdfUrl,
-    "https://sikkim.gov.in/uploads/Gazette/899.pdf",
+    "https://www.sikkim.gov.in/uploads/Gazette/899.pdf",
   );
   assert.equal(result.records[0].department, "Excise Department");
   assert.equal(result.hasNextPage, false);
