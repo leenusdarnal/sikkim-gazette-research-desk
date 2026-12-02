@@ -58,7 +58,7 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 | GD-203 | Phase 2 | Extract searchable PDF text while retaining page boundaries                        | P0       | Needs Verification | GD-201                                         |
 | GD-204 | Phase 2 | Detect scanned PDFs and benchmark OCR approaches                                   | P1       | Not Started        | GD-203                                         |
 | GD-205 | Phase 2 | Implement bounded OCR fallback for scanned Gazettes                                | P1       | Not Started        | GD-204                                         |
-| GD-206 | Phase 2 | Compare extracted PDF content with listing metadata                                | P0       | In Progress | GD-203                                         |
+| GD-206 | Phase 2 | Compare extracted PDF content with listing metadata                                | P0       | In Progress        | GD-203                                         |
 | GD-301 | Phase 3 | Choose a Vercel Marketplace PostgreSQL provider after cost/limits review           | P1       | Decision Needed    | GD-108; GD-203                                 |
 | GD-302 | Phase 3 | Design Drizzle schema for Gazettes, files, pages, versions and runs                | P1       | Not Started        | GD-301; GD-203                                 |
 | GD-303 | Phase 3 | Build idempotent backfill and incremental ingestion                                | P1       | Not Started        | GD-302; GD-206                                 |
@@ -72,7 +72,7 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 | GD-404 | Phase 4 | Add recent searches and local bookmarks                                            | P2       | Needs Verification | GD-401; GD-402                                 |
 | GD-405 | Phase 4 | Link amendments, corrigenda and related Gazettes                                   | P1       | Not Started        | GD-206; GD-307                                 |
 | GD-406 | Phase 4 | Evaluate private notes and saved research collections                              | P2       | Decision Needed    | GD-301; GD-404                                 |
-| GD-501 | Phase 5 | Add source provenance and discrepancy warning states                               | P0       | In Progress | GD-206; GD-302                                 |
+| GD-501 | Phase 5 | Add source provenance and discrepancy warning states                               | P0       | In Progress        | GD-206; GD-302                                 |
 | GD-502 | Phase 5 | Review SSRF, allowlists, XSS, input bounds, rate limits and headers                | P0       | Not Started        | GD-107; GD-201; GD-303                         |
 | GD-503 | Phase 5 | Complete WCAG 2.2 AA audit and remediate critical issues                           | P1       | Not Started        | GD-006; GD-401; GD-402                         |
 | GD-504 | Phase 5 | Test Core Web Vitals, large PDFs, mobile networks and memory                       | P1       | Not Started        | GD-202; GD-307; GD-401                         |
