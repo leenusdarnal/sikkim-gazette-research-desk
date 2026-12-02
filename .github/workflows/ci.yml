@@ -23,11 +23,6 @@ jobs:
           node-version: 22.17.0
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - name: Temporary formatting diagnostic
-        run: |
-          npx prettier --write src/lib/pdf-proxy.js tests/pdf-partial-content-range.test.js
-          cat src/lib/pdf-proxy.js
-          cat tests/pdf-partial-content-range.test.js
       - run: npm run check
       - run: npm run lint
       - run: npm test
