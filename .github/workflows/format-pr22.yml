@@ -1,6 +1,7 @@
 name: Format PR 22
 on:
-  workflow_dispatch:
+  push:
+    branches: [feat/release-hardening-and-metadata-validation]
 jobs:
   format:
     runs-on: ubuntu-latest
