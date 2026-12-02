@@ -1,4 +1,3 @@
-import { env } from "$env/dynamic/private";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 
@@ -10,12 +9,14 @@ import {
   recordCronIngestionPage,
 } from "#lib/server/db/ingestion-repository.js";
 
+declare const process: { env: { CRON_SECRET?: string } };
+
 const NO_STORE = { "Cache-Control": "no-store" };
 
 export const config = { maxDuration: 60 };
 
 export const GET: RequestHandler = async ({ request, fetch }) => {
-  const secret = env.CRON_SECRET;
+  const secret = process.env.CRON_SECRET;
   if (typeof secret !== "string" || secret.length < 32) {
     return json(
       { error: "Gazette archive ingestion is not configured." },
