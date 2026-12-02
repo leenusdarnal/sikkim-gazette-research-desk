@@ -3,6 +3,9 @@ import { validateGazetteQuery } from "./gazette-query.js";
 
 const PORTAL = "https://www.sikkim.gov.in/mygovernment/gazettes";
 const MAX_PORTAL_HTML_BYTES = 3_000_000;
+const MAX_PORTAL_ATTEMPTS = 2;
+const RETRYABLE_PORTAL_STATUSES = new Set([429, 500, 502, 503, 504]);
+const PORTAL_RETRY_DELAY_MS = 200;
 
 /**
  * Release an upstream stream when its response headers make it unusable.
@@ -15,6 +18,44 @@ async function discardUpstreamBody(response) {
   } catch {
     // Preserve the intended gateway error if the stream is already closed.
   }
+}
+
+/**
+ * Retry only transient portal failures. Rejected response streams are cancelled
+ * before waiting, and each attempt receives its own bounded timeout.
+ *
+ * @param {typeof fetch} fetchImpl
+ * @param {string} url
+ * @param {RequestInit} init
+ * @param {(milliseconds: number) => Promise<void>} sleepImpl
+ */
+async function fetchPortalWithRetry(fetchImpl, url, init, sleepImpl) {
+  for (let attempt = 1; attempt <= MAX_PORTAL_ATTEMPTS; attempt += 1) {
+    try {
+      const response = await fetchImpl(url, {
+        ...init,
+        signal: AbortSignal.timeout(15000),
+      });
+
+      if (
+        !RETRYABLE_PORTAL_STATUSES.has(response.status) ||
+        attempt === MAX_PORTAL_ATTEMPTS
+      ) {
+        return response;
+      }
+
+      await discardUpstreamBody(response);
+    } catch (error) {
+      const isTransientNetworkError = error instanceof TypeError;
+      if (!isTransientNetworkError || attempt === MAX_PORTAL_ATTEMPTS) {
+        throw error;
+      }
+    }
+
+    await sleepImpl(PORTAL_RETRY_DELAY_MS * attempt);
+  }
+
+  throw new Error("The official Gazette portal could not be reached.");
 }
 
 /** @param {unknown} body @param {number} [status] @param {Record<string, string>} [headers] */
@@ -39,6 +80,7 @@ function jsonResponse(body, status = 200, headers = {}) {
  *   allowedDepartments: string[];
  *   allowedClassifications: string[];
  *   now?: () => Date;
+ *   sleepImpl?: (milliseconds: number) => Promise<void>;
  * }} input
  * @returns {Promise<Response>}
  */
@@ -48,6 +90,8 @@ export async function handleGazetteListRequest({
   allowedDepartments,
   allowedClassifications,
   now = () => new Date(),
+  sleepImpl = (milliseconds) =>
+    new Promise((resolve) => setTimeout(resolve, milliseconds)),
 }) {
   const query = validateGazetteQuery(
     url.searchParams,
@@ -70,15 +114,19 @@ export async function handleGazetteListRequest({
   });
 
   try {
-    const upstream = await fetchImpl(PORTAL + "?" + params.toString(), {
-      headers: {
-        "User-Agent": "GazetteDesk/1.0 (public Gazette research interface)",
-        Accept: "text/html,application/xhtml+xml",
+    const upstream = await fetchPortalWithRetry(
+      fetchImpl,
+      PORTAL + "?" + params.toString(),
+      {
+        headers: {
+          "User-Agent": "GazetteDesk/1.0 (public Gazette research interface)",
+          Accept: "text/html,application/xhtml+xml",
+        },
+        credentials: "omit",
+        redirect: "error",
       },
-      credentials: "omit",
-      redirect: "error",
-      signal: AbortSignal.timeout(15000),
-    });
+      sleepImpl,
+    );
 
     if (!upstream.ok) {
       await discardUpstreamBody(upstream);
