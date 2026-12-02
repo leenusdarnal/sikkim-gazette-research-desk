@@ -46,13 +46,17 @@ export function compareGazetteMetadata(listing, firstPageText) {
 
   const header = text.slice(headerStart, headerStart + 1200);
   const numberMatch = header.match(/\bNo\.?\s*(\d{1,5})\b/i);
-  const footerNumberMatch = text.match(
+  const footerStart = text.search(
+    /\bS\.?\s*G\.?\s*P\.?\s*G\.?\s*[-.]\s*\d{1,5}\b/i,
+  );
+  const footer = footerStart >= 0 ? text.slice(footerStart) : "";
+  const footerNumberMatch = footer.match(
     /\bS\.?\s*G\.?\s*P\.?\s*G\.?\s*[-.]\s*(\d{1,5})\b/i,
   );
   const dateMatch = header.match(
     /\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s+(\d{1,2})\s*(?:st|nd|rd|th)?\s+([A-Za-z]{3,9}),?\s+(\d{4})\b/i,
   );
-  const footerDateMatch = text.match(
+  const footerDateMatch = footer.match(
     /\bDt\s*:?\s*-?\s*(\d{1,2})[./-](\d{1,2})[./-](\d{4})\b/i,
   );
   const departmentMatch = header.match(
