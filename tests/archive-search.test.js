@@ -90,7 +90,6 @@ test("keeps an unmarked or malformed snippet as ordinary text", () => {
   ]);
 });
 
-
 import { safeArchiveEvidenceUrl } from "../src/lib/archive-search.js";
 
 test("allows only credential-free HTTPS evidence links", () => {
