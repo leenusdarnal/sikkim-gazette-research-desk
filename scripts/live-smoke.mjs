@@ -26,6 +26,44 @@ const cases = [
 
 const startedAt = new Date().toISOString();
 const results = [];
+const security = {
+  status: null,
+  contentSecurityPolicy: null,
+  checks: {},
+  error: null,
+};
+
+try {
+  const response = await fetch(baseUrl, {
+    headers: { Accept: "text/html" },
+    signal: AbortSignal.timeout(25000),
+  });
+  security.status = response.status;
+  security.contentSecurityPolicy =
+    response.headers.get("content-security-policy");
+  const csp = security.contentSecurityPolicy ?? "";
+  const scriptDirective = csp
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith("script-src "));
+  security.checks.contentSecurityPolicyPresent = Boolean(csp);
+  security.checks.scriptPolicyRestrictsInline =
+    Boolean(scriptDirective) && !scriptDirective.includes("'unsafe-inline'");
+  security.checks.frameAncestorsDenied = /(?:^|;)\\s*frame-ancestors\\s+'none'(?:\\s|;|$)/.test(csp);
+  security.checks.nosniff = response.headers.get("x-content-type-options") === "nosniff";
+  security.checks.referrerPolicy =
+    response.headers.get("referrer-policy") === "strict-origin-when-cross-origin";
+  security.checks.frameOptionsDenied = response.headers.get("x-frame-options") === "DENY";
+  security.checks.hstsOnHttps =
+    baseUrl.protocol !== "https:" ||
+    Boolean(response.headers.get("strict-transport-security"));
+  if (!response.ok || Object.values(security.checks).some((passed) => !passed)) {
+    security.error = "One or more production security-header checks failed.";
+  }
+} catch (error) {
+  security.error =
+    error instanceof Error ? error.message : "Security-header check failed.";
+}
 let samplePdfUrl = "";
 
 for (const testCase of cases) {
@@ -138,7 +176,8 @@ const completedAt = new Date().toISOString();
 const failures = results.filter(
   (result) => result.status !== 200 || result.error,
 );
-const failureCount = failures.length + (pdfProxy.error ? 1 : 0);
+const failureCount =
+  failures.length + (pdfProxy.error ? 1 : 0) + (security.error ? 1 : 0);
 const report = {
   service: "Gazette Desk live smoke test",
   baseUrl: baseUrl.origin,
@@ -148,12 +187,13 @@ const report = {
   failed: failureCount,
   results,
   pdfProxy,
+  security,
 };
 
 await mkdir(dirname(outputPath), { recursive: true });
 await writeFile(outputPath, JSON.stringify(report, null, 2) + "\n");
 console.log(`Report written to ${outputPath}`);
 
-if (failures.length) {
+if (failures.length || pdfProxy.error || security.error) {
   process.exitCode = 1;
 }
