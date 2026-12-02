@@ -59,7 +59,9 @@ for (const testCase of cases) {
       const payload = await response.json();
       const records = Array.isArray(payload.records) ? payload.records : [];
       if (testCase.name === "default listing") {
-        samplePdfUrl = records.find((record) => typeof record.pdfUrl === "string")?.pdfUrl ?? "";
+        samplePdfUrl =
+          records.find((record) => typeof record.pdfUrl === "string")?.pdfUrl ??
+          "";
       }
       result.recordCount = records.length;
       result.safePdfCount = records.filter((record) => {
@@ -123,7 +125,8 @@ if (!samplePdfUrl) {
       !pdfProxy.contentType.startsWith("application/pdf") ||
       pdfProxy.pdfMagic !== "%PDF-"
     ) {
-      pdfProxy.error = "The PDF proxy did not return a valid PDF byte response.";
+      pdfProxy.error =
+        "The PDF proxy did not return a valid PDF byte response.";
     }
   } catch (error) {
     pdfProxy.error =
