@@ -15,15 +15,17 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "lint": "prettier --check .",
-    "format": "prettier --write ."
+    "lint": "prettier --check \"src/**/*.{js,ts,svelte,css,html}\" \"tests/**/*.{js,html}\" \"*.config.{js,ts,mjs}\" package.json .github/workflows/*.yml",
+    "format": "prettier --write .",
+    "test": "node --test"
   },
   "dependencies": {
     "@sveltejs/kit": "^3.4.1",
     "cheerio": "^1.1.2",
     "svelte": "^5.59.2",
     "@tailwindcss/vite": "^4.3.3",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "pdfjs-dist": "6.5.438"
   },
   "devDependencies": {
     "@sveltejs/adapter-vercel": "^7.0.5",

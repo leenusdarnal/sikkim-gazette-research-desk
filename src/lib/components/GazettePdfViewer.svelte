@@ -1,0 +1,502 @@
+<script lang="ts">
+  import { onMount, onDestroy } from "svelte";
+  import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+  import { compareGazetteMetadata } from "#lib/gazette-metadata.js";
+
+  type GazetteRecord = {
+    title: string;
+    gazetteNumber: string;
+    date: string;
+    department: string;
+    classification: string;
+    pdfUrl: string;
+    sourceUrl: string;
+  };
+
+  type ExtractedPage = { page: number; text: string };
+
+  let { record, onClose }: { record: GazetteRecord; onClose: () => void } =
+    $props();
+  let canvas = $state<HTMLCanvasElement | undefined>(undefined);
+  let loading = $state(true);
+  let error = $state("");
+  let pageNumber = $state(1);
+  let pageCount = $state(0);
+  let zoom = $state(1.15);
+  let extracting = $state(false);
+  let extracted = $state(false);
+  let extractedPages = $state<ExtractedPage[]>([]);
+  let extractionWarning = $state("");
+  let metadataCheck = $state<ReturnType<typeof compareGazetteMetadata> | null>(
+    null,
+  );
+  let findTerm = $state("");
+  let copyMessage = $state("");
+  let pdfDocument = $state<any>(null);
+  let renderTask = $state<any>(null);
+  let destroyed = false;
+
+  const proxyUrl = $derived(
+    "/api/pdf?url=" + encodeURIComponent(record.pdfUrl),
+  );
+
+  const matches = $derived(
+    findTerm.trim()
+      ? extractedPages.flatMap((item) => {
+          const query = findTerm.trim().toLocaleLowerCase();
+          const text = item.text.toLocaleLowerCase();
+          const found: number[] = [];
+          let from = 0;
+          while (found.length < 25) {
+            const at = text.indexOf(query, from);
+            if (at < 0) break;
+            found.push(at);
+            from = at + query.length;
+          }
+          return found.map((offset) => ({
+            page: item.page,
+            excerpt: item.text
+              .slice(
+                Math.max(0, offset - 90),
+                Math.min(item.text.length, offset + query.length + 130),
+              )
+              .replace(/\s+/g, " "),
+          }));
+        })
+      : [],
+  );
+
+  async function renderPage() {
+    if (!pdfDocument || !canvas || destroyed) return;
+    try {
+      if (renderTask) {
+        try {
+          renderTask.cancel();
+        } catch {
+          /* A completed render cannot be cancelled. */
+        }
+      }
+      const page = await pdfDocument.getPage(pageNumber);
+      const viewport = page.getViewport({ scale: zoom });
+      const outputScale = Math.min(window.devicePixelRatio || 1, 2);
+      const context = canvas.getContext("2d");
+      if (!context)
+        throw new Error("Canvas rendering is unavailable in this browser.");
+      canvas.width = Math.ceil(viewport.width * outputScale);
+      canvas.height = Math.ceil(viewport.height * outputScale);
+      canvas.style.width = viewport.width + "px";
+      canvas.style.height = viewport.height + "px";
+      renderTask = page.render({
+        canvasContext: context,
+        viewport,
+        transform:
+          outputScale !== 1
+            ? [outputScale, 0, 0, outputScale, 0, 0]
+            : undefined,
+      });
+      await renderTask.promise;
+    } catch (cause) {
+      if (
+        cause instanceof Error &&
+        cause.name === "RenderingCancelledException"
+      )
+        return;
+      error =
+        cause instanceof Error
+          ? cause.message
+          : "Unable to display this PDF page.";
+    }
+  }
+
+  async function extractText() {
+    if (!pdfDocument || extracting || extracted) return;
+    extracting = true;
+    extractionWarning = "";
+    const pages: ExtractedPage[] = [];
+    let totalCharacters = 0;
+    const maxPages = Math.min(pdfDocument.numPages, 200);
+    try {
+      for (let number = 1; number <= maxPages; number += 1) {
+        if (destroyed) return;
+        const page = await pdfDocument.getPage(number);
+        const content = await page.getTextContent();
+        const text = content.items
+          .filter((item: { str?: string }) => typeof item.str === "string")
+          .map((item: { str: string }) => item.str)
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim();
+        totalCharacters += text.length;
+        pages.push({ page: number, text });
+        page.cleanup();
+        if (totalCharacters > 1_000_000) {
+          extractionWarning =
+            "Text extraction stopped at 1 million characters to keep the browser responsive.";
+          break;
+        }
+      }
+      if (pdfDocument.numPages > maxPages) {
+        extractionWarning =
+          "This document has more than 200 pages. Only the first 200 pages were searched.";
+      }
+      extractedPages = pages;
+      metadataCheck = compareGazetteMetadata(record, pages[0]?.text ?? "");
+      extracted = true;
+      if (totalCharacters < 120) {
+        extractionWarning =
+          "Very little selectable text was found. This may be a scanned document; automatic OCR is not available in this version.";
+      }
+    } catch (cause) {
+      extractionWarning =
+        cause instanceof Error
+          ? cause.message
+          : "Text extraction could not be completed.";
+    } finally {
+      extracting = false;
+    }
+  }
+
+  function goToPage(next: number) {
+    if (!pageCount) return;
+    pageNumber = Math.min(pageCount, Math.max(1, next));
+    renderPage();
+  }
+
+  async function copyCitation() {
+    const citation =
+      "Sikkim Government Gazette No. " +
+      (record.gazetteNumber || "—") +
+      ", " +
+      (record.date || "date not listed") +
+      ", " +
+      (record.department || "department not listed") +
+      ". Original PDF: " +
+      record.pdfUrl;
+    try {
+      await navigator.clipboard.writeText(citation);
+      copyMessage = "Citation copied";
+    } catch {
+      copyMessage = "Clipboard permission is unavailable";
+    }
+  }
+
+  onMount(async () => {
+    try {
+      const pdfjs = await import("pdfjs-dist");
+      pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+      const task = pdfjs.getDocument({
+        url: proxyUrl,
+        rangeChunkSize: 65536,
+      });
+      pdfDocument = await task.promise;
+      if (destroyed) {
+        await pdfDocument.destroy();
+        return;
+      }
+      pageCount = pdfDocument.numPages;
+      loading = false;
+      await renderPage();
+    } catch (cause) {
+      loading = false;
+      error =
+        cause instanceof Error
+          ? cause.message
+          : "Unable to open the official Gazette PDF.";
+    }
+  });
+
+  onDestroy(() => {
+    destroyed = true;
+    try {
+      renderTask?.cancel();
+    } catch {
+      /* Ignore cleanup errors. */
+    }
+    if (pdfDocument) void pdfDocument.destroy();
+  });
+</script>
+
+<svelte:window
+  onkeydown={(event) => {
+    if (event.key === "Escape") onClose();
+    if (event.key === "ArrowRight" && pageNumber < pageCount)
+      goToPage(pageNumber + 1);
+    if (event.key === "ArrowLeft" && pageNumber > 1) goToPage(pageNumber - 1);
+  }}
+/>
+
+<div
+  class="fixed inset-0 z-50 flex items-stretch justify-center bg-black/60 p-0 backdrop-blur-sm sm:p-4"
+  role="presentation"
+  onclick={(event) => {
+    if (event.target === event.currentTarget) onClose();
+  }}
+>
+  <div
+    class="flex h-full w-full max-w-[1500px] flex-col overflow-hidden border border-[var(--line)] bg-[var(--page)] shadow-2xl sm:rounded-2xl"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pdf-title"
+    tabindex="-1"
+  >
+    <header
+      class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-4 py-3 sm:px-6"
+    >
+      <div class="min-w-0 flex-1">
+        <div
+          class="font-mono text-[9px] tracking-widest text-[var(--ink-muted)]"
+        >
+          GAZETTE NO. {record.gazetteNumber || "—"} · {record.date ||
+            "DATE NOT LISTED"}
+        </div>
+        <h2
+          id="pdf-title"
+          class="mt-1 truncate text-sm font-semibold text-[var(--ink)] sm:text-base"
+        >
+          {record.title}
+        </h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-soft)]"
+          type="button"
+          onclick={copyCitation}>{copyMessage || "Copy citation"}</button
+        >
+        <a
+          class="inline-flex min-h-10 items-center rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline"
+          href={record.pdfUrl}
+          target="_blank"
+          rel="noreferrer">Original PDF ↗</a
+        >
+        <button
+          class="grid size-10 place-items-center rounded-lg border border-[var(--line)] text-[var(--ink-secondary)] hover:bg-[var(--surface-soft)]"
+          type="button"
+          aria-label="Close document viewer"
+          onclick={onClose}>×</button
+        >
+      </div>
+    </header>
+
+    <div
+      class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-4 py-2 sm:px-6"
+    >
+      <div class="flex items-center gap-2">
+        <button
+          class="min-h-9 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)] disabled:opacity-40"
+          type="button"
+          onclick={() => goToPage(pageNumber - 1)}
+          disabled={pageNumber <= 1}>Previous</button
+        >
+        <label
+          class="flex items-center gap-2 text-xs text-[var(--ink-secondary)]"
+          >Page <input
+            class="h-9 w-14 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2 text-center text-[var(--ink)]"
+            type="number"
+            min="1"
+            max={pageCount}
+            bind:value={pageNumber}
+            onchange={() => renderPage()}
+          />
+          of {pageCount || "—"}</label
+        >
+        <button
+          class="min-h-9 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)] disabled:opacity-40"
+          type="button"
+          onclick={() => goToPage(pageNumber + 1)}
+          disabled={pageNumber >= pageCount}>Next</button
+        >
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          class="grid size-9 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)]"
+          type="button"
+          onclick={() => {
+            zoom = Math.max(0.6, Number((zoom - 0.15).toFixed(2)));
+            renderPage();
+          }}
+          aria-label="Zoom out">−</button
+        >
+        <span
+          class="min-w-12 text-center font-mono text-[10px] text-[var(--ink-muted)]"
+          >{Math.round(zoom * 100)}%</span
+        >
+        <button
+          class="grid size-9 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)]"
+          type="button"
+          onclick={() => {
+            zoom = Math.min(2.4, Number((zoom + 0.15).toFixed(2)));
+            renderPage();
+          }}
+          aria-label="Zoom in">+</button
+        >
+        <button
+          class="min-h-9 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white disabled:opacity-50"
+          type="button"
+          onclick={extractText}
+          disabled={!pdfDocument || extracting || extracted}
+          >{extracting
+            ? "Extracting…"
+            : extracted
+              ? "Text extracted"
+              : "Search document"}</button
+        >
+      </div>
+    </div>
+
+    <div
+      class="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px]"
+    >
+      <div
+        class="relative min-h-0 overflow-auto bg-[var(--surface-soft)] p-4 sm:p-6"
+      >
+        {#if loading}
+          <div
+            class="flex h-full min-h-64 items-center justify-center text-sm text-[var(--ink-secondary)]"
+            role="status"
+          >
+            Loading official PDF…
+          </div>
+        {:else if error}
+          <div
+            class="mx-auto mt-12 max-w-md rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-sm"
+          >
+            <strong class="text-[var(--ink)]">PDF preview unavailable</strong>
+            <p class="mt-2 text-[var(--ink-secondary)]">{error}</p>
+            <a
+              class="mt-4 inline-flex min-h-10 items-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-white no-underline"
+              href={record.pdfUrl}
+              target="_blank"
+              rel="noreferrer">Open original PDF ↗</a
+            >
+          </div>
+        {:else}
+          <div class="mx-auto w-fit bg-white shadow-xl">
+            <canvas
+              bind:this={canvas}
+              aria-label={"Gazette PDF page " + pageNumber}
+            ></canvas>
+          </div>
+        {/if}
+      </div>
+
+      <aside
+        class="min-h-0 overflow-auto border-t border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5 lg:border-l lg:border-t-0"
+      >
+        <h3 class="text-sm font-semibold text-[var(--ink)]">
+          Document text search
+        </h3>
+        <p class="mt-1 text-xs leading-5 text-[var(--ink-muted)]">
+          Extracted text keeps page numbers so you can return to the source
+          page.
+        </p>
+        {#if extracted}
+          <label class="mt-4 block"
+            ><span
+              class="mb-2 block text-xs font-medium text-[var(--ink-secondary)]"
+              >Find words in this Gazette</span
+            ><input
+              class="h-11 w-full rounded-lg border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
+              type="search"
+              bind:value={findTerm}
+              placeholder="Search extracted text…"
+            /></label
+          >
+          {#if extractionWarning}
+            <p
+              class="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-5 text-[var(--ink-secondary)]"
+            >
+              {extractionWarning}
+            </p>
+          {/if}
+          {#if metadataCheck?.status === "review"}
+            <section
+              class="mt-3 rounded-lg border border-amber-500/40 p-3"
+              aria-live="polite"
+              aria-label="Potential source metadata discrepancies"
+            >
+              <strong class="text-xs font-semibold text-[var(--ink)]"
+                >Potential source discrepancy</strong
+              >
+              {#each metadataCheck.warnings as warning}
+                <p class="mt-2 text-xs leading-5 text-[var(--ink-secondary)]">
+                  {warning}
+                </p>
+              {/each}
+              <p class="mt-2 text-[10px] leading-4 text-[var(--ink-muted)]">
+                This automated comparison is a research aid only. Check the
+                original PDF and issuing record; it does not determine legal
+                effect.
+              </p>
+            </section>
+          {:else if metadataCheck?.status === "consistent"}
+            <p class="mt-3 text-xs leading-5 text-[var(--ink-muted)]">
+              The readable Gazette number/date in the PDF header appears
+              consistent with the portal listing. This is not a legal
+              verification.
+            </p>
+          {:else if metadataCheck?.status === "not-compared"}
+            <p class="mt-3 text-xs leading-5 text-[var(--ink-muted)]">
+              The first-page header did not contain enough readable Gazette
+              metadata for an automatic comparison.
+            </p>
+          {/if}
+          {#if findTerm.trim()}
+            <div
+              class="mt-3 flex items-center justify-between text-xs text-[var(--ink-muted)]"
+            >
+              <span>{matches.length} matches (up to 25 per page)</span>
+            </div>
+            {#each matches as match}
+              <button
+                class="mt-2 block w-full rounded-lg border border-[var(--line)] p-3 text-left transition hover:bg-[var(--surface-soft)]"
+                type="button"
+                onclick={() => goToPage(match.page)}
+              >
+                <span
+                  class="font-mono text-[10px] font-semibold text-[var(--accent)]"
+                  >PAGE {match.page}</span
+                >
+                <span
+                  class="mt-1 block text-xs leading-5 text-[var(--ink-secondary)]"
+                  >{match.excerpt}</span
+                >
+              </button>
+            {/each}
+          {:else}
+            <div
+              class="mt-4 rounded-xl border border-[var(--line)] p-3 text-xs text-[var(--ink-secondary)]"
+            >
+              Text extracted from {extractedPages.length} pages. Enter a word or phrase
+              to find matching pages.
+            </div>
+          {/if}
+        {:else}
+          <div
+            class="mt-4 rounded-xl border border-[var(--line)] bg-[var(--page)] p-4 text-xs leading-5 text-[var(--ink-secondary)]"
+          >
+            Select “Search document” to extract searchable text from the PDF.
+            Scanned pages may contain no selectable text.
+          </div>
+        {/if}
+        <div class="mt-5 border-t border-[var(--line)] pt-4">
+          <div
+            class="text-[10px] font-semibold tracking-widest text-[var(--ink-muted)]"
+          >
+            SOURCE RECORD
+          </div>
+          <div class="mt-2 text-xs leading-5 text-[var(--ink-secondary)]">
+            {record.department || "Department not listed"}{record.classification
+              ? " · " + record.classification
+              : ""}
+          </div>
+          <a
+            class="mt-3 inline-flex text-xs font-semibold text-[var(--accent)] underline underline-offset-4"
+            href={record.sourceUrl}
+            target="_blank"
+            rel="noreferrer">Official listing ↗</a
+          >
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>

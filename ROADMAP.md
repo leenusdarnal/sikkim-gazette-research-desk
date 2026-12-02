@@ -1,6 +1,6 @@
 # Gazette Desk — Implementation Roadmap
 
-**Baseline:** 1 December 2026  
+**Baseline:** 2 December 2026  
 **Repository:** https://github.com/leenusdarnal/sikkim-gazette-research-desk  
 **Production:** https://gazette-desk.vercel.app  
 **Platform decision:** SvelteKit 3 + Vercel. Cloudflare is not part of this project.
@@ -13,6 +13,14 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 **Source-of-truth rule:** the official Gazette PDF remains authoritative. Portal listing metadata and automated extraction are discovery aids. If listing data and PDF content disagree, show the discrepancy and retain both source values; never silently rewrite the record or infer legal effect.
 
+## Current implementation snapshot — 2 December 2026
+
+The initial SvelteKit 3 + Tailwind CSS v4 + Vercel application is deployed. A feature branch now adds a testable Gazette parser, input/date validation, an official-host-only PDF proxy, a PDF.js reader with page-linked selectable-text search, local bookmarks and a deterministic CI workflow. The branch is not considered production-ready until hosted CI, the Vercel preview and live PDF/search behavior are verified.
+
+**Verified in the scratch checkout:** 19 automated tests, Svelte diagnostics, formatting checks and a Vercel adapter production build passed on the available runtime. That runtime was Node 24.22.1, outside the project's declared Node 22.17.x engine range; a hosted Node 22.17 run remains required.
+
+**Known constraints:** the portal exposes ten rows per page but currently renders a `NaN` last-page marker, so the app uses a conservative `hasNextPage` signal rather than an invented total. The fixture corpus still needs real filtered and second-page examples. OCR, persistent indexing and automated ingestion remain outstanding. The current first-page comparison flags readable Gazette number/date differences but needs broader validation and does not determine legal effect.
+
 ## Delivery principles
 
 1. **Correctness before scale:** parser fixtures and API tests precede bulk indexing.
@@ -24,21 +32,22 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 ## Phase overview
 
-| Phase | Outcome | Priority | Exit gate |
-|---|---|---|---|
-| 0. Foundation | SvelteKit 3 app, initial search UI, portal filters, first API and Vercel deployment | Baseline complete; verification remains | Production build is READY; portal filter catalogue is represented; initial source links work |
-| 1. Reliable ingestion | Repeatable HTML parsing, validation, pagination and deterministic automated tests | P0 | Fixture and API tests pass; representative live smoke tests are recorded; CI is green |
-| 2. PDF intelligence | Secure PDF retrieval, viewer, page-preserving text extraction and scanned-document handling | P0/P1 | Representative searchable and scanned PDFs are handled; extracted text retains page references; mismatches are reviewable |
-| 3. Indexed archive | Persistent Gazette corpus and incremental search index on Vercel-compatible services | P1 | Backfill and sync are idempotent; deduplication and provenance work; full-text results cite source pages |
-| 4. Research workspace | Stable record pages, better result navigation, citations and saved research utilities | P1/P2 | A researcher can find, inspect, cite and navigate verified related Gazette records |
-| 5. Trust and hardening | Provenance warnings, security, accessibility, performance and operations | P0/P1 | No unresolved critical security/accessibility issues; test evidence, monitoring and recovery policy exist |
-| 6. Release | Explicit access decision, acceptance suite, runbook and controlled pilot | P0/P1 | Access mode approved; release suite green; rollback and recovery steps documented; sign-off recorded |
+| Phase                  | Outcome                                                                                     | Priority                                | Exit gate                                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 0. Foundation          | SvelteKit 3 app, initial search UI, portal filters, first API and Vercel deployment         | Baseline complete; verification remains | Production build is READY; portal filter catalogue is represented; initial source links work                              |
+| 1. Reliable ingestion  | Repeatable HTML parsing, validation, pagination and deterministic automated tests           | P0                                      | Fixture and API tests pass; representative live smoke tests are recorded; CI is green                                     |
+| 2. PDF intelligence    | Secure PDF retrieval, viewer, page-preserving text extraction and scanned-document handling | P0/P1                                   | Representative searchable and scanned PDFs are handled; extracted text retains page references; mismatches are reviewable |
+| 3. Indexed archive     | Persistent Gazette corpus and incremental search index on Vercel-compatible services        | P1                                      | Backfill and sync are idempotent; deduplication and provenance work; full-text results cite source pages                  |
+| 4. Research workspace  | Stable record pages, better result navigation, citations and saved research utilities       | P1/P2                                   | A researcher can find, inspect, cite and navigate verified related Gazette records                                        |
+| 5. Trust and hardening | Provenance warnings, security, accessibility, performance and operations                    | P0/P1                                   | No unresolved critical security/accessibility issues; test evidence, monitoring and recovery policy exist                 |
+| 6. Release             | Explicit access decision, acceptance suite, runbook and controlled pilot                    | P0/P1                                   | Access mode approved; release suite green; rollback and recovery steps documented; sign-off recorded                      |
 
 ## Phase 0 — Foundation
 
 **Current state:** initial foundation is deployed. The repository has SvelteKit 3, Svelte 5, TypeScript, the Vercel adapter, a first Gazette search interface, the official department/classification catalogue and a server route that fetches the official listing.
 
 Completed baseline items:
+
 - SvelteKit 3 and Vercel project setup.
 - Initial search workspace and result cards.
 - Catalogue of 111 department options and 14 classification options inspected on 1 December 2026.
@@ -46,6 +55,7 @@ Completed baseline items:
 - Production deployment marked READY.
 
 Still requiring verification:
+
 - Responsive layout, keyboard focus, contrast, zoom and touch targets on actual viewports/devices.
 - Search URL restoration, pagination and Back/Forward behavior.
 - Live parser behavior across different portal responses.
@@ -55,6 +65,7 @@ Still requiring verification:
 **Why first:** the current endpoint contains an initial HTML parser, but it is not yet protected by a fixture suite. Upstream markup and pagination can change. Search accuracy must be predictable before expanding the corpus.
 
 Work sequence:
+
 1. Save sanitized HTML fixtures for the default listing, several filters, page 2, empty results and malformed rows.
 2. Extract the parser into a pure, independently testable server-side module.
 3. Keep strict validation for department/classification IDs, date, search text, page number and trusted PDF paths.
@@ -122,6 +133,7 @@ Work sequence:
 ## Immediate execution order
 
 The next implementation cycle should focus on **Phase 1**:
+
 1. Add sanitized portal HTML fixtures.
 2. Isolate and harden the parser.
 3. Add parser and API tests.
