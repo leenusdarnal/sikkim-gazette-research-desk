@@ -95,7 +95,8 @@ export function compareGazetteMetadata(listing, firstPageText) {
   if (
     listingDepartment &&
     pdfDepartment &&
-    normalizeDepartment(listingDepartment) !== normalizeDepartment(pdfDepartment)
+    normalizeDepartment(listingDepartment) !==
+      normalizeDepartment(pdfDepartment)
   ) {
     const displayPdfDepartment = pdfDepartment
       .toLocaleLowerCase("en")
@@ -111,8 +112,8 @@ export function compareGazetteMetadata(listing, firstPageText) {
 
   const comparable = Boolean(
     (listingNumber && pdfGazetteNumber) ||
-      (listingDate && pdfDate) ||
-      (listingDepartment && pdfDepartment),
+    (listingDate && pdfDate) ||
+    (listingDepartment && pdfDepartment),
   );
 
   return {
