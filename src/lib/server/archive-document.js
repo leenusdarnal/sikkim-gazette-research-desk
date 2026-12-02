@@ -14,6 +14,7 @@ import { linkGazetteDocument } from "./db/document-repository.js";
  * @returns {Promise<{ bytes: Uint8Array; etag: string | null; lastModified: string | null }>}
  */
 export async function readVerifiedGazettePdf(response) {
+  /** @param {string} message */
   const reject = async (message) => {
     try {
       await response.body?.cancel();
