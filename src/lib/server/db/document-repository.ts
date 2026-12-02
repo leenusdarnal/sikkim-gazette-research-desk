@@ -1,6 +1,9 @@
 import { eq } from "drizzle-orm";
 
-import { canonicalizeGazettePdfUrl, MAX_ARCHIVE_PDF_BYTES } from "../document-identity.js";
+import {
+  canonicalizeGazettePdfUrl,
+  MAX_ARCHIVE_PDF_BYTES,
+} from "../document-identity.js";
 import { getDatabase } from "./index.js";
 import { gazetteRecordDocuments, sourceDocuments } from "./schema.js";
 
