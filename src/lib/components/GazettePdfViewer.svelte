@@ -25,7 +25,12 @@
     createWorker: (
       languages: string,
       oem: number,
-      options?: { logger?: (message: OcrProgress) => void },
+      options?: {
+        logger?: (message: OcrProgress) => void;
+        workerPath?: string;
+        corePath?: string;
+        langPath?: string;
+      },
     ) => Promise<OcrWorker>;
   };
 
