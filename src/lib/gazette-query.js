@@ -82,4 +82,3 @@ export function validateGazetteQuery(
     page,
   };
 }
-
