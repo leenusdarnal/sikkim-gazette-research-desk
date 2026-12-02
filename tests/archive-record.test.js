@@ -16,21 +16,20 @@ const baseRecord = {
 };
 
 test("normalizes metadata and converts portal dates to ISO", () => {
-    const normalized = normalizeArchiveRecord(baseRecord);
-    assert.deepEqual(normalized, {
-      identityKey: normalized.identityKey,
-      gazetteNumber: "0042",
-      title: "Notification regarding Excise",
-      classification: "State Gazette",
-      department: "Excise Department",
-      listedDate: "2026-11-27",
-      listedDateDisplay: "27 Nov 2026",
-      sourceUrl: "https://www.sikkim.gov.in/mygovernment/gazettes",
-      sourcePdfUrl:
-        "https://www.sikkim.gov.in/uploads/Gazette/notification-42.pdf",
-    });
-  },
-);
+  const normalized = normalizeArchiveRecord(baseRecord);
+  assert.deepEqual(normalized, {
+    identityKey: normalized.identityKey,
+    gazetteNumber: "0042",
+    title: "Notification regarding Excise",
+    classification: "State Gazette",
+    department: "Excise Department",
+    listedDate: "2026-11-27",
+    listedDateDisplay: "27 Nov 2026",
+    sourceUrl: "https://www.sikkim.gov.in/mygovernment/gazettes",
+    sourcePdfUrl:
+      "https://www.sikkim.gov.in/uploads/Gazette/notification-42.pdf",
+  });
+});
 
 test(
   "uses a deterministic listing identity and keeps shared PDF listings distinct",
@@ -88,19 +87,18 @@ test(
 );
 
 test("allows missing optional metadata while retaining source identity", () => {
-    const normalized = normalizeArchiveRecord({
-      title: " Gazette notice ",
-      pdfUrl: "https://www.sikkim.gov.in/uploads/Gazette/notice.pdf",
-    });
+  const normalized = normalizeArchiveRecord({
+    title: " Gazette notice ",
+    pdfUrl: "https://www.sikkim.gov.in/uploads/Gazette/notice.pdf",
+  });
 
-    assert.equal(normalized.listedDate, null);
-    assert.equal(normalized.listedDateDisplay, null);
-    assert.equal(normalized.gazetteNumber, null);
-    assert.equal(normalized.department, null);
-    assert.equal(normalized.classification, null);
-    assert.equal(
-      normalized.sourceUrl,
-      "https://www.sikkim.gov.in/mygovernment/gazettes",
-    );
-  },
-);
+  assert.equal(normalized.listedDate, null);
+  assert.equal(normalized.listedDateDisplay, null);
+  assert.equal(normalized.gazetteNumber, null);
+  assert.equal(normalized.department, null);
+  assert.equal(normalized.classification, null);
+  assert.equal(
+    normalized.sourceUrl,
+    "https://www.sikkim.gov.in/mygovernment/gazettes",
+  );
+});
