@@ -1,145 +1,113 @@
-# Gazette Desk — Operations and Recovery Runbook
+# Gazette Desk
 
-**Status:** operational draft; live database, backup and restore procedures have not yet been exercised.
+A SvelteKit 3 research interface for discovering Sikkim Government Gazette records from the official portal.
 
-This runbook applies to the Sikkim Gazette Desk application and its PostgreSQL archive. The official Gazette portal and original Gazette PDFs remain the authoritative sources. The archive database stores indexed metadata, source identities, page text and provenance; it is not a replacement for the official documents.
+## Platform
 
-## 1. Required configuration
+The application is built and deployed on Vercel:
 
-Before the archive or scheduled ingestion is activated, the owner must authorize a PostgreSQL provider and configure these Vercel environment variables:
+- SvelteKit 3 with Svelte 5 and TypeScript
+- Vercel adapter and Vercel Functions for server-side routes
+- Vercel deployments, previews, build logs and environment configuration
+- Vercel Functions for the listing API and PDF proxy
+- Vercel-native/Marketplace storage only after persistence requirements, cost and recovery are approved
 
-| Variable | Purpose | Handling |
-| --- | --- | --- |
-| `DATABASE_URL` | PostgreSQL connection used by the server-only Neon/Drizzle adapter | Secret; never commit or print |
-| `CRON_SECRET` | Bearer token for `/api/cron/ingest` | Generate a random value of at least 32 characters; keep private |
+## Archive architecture
 
-Generate a secret locally with:
+The persistent Gazette archive is planned around PostgreSQL. See [the database architecture and provider evaluation](docs/DATABASE_ARCHITECTURE.md) and the initial schema migration at `database/migrations/0001_initial.sql`. The typed Drizzle schema, initial SQL migration, lazy Neon adapter, validated archive-record mapper, bounded page-ingestion orchestrator, atomic listing upsert and verified PDF content-deduplication service are implemented. No database is provisioned or connected yet; the live application continues to use the official portal as its source.
 
-```sh
-openssl rand -hex 32
-```
+## Requirements
 
-Add the values to the Vercel project’s environment settings for the intended deployment environments. Do not put either value in GitHub Actions logs, source files, screenshots, issue comments or public support requests. Redeploy after changing environment variables.
+- Node.js 22.17.x
+- npm
 
-The archive endpoints intentionally return an unavailable response when the database is missing or unreachable. The cron endpoint returns 503 when `CRON_SECRET` is not configured and 401 for an invalid bearer token.
+## Development
 
-## 2. First-time database setup
-
-1. Confirm the approved provider, region, plan limits, backup policy and authorized operators.
-2. Create a database and record its connection string in the approved secret manager.
-3. Configure `DATABASE_URL` in Vercel.
-4. Apply `database/migrations/0001_initial.sql` to the intended empty database using the provider’s supported SQL console or a secured PostgreSQL client.
-5. Check that the expected tables, indexes and constraints exist. In particular, the migration must include the one-active-ingestion-run partial unique index.
-6. Deploy the application only after the user has approved deployment.
-7. Request `GET /api/health`; HTTP 200 indicates that a simple database query succeeded. HTTP 503 means the database is not ready. The response intentionally exposes only `ok` or `unavailable`.
-8. Open `/archive`; it should show a clear unavailable state until records have been ingested. No results must not be confused with a successful empty archive.
-
-Do not apply the initial migration to a database containing unrelated data. Review the SQL and target database before execution.
-
-## 3. Scheduled ingestion
-
-The Vercel Cron schedule is declared in `vercel.json` and calls `/api/cron/ingest` once daily at 02:00 UTC. Each invocation processes one bounded official portal page and records progress in the ingestion-run ledger. A complete backfill therefore requires multiple scheduled invocations.
-
-Successful responses include the run ID, page processed, next cursor and counts for records seen, inserted, updated and failed. Expected terminal states are:
-
-- `queued`: another page remains for the next invocation.
-- `completed`: all pages have been processed without row failures.
-- `partial`: the last page was processed but one or more rows failed validation or persistence.
-- `already-running`: a current run lease is active and the invocation did not start duplicate work.
-
-The endpoint uses bearer authentication and must not be called from a browser or exposed through a public UI. Verify the actual request header in a controlled deployment before enabling the schedule.
-
-### Routine checks
-
-After enabling the schedule, inspect the Vercel Function logs and the database ingestion run/record tables. Confirm that:
-
-- a run is claimed exactly once;
-- the page cursor advances only after that page has been attempted and recorded;
-- a failed invocation queues the same page for retry;
-- row-level failures are visible in run counters;
-- repeated ingestion does not create duplicate Gazette identities or source documents;
-- a long-running backfill remains bounded to one portal page per invocation.
-
-If the cron endpoint returns 401, check the Vercel Cron authorization header and `CRON_SECRET`. If it returns 503, check database configuration, migration state and database availability. If it returns 502, check official portal availability and the function logs. Never paste secrets into logs or tickets.
-
-## 4. Backup and restore
-
-**No live backup schedule or restore test has been performed as part of repository implementation.** The database owner must select retention and recovery-point objectives before production approval.
-
-At minimum:
-
-1. Enable the database provider’s supported automated backups or point-in-time recovery if included in the approved plan.
-2. Set a documented retention period with the service owner; do not assume a free tier includes a particular retention window.
-3. Before a migration or bulk backfill, create a manual backup where the provider permits it.
-4. Store backups outside the application repository in access-controlled storage. Do not commit dumps or credentials.
-5. Record the backup timestamp, database/environment, operator and restore point without recording the connection string.
-6. Perform a restore rehearsal into a separate, disposable database before relying on the backup policy.
-
-Example manual export using a secured shell and a provider-issued connection string:
+Use Node.js 22.17.x and a lockfile-backed install:
 
 ```sh
-umask 077
-mkdir -p private-backups
-pg_dump --format=custom --no-owner --no-acl "$DATABASE_URL" \
-  --file "private-backups/gazette-archive-$(date -u +%Y%m%dT%H%M%SZ).dump"
+npm ci
+npm run dev
 ```
 
-Restore only into a separately verified recovery database, never blindly into production:
+## Verification
 
 ```sh
-pg_restore --clean --if-exists --no-owner --no-acl \
-  --dbname="$RESTORE_DATABASE_URL" \
-  private-backups/gazette-archive-YYYYMMDDTHHMMSSZ.dump
+npm run check
+npm run lint
+npm test
+npm run build
+npm run smoke:live
 ```
 
-After restore, verify table/index presence, record counts, ingestion-run state, search results, source PDF identities and page references. Delete the temporary restore database and backup copies according to the approved retention policy. These commands are examples; validate compatibility with the selected provider and PostgreSQL version before operational use.
+## Current research features
 
-## 5. Incident response and rollback
+- Search the official Gazette listing using department, classification, date, keyword and page filters.
+- Preserve portal listing metadata and the original source link; do not treat a listing title as a substitute for the PDF.
+- Open an official Gazette PDF in the in-app reader, navigate pages, zoom, extract selectable text and search by page.
+- Compare Gazette number, date and department in the portal listing with readable first-page PDF evidence when the in-app reader opens; preserve both sources and flag potential discrepancies. If the masthead is absent from selectable text, use a guarded S.G.P.G. footer fallback.
+- Flag an exact PDF URL reused by multiple rows on the current results page without merging or deleting any portal row.
+- Save distinct Gazette listings independently even when they share the same PDF URL. Locally stored bookmark data is revalidated against the official Gazette PDF allowlist when restored, and the source listing is pinned to the official portal.
+- Quarantine a verified incorrect Gazette PDF attachment while retaining the portal listing row and showing the PDF's actual department.
+- Keep the ten most recent searches locally on the current device and replay or clear that history.
+- Apply baseline browser security headers across server responses.
+- Copy a source citation from the PDF reader with the current page reference when a page is loaded; retain the original PDF URL in the citation. Save up to 200 records locally in the current browser profile.
+- Preview PDFs through a same-origin endpoint restricted to official Sikkim Gazette URLs, with requested/upstream byte-range consistency checks, response-body length validation, a 25 MB hard body cap, and cancellation of rejected and followed-redirect response bodies.
+- Switch between System, Light and Dark appearance modes.
+- Expose saved/recent counts and search result-count changes to assistive technology; label the rendered PDF page canvas as an image.
 
-### Archive search unavailable
+The portal currently renders a `NaN` last-page marker. Gazette Desk therefore uses the observed ten-row page size to expose a conservative next-page signal; it does not display an invented total page count.
 
-1. Check `/api/health` and recent Vercel function logs.
-2. Verify `DATABASE_URL` exists in the correct environment without printing its value.
-3. Verify the migration has been applied and the database is accepting connections.
-4. Check provider status, quota/connection limits and recent schema changes.
-5. Keep the live portal search available; do not fabricate archived records or silently fall back to an unindexed result set.
+During production verification on 2 December 2026, two source mismatches were identified. Gazette No. 384 was listed as 27 Nov 2026 while its PDF header showed 10 Aug 2026. Gazette No. 347 was listed under Excise Department on 22 Aug 2025, but the linked PDF header identifies Gazette No. 347 dated 16 Aug 2008 and Land Revenue and Disaster Management Department. Gazette Desk flags these as potential metadata/attachment discrepancies; it does not determine legal issue date or effect. Verify the complete original document and issuing record.
 
-### Ingestion stalled or partial
+## Known limitations
 
-1. Inspect the latest ingestion run and its cursor page.
-2. Check `CRON_SECRET` configuration and whether the request was authorized.
-3. Review the generic run error and server logs for upstream portal, database or schema failures.
-4. Retry only after correcting the cause. The runner is designed to keep the current cursor when an invocation fails.
-5. Do not delete run-ledger rows or manually advance the cursor without preserving an audit trail.
+- Scanned/image-only PDFs are detected by very low selectable text. The in-app reader offers opt-in first-page OCR for metadata comparison and bounded multi-page OCR for text search (scanned pages among the first 20 pages). Multi-page OCR processes only scanned pages among the first 20 pages, caps each temporary canvas at 2.5 million pixels, and runs in a browser worker; the PDF itself is not uploaded. The Tesseract.js 7.0.0 browser module, worker and WASM core are pinned; English trained data uses the 4.0.0 dataset path. OCR accuracy, CDN loading, cancellation and memory use still need real-browser/device verification; pages after page 20 are not OCR-indexed. A hash-based Content Security Policy is configured through SvelteKit. It restricts scripts to the application and the pinned OCR CDN, disallows objects and framing, and explicitly permits the PDF.js/Tesseract worker paths. Runtime header verification and browser compatibility testing remain release gates; inline styles are currently allowed for the viewer's dynamic canvas/progress sizing.
+- Text extraction is bounded to 200 pages or 1 million characters per PDF session.
+- Bookmarks are local to a browser/device; they are not synchronized.
+- There is no persistent Gazette index, scheduled backfill, user account, or shared collection yet. These require a separate Vercel-compatible storage/provider decision.
+- The fixture set includes real Excise portal captures for pages 1, 2, 3 and 20; Home Department page 1; State Acts/Ordinance classification results; an exact-date + Home Department result; and the portal's no-record response. A separate synthetic malformed-markup fixture tests short rows, blank rows, unsafe links and missing grids.
+- Repeated-PDF detection currently covers the visible result page only; archive-wide canonical URL/content-hash deduplication requires the future indexed archive.
+- The listing API retains 60-second shared caching with a 300-second stale-while-revalidate window and retries once for transient HTTP 429/5xx or fetch-level network failures. Retryable response bodies are cancelled first; validation failures, unexpected content types, oversized responses and timeouts are not retried. The live smoke command checks the production listing API for default, Excise, classification, page 2 and combined filters, verifies a strict HTTP 206 PDF byte-range response (including `Content-Range` and body-length consistency), and checks CSP plus baseline security headers. It can be run against another deployment by setting `GAZETTE_DESK_BASE_URL`.
+- Cross-browser and physical Android/iOS accessibility/performance checks remain outstanding, including screen-reader navigation, PDF reader focus behavior, OCR worker startup, CDN failures, memory and accuracy. Full-document OCR beyond page 20 is not implemented.
+- Baseline response headers are applied by the SvelteKit server hook: nosniff, frame denial, referrer policy, restricted permissions, same-origin resource policy, and HTTPS-only HSTS. A hash-based Content Security Policy is configured through SvelteKit. Runtime header verification, browser compatibility and an independent security audit remain outstanding. Local bookmark records are now checked against the official Gazette PDF allowlist before use.
+- **Deployment note (2 December 2026):** latest `main` includes PRs #64–#67 and merge commit `1775c954`. GitHub Actions checks passed for the feature changes, but the newest main commit is not confirmed live. Vercel has reported the account's daily deployment build-rate limit; production deployment remains deferred until the user initiates it.
 
-### Application regression
+## Project planning
 
-1. Pause scheduled ingestion through the deployment configuration if it is contributing to the incident.
-2. Roll back to the last known-good Vercel deployment using the project’s approved deployment process.
-3. Do not roll back or drop database tables automatically with an application rollback.
-4. Preserve logs and ingestion state for diagnosis.
-5. Re-run smoke and acceptance tests before restoring the schedule.
+- [Implementation roadmap](ROADMAP.md) — phased delivery order, dependencies and release gates.
+- [Implementation tracker](IMPLEMENTATION_TRACKER.md) — stable task IDs and repository-visible status.
+- [Operations and recovery runbook](docs/OPERATIONS_RUNBOOK.md) — database activation, scheduled ingestion, backup/restore, incident response and release checks.
+- The editable tracker workbook is maintained as a project working file and should be kept in sync with the task IDs above.
 
-## 6. Release and operational acceptance checklist
+## Source
 
-- [ ] Database provider, plan, region, owner and recovery policy approved.
-- [ ] Migration applied to the intended database and schema checked.
-- [ ] `DATABASE_URL` and `CRON_SECRET` configured as secrets.
-- [ ] Readiness endpoint returns 200 against the intended deployment.
-- [ ] Cron authorization verified; invalid and missing secrets fail closed.
-- [ ] At least one bounded ingestion run completed against live Gazette portal data.
-- [ ] Retry, resume and duplicate handling verified against the live database.
-- [ ] Indexed search and stable Gazette detail pages checked with real records and source-page references.
-- [ ] Backup created and restore rehearsal completed on a separate database.
-- [ ] Monitoring/alert ownership and incident contacts documented.
-- [ ] Cross-browser, physical-device, accessibility, security and production smoke evidence recorded.
-- [ ] Public/restricted access decision approved before removing noindex settings or changing deployment protection.
-- [ ] Production deployment explicitly approved by the owner.
+Official Gazette portal: https://www.sikkim.gov.in/mygovernment/gazettes
 
-## 7. Known implementation boundaries
+The application is an independent research interface and is not an official Government of Sikkim website. The original Gazette PDF is the primary source. Portal listing metadata may be incomplete or inconsistent with the linked PDF; verify the document itself before citing or relying on it.
 
-- The PDF remains in the browser for viewing/OCR and is not uploaded by the browser OCR flow.
-- The ingestion schedule currently advances one portal page per daily invocation. It is intentionally bounded and is not a high-frequency crawler.
-- The archive is not operational until the database provider is authorized and configured.
-- Readiness only proves a simple database query worked at the time of the request; it does not prove ingestion, search correctness, backup validity or production availability.
-- Automated CI is not a substitute for real-browser, screen-reader, physical-device, security-review or restore evidence.
+## Roadmap
+
+1. Harden portal parsing against upstream markup changes and add fixture-based tests.
+2. Verify Gazette metadata against extracted PDF text; flag mismatches for review.
+3. Add PDF preview, text extraction and OCR fallback for scanned documents.
+4. Build incremental Gazette indexing and full-text search using Vercel-compatible services.
+5. Add source provenance, duplicate detection, saved records and export.
+6. Add accessibility, mobile and cross-browser end-to-end tests.
+
+## Scheduled archive ingestion
+
+The authenticated ingestion endpoint is `/api/cron/ingest`. It processes **one bounded portal page per invocation**, persists run progress and can resume from the saved page cursor. It requires a Vercel environment variable named `CRON_SECRET` containing at least 32 characters. The route rejects missing secrets and unauthorized requests, and returns a generic service error if `DATABASE_URL` or the archive tables are unavailable.
+
+The daily Vercel Cron entry is declared in `vercel.json`. Before enabling production ingestion, provision the approved PostgreSQL database, apply `database/migrations/0001_initial.sql`, and add `DATABASE_URL` and `CRON_SECRET` to the Vercel project. The endpoint intentionally fails closed until those settings exist.
+
+## Indexed Gazette archive
+
+The indexed research workspace is available at `/archive`, with stable record pages under `/gazette/{id}`. It searches Gazette metadata and page-level extracted text, returns ranked snippets and matched PDF-page references, and can display evidenced relationships and copyable page-specific citations.
+
+The archive is database-backed and intentionally displays an unavailable state until an authorized PostgreSQL database has been provisioned and `database/migrations/0001_initial.sql` has been applied. The live portal search on the home page remains available independently. Archive and detail routes currently emit `noindex,nofollow` until the product owner approves the public/restricted access model.
+
+
+## Readiness endpoint
+
+`GET /api/ready` executes a minimal database query and returns only `{"status":"ok"}` when the database is reachable or `{"status":"unavailable"}` with HTTP 503 when it is not. It does not disclose connection details. This checks database connectivity only; it does not prove that the Gazette archive has been populated or that scheduled ingestion is working.
