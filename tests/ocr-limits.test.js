@@ -39,6 +39,7 @@ test("keeps rounded canvas dimensions within the pixel budget", () => {
     [2489.7, 1000.3],
     [100000, 1],
     [1, 100000],
+    [2_899_374.16, 20_494.63],
     [1234.56, 2023.45],
   ];
 
