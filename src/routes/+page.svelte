@@ -140,8 +140,6 @@
     loading = true;
     error = "";
     searched = true;
-    page = nextPage;
-
     const params = new URLSearchParams({
       deptId: department,
       ClassificationID: classification,
@@ -169,6 +167,7 @@
         throw new Error(data.error || "Unable to retrieve Gazette records.");
       }
       records = Array.isArray(data.records) ? data.records : [];
+      page = nextPage;
       hasNextPage = Boolean(data.hasNextPage);
     } catch (cause) {
       if (requestId !== searchRequestId || controller.signal.aborted) return;
