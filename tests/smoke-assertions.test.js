@@ -24,8 +24,7 @@ test("rejects mismatched body lengths", () => {
 });
 
 test("matches exact CSP source tokens", () => {
-  const policy =
-    "default-src 'self'; object-src 'none'; script-src 'self'";
+  const policy = "default-src 'self'; object-src 'none'; script-src 'self'";
   assert.equal(hasCspDirectiveValue(policy, "default-src", "'self'"), true);
   assert.equal(hasCspDirectiveValue(policy, "object-src", "'none'"), true);
   assert.equal(hasCspDirectiveValue(policy, "script-src", "'self'"), true);
