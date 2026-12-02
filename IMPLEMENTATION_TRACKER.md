@@ -2,24 +2,24 @@
 
 **Snapshot:** 2 December 2026  
 **Task count:** 46  
-**Completed:** 9 · **In progress:** 5 · **Needs verification:** 6 · **Decision needed:** 4 · **Not started:** 22 · **Blocked:** 0
+**Completed:** 11 · **In progress:** 4 · **Needs verification:** 6 · **Decision needed:** 4 · **Not started:** 21 · **Blocked:** 0
 
 Use this file as the repository-visible status register. The downloadable workbook provides the fuller acceptance criteria, owner and estimate fields, dashboard formulas and editable dropdowns. Keep task IDs stable across this file, workbook, commits, PRs and future issues.
 
 ## 2 December 2026 implementation notes
 
-Implemented on `feat/complete-gazette-research-workflow` (draft PR pending hosted CI and preview verification):
+Implemented in PR #2 and PDF redirect hotfix PR #3, both merged into `main`; production deployment is READY:
 
 - Pure Gazette HTML parser and calendar-safe date normalization.
 - Exact HTTPS allowlist for `sikkim.gov.in` and `www.sikkim.gov.in` Gazette PDF paths.
 - Pure query validation for department, classification, date, search length and page bounds.
 - Pagination uses a ten-row `hasNextPage` signal because the official portal's rendered last-page indicator is `NaN`; exact total-page counts are not claimed.
 - Parser, query-validation and PDF-proxy regression tests, fixture samples, and hard PDF response-size limits.
-- Same-origin PDF proxy, PDF.js viewer, page-linked selectable-text extraction/search, and device-local bookmarks.
+- Same-origin PDF proxy (25 MB cap, byte ranges, bounded official-host redirects), PDF.js viewer, page-linked selectable-text extraction/search, and device-local bookmarks.
 - First-page PDF header comparison for Gazette number/date, with non-legal potential-discrepancy warnings.
-- Lockfile, formatter configuration, and CI workflow using `npm ci`, Svelte check, formatting, tests and build.
+- Lockfile, formatter configuration, and CI workflow using `npm ci`, Svelte check, formatting, tests and build; hosted Node 22.17 CI passed.
 
-**Verification still required before declaring the related tasks Done:** actual filtered and second-page HTML fixtures; API route integration tests with mocked upstream responses; a live smoke-test report; hosted CI on Node 22.17; Vercel preview review; PDF viewer testing on real PDFs and mobile browsers. OCR, persistent full-text indexing and scheduled ingestion are not implemented. The current PDF-vs-listing check compares only readable Gazette number/date from the first-page header; it needs broader real-document validation.
+**Verification still required before declaring the related tasks Done:** more filtered and second-page HTML fixtures; API route integration tests with mocked upstream responses; real browser interaction testing of the PDF viewer/bookmarks; physical Android/iOS and cross-browser accessibility/performance review. OCR, persistent full-text indexing and scheduled ingestion are not implemented. The current PDF-vs-listing check compares only readable Gazette number/date from the first-page header; it needs broader real-document validation.
 
 ## Status rules
 
@@ -50,8 +50,8 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 | GD-105 | Phase 1 | Validate query parameters and normalize date formats safely                        | P0       | Done               | GD-103                                         |
 | GD-106 | Phase 1 | Add parser unit tests and PDF URL allowlisting tests                               | P0       | Done               | GD-101; GD-102                                 |
 | GD-107 | Phase 1 | Add API integration tests for filters, errors, timeout and empty results           | P0       | Not Started        | GD-105; GD-106                                 |
-| GD-108 | Phase 1 | Run documented live smoke tests across representative queries                      | P0       | Not Started        | GD-107                                         |
-| GD-109 | Phase 1 | Add lockfile and deterministic CI with check, lint, tests and build                | P0       | In Progress        | GD-106; GD-107                                 |
+| GD-108 | Phase 1 | Run documented live smoke tests across representative queries                      | P0       | Done | GD-107                                         |
+| GD-109 | Phase 1 | Add lockfile and deterministic CI with check, lint, tests and build                | P0       | Done | GD-106; GD-107                                 |
 | GD-110 | Phase 1 | Add bounded retry, cache policy and graceful upstream failure handling             | P1       | Not Started        | GD-107; GD-108                                 |
 | GD-201 | Phase 2 | Verify PDF responses, content type, size and range support                         | P0       | In Progress        | GD-108                                         |
 | GD-202 | Phase 2 | Build embedded PDF viewer with download/open-original fallbacks                    | P1       | Needs Verification | GD-201                                         |
