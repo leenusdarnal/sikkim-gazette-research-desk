@@ -14,6 +14,7 @@
     findPdfTextMatches,
     getOcrCandidatePages,
     mergeOcrPageText,
+    splitPdfMatchExcerpt,
   } from "#lib/pdf-text-search.js";
   import {
     getOcrPageLimit,
@@ -958,7 +959,7 @@
                 >
                 <span
                   class="mt-1 block text-xs leading-5 text-[var(--ink-secondary)]"
-                  >{match.excerpt}</span
+                  >{#each splitPdfMatchExcerpt(match.excerpt, findTerm) as segment, segmentIndex}{#if segment.matched}<mark class="rounded-sm bg-amber-300/70 text-slate-950 dark:bg-amber-300/30 dark:text-inherit">{segment.text}</mark>{:else}{segment.text}{/if}{/each}</span
                 >
               </button>
             {/each}
