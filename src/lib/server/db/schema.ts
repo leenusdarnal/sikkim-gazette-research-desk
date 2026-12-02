@@ -75,7 +75,10 @@ export const gazetteRecords = pgTable(
     ),
     check(
       "gazette_records_pdf_url_official",
-      sql`${table.sourcePdfUrl} ~ '^https://(www[.])?sikkim[.]gov[.]in/uploads/Gazette/'`,
+      sql`
+        ${table.sourcePdfUrl} ~
+        '^https://(www[.])?sikkim[.]gov[.]in/uploads/Gazette/'
+      `,
     ),
     index("gazette_records_listed_date_idx").on(table.listedDate),
     index("gazette_records_department_idx").on(table.department),
@@ -106,7 +109,10 @@ export const sourceDocuments = pgTable(
     ),
     check(
       "source_documents_pdf_url_official",
-      sql`${table.canonicalPdfUrl} ~ '^https://(www[.])?sikkim[.]gov[.]in/uploads/Gazette/'`,
+      sql`
+        ${table.canonicalPdfUrl} ~
+        '^https://(www[.])?sikkim[.]gov[.]in/uploads/Gazette/'
+      `,
     ),
     check(
       "source_documents_pdf_type",
@@ -143,7 +149,11 @@ export const gazetteRecordDocuments = pgTable(
     }),
     check(
       "gazette_record_documents_relationship",
-      sql`${table.relationshipType} IN ('primary_pdf', 'amendment', 'corrigendum', 'attachment', 'related')`,
+      sql`
+        ${table.relationshipType} IN (
+          'primary_pdf', 'amendment', 'corrigendum', 'attachment', 'related'
+        )
+      `,
     ),
     index("gazette_record_documents_document_idx").on(table.documentId),
   ],
@@ -171,7 +181,9 @@ export const gazettePages = pgTable(
       .notNull()
       .generatedAlwaysAs(
         (): SQL =>
-          sql`to_tsvector('simple', coalesce(${gazettePages.extractedText}, ''))`,
+          sql`
+            to_tsvector('simple', coalesce(${gazettePages.extractedText}, ''))
+          `,
       ),
   },
   (table) => [
@@ -186,7 +198,11 @@ export const gazettePages = pgTable(
     ),
     check(
       "gazette_pages_confidence",
-      sql`${table.ocrConfidence} IS NULL OR (${table.ocrConfidence} >= 0 AND ${table.ocrConfidence} <= 100)`,
+      sql`
+        ${table.ocrConfidence} IS NULL OR (
+          ${table.ocrConfidence} >= 0 AND ${table.ocrConfidence} <= 100
+        )
+      `,
     ),
     unique("gazette_pages_document_page_method").on(
       table.documentId,
@@ -220,7 +236,11 @@ export const ingestionRuns = pgTable(
   (table) => [
     check(
       "ingestion_runs_status",
-      sql`${table.status} IN ('queued', 'running', 'completed', 'partial', 'failed', 'cancelled')`,
+      sql`
+        ${table.status} IN (
+          'queued', 'running', 'completed', 'partial', 'failed', 'cancelled'
+        )
+      `,
     ),
     check(
       "ingestion_runs_trigger",
@@ -229,7 +249,10 @@ export const ingestionRuns = pgTable(
     check("ingestion_runs_cursor", sql`${table.cursorPage} > 0`),
     check(
       "ingestion_runs_counts",
-      sql`${table.recordsSeen} >= 0 AND ${table.recordsInserted} >= 0 AND ${table.recordsUpdated} >= 0 AND ${table.recordsFailed} >= 0`,
+      sql`
+        ${table.recordsSeen} >= 0 AND ${table.recordsInserted} >= 0 AND
+        ${table.recordsUpdated} >= 0 AND ${table.recordsFailed} >= 0
+      `,
     ),
     index("ingestion_runs_created_idx").on(table.createdAt),
   ],
@@ -253,7 +276,11 @@ export const ingestionRunRecords = pgTable(
     primaryKey({ columns: [table.runId, table.identityKey] }),
     check(
       "ingestion_run_records_status",
-      sql`${table.status} IN ('inserted', 'updated', 'unchanged', 'failed', 'skipped')`,
+      sql`
+        ${table.status} IN (
+          'inserted', 'updated', 'unchanged', 'failed', 'skipped'
+        )
+      `,
     ),
     check("ingestion_run_records_attempts", sql`${table.attempts} > 0`),
   ],
@@ -282,7 +309,12 @@ export const gazetteRelations = pgTable(
     ),
     check(
       "gazette_relations_type",
-      sql`${table.relationshipType} IN ('amends', 'amended_by', 'corrigendum_to', 'supersedes', 'superseded_by', 'related')`,
+      sql`
+        ${table.relationshipType} IN (
+          'amends', 'amended_by', 'corrigendum_to',
+          'supersedes', 'superseded_by', 'related'
+        )
+      `,
     ),
     unique("gazette_relations_unique").on(
       table.fromRecordId,
