@@ -26,6 +26,7 @@ const cases = [
 
 const startedAt = new Date().toISOString();
 const results = [];
+let samplePdfUrl = "";
 
 for (const testCase of cases) {
   const url = new URL("/api/gazettes", baseUrl);
@@ -57,6 +58,9 @@ for (const testCase of cases) {
     } else {
       const payload = await response.json();
       const records = Array.isArray(payload.records) ? payload.records : [];
+      if (testCase.name === "default listing") {
+        samplePdfUrl = records.find((record) => typeof record.pdfUrl === "string")?.pdfUrl ?? "";
+      }
       result.recordCount = records.length;
       result.safePdfCount = records.filter((record) => {
         try {
@@ -89,18 +93,58 @@ for (const testCase of cases) {
   );
 }
 
+const pdfProxy = {
+  status: null,
+  contentType: null,
+  byteCount: 0,
+  pdfMagic: null,
+  contentRange: null,
+  error: null,
+};
+
+if (!samplePdfUrl) {
+  pdfProxy.error = "The default listing did not contain a PDF URL to verify.";
+} else {
+  try {
+    const pdfUrl = new URL("/api/pdf", baseUrl);
+    pdfUrl.searchParams.set("url", samplePdfUrl);
+    const response = await fetch(pdfUrl, {
+      headers: { Range: "bytes=0-1023" },
+      signal: AbortSignal.timeout(30000),
+    });
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    pdfProxy.status = response.status;
+    pdfProxy.contentType = response.headers.get("content-type") ?? "";
+    pdfProxy.byteCount = bytes.byteLength;
+    pdfProxy.pdfMagic = String.fromCharCode(...bytes.slice(0, 5));
+    pdfProxy.contentRange = response.headers.get("content-range");
+    if (
+      ![200, 206].includes(response.status) ||
+      !pdfProxy.contentType.startsWith("application/pdf") ||
+      pdfProxy.pdfMagic !== "%PDF-"
+    ) {
+      pdfProxy.error = "The PDF proxy did not return a valid PDF byte response.";
+    }
+  } catch (error) {
+    pdfProxy.error =
+      error instanceof Error ? error.message : "Unknown PDF proxy error";
+  }
+}
+
 const completedAt = new Date().toISOString();
 const failures = results.filter(
   (result) => result.status !== 200 || result.error,
 );
+const failureCount = failures.length + (pdfProxy.error ? 1 : 0);
 const report = {
   service: "Gazette Desk live smoke test",
   baseUrl: baseUrl.origin,
   startedAt,
   completedAt,
-  passed: results.length - failures.length,
-  failed: failures.length,
+  passed: results.length + 1 - failureCount,
+  failed: failureCount,
   results,
+  pdfProxy,
 };
 
 await mkdir(dirname(outputPath), { recursive: true });
