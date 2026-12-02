@@ -17,7 +17,7 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#19 are merged into `main`. The current code includes:
 - Search/filtering against the official Gazette portal with strict validation and a pure HTML parser.
-- Same-origin PDF proxy with exact government-host/path allowlisting, bounded redirects, byte ranges and a 25 MB response cap.
+- Same-origin PDF proxy with exact government-host/path allowlisting, bounded redirects, byte ranges, a 25 MB response cap and cancellation of rejected upstream response bodies.
 - PDF.js reader with page navigation, zoom, page-linked text extraction/search and original-source fallback.
 - Automatic first-page metadata comparison for Gazette number, date and issuing department, including a guarded `S.G.P.G.` footer fallback when masthead text is absent.
 - Opt-in first-page OCR for metadata comparison plus bounded multi-page OCR for searchable text. Multi-page OCR processes scanned pages only within the first 20 pages and caps each temporary canvas at 2.5 million pixels; it does not upload the PDF.
