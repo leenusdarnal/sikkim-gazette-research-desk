@@ -3,7 +3,8 @@ const MONTHS = [
   "jul", "aug", "sep", "oct", "nov", "dec",
 ];
 
-function parseGazetteDate(value: unknown): number | null {
+/** @param {unknown} value @returns {number | null} */
+function parseGazetteDate(value) {
   if (typeof value !== "string" || !value.trim()) return null;
   const normalized = value.trim();
   let year;
@@ -47,6 +48,8 @@ function parseGazetteDate(value: unknown): number | null {
 /**
  * Sort only the currently loaded portal page. This never implies that the
  * current page's rows represent the complete Gazette archive.
+ * @param {Array<{ gazetteNumber?: unknown, title?: unknown, date?: unknown }>} records
+ * @param {"newest" | "oldest" | "number" | "title"} [mode]
  */
 export function sortGazetteRecords(records, mode = "newest") {
   if (!Array.isArray(records)) return [];
