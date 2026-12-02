@@ -81,16 +81,16 @@ export async function handleGazetteListRequest({
     }
 
     const contentLengthHeader = upstream.headers.get("content-length");
-    const contentLength = contentLengthHeader
-      ? Number(contentLengthHeader)
-      : 0;
+    const contentLength = contentLengthHeader ? Number(contentLengthHeader) : 0;
     if (
       !Number.isFinite(contentLength) ||
       contentLength < 0 ||
       contentLength > MAX_PORTAL_HTML_BYTES
     ) {
       return jsonResponse(
-        { error: "The official Gazette portal response was unexpectedly large." },
+        {
+          error: "The official Gazette portal response was unexpectedly large.",
+        },
         502,
         { "Cache-Control": "no-store" },
       );
@@ -114,7 +114,9 @@ export async function handleGazetteListRequest({
     const html = await upstream.text();
     if (new TextEncoder().encode(html).byteLength > MAX_PORTAL_HTML_BYTES) {
       return jsonResponse(
-        { error: "The official Gazette portal response was unexpectedly large." },
+        {
+          error: "The official Gazette portal response was unexpectedly large.",
+        },
         502,
         { "Cache-Control": "no-store" },
       );
