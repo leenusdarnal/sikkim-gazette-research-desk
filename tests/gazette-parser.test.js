@@ -478,3 +478,34 @@ test("returns no repeated links for unique or empty result sets", () => {
     0,
   );
 });
+
+const malformedRows = await readFile(
+  new URL("./fixtures/gazette-malformed-rows.html", import.meta.url),
+  "utf8",
+);
+
+test("skips malformed rows and unsafe PDF links while preserving a relative official link", () => {
+  const result = parseGazetteListing(malformedRows);
+
+  assert.equal(result.records.length, 1);
+  assert.equal(result.records[0].gazetteNumber, "899");
+  assert.equal(
+    result.records[0].pdfUrl,
+    "https://www.sikkim.gov.in/uploads/Gazette/899.pdf",
+  );
+  assert.equal(result.records[0].department, "Excise Department");
+  assert.equal(result.hasNextPage, false);
+});
+
+test("does not throw on missing or malformed Gazette table markup", () => {
+  assert.deepEqual(
+    parseGazetteListing(
+      "<div id='DataGrid'><p>upstream markup changed</p></div>",
+    ).records,
+    [],
+  );
+  assert.deepEqual(
+    parseGazetteListing("<html><body><div>no grid</div></body></html>").records,
+    [],
+  );
+});
