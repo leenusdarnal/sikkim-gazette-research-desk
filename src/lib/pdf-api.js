@@ -89,6 +89,7 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
         );
       }
 
+      await discardUpstreamBody(upstream);
       upstreamUrl = nextUrl;
       redirects += 1;
       upstream = await fetchImpl(upstreamUrl, {
