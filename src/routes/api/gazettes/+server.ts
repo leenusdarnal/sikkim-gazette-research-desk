@@ -118,4 +118,3 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
     return json({ error: message }, { status: 502 });
   }
 };
-
