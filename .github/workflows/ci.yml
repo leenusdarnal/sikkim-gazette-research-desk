@@ -24,7 +24,6 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check
-      - run: npx prettier src/lib/server/archive-document.js src/lib/server/db/document-repository.ts tests/database-schema.test.js tests/document-archive.test.js
       - run: npm run lint
       - run: npm test
       - run: npm run build
