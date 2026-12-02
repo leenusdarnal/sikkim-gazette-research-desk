@@ -311,11 +311,17 @@ test("rejects external, non-HTTPS and non-Gazette redirect targets", () => {
     null,
   );
   assert.equal(
-    resolveOfficialPdfRedirect(source, "http://sikkim.gov.in/uploads/Gazette/file.pdf"),
+    resolveOfficialPdfRedirect(
+      source,
+      "http://sikkim.gov.in/uploads/Gazette/file.pdf",
+    ),
     null,
   );
   assert.equal(
-    resolveOfficialPdfRedirect(source, "https://sikkim.gov.in/uploads/Other/file.pdf"),
+    resolveOfficialPdfRedirect(
+      source,
+      "https://sikkim.gov.in/uploads/Other/file.pdf",
+    ),
     null,
   );
   assert.equal(resolveOfficialPdfRedirect(source, null), null);
