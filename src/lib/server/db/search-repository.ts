@@ -188,9 +188,18 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
     .limit(input.pageSize)
     .offset((input.page - 1) * input.pageSize);
 
+  let totalCount = Number(rows[0]?.totalCount ?? 0);
+  if (rows.length === 0) {
+    const [countRow] = await database
+      .select({ totalCount: sql<number>`count(*)::int` })
+      .from(gazetteRecords)
+      .where(conditions.length > 0 ? and(...conditions) : undefined);
+    totalCount = Number(countRow?.totalCount ?? 0);
+  }
+
   return {
-    results: rows.map(({ totalCount, ...record }) => record),
-    totalCount: Number(rows[0]?.totalCount ?? 0),
+    results: rows.map(({ totalCount: _totalCount, ...record }) => record),
+    totalCount,
     page: input.page,
     pageSize: input.pageSize,
   };
