@@ -2,13 +2,13 @@
 
 **Snapshot:** 2 December 2026  
 **Task count:** 46  
-**Completed:** 16 · **In progress:** 6 · **Needs verification:** 6 · **Decision needed:** 4 · **Not started:** 14 · **Blocked:** 0
+**Completed:** 18 · **In progress:** 6 · **Needs verification:** 6 · **Decision needed:** 3 · **Not started:** 13 · **Blocked:** 0
 
 Use this file as the repository-visible status register. The downloadable workbook provides the fuller acceptance criteria, owner and estimate fields, dashboard formulas and editable dropdowns. Keep task IDs stable across this file, workbook, commits, PRs and future issues.
 
 ## 2 December 2026 implementation notes
 
-Core application features were implemented in PRs #2–#20; subsequent release-hardening, reliability and accessibility improvements through PR #36 are merged into `main`:
+Core application features were implemented in PRs #2–#20; subsequent release-hardening, reliability and accessibility improvements through PR #40 are merged into `main`:
 
 - Pure Gazette HTML parser, calendar-safe date normalization, strict official PDF host/path validation, query bounds and graceful upstream failures.
 - Real portal fixtures cover Excise pages 1/2/3/20, Home Department page 1, State Acts/Ordinance, an exact date + department filter, and the official no-record state. A separate synthetic fixture covers short/blank rows, unsafe/malformed URLs and missing grid markup.
@@ -33,6 +33,9 @@ Core application features were implemented in PRs #2–#20; subsequent release-h
 - **Database foundation (branch `docs/neon-archive-foundation`):** provider evaluation recommends Neon through Vercel Marketplace for a $0 prototype, with Supabase as the Mumbai-region alternative. An initial Postgres SQL schema and archive architecture document are drafted. No database has been provisioned; owner authorization, `DATABASE_URL`, Neon adapter validation, migration execution and restore testing remain prerequisites.
 - **PR #37 (GD-301/GD-302/GD-306 preparation):** added the Neon/Supabase provider evaluation, a first PostgreSQL archive migration and the no-PDF-mirroring decision. Neon remains a recommendation only; the Marketplace resource has not been provisioned. The migration has not yet been executed against a live PostgreSQL instance.
 - **PR #38 (GD-404 hardening):** recent-search history now passes through a pure validator before localStorage replay or update. It strips unknown parameters, checks filter/date/query bounds, normalizes whitespace, removes duplicates, caps labels/history and resets replay to page one. CI passed; actual browser persistence/history verification remains open.
+- **PR #39 (GD-302):** added the typed Drizzle PostgreSQL schema for Gazette listings, source documents, page-level text, ingestion runs and evidenced Gazette relationships, with full-text GIN indexes and schema/migration consistency tests. The schema design is complete; applying it to a live database and testing restore/connection behavior remain pending provisioning.
+- **PR #40 (GD-301 adapter preparation):** added the pinned Neon serverless driver and a server-only lazy Drizzle adapter. `DATABASE_URL` is validated before client creation; no database request occurs until application code executes a query. CI passed Svelte diagnostics, Prettier, tests and the Vercel adapter build. No Neon resource has been provisioned or authorized yet.
+- **Archive ingestion groundwork (branch `feat/archive-record-normalization`):** adds a pure pre-persistence normalizer that revalidates official PDF URLs, pins the listing source to the official Gazette portal, converts validated portal dates to ISO while retaining their display form, enforces metadata bounds and preserves distinct listing identities when PDFs are shared. Database writes remain deferred until provisioning is authorized.
 - **Drizzle schema implementation (PR #39):** adds the pinned Drizzle ORM package, typed PostgreSQL table definitions, generated full-text vectors, GIN indexes, constraints and schema/migration alignment tests. Live migration execution and database connection tests remain pending provider authorization.
 - **Neon connection adapter (branch `feat/neon-database-adapter`):** adds the server-only Neon HTTP driver, lazy Drizzle initialization and validation of `DATABASE_URL` without exposing credentials. The adapter remains unused until the owner authorizes the Vercel Marketplace integration and supplies the secret.
 - **PR #39 (GD-302):** merged the pinned Drizzle ORM dependency, typed PostgreSQL archive schema and schema/migration consistency tests. Main CI passed; the SQL migration is still not executed against a live database.
@@ -89,11 +92,11 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 | GD-205 | Phase 2 | Implement bounded OCR fallback for scanned Gazettes                                | P1       | Needs Verification | GD-204                                         |
 | GD-206 | Phase 2 | Compare extracted PDF content with listing metadata                                | P0       | In Progress        | GD-203                                         |
 | GD-301 | Phase 3 | Choose a Vercel Marketplace PostgreSQL provider after cost/limits review           | P1       | Decision Needed    | GD-108; GD-203                                 |
-| GD-302 | Phase 3 | Design Drizzle schema for Gazettes, files, pages, versions and runs                | P1       | In Progress        | GD-301; GD-203                                 |
-| GD-303 | Phase 3 | Build idempotent backfill and incremental ingestion                                | P1       | Not Started        | GD-302; GD-206                                 |
+| GD-302 | Phase 3 | Design Drizzle schema for Gazettes, files, pages, versions and runs                | P1       | Done               | GD-301; GD-203                                 |
+| GD-303 | Phase 3 | Build idempotent backfill and incremental ingestion                                | P1       | In Progress        | GD-302; GD-206                                 |
 | GD-304 | Phase 3 | Schedule incremental sync using Vercel Cron                                        | P1       | Not Started        | GD-303                                         |
 | GD-305 | Phase 3 | Add canonical URL and content-hash duplicate detection                             | P1       | Not Started        | GD-302; GD-303                                 |
-| GD-306 | Phase 3 | Evaluate Vercel Blob for cached PDFs and extraction artifacts                      | P2       | Decision Needed    | GD-301; GD-203                                 |
+| GD-306 | Phase 3 | Evaluate Vercel Blob for cached PDFs and extraction artifacts                      | P2       | Done               | GD-301; GD-203                                 |
 | GD-307 | Phase 3 | Implement full-text search with ranked snippets and facets                         | P1       | Not Started        | GD-302; GD-303                                 |
 | GD-401 | Phase 4 | Create stable Gazette detail page with metadata and viewer                         | P1       | Not Started        | GD-202; GD-302                                 |
 | GD-402 | Phase 4 | Add result sorting, counts and matched-text highlighting                           | P1       | Not Started        | GD-307                                         |
