@@ -8,7 +8,7 @@ Use this file as the repository-visible status register. The downloadable workbo
 
 ## 2 December 2026 implementation notes
 
-Core application features were implemented in PRs #2–#20; subsequent release-hardening, reliability and PDF-reader improvements through PR #31 are merged into `main`:
+Core application features were implemented in PRs #2–#20; subsequent release-hardening, reliability and PDF-reader improvements through PR #32 are merged into `main`:
 
 - Pure Gazette HTML parser, calendar-safe date normalization, strict official PDF host/path validation, query bounds and graceful upstream failures.
 - Real portal fixtures cover Excise pages 1/2/3/20, Home Department page 1, State Acts/Ordinance, an exact date + department filter, and the official no-record state. A separate synthetic fixture covers short/blank rows, unsafe/malformed URLs and missing grid markup.
@@ -27,11 +27,15 @@ Core application features were implemented in PRs #2–#20; subsequent release-h
 - **PR #31 (GD-203/GD-205 regression coverage):** page-aware PDF text matching, OCR/extracted-text merging and OCR confidence averaging are isolated into pure helpers with tests for page identity, per-page result bounds, whitespace, ordering, preservation of longer selectable text and invalid confidence values. The complete GitHub CI pipeline passed, including 99 tests. These automated tests do not replace real-PDF/browser/device checks.
 - Live production smoke matrix previously passed six checks: 44 listing records had allowlisted PDF URLs, and the PDF byte-range check returned HTTP 206 with a valid PDF signature and Content-Range.
 
-**Deployment constraint:** latest `main` includes commit `b3e868a` (PR #31; includes page-aware PDF search and OCR regression coverage); the READY Vercel production deployment remains on commit `b69bda3`. Vercel previously rejected new deployments with a build-rate-limit status. The latest merged code is CI-verified but is not yet live. Production deployment has not been initiated.
+**Deployment constraint:** latest `main` includes commit `bd73e00` (PR #32; includes local Gazette bookmark validation); the READY Vercel production deployment remains on commit `b69bda3`. Vercel previously rejected new deployments with a build-rate-limit status. The latest merged code is CI-verified but is not yet live. Production deployment has not been initiated.
 
 **Release-smoke hardening (PR #23; 2 December 2026):** the smoke script now treats the PDF byte-range check as a strict contract: HTTP 206 is required, `Content-Range` must describe the requested initial byte window, and the returned body length must match that range. Runtime security checks now also verify `default-src`, `object-src`, `base-uri`, `form-action`, Permissions-Policy and Cross-Origin-Resource-Policy in addition to the existing CSP and header checks. PR #24 extracted the CSP-token and initial byte-range assertions into pure helpers and added unit tests for valid ranges, malformed ranges, body-length mismatches and exact CSP token matching. These checks are automated but still require execution against the newly deployed commit; no deployment is initiated.
 
 **Security hardening (branch `fix/validate-local-gazette-bookmarks`):** locally stored bookmark records are now treated as untrusted input before they can be rendered or opened. Only allowlisted HTTPS Gazette PDF paths are retained, source listing URLs are reset to the official portal, metadata lengths are bounded, duplicates are removed and the local list remains capped at 200. Automated malicious-URL and malformed-storage tests are included. This does not replace a full SSRF/XSS/security audit.
+
+**PR #32 (GD-502 incremental hardening):** browser-stored bookmarks are validated before they are rendered or opened. Only canonical HTTPS PDFs under the official Gazette upload path are accepted; arbitrary saved source URLs are replaced with the official portal URL. Bookmark metadata is bounded, duplicate identities are removed, and the 200-item cap is enforced. Automated tests cover malicious URL forms and malformed storage. This is not an independent security audit.
+
+**OCR accessibility improvement (branch `a11y/ocr-progress-semantics`):** OCR progress indicators expose `progressbar` roles, labels, and current values for assistive technology. The full WCAG audit and manual screen-reader/browser testing remain required.
 
 **Remaining evidence gaps:** real-browser and physical Android/iOS, Firefox/Safari QA for PDF reader, bookmarks, OCR/CDN behavior, accessibility/performance/memory; production execution of the strengthened CSP/security and strict PDF range smoke checks; independent security review (Semgrep scan is unavailable under the current connected plan); OCR beyond page 20; persistent indexing, backfill, scheduled ingestion, archive-wide duplicate detection, monitoring/recovery and final access-mode sign-off.
 ## Status rules
