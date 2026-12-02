@@ -15,7 +15,7 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 ## Current implementation snapshot — 2 December 2026
 
-The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#17 are merged into `main`. The current code includes:
+The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#19 are merged into `main`. The current code includes:
 - Search/filtering against the official Gazette portal with strict validation and a pure HTML parser.
 - Same-origin PDF proxy with exact government-host/path allowlisting, bounded redirects, byte ranges and a 25 MB response cap.
 - PDF.js reader with page navigation, zoom, page-linked text extraction/search and original-source fallback.
