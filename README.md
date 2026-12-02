@@ -47,7 +47,7 @@ npm run smoke:live
 - Quarantine a verified incorrect Gazette PDF attachment while retaining the portal listing row and showing the PDF's actual department.
 - Keep the ten most recent searches locally on the current device and replay or clear that history.
 - Apply baseline browser security headers across server responses.
-- Copy a source citation and save up to 200 records locally in the current browser profile.
+- Copy a source citation from the PDF reader with the current page reference when a page is loaded; retain the original PDF URL in the citation. Save up to 200 records locally in the current browser profile.
 - Preview PDFs through a same-origin endpoint restricted to official Sikkim Gazette URLs, with byte-range validation and a 25 MB hard body cap.
 - Switch between System, Light and Dark appearance modes.
 
