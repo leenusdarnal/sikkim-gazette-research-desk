@@ -281,3 +281,48 @@ test("does not infer consistency when a PDF header cannot be read", () => {
   assert.equal(result.status, "not-compared");
   assert.deepEqual(result.warnings, []);
 });
+
+import { resolveOfficialPdfRedirect } from "../src/lib/pdf-proxy.js";
+
+test("allows an official PDF redirect between the two approved Sikkim hosts", () => {
+  assert.equal(
+    resolveOfficialPdfRedirect(
+      "https://sikkim.gov.in/uploads/Gazette/source.pdf",
+      "https://www.sikkim.gov.in/uploads/Gazette/target.pdf",
+    ),
+    "https://www.sikkim.gov.in/uploads/Gazette/target.pdf",
+  );
+});
+
+test("allows a relative redirect within the official Gazette upload path", () => {
+  assert.equal(
+    resolveOfficialPdfRedirect(
+      "https://www.sikkim.gov.in/uploads/Gazette/source.pdf",
+      "/uploads/Gazette/target.pdf",
+    ),
+    "https://www.sikkim.gov.in/uploads/Gazette/target.pdf",
+  );
+});
+
+test("rejects external, non-HTTPS and non-Gazette redirect targets", () => {
+  const source = "https://sikkim.gov.in/uploads/Gazette/source.pdf";
+  assert.equal(
+    resolveOfficialPdfRedirect(source, "https://evil.example/file.pdf"),
+    null,
+  );
+  assert.equal(
+    resolveOfficialPdfRedirect(
+      source,
+      "http://sikkim.gov.in/uploads/Gazette/file.pdf",
+    ),
+    null,
+  );
+  assert.equal(
+    resolveOfficialPdfRedirect(
+      source,
+      "https://sikkim.gov.in/uploads/Other/file.pdf",
+    ),
+    null,
+  );
+  assert.equal(resolveOfficialPdfRedirect(source, null), null);
+});

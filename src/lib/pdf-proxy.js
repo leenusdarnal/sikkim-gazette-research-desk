@@ -34,6 +34,22 @@ export function validatePdfProxyRequest(rawUrl, range) {
 }
 
 /**
+ * Resolve a redirect only when its destination remains an approved Gazette PDF.
+ *
+ * @param {string} currentUrl
+ * @param {string | null} location
+ * @returns {string | null}
+ */
+export function resolveOfficialPdfRedirect(currentUrl, location) {
+  if (!location) return null;
+  try {
+    return safePdfUrl(new URL(location, currentUrl).toString());
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Read a response body without allowing an upstream server to exceed our cap.
  *
  * @param {ReadableStream<Uint8Array> | null} stream

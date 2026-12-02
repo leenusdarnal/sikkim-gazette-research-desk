@@ -1,8 +1,14 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { readCappedPdfBody, validatePdfProxyRequest } from "#lib/pdf-proxy.js";
+import {
+  readCappedPdfBody,
+  resolveOfficialPdfRedirect,
+  validatePdfProxyRequest,
+} from "#lib/pdf-proxy.js";
 
 const MAX_PDF_BYTES = 25 * 1024 * 1024;
+const MAX_REDIRECTS = 2;
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
 export const GET: RequestHandler = async ({ url, request, fetch }) => {
   const validated = validatePdfProxyRequest(
@@ -23,13 +29,43 @@ export const GET: RequestHandler = async ({ url, request, fetch }) => {
     });
     if (range) headers.set("Range", range);
 
-    const upstream = await fetch(pdfUrl, {
+    let upstreamUrl = pdfUrl;
+    let upstream = await fetch(upstreamUrl, {
       method: "GET",
       headers,
       credentials: "omit",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(20000),
     });
+
+    let redirects = 0;
+    while (REDIRECT_STATUSES.has(upstream.status)) {
+      const nextUrl = resolveOfficialPdfRedirect(
+        upstreamUrl,
+        upstream.headers.get("location"),
+      );
+
+      if (!nextUrl || redirects >= MAX_REDIRECTS) {
+        if (upstream.body) await upstream.body.cancel();
+        return json(
+          {
+            error:
+              "The official PDF redirected outside the permitted Gazette source path or exceeded the redirect limit.",
+          },
+          { status: 502 },
+        );
+      }
+
+      upstreamUrl = nextUrl;
+      redirects += 1;
+      upstream = await fetch(upstreamUrl, {
+        method: "GET",
+        headers,
+        credentials: "omit",
+        redirect: "manual",
+        signal: AbortSignal.timeout(20000),
+      });
+    }
 
     if (upstream.status !== 200 && upstream.status !== 206) {
       return json(
@@ -80,7 +116,7 @@ export const GET: RequestHandler = async ({ url, request, fetch }) => {
       );
     }
 
-    const pathname = new URL(pdfUrl).pathname;
+    const pathname = new URL(upstreamUrl).pathname;
     const filename = pathname
       .slice(pathname.lastIndexOf("/") + 1)
       .replace(/[^A-Za-z0-9._-]/g, "");
