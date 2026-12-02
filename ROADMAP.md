@@ -151,4 +151,3 @@ Not in the initial critical path: generative summaries, embeddings/semantic sear
 - **Repository task register:** [IMPLEMENTATION_TRACKER.md](IMPLEMENTATION_TRACKER.md).
 - Task IDs are stable and should be reused in commits, pull requests and future issues.
 - Status definitions and update rules are in the tracker workbook's **How to Use** sheet.
-
