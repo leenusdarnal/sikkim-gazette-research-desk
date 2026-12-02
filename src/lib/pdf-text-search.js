@@ -43,7 +43,7 @@ export function findPdfTextMatches(pages, query, options = {}) {
             Math.max(0, offset - contextBefore),
             Math.min(item.text.length, offset + term.length + contextAfter),
           )
-          .replace(/\\s+/g, " ")
+          .replace(/\s+/g, " ")
           .trim(),
       });
 
