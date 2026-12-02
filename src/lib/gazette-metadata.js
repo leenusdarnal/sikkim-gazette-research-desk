@@ -81,6 +81,7 @@ export function compareGazetteMetadata(listing, firstPageText) {
     departmentMatch?.[1]?.replace(/\s+/g, " ").trim() ?? null;
   const warnings = [];
 
+  /** @param {string | number | null | undefined} value */
   const normalizeGazetteNumber = (value) => {
     const normalized = String(value ?? "").trim().replace(/^0+(?=\d)/, "");
     return normalized;
