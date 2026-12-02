@@ -41,6 +41,18 @@ test("preserves page-level text, extraction method and OCR confidence", () => {
   assert.match(schema, /ocrConfidence: numeric\("ocr_confidence"/);
 });
 
+test("uses an atomic identity-key upsert for replay-safe Gazette ingestion", async () => {
+  const repository = await readFile(
+    new URL("../src/lib/server/db/gazette-repository.ts", import.meta.url),
+    "utf8",
+  );
+
+  assert.match(repository, /\.onConflictDoUpdate\(/);
+  assert.match(repository, /target: gazetteRecords\.identityKey/);
+  assert.match(repository, /lastSeenAt: now/);
+  assert.match(repository, /lastVerifiedAt: now/);
+});
+
 test("adds full-text GIN indexes to Gazette metadata and page text", () => {
   assert.match(schema, /gazette_records_search_idx/);
   assert.match(schema, /gazette_pages_search_idx/);
