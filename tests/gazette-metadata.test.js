@@ -78,3 +78,28 @@ test("does not infer metadata when neither a Gazette nor government heading is r
   assert.equal(result.pdfDepartment, null);
   assert.deepEqual(result.warnings, []);
 });
+
+
+test("normalizes leading zeroes in Gazette identifiers before comparison", () => {
+  const result = compareGazetteMetadata(
+    { gazetteNumber: "0384", date: "10 Aug 2026", department: "Home Department" },
+    "SIKKIM GOVERNMENT GAZETTE Gangtok Monday 10th August, 2026 No. 384 " +
+      "GOVERNMENT OF SIKKIM HOME DEPARTMENT GANGTOK " +
+      "S.G.P.G.-384/Com.15/Gazette/13 Nos./Dt:-10.08.2026.",
+  );
+
+  assert.equal(result.pdfGazetteNumber, "384");
+  assert.equal(result.status, "consistent");
+  assert.deepEqual(result.warnings, []);
+});
+
+test("does not treat an absent or unreadable document identifier as a match", () => {
+  const result = compareGazetteMetadata(
+    { gazetteNumber: "384", department: "Home Department" },
+    "SIKKIM GOVERNMENT GAZETTE Gangtok GOVERNMENT OF SIKKIM HOME DEPARTMENT.",
+  );
+
+  assert.equal(result.pdfGazetteNumber, null);
+  assert.equal(result.status, "consistent");
+  assert.deepEqual(result.warnings, []);
+});
