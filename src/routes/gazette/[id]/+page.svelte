@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { PageData } from "./$types";
+  import { safeArchiveEvidenceUrl } from "#lib/archive-search.js";
 
   let { data }: { data: PageData } = $props();
   let citationStatus = $state("");
@@ -308,13 +309,19 @@
                     {relation.evidenceNote}
                   </p>
                 {/if}
-                <a
-                  href={relation.evidenceUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  class="mt-2 inline-flex text-[10px] font-semibold text-[var(--ink-muted)] underline underline-offset-4"
-                  >Relationship evidence ↗</a
-                >
+                {#if safeArchiveEvidenceUrl(relation.evidenceUrl)}
+                  <a
+                    href={safeArchiveEvidenceUrl(relation.evidenceUrl) ?? undefined}
+                    target="_blank"
+                    rel="noreferrer"
+                    class="mt-2 inline-flex text-[10px] font-semibold text-[var(--ink-muted)] underline underline-offset-4"
+                    >Relationship evidence ↗</a
+                  >
+                {:else}
+                  <p class="mt-2 text-[10px] text-[var(--ink-muted)]">
+                    Evidence link unavailable because it is not a valid HTTPS URL.
+                  </p>
+                {/if}
                 <span class="ml-2 text-[10px] text-[var(--ink-muted)]"
                   >{relation.verified
                     ? "Verified relationship"
