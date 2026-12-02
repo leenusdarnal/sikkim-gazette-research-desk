@@ -43,7 +43,7 @@ npm run smoke:live
 - Open an official Gazette PDF in the in-app reader, navigate pages, zoom, extract selectable text and search by page.
 - Compare Gazette number, date and department in the portal listing with readable first-page PDF evidence when the in-app reader opens; preserve both sources and flag potential discrepancies. If the masthead is absent from selectable text, use a guarded S.G.P.G. footer fallback.
 - Flag an exact PDF URL reused by multiple rows on the current results page without merging or deleting any portal row.
-- Save distinct Gazette listings independently even when they share the same PDF URL.
+- Save distinct Gazette listings independently even when they share the same PDF URL. Locally stored bookmark data is revalidated against the official Gazette PDF allowlist when restored, and the source listing is pinned to the official portal.
 - Quarantine a verified incorrect Gazette PDF attachment while retaining the portal listing row and showing the PDF's actual department.
 - Keep the ten most recent searches locally on the current device and replay or clear that history.
 - Apply baseline browser security headers across server responses.
@@ -66,7 +66,7 @@ During production verification on 2 December 2026, two source mismatches were id
 - The listing API retains 60-second shared caching with a 300-second stale-while-revalidate window and retries once for transient HTTP 429/5xx or fetch-level network failures. Retryable response bodies are cancelled first; validation failures, unexpected content types, oversized responses and timeouts are not retried. The live smoke command checks the production listing API for default, Excise, classification, page 2 and combined filters, verifies a strict HTTP 206 PDF byte-range response (including `Content-Range` and body-length consistency), and checks CSP plus baseline security headers. It can be run against another deployment by setting `GAZETTE_DESK_BASE_URL`.
 - Cross-browser and physical Android/iOS accessibility/performance checks remain outstanding, including OCR worker startup, CDN failures, memory and accuracy. Full-document OCR beyond page 20 is not implemented.
 - Baseline response headers are applied by the SvelteKit server hook: nosniff, frame denial, referrer policy, restricted permissions, same-origin resource policy, and HTTPS-only HSTS. A hash-based Content Security Policy is configured through SvelteKit. Runtime header verification, browser compatibility and an independent security audit remain outstanding.
-- **Deployment note (2 December 2026):** latest `main` includes commit `f26a56c` (PR #30; includes the PDF reader keyboard-accessibility and page-specific citation changes). The READY Vercel production deployment is still on commit `b69bda3`; newer builds were previously rejected by the account build-rate limit. GitHub Actions verification does not mean these changes are live. Production deployment remains deferred until the user initiates it.
+- **Deployment note (2 December 2026):** latest `main` includes commit `b3e868a` (PR #31; includes the page-aware PDF search/OCR regression helpers). The READY Vercel production deployment is still on commit `b69bda3`; newer builds were previously rejected by the account build-rate limit. GitHub Actions verification does not mean these changes are live. Production deployment remains deferred until the user initiates it.
 
 ## Project planning
 
