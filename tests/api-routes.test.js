@@ -31,6 +31,24 @@ function mockFetch(handler) {
   return { fetchImpl, calls };
 }
 
+function trackedPortalResponse({ status = 200, contentType = "text/html", contentLength } = {}) {
+  let cancelled = false;
+  const body = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode("unusable response"));
+    },
+    cancel() {
+      cancelled = true;
+    },
+  });
+  const headers = { "Content-Type": contentType };
+  if (contentLength) headers["Content-Length"] = contentLength;
+  return {
+    response: new Response(body, { status, headers }),
+    wasCancelled: () => cancelled,
+  };
+}
+
 test("Gazette API rejects invalid filters before making an upstream request", async () => {
   const mock = mockFetch(() => {
     throw new Error("fetch must not be called for invalid input");
@@ -165,6 +183,27 @@ test("Gazette API rejects oversized upstream responses", async () => {
   });
   assert.equal(response.status, 502);
   assert.match((await response.json()).error, /unexpectedly large/);
+});
+
+test("Gazette API cancels rejected upstream response bodies", async () => {
+  const cases = [
+    { status: 503 },
+    { contentType: "application/json" },
+    { contentLength: "3000001" },
+  ];
+
+  for (const options of cases) {
+    const upstream = trackedPortalResponse(options);
+    const response = await handleGazetteListRequest({
+      url: apiUrl("/api/gazettes"),
+      fetchImpl: async () => upstream.response,
+      allowedDepartments,
+      allowedClassifications,
+    });
+
+    assert.equal(response.status, 502);
+    assert.equal(upstream.wasCancelled(), true);
+  }
 });
 
 test("Gazette API reports timeout and connection errors safely", async () => {
