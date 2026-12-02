@@ -24,10 +24,6 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check
-      - name: Diagnose OCR viewer formatting
-        run: |
-          npx prettier --write src/lib/components/GazettePdfViewer.svelte
-          git --no-pager diff -- src/lib/components/GazettePdfViewer.svelte
       - run: npm run lint
       - run: npm test
       - run: npm run build
