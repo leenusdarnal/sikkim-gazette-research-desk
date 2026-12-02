@@ -380,7 +380,7 @@
         onclick={() => (showSaved = !showSaved)}
         aria-expanded={showSaved}
         aria-controls="saved-gazettes-panel"
-        aria-label="Toggle saved Gazettes"
+        aria-label={`Toggle saved Gazettes, ${savedRecords.length} saved`}
         title="Saved Gazettes"
         ><span class="hidden sm:inline">Saved</span><span
           class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]"
@@ -394,7 +394,7 @@
         onclick={() => (showRecent = !showRecent)}
         aria-expanded={showRecent}
         aria-controls="recent-searches-panel"
-        aria-label="Toggle recent searches"
+        aria-label={`Toggle recent searches, ${recentSearches.length} available`}
         title="Recent searches"
       >
         <span class="hidden sm:inline">Recent</span>
@@ -791,7 +791,11 @@
               Gazette records
             </h2>
           </div>
-          <span class="font-mono text-xs tabular-nums text-[var(--ink-muted)]"
+          <span
+            class="font-mono text-xs tabular-nums text-[var(--ink-muted)]"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
             >{records.length} records on this page</span
           >
         </div>
