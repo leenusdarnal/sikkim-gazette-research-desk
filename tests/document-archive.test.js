@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { MAX_PDF_BYTES } from "../src/lib/pdf-limits.js";
-import { readVerifiedGazettePdf } from "../src/lib/server/archive-document.js";
+import { readVerifiedGazettePdf } from "../src/lib/server/pdf-response.js";
 
 test("reads a complete PDF and preserves source response validators", async () => {
   const response = new Response("%PDF-1.7\nGazette fixture", {
