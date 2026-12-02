@@ -489,12 +489,23 @@ test("skips malformed rows and unsafe PDF links while preserving a relative offi
 
   assert.equal(result.records.length, 1);
   assert.equal(result.records[0].gazetteNumber, "899");
-  assert.equal(result.records[0].pdfUrl, "https://sikkim.gov.in/uploads/Gazette/899.pdf");
+  assert.equal(
+    result.records[0].pdfUrl,
+    "https://sikkim.gov.in/uploads/Gazette/899.pdf",
+  );
   assert.equal(result.records[0].department, "Excise Department");
   assert.equal(result.hasNextPage, false);
 });
 
 test("does not throw on missing or malformed Gazette table markup", () => {
-  assert.deepEqual(parseGazetteListing("<div id='DataGrid'><p>upstream markup changed</p></div>").records, []);
-  assert.deepEqual(parseGazetteListing("<html><body><div>no grid</div></body></html>").records, []);
+  assert.deepEqual(
+    parseGazetteListing(
+      "<div id='DataGrid'><p>upstream markup changed</p></div>",
+    ).records,
+    [],
+  );
+  assert.deepEqual(
+    parseGazetteListing("<html><body><div>no grid</div></body></html>").records,
+    [],
+  );
 });
