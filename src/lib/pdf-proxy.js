@@ -119,7 +119,7 @@ export function isValidPartialContentResponse(
     return false;
   }
 
-  const contentMatch = /^bytes (\\d+)-(\\d+)\\/(\\d+)$/i.exec(
+  const contentMatch = /^bytes (\d+)-(\d+)\/(\d+)$/i.exec(
     contentRange ?? "",
   );
   if (!contentMatch) return false;
@@ -139,7 +139,7 @@ export function isValidPartialContentResponse(
     return false;
   }
 
-  const explicitRange = /^bytes=(\\d+)-(\\d*)$/.exec(requestedRange);
+  const explicitRange = /^bytes=(\d+)-(\d*)$/.exec(requestedRange);
   if (explicitRange) {
     const requestedStart = Number(explicitRange[1]);
     const requestedEnd = explicitRange[2]
@@ -160,7 +160,7 @@ export function isValidPartialContentResponse(
     );
   }
 
-  const suffixRange = /^bytes=-(\\d+)$/.exec(requestedRange);
+  const suffixRange = /^bytes=-(\d+)$/.exec(requestedRange);
   if (!suffixRange) return false;
 
   const suffixLength = Number(suffixRange[1]);
