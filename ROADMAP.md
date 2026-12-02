@@ -31,7 +31,7 @@ The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflo
 
 **Deployment constraint:** latest `main` is `117a84e`. The READY Vercel production deployment is still on commit `b69bda3`; Vercel reports a build-rate-limit restriction on newer deployments. The latest changes are CI-verified but not yet live.
 
-**Remaining evidence gaps:** live-browser and physical Android/iOS/Firefox/Safari verification of the PDF reader, bookmark flow, OCR worker/CDN path, OCR accuracy, accessibility, performance and memory; a CSP design compatible with inline theme initialization and OCR assets; independent application-security review (the connected Semgrep plan does not expose scanning); full-document OCR; persistent Gazette indexing, backfill, Cron ingestion and archive-wide deduplication; monitoring/recovery and final public/restricted access sign-off.
+**Remaining evidence gaps:** live-browser and physical Android/iOS/Firefox/Safari verification of the PDF reader, bookmark flow, OCR worker/CDN path, OCR accuracy, accessibility, performance and memory; a CSP design compatible with inline theme initialization and OCR assets; independent application-security review (the connected Semgrep plan does not expose scanning); OCR beyond the first 20 pages; persistent Gazette indexing, backfill, Cron ingestion and archive-wide deduplication; monitoring/recovery and final public/restricted access sign-off.
 ## Delivery principles
 
 1. **Correctness before scale:** parser fixtures and API tests precede bulk indexing.
