@@ -9,7 +9,10 @@ import {
 
 test("normalizes bounded archive search values and default pagination", () => {
   const result = normalizeArchiveSearchInput(
-    new URLSearchParams({ q: "  Gazette   Excise ", department: "Excise Department" }),
+    new URLSearchParams({
+      q: "  Gazette   Excise ",
+      department: "Excise Department",
+    }),
   );
   assert.equal(result.ok, true);
   assert.deepEqual(result.value, {
@@ -30,14 +33,17 @@ test("rejects overlong search and filter values", () => {
     false,
   );
   assert.equal(
-    normalizeArchiveSearchInput(new URLSearchParams({ department: "x".repeat(301) })).ok,
+    normalizeArchiveSearchInput(
+      new URLSearchParams({ department: "x".repeat(301) }),
+    ).ok,
     false,
   );
 });
 
 test("validates calendar dates, date order and page bounds", () => {
   assert.equal(
-    normalizeArchiveSearchInput(new URLSearchParams({ dateFrom: "2026-02-29" })).ok,
+    normalizeArchiveSearchInput(new URLSearchParams({ dateFrom: "2026-02-29" }))
+      .ok,
     false,
   );
   assert.equal(

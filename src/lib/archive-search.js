@@ -2,7 +2,13 @@ const MAX_SEARCH_QUERY_LENGTH = 120;
 const MAX_FILTER_LENGTH = 300;
 const MAX_PAGE_SIZE = 50;
 const DEFAULT_PAGE_SIZE = 20;
-const SORT_MODES = new Set(["relevance", "newest", "oldest", "number", "title"]);
+const SORT_MODES = new Set([
+  "relevance",
+  "newest",
+  "oldest",
+  "number",
+  "title",
+]);
 
 /** @param {string} value */
 function validIsoDate(value) {
@@ -33,10 +39,17 @@ function validIsoDate(value) {
  */
 export function normalizeArchiveSearchInput(params) {
   if (!(params instanceof URLSearchParams)) {
-    return { ok: false, status: 400, message: "Search parameters are invalid." };
+    return {
+      ok: false,
+      status: 400,
+      message: "Search parameters are invalid.",
+    };
   }
 
-  const query = (params.get("q") ?? "").normalize("NFKC").replace(/\s+/g, " ").trim();
+  const query = (params.get("q") ?? "")
+    .normalize("NFKC")
+    .replace(/\s+/g, " ")
+    .trim();
   const department = (params.get("department") ?? "").trim();
   const classification = (params.get("classification") ?? "").trim();
   const dateFrom = (params.get("dateFrom") ?? "").trim();
@@ -46,36 +59,88 @@ export function normalizeArchiveSearchInput(params) {
   const sort = (params.get("sort") ?? (query ? "relevance" : "newest")).trim();
 
   if (query.length > MAX_SEARCH_QUERY_LENGTH) {
-    return { ok: false, status: 400, message: "Search text is too long (maximum 120 characters)." };
+    return {
+      ok: false,
+      status: 400,
+      message: "Search text is too long (maximum 120 characters).",
+    };
   }
-  if (department.length > MAX_FILTER_LENGTH || classification.length > MAX_FILTER_LENGTH) {
-    return { ok: false, status: 400, message: "A search filter exceeds its allowed length." };
+  if (
+    department.length > MAX_FILTER_LENGTH ||
+    classification.length > MAX_FILTER_LENGTH
+  ) {
+    return {
+      ok: false,
+      status: 400,
+      message: "A search filter exceeds its allowed length.",
+    };
   }
   if (dateFrom && !validIsoDate(dateFrom)) {
-    return { ok: false, status: 400, message: "The start date must be a valid YYYY-MM-DD date." };
+    return {
+      ok: false,
+      status: 400,
+      message: "The start date must be a valid YYYY-MM-DD date.",
+    };
   }
   if (dateTo && !validIsoDate(dateTo)) {
-    return { ok: false, status: 400, message: "The end date must be a valid YYYY-MM-DD date." };
+    return {
+      ok: false,
+      status: 400,
+      message: "The end date must be a valid YYYY-MM-DD date.",
+    };
   }
   if (dateFrom && dateTo && dateFrom > dateTo) {
-    return { ok: false, status: 400, message: "The start date must not be after the end date." };
+    return {
+      ok: false,
+      status: 400,
+      message: "The start date must not be after the end date.",
+    };
   }
 
   const page = Number(rawPage);
   const pageSize = Number(rawPageSize);
-  if (!/^[1-9]\d{0,3}$/.test(rawPage) || !Number.isSafeInteger(page) || page > 1000) {
-    return { ok: false, status: 400, message: "The requested archive page is invalid." };
+  if (
+    !/^[1-9]\d{0,3}$/.test(rawPage) ||
+    !Number.isSafeInteger(page) ||
+    page > 1000
+  ) {
+    return {
+      ok: false,
+      status: 400,
+      message: "The requested archive page is invalid.",
+    };
   }
-  if (!/^[1-9]\d{0,2}$/.test(rawPageSize) || !Number.isSafeInteger(pageSize) || pageSize > MAX_PAGE_SIZE) {
-    return { ok: false, status: 400, message: "Page size must be between 1 and 50." };
+  if (
+    !/^[1-9]\d{0,2}$/.test(rawPageSize) ||
+    !Number.isSafeInteger(pageSize) ||
+    pageSize > MAX_PAGE_SIZE
+  ) {
+    return {
+      ok: false,
+      status: 400,
+      message: "Page size must be between 1 and 50.",
+    };
   }
   if (!SORT_MODES.has(sort)) {
-    return { ok: false, status: 400, message: "The requested sort order is invalid." };
+    return {
+      ok: false,
+      status: 400,
+      message: "The requested sort order is invalid.",
+    };
   }
 
   return {
     ok: true,
-    value: { query, department, classification, dateFrom, dateTo, page, pageSize, sort },
+    value: {
+      query,
+      department,
+      classification,
+      dateFrom,
+      dateTo,
+      page,
+      pageSize,
+      sort,
+    },
   };
 }
 

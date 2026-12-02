@@ -9,13 +9,19 @@ const UUID_PATTERN =
 
 export const GET: RequestHandler = async ({ params }) => {
   if (!UUID_PATTERN.test(params.id)) {
-    return json({ error: "Gazette identifier is invalid." }, { status: 400, headers: NO_STORE });
+    return json(
+      { error: "Gazette identifier is invalid." },
+      { status: 400, headers: NO_STORE },
+    );
   }
 
   try {
     const result = await getArchiveGazetteById(params.id);
     if (!result) {
-      return json({ error: "Gazette record was not found in the indexed archive." }, { status: 404, headers: NO_STORE });
+      return json(
+        { error: "Gazette record was not found in the indexed archive." },
+        { status: 404, headers: NO_STORE },
+      );
     }
     return json(result, { headers: NO_STORE });
   } catch {
