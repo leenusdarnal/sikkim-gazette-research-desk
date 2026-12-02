@@ -359,7 +359,9 @@ test("detects a wrong-department Gazette attachment", () => {
     "LAND REVENUE AND DISASTER MANAGEMENT DEPARTMENT",
   );
   assert.ok(
-    result.warnings.some((warning) => warning.includes("Excise Department")),
+    result.warnings.some((warning) =>
+      warning.includes("Excise Department"),
+    ),
   );
   assert.ok(
     result.warnings.some((warning) =>
