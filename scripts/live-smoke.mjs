@@ -5,9 +5,7 @@ import { dirname, resolve } from "node:path";
 import process from "node:process";
 
 const DEFAULT_BASE_URL = "https://gazette-desk.vercel.app";
-const baseUrl = new URL(
-  process.env.GAZETTE_DESK_BASE_URL ?? DEFAULT_BASE_URL,
-);
+const baseUrl = new URL(process.env.GAZETTE_DESK_BASE_URL ?? DEFAULT_BASE_URL);
 const outputPath = resolve(
   process.env.GAZETTE_SMOKE_REPORT ?? "artifacts/live-smoke-report.json",
 );
@@ -75,11 +73,13 @@ for (const testCase of cases) {
       result.hasNextPage = Boolean(payload.hasNextPage);
       result.source = payload.source ?? null;
       if (result.recordCount !== result.safePdfCount) {
-        result.error = "One or more records returned an unsafe or malformed PDF link.";
+        result.error =
+          "One or more records returned an unsafe or malformed PDF link.";
       }
     }
   } catch (error) {
-    result.error = error instanceof Error ? error.message : "Unknown request error";
+    result.error =
+      error instanceof Error ? error.message : "Unknown request error";
   }
 
   result.durationMs = Math.round(performance.now() - start);
