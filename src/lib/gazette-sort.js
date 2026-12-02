@@ -3,8 +3,6 @@ const MONTHS = [
   "jul", "aug", "sep", "oct", "nov", "dec",
 ];
 
-export type GazetteSortMode = "newest" | "oldest" | "number" | "title";
-
 function parseGazetteDate(value: unknown): number | null {
   if (typeof value !== "string" || !value.trim()) return null;
   const normalized = value.trim();
@@ -12,13 +10,13 @@ function parseGazetteDate(value: unknown): number | null {
   let month;
   let day;
 
-  const iso = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(normalized);
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(normalized);
   if (iso) {
     year = Number(iso[1]);
     month = Number(iso[2]) - 1;
     day = Number(iso[3]);
   } else {
-    const portal = /^(\\d{1,2})\\s+([A-Za-z]{3})\\s+(\\d{4})$/.exec(normalized);
+    const portal = /^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/.exec(normalized);
     if (!portal) return null;
     day = Number(portal[1]);
     month = MONTHS.indexOf(portal[2].toLowerCase());
