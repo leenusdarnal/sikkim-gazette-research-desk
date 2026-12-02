@@ -190,7 +190,7 @@
         /* @vite-ignore */ moduleUrl
       )) as TesseractModule;
 
-      worker = await tesseract.createWorker("eng", 1, {
+      const ocrWorker = await tesseract.createWorker("eng", 1, {
         workerPath:
           "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js",
         corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0",
@@ -229,7 +229,7 @@
       if (destroyed) return;
 
       ocrStage = "Recognizing first-page text";
-      const result = await worker.recognize(ocrCanvas);
+      const result = await ocrWorker.recognize(ocrCanvas);
       if (destroyed) return;
 
       const recognizedText = String(result.data.text ?? "")
@@ -314,7 +314,8 @@
           }
         },
       });
-      activeOcrWorker = worker;
+      worker = ocrWorker;
+      activeOcrWorker = ocrWorker;
 
       for (let number = 1; number <= maxPages; number += 1) {
         if (destroyed) return;
@@ -368,17 +369,18 @@
       }
 
       if (destroyed) return;
-      const mergedPages = new Map(
-        extractedPages.map((item) => [item.page, item.text]),
-      );
+      const mergedPages = [...extractedPages];
       for (const [number, text] of recognizedPages) {
-        if ((mergedPages.get(number) ?? "").length < text.length) {
-          mergedPages.set(number, text);
+        const existingIndex = mergedPages.findIndex(
+          (item) => item.page === number,
+        );
+        if (existingIndex < 0) {
+          mergedPages.push({ page: number, text });
+        } else if (text.length > mergedPages[existingIndex].text.length) {
+          mergedPages[existingIndex] = { page: number, text };
         }
       }
-      extractedPages = [...mergedPages.entries()]
-        .map(([page, text]) => ({ page, text }))
-        .sort((a, b) => a.page - b.page);
+      extractedPages = mergedPages.sort((a, b) => a.page - b.page);
 
       fullOcrPageCount = recognizedPages.size;
       fullOcrComplete = true;
