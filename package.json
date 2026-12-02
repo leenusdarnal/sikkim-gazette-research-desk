@@ -15,7 +15,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "lint": "prettier --check .",
+    "lint": "prettier --check \"src/**/*.{js,ts,svelte,css,html}\" \"tests/**/*.{js,html}\" \"*.config.{js,ts,mjs}\" package.json .github/workflows/*.yml",
     "format": "prettier --write .",
     "test": "node --test"
   },
@@ -37,3 +37,4 @@
     "vite": "^8.3.2"
   }
 }
+
