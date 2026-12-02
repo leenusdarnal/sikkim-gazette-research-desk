@@ -16,7 +16,7 @@ import { normalizePortalDate } from "./gazette-parser.js";
  */
 export function compareGazetteMetadata(listing, firstPageText) {
   const text = String(firstPageText ?? "")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
   if (!text) {
     return {
@@ -28,7 +28,7 @@ export function compareGazetteMetadata(listing, firstPageText) {
     };
   }
 
-  const gazetteStart = text.search(/SIKKIM\\s+GOVERNMENT\\s+GAZETTE/i);
+  const gazetteStart = text.search(/SIKKIM\s+GOVERNMENT\s+GAZETTE/i);
   if (gazetteStart < 0) {
     return {
       status: "not-compared",
@@ -40,12 +40,12 @@ export function compareGazetteMetadata(listing, firstPageText) {
   }
 
   const header = text.slice(gazetteStart, gazetteStart + 1200);
-  const numberMatch = header.match(/\\bNo\\.?\\s*(\\d{1,5})\\b/i);
+  const numberMatch = header.match(/\bNo\.?\s*(\d{1,5})\b/i);
   const dateMatch = header.match(
-    /\\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\\s+(\\d{1,2})\\s*(?:st|nd|rd|th)?\\s+([A-Za-z]{3,9}),?\\s+(\\d{4})\\b/i,
+    /\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s+(\d{1,2})\s*(?:st|nd|rd|th)?\s+([A-Za-z]{3,9}),?\s+(\d{4})\b/i,
   );
   const departmentMatch = header.match(
-    /\\bGOVERNMENT\\s+OF\\s+SIKKIM[\\s,:-]+([A-Z0-9&().,\\-\\s]{2,160}?\\bDEPARTMENT)\\b/i,
+    /\bGOVERNMENT\s+OF\s+SIKKIM[\s,:-]+([A-Z0-9&().,\-\s]{2,160}?\bDEPARTMENT)\b/i,
   );
 
   const pdfGazetteNumber = numberMatch?.[1] ?? null;
@@ -55,7 +55,7 @@ export function compareGazetteMetadata(listing, firstPageText) {
       )
     : null;
   const pdfDepartment = departmentMatch?.[1]
-    ?.replace(/\\s+/g, " ")
+    ?.replace(/\s+/g, " ")
     .trim() ?? null;
   const warnings = [];
 
@@ -85,10 +85,10 @@ export function compareGazetteMetadata(listing, firstPageText) {
     String(value ?? "")
       .toLocaleLowerCase("en")
       .replace(/&/g, " and ")
-      .replace(/\\bdepartment\\b/g, " ")
+      .replace(/\bdepartment\b/g, " ")
       .replace(/[^a-z0-9]+/g, " ")
       .trim()
-      .replace(/\\s+/g, " ");
+      .replace(/\s+/g, " ");
   const listingDepartment = String(listing.department ?? "").trim();
   if (
     listingDepartment &&
@@ -97,7 +97,7 @@ export function compareGazetteMetadata(listing, firstPageText) {
   ) {
     const displayPdfDepartment = pdfDepartment
       .toLocaleLowerCase("en")
-      .replace(/(^|\\s)[a-z]/g, (letter) => letter.toLocaleUpperCase("en"));
+      .replace(/(^|\s)[a-z]/g, (letter) => letter.toLocaleUpperCase("en"));
     warnings.push(
       "Potential department mismatch: the portal lists " +
         listingDepartment +
