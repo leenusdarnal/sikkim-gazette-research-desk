@@ -21,7 +21,9 @@ test("wraps reverse Tab from the first dialog control to the last", () => {
   assert.equal(getFocusTrapDestination([first, last], first, true), last);
 });
 
-test("moves focus into the dialog when focus is on the dialog container", () => {
+test(
+  "moves focus into the dialog when focus is on the dialog container",
+  () => {
   const first = {};
   const last = {};
   const dialog = {};
@@ -45,7 +47,9 @@ test("leaves normal Tab movement alone between controls", () => {
   );
 });
 
-test("does not attempt to trap focus when the dialog has no focusable controls", () => {
+test(
+  "does not attempt to trap focus when the dialog has no focusable controls",
+  () => {
   assert.equal(getFocusTrapDestination([], null, false), null);
 });
 
@@ -61,7 +65,10 @@ test("does not intercept page-turn shortcuts in editable content", () => {
     false,
   );
   assert.equal(
-    isViewerPageShortcutTarget({ tagName: "DIV", getAttribute: () => "textbox" }),
+    isViewerPageShortcutTarget({
+      tagName: "DIV",
+      getAttribute: () => "textbox",
+    }),
     false,
   );
   assert.equal(
