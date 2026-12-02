@@ -192,10 +192,7 @@ export const gazettePages = pgTable(
       "gazette_pages_method",
       sql`${table.extractionMethod} IN ('pdf_text', 'ocr')`,
     ),
-    check(
-      "gazette_pages_character_count",
-      sql`${table.characterCount} >= 0`,
-    ),
+    check("gazette_pages_character_count", sql`${table.characterCount} >= 0`),
     check(
       "gazette_pages_confidence",
       sql`
