@@ -35,8 +35,14 @@ test("leaves normal Tab movement alone between controls", () => {
   const middle = {};
   const last = {};
 
-  assert.equal(getFocusTrapDestination([first, middle, last], middle, false), null);
-  assert.equal(getFocusTrapDestination([first, middle, last], middle, true), null);
+  assert.equal(
+    getFocusTrapDestination([first, middle, last], middle, false),
+    null,
+  );
+  assert.equal(
+    getFocusTrapDestination([first, middle, last], middle, true),
+    null,
+  );
 });
 
 test("does not attempt to trap focus when the dialog has no focusable controls", () => {
@@ -50,8 +56,14 @@ test("does not intercept page-turn shortcuts on interactive controls", () => {
 });
 
 test("does not intercept page-turn shortcuts in editable content", () => {
-  assert.equal(isViewerPageShortcutTarget({ tagName: "DIV", isContentEditable: true }), false);
-  assert.equal(isViewerPageShortcutTarget({ tagName: "DIV", getAttribute: () => "textbox" }), false);
+  assert.equal(
+    isViewerPageShortcutTarget({ tagName: "DIV", isContentEditable: true }),
+    false,
+  );
+  assert.equal(
+    isViewerPageShortcutTarget({ tagName: "DIV", getAttribute: () => "textbox" }),
+    false,
+  );
   assert.equal(
     isViewerPageShortcutTarget({ tagName: "SPAN", closest: () => ({}) }),
     false,
