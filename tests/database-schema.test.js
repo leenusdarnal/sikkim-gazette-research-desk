@@ -59,7 +59,10 @@ test("deduplicates source documents by SHA-256 and links records idempotently", 
     "utf8",
   );
 
-  assert.match(repository, /onConflictDoNothing\(\{ target: sourceDocuments\.sha256 \}\)/);
+  assert.match(
+    repository,
+    /onConflictDoNothing\(\{ target: sourceDocuments\.sha256 \}\)/,
+  );
   assert.match(repository, /relationshipType: "primary_pdf"/);
   assert.match(repository, /gazetteRecordDocuments\.relationshipType/);
 });
