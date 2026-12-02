@@ -2,29 +2,28 @@
 
 **Snapshot:** 2 December 2026  
 **Task count:** 46  
-**Completed:** 14 · **In progress:** 4 · **Needs verification:** 5 · **Decision needed:** 4 · **Not started:** 19 · **Blocked:** 0
+**Completed:** 15 · **In progress:** 5 · **Needs verification:** 6 · **Decision needed:** 4 · **Not started:** 16 · **Blocked:** 0
 
 Use this file as the repository-visible status register. The downloadable workbook provides the fuller acceptance criteria, owner and estimate fields, dashboard formulas and editable dropdowns. Keep task IDs stable across this file, workbook, commits, PRs and future issues.
 
 ## 2 December 2026 implementation notes
 
-Implemented in PRs #2–#8, all merged into `main`:
+Implemented in PRs #2–#17, all merged into `main`:
 
-- Pure Gazette HTML parser, calendar-safe date normalization and strict official PDF host/path validation.
-- Query validation for department, classification, date, search length and page bounds.
-- First-page PDF metadata comparison for Gazette number, date and issuing department, run automatically when the in-app reader opens. Gazette No. 347's Excise-to-Land-Revenue attachment is an exact regression case.
-- Result cards explain that the Original PDF link opens the government file directly; the in-app reader performs the first-page comparison.
-- Real portal fixtures captured 2 December 2026 for Excise pages 1, 2, 3 and 20. Tests verify ten-row continuation, the one-row final page, repeated Gazette No. 455 rows with the same PDF URL and repeated Gazette No. 468 rows with different PDF URLs.
-- Current-page reused-PDF-link warning, without deduplicating or merging portal rows.
-- 44 automated tests pass on the latest PR #8 revision. Svelte diagnostics report 0 errors/0 warnings, Prettier passes and the Vercel adapter build passes on Node 22.17.0.
-- A live production smoke matrix previously passed six checks on 2 December 2026: five listing cases covering 44 records and 44 allowlisted PDF links, plus a PDF proxy byte-range check returning HTTP 206 with a valid PDF signature and Content-Range.
-- Same-origin PDF proxy (25 MB cap, byte ranges, bounded official-host redirects), PDF.js reader, page-linked selectable-text extraction/search and device-local bookmarks.
-- Lockfile, formatter configuration and deterministic CI.
+- Pure Gazette HTML parser, calendar-safe date normalization, strict official PDF host/path validation, query bounds and graceful upstream failures.
+- Real portal fixtures cover Excise pages 1/2/3/20, Home Department page 1, State Acts/Ordinance, an exact date + department filter, and the official no-record state. A separate synthetic fixture covers short/blank rows, unsafe/malformed URLs and missing grid markup.
+- Pagination tests confirm ten-row continuation and a one-row final page; the portal's `NaN` last-page marker is not presented as a total.
+- First-page metadata comparison checks Gazette number/date/department; the S.G.P.G. footer fallback takes precedence over older Gazette references inside the document body. Gazette No. 347 and No. 384 discrepancies have regression coverage.
+- Opt-in first-page browser OCR uses pinned Tesseract.js 7.0.0 module/worker/core assets and English 4.0.0 trained data. The PDF stays in the browser and is not uploaded. Full-document OCR is not included and real-browser/device accuracy checks remain open.
+- Result-card source guidance, current-page reused-PDF link warnings without merging portal rows, and full-metadata bookmark identity so distinct entries sharing one PDF can be saved separately.
+- Same-origin PDF proxy (25 MB cap, byte ranges, bounded official-host redirects), PDF.js reader, page-linked selectable-text extraction/search, local bookmarks and citation copy.
+- Baseline server response headers: nosniff, frame denial, referrer policy, restricted permissions, same-origin resource policy and HTTPS-only HSTS. CSP is not yet set; it needs a nonce/hash design for the inline theme bootstrap and explicit OCR/PDF worker allowances.
+- **59 automated tests pass** on the PR #17 CI revision. Hosted Node 22.17.0 checks: Svelte diagnostics 0 errors/0 warnings, Prettier pass, tests 59/59, Vercel adapter build pass.
+- Live production smoke matrix previously passed six checks: 44 listing records had allowlisted PDF URLs, and the PDF byte-range check returned HTTP 206 with a valid PDF signature and Content-Range.
 
-**Deployment constraint:** latest `main` is `cb924905`; the READY production deployment is still on older commit `7940809`. Vercel currently rejects new deployments with a build-rate-limit status. The merged code is CI-verified but has not yet been deployed.
+**Deployment constraint:** latest `main` is `117a84e`; the READY Vercel production deployment remains on commit `b69bda3`. Vercel currently rejects new deployments with a build-rate-limit status. The latest merged code is CI-verified but is not yet live.
 
-**Remaining evidence gaps:** additional fixtures for other departments/classifications, empty results and malformed markup; real-browser PDF reader/bookmark interaction tests; physical Android/iOS and Firefox/Safari accessibility/performance review; OCR; persistent indexing; scheduled ingestion; security/accessibility review; monitoring and recovery documentation. Current-page repeated-link detection is not archive-wide deduplication. Metadata and duplicate warnings are research aids, not legal conclusions.
-
+**Remaining evidence gaps:** real-browser and physical Android/iOS, Firefox/Safari QA for PDF reader, bookmarks, OCR/CDN behavior, accessibility/performance/memory; CSP; independent security review (Semgrep scan is unavailable under the current connected plan); full-document OCR; persistent indexing, backfill, scheduled ingestion, archive-wide duplicate detection, monitoring/recovery and final access-mode sign-off.
 ## Status rules
 
 - **Done:** acceptance criteria are met and evidence is recorded.
@@ -47,7 +46,7 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 | GD-005 | Phase 0 | Connect repository to Vercel and publish production build                          | P0       | Done               | GD-001                                         |
 | GD-006 | Phase 0 | Verify responsive layout, focus states and touch targets                           | P1       | Needs Verification | GD-002                                         |
 | GD-007 | Phase 0 | Verify URL-restored filters, pagination and Back/Forward                           | P1       | Needs Verification | GD-002                                         |
-| GD-101 | Phase 1 | Capture sanitized HTML fixtures for default, filtered, paginated and empty results | P0       | In Progress        | GD-004                                         |
+| GD-101 | Phase 1 | Capture sanitized HTML fixtures for default, filtered, paginated and empty results | P0       | Done               | GD-004                                         |
 | GD-102 | Phase 1 | Refactor HTML parsing into a testable pure parser module                           | P0       | Done               | GD-101                                         |
 | GD-103 | Phase 1 | Match portal row layout, date input and Gazette-number header handling             | P0       | Done               | GD-004                                         |
 | GD-104 | Phase 1 | Make page count and page navigation robust                                         | P0       | Done               | GD-101; GD-102                                 |
@@ -60,8 +59,8 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 | GD-201 | Phase 2 | Verify PDF responses, content type, size and range support                         | P0       | Done               | GD-108                                         |
 | GD-202 | Phase 2 | Build embedded PDF viewer with download/open-original fallbacks                    | P1       | Needs Verification | GD-201                                         |
 | GD-203 | Phase 2 | Extract searchable PDF text while retaining page boundaries                        | P0       | Needs Verification | GD-201                                         |
-| GD-204 | Phase 2 | Detect scanned PDFs and benchmark OCR approaches                                   | P1       | Not Started        | GD-203                                         |
-| GD-205 | Phase 2 | Implement bounded OCR fallback for scanned Gazettes                                | P1       | Not Started        | GD-204                                         |
+| GD-204 | Phase 2 | Detect scanned PDFs and benchmark OCR approaches                                   | P1       | In Progress        | GD-203                                         |
+| GD-205 | Phase 2 | Implement bounded OCR fallback for scanned Gazettes                                | P1       | Needs Verification | GD-204                                         |
 | GD-206 | Phase 2 | Compare extracted PDF content with listing metadata                                | P0       | In Progress        | GD-203                                         |
 | GD-301 | Phase 3 | Choose a Vercel Marketplace PostgreSQL provider after cost/limits review           | P1       | Decision Needed    | GD-108; GD-203                                 |
 | GD-302 | Phase 3 | Design Drizzle schema for Gazettes, files, pages, versions and runs                | P1       | Not Started        | GD-301; GD-203                                 |
@@ -77,7 +76,7 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 | GD-405 | Phase 4 | Link amendments, corrigenda and related Gazettes                                   | P1       | Not Started        | GD-206; GD-307                                 |
 | GD-406 | Phase 4 | Evaluate private notes and saved research collections                              | P2       | Decision Needed    | GD-301; GD-404                                 |
 | GD-501 | Phase 5 | Add source provenance and discrepancy warning states                               | P0       | In Progress        | GD-206; GD-302                                 |
-| GD-502 | Phase 5 | Review SSRF, allowlists, XSS, input bounds, rate limits and headers                | P0       | Not Started        | GD-107; GD-201; GD-303                         |
+| GD-502 | Phase 5 | Review SSRF, allowlists, XSS, input bounds, rate limits and headers                | P0       | In Progress        | GD-107; GD-201; GD-303                         |
 | GD-503 | Phase 5 | Complete WCAG 2.2 AA audit and remediate critical issues                           | P1       | Not Started        | GD-006; GD-401; GD-402                         |
 | GD-504 | Phase 5 | Test Core Web Vitals, large PDFs, mobile networks and memory                       | P1       | Not Started        | GD-202; GD-307; GD-401                         |
 | GD-505 | Phase 5 | Add production error and scheduled-ingestion monitoring                            | P1       | Not Started        | GD-304                                         |

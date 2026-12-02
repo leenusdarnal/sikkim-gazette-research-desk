@@ -41,8 +41,10 @@ npm run smoke:live
 - Search the official Gazette listing using department, classification, date, keyword and page filters.
 - Preserve portal listing metadata and the original source link; do not treat a listing title as a substitute for the PDF.
 - Open an official Gazette PDF in the in-app reader, navigate pages, zoom, extract selectable text and search by page.
-- Compare Gazette number, date and department in the portal listing with the readable first-page PDF header when the in-app reader opens; preserve both sources and flag potential discrepancies.
+- Compare Gazette number, date and department in the portal listing with readable first-page PDF evidence when the in-app reader opens; preserve both sources and flag potential discrepancies. If the masthead is absent from selectable text, use a guarded S.G.P.G. footer fallback.
 - Flag an exact PDF URL reused by multiple rows on the current results page without merging or deleting any portal row.
+- Save distinct Gazette listings independently even when they share the same PDF URL.
+- Apply baseline browser security headers across server responses.
 - Copy a source citation and save up to 200 records locally in the current browser profile.
 - Preview PDFs through a same-origin endpoint restricted to official Sikkim Gazette URLs, with byte-range validation and a 25 MB hard body cap.
 - Switch between System, Light and Dark appearance modes.
@@ -53,15 +55,16 @@ During production verification on 2 December 2026, two source mismatches were id
 
 ## Known limitations
 
-- Scanned/image-only PDFs are detected by very low extracted text. The in-app reader offers opt-in OCR for the first page to help compare Gazette metadata; OCR of the complete document is not implemented. The first-page OCR engine, worker and WASM core are pinned to Tesseract.js 7.0.0; English trained data is fetched from the documented 4.0.0 dataset path. They run in the browser worker, while the PDF itself is not uploaded. A strict Content Security Policy must allow the required script/CDN connections and blob workers.
+- Scanned/image-only PDFs are detected by very low selectable text. The in-app reader offers opt-in OCR for page 1 to help compare Gazette metadata; full-document OCR and OCR-powered full-text search are not implemented. The Tesseract.js 7.0.0 browser module, worker and WASM core are pinned; English trained data uses the 4.0.0 dataset path. OCR runs in a browser worker, and the PDF itself is not uploaded. CDN loading and OCR accuracy still need real-browser/device verification. Content Security Policy is not yet configured; it needs nonce/hash handling for the inline theme bootstrap and reviewed allowances for the OCR worker/CDN.
 - Text extraction is bounded to 200 pages or 1 million characters per PDF session.
 - Bookmarks are local to a browser/device; they are not synchronized.
 - There is no persistent Gazette index, scheduled backfill, user account, or shared collection yet. These require a separate Vercel-compatible storage/provider decision.
-- The fixture set now includes real Excise portal captures for pages 1, 2, 3 and 20. The page-20 capture contains one record and tests the final-page signal. More real captures are still needed for other departments, classifications, empty results and malformed upstream markup.
+- The fixture set includes real Excise portal captures for pages 1, 2, 3 and 20; Home Department page 1; State Acts/Ordinance classification results; an exact-date + Home Department result; and the portal's no-record response. A separate synthetic malformed-markup fixture tests short rows, blank rows, unsafe links and missing grids.
 - Repeated-PDF detection currently covers the visible result page only; archive-wide canonical URL/content-hash deduplication requires the future indexed archive.
 - The live smoke command checks the production listing API for default, Excise, classification, page 2 and combined filters, then verifies a real 1 KB PDF byte-range response. It can be run against another deployment by setting `GAZETTE_DESK_BASE_URL`.
-- Cross-browser and physical Android/iOS accessibility/performance checks remain outstanding. Scanned-PDF OCR is not implemented.
-- **Deployment note (2 December 2026):** latest `main` is `cb924905`, but Vercel's production deployment is still on commit `7940809` because new builds are being rejected by the account build-rate limit. GitHub Actions verifies the merged code; the latest changes are not yet live.
+- Cross-browser and physical Android/iOS accessibility/performance checks remain outstanding, including OCR worker startup, CDN failures, memory and accuracy. Full-document OCR is not implemented.
+- Baseline response headers are applied by the SvelteKit server hook: nosniff, frame denial, referrer policy, restricted permissions, same-origin resource policy, and HTTPS-only HSTS. CSP and an independent security audit remain outstanding.
+- **Deployment note (2 December 2026):** latest `main` is `117a84e`, but the READY Vercel production deployment is still on commit `b69bda3`. New builds are being rejected by the account build-rate limit. GitHub Actions verifies the latest merged code; changes after `b69bda3` are not yet live.
 
 ## Project planning
 
