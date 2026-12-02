@@ -11,7 +11,14 @@ test("accepts valid PostgreSQL URLs and preserves provider options", () => {
 });
 
 test("rejects missing, malformed and non-PostgreSQL connection strings", () => {
-  for (const value of [undefined, null, "", "  ", "not-a-url", "https://db.example.com/gazette"]) {
+  for (const value of [
+    undefined,
+    null,
+    "",
+    "  ",
+    "not-a-url",
+    "https://db.example.com/gazette",
+  ]) {
     assert.throws(() => requireDatabaseUrl(value), /DATABASE_URL/);
   }
 });
