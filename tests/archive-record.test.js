@@ -16,7 +16,7 @@ const baseRecord = {
 };
 
 test(
-  "normalizes portal metadata and converts dates to ISO without losing display date",
+  "normalizes metadata and converts portal dates to ISO",
   () => {
     const normalized = normalizeArchiveRecord(baseRecord);
     assert.deepEqual(normalized, {
@@ -90,7 +90,7 @@ test(
 );
 
 test(
-  "allows missing optional date and metadata while retaining required source identity",
+  "allows missing optional metadata while retaining source identity",
   () => {
     const normalized = normalizeArchiveRecord({
       title: " Gazette notice ",
