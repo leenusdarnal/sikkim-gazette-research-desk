@@ -27,7 +27,8 @@
     "@tailwindcss/vite": "^4.3.3",
     "tailwindcss": "^4.3.3",
     "pdfjs-dist": "6.5.438",
-    "drizzle-orm": "0.45.4"
+    "drizzle-orm": "0.45.4",
+    "@neondatabase/serverless": "1.1.0"
   },
   "devDependencies": {
     "@sveltejs/adapter-vercel": "^7.0.5",
