@@ -3,7 +3,7 @@
 
 CREATE TABLE IF NOT EXISTS gazette_records (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  record_key char(64) NOT NULL UNIQUE,
+  identity_key text NOT NULL UNIQUE,
   gazette_number text,
   title text NOT NULL,
   classification text,
@@ -17,9 +17,9 @@ CREATE TABLE IF NOT EXISTS gazette_records (
   last_verified_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT gazette_records_key_format CHECK (record_key ~ '^[0-9a-f]{64}$'),
+  CONSTRAINT gazette_records_identity_key_length CHECK (length(identity_key) BETWEEN 1 AND 2048),
   CONSTRAINT gazette_records_source_url_https CHECK (source_url ~ '^https://'),
-  CONSTRAINT gazette_records_pdf_url_https CHECK (source_pdf_url ~ '^https://')
+  CONSTRAINT gazette_records_pdf_url_official CHECK (source_pdf_url ~ '^https://(www[.])?sikkim[.]gov[.]in/uploads/Gazette/')
 );
 
 CREATE INDEX IF NOT EXISTS gazette_records_listed_date_idx
@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS source_documents (
   fetched_at timestamptz NOT NULL DEFAULT now(),
   created_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT source_documents_hash_format CHECK (sha256 ~ '^[0-9a-f]{64}$'),
-  CONSTRAINT source_documents_pdf_url_https CHECK (canonical_pdf_url ~ '^https://'),
+  CONSTRAINT source_documents_pdf_url_official CHECK (canonical_pdf_url ~ '^https://(www[.])?sikkim[.]gov[.]in/uploads/Gazette/'),
   CONSTRAINT source_documents_pdf_type CHECK (content_type = 'application/pdf'),
   CONSTRAINT source_documents_size_nonnegative CHECK (byte_size IS NULL OR byte_size >= 0)
 );
@@ -137,12 +137,12 @@ CREATE INDEX IF NOT EXISTS ingestion_runs_created_idx
 
 CREATE TABLE IF NOT EXISTS ingestion_run_records (
   run_id uuid NOT NULL REFERENCES ingestion_runs(id) ON DELETE CASCADE,
-  record_key char(64) NOT NULL,
+  identity_key text NOT NULL,
   status text NOT NULL,
   attempts integer NOT NULL DEFAULT 1,
   error_message text,
   processed_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (run_id, record_key),
+  PRIMARY KEY (run_id, identity_key),
   CONSTRAINT ingestion_run_records_status CHECK (
     status IN ('inserted', 'updated', 'unchanged', 'failed', 'skipped')
   ),
