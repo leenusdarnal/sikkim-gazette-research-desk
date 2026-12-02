@@ -15,9 +15,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "lint": "prettier --check \"src/**/*.{js,ts,svelte,css,html}\" \"tests/**/*.{js,html}\" \"*.config.{js,ts,mjs}\" package.json .github/workflows/*.yml",
+    "lint": "prettier --check \"src/**/*.{js,ts,svelte,css,html}\" \"tests/**/*.{js,html}\" \"scripts/**/*.mjs\" \"*.config.{js,ts,mjs}\" package.json .github/workflows/*.yml",
     "format": "prettier --write .",
-    "test": "node --test"
+    "test": "node --test",
+    "smoke:live": "node scripts/live-smoke.mjs"
   },
   "dependencies": {
     "@sveltejs/kit": "^3.4.1",
