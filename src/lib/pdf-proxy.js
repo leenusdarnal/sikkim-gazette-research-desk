@@ -1,4 +1,4 @@
-import { safePdfUrl } from './gazette-parser.js';
+import { safePdfUrl } from "./gazette-parser.js";
 
 const MAX_RANGE_LENGTH = 128;
 
@@ -15,7 +15,7 @@ export function validatePdfProxyRequest(rawUrl, range) {
     return {
       ok: false,
       status: 400,
-      message: 'Only official Sikkim Gazette PDF links can be opened.'
+      message: "Only official Sikkim Gazette PDF links can be opened.",
     };
   }
 
@@ -26,7 +26,7 @@ export function validatePdfProxyRequest(rawUrl, range) {
     return {
       ok: false,
       status: 400,
-      message: 'The requested PDF range is invalid.'
+      message: "The requested PDF range is invalid.",
     };
   }
 
@@ -55,7 +55,7 @@ export async function readCappedPdfBody(stream, maxBytes) {
 
       totalBytes += value.byteLength;
       if (totalBytes > maxBytes) {
-        await reader.cancel('PDF exceeds the configured preview limit.');
+        await reader.cancel("PDF exceeds the configured preview limit.");
         return null;
       }
 
@@ -80,3 +80,4 @@ export async function readCappedPdfBody(stream, maxBytes) {
   }
   return bytes;
 }
+
