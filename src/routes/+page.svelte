@@ -687,9 +687,7 @@
                       ? ` · ${record.classification}`
                       : ""}
                   </p>
-                  <p
-                    class="mt-2 text-[10px] leading-5 text-[var(--ink-muted)]"
-                  >
+                  <p class="mt-2 text-[10px] leading-5 text-[var(--ink-muted)]">
                     The original PDF opens directly. Use the in-app reader to
                     compare its first-page Gazette number, date and department
                     with this listing.
