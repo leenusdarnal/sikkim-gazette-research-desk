@@ -183,6 +183,10 @@
       )) as TesseractModule;
 
       worker = await tesseract.createWorker("eng", 1, {
+        workerPath:
+          "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js",
+        corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0",
+        langPath: "https://tessdata.projectnaptha.com/4.0.0",
         logger: (message) => {
           if (destroyed) return;
           ocrStage = message.status ?? "Preparing OCR";
