@@ -46,14 +46,8 @@ test("validates suffix byte ranges", () => {
 });
 
 test("rejects partial responses without a matching request", () => {
-  assert.equal(
-    isValidPartialContentResponse(null, "bytes 0-3/10", 4),
-    false,
-  );
-  assert.equal(
-    isValidPartialContentResponse("bytes=0-3", null, 4),
-    false,
-  );
+  assert.equal(isValidPartialContentResponse(null, "bytes 0-3/10", 4), false);
+  assert.equal(isValidPartialContentResponse("bytes=0-3", null, 4), false);
   assert.equal(
     isValidPartialContentResponse("bytes=0-3", "bytes 0-3/10", 0),
     false,
