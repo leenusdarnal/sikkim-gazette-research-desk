@@ -40,8 +40,7 @@ test("builds a document identity with canonical URL, hash and byte size", async 
       bytes,
     ),
     {
-      canonicalPdfUrl:
-        "https://sikkim.gov.in/uploads/Gazette/notice.pdf",
+      canonicalPdfUrl: "https://sikkim.gov.in/uploads/Gazette/notice.pdf",
       sha256:
         "72b173421a0898dee2950b4f875838780cf2cbff72520e3543d0d168468ea2b6",
       byteSize: bytes.byteLength,
