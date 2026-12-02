@@ -37,7 +37,10 @@ test("normalizes whitespace and removes duplicate recent searches", () => {
   ]);
 
   assert.equal(result.length, 1);
-  assert.equal(result[0].query, "deptId=77&ClassificationID=0&SearchTerm=appointment+order&SDate=&PageNo=1");
+  assert.equal(
+    result[0].query,
+    "deptId=77&ClassificationID=0&SearchTerm=appointment+order&SDate=&PageNo=1",
+  );
 });
 
 test("rejects malformed filters, dates, search lengths and timestamps", () => {
