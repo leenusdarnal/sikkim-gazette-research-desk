@@ -24,7 +24,9 @@ Implemented in PRs #2–#20, all merged into `main`:
 
 **Deployment constraint:** latest `main` includes merge commit `5a517b7` (PR #20); the READY Vercel production deployment remains on commit `b69bda3`. Vercel previously rejected new deployments with a build-rate-limit status. The latest merged code is CI-verified but is not yet live. Production deployment has not been initiated.
 
-**Remaining evidence gaps:** real-browser and physical Android/iOS, Firefox/Safari QA for PDF reader, bookmarks, OCR/CDN behavior, accessibility/performance/memory; CSP runtime-header verification; independent security review (Semgrep scan is unavailable under the current connected plan); OCR beyond page 20; persistent indexing, backfill, scheduled ingestion, archive-wide duplicate detection, monitoring/recovery and final access-mode sign-off.
+**Release-smoke hardening (2 December 2026):** the smoke script now treats the PDF byte-range check as a strict contract: HTTP 206 is required, `Content-Range` must describe the requested initial byte window, and the returned body length must match that range. Runtime security checks now also verify `default-src`, `object-src`, `base-uri`, `form-action`, Permissions-Policy and Cross-Origin-Resource-Policy in addition to the existing CSP and header checks. These checks are automated but still require execution against the newly deployed commit; no deployment is initiated.
+
+**Remaining evidence gaps:** real-browser and physical Android/iOS, Firefox/Safari QA for PDF reader, bookmarks, OCR/CDN behavior, accessibility/performance/memory; production execution of the strengthened CSP/security and strict PDF range smoke checks; independent security review (Semgrep scan is unavailable under the current connected plan); OCR beyond page 20; persistent indexing, backfill, scheduled ingestion, archive-wide duplicate detection, monitoring/recovery and final access-mode sign-off.
 ## Status rules
 
 - **Done:** acceptance criteria are met and evidence is recorded.
