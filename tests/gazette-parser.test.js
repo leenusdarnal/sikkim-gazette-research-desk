@@ -281,4 +281,3 @@ test("does not infer consistency when a PDF header cannot be read", () => {
   assert.equal(result.status, "not-compared");
   assert.deepEqual(result.warnings, []);
 });
-
