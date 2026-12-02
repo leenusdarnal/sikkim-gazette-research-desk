@@ -80,4 +80,3 @@ export async function readCappedPdfBody(stream, maxBytes) {
   }
   return bytes;
 }
-
