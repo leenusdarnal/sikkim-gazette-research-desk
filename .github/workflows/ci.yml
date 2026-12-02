@@ -24,10 +24,6 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check
-      - name: Diagnose metadata formatter output
-        run: |
-          npx prettier --write src/lib/gazette-metadata.js
-          git --no-pager diff -- src/lib/gazette-metadata.js
       - run: npm run lint
       - run: npm test
       - run: npm run build
