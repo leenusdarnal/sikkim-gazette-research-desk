@@ -17,9 +17,9 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 The initial SvelteKit 3 + Tailwind CSS v4 + Vercel application is deployed. A feature branch now adds a testable Gazette parser, input/date validation, an official-host-only PDF proxy, a PDF.js reader with page-linked selectable-text search, local bookmarks and a deterministic CI workflow. The branch is not considered production-ready until hosted CI, the Vercel preview and live PDF/search behavior are verified.
 
-**Verified in the scratch checkout:** 16 automated tests, Svelte diagnostics, formatting checks and a Vercel adapter production build passed on the available runtime. That runtime was Node 24.22.1, outside the project's declared Node 22.17.x engine range; a hosted Node 22.17 run remains required.
+**Verified in the scratch checkout:** 19 automated tests, Svelte diagnostics, formatting checks and a Vercel adapter production build passed on the available runtime. That runtime was Node 24.22.1, outside the project's declared Node 22.17.x engine range; a hosted Node 22.17 run remains required.
 
-**Known constraints:** the portal exposes ten rows per page but currently renders a `NaN` last-page marker, so the app uses a conservative `hasNextPage` signal rather than an invented total. The fixture corpus still needs real filtered and second-page examples. OCR, persistent indexing, automated ingestion, and PDF-vs-listing mismatch analysis remain outstanding.
+**Known constraints:** the portal exposes ten rows per page but currently renders a `NaN` last-page marker, so the app uses a conservative `hasNextPage` signal rather than an invented total. The fixture corpus still needs real filtered and second-page examples. OCR, persistent indexing and automated ingestion remain outstanding. The current first-page comparison flags readable Gazette number/date differences but needs broader validation and does not determine legal effect.
 
 ## Delivery principles
 
