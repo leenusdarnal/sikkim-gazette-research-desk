@@ -102,8 +102,8 @@ Work sequence:
 ## Phase 3 — Indexed Gazette archive
 
 1. **Provider recommendation:** Neon through the Vercel Marketplace for the initial $0 prototype; Supabase is the alternative if Mumbai-region data locality outweighs its smaller free database quota and inactivity pause. Neon provisioning and region selection remain subject to owner authorization and Vercel function-region alignment.
-2. Define the PostgreSQL archive schema for Gazette records, source documents, page text, relations and resumable ingestion runs. The SQL migration and typed Drizzle schema are merged. The lazy Neon adapter is being added; live migration execution remains pending an authorized database connection.
-3. Build resumable, idempotent backfill and incremental ingestion. Pure listing-to-archive normalization is now being added; database writes wait for the provisioning gate.
+2. Define the PostgreSQL archive schema for Gazette records, source documents, page text, relations and resumable ingestion runs. The SQL migration, typed Drizzle schema and lazy Neon adapter are merged. PR #41 adds validated record normalization, bounded page processing and an atomic listing upsert. Live migration execution and database-backed ingestion remain pending an authorized database connection.
+3. Build resumable, idempotent backfill and incremental ingestion. Pure listing-to-archive normalization, bounded per-page processing and an atomic identity-key upsert are implemented in PR #41. Database-backed ingestion tests wait for the provisioning gate.
 4. Schedule bounded incremental sync with Vercel Cron and secure the scheduled route.
 5. Deduplicate by normalized source URL and content hash without merging distinct Gazette records.
 6. **Storage decision (GD-306 complete):** do not mirror official PDFs to Vercel Blob in the initial release. Keep canonical official URLs and SHA-256 metadata, and store extracted page text in Postgres. Revisit object storage only if archival/reproducibility requirements justify the cost.
