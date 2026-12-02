@@ -81,13 +81,18 @@ export function compareGazetteMetadata(listing, firstPageText) {
     departmentMatch?.[1]?.replace(/\s+/g, " ").trim() ?? null;
   const warnings = [];
 
-  const listingNumber = String(listing.gazetteNumber ?? "").trim();
-  if (listingNumber && pdfGazetteNumber && listingNumber !== pdfGazetteNumber) {
+  const normalizeGazetteNumber = (value) => {
+    const normalized = String(value ?? "").trim().replace(/^0+(?=\\d)/, "");
+    return normalized;
+  };
+  const listingNumber = normalizeGazetteNumber(listing.gazetteNumber);
+  const documentNumber = normalizeGazetteNumber(pdfGazetteNumber);
+  if (listingNumber && documentNumber && listingNumber !== documentNumber) {
     warnings.push(
       "Potential discrepancy: the PDF heading/footer shows Gazette No. " +
         pdfGazetteNumber +
         ", while the portal lists Gazette No. " +
-        listingNumber +
+        String(listing.gazetteNumber).trim() +
         ".",
     );
   }
