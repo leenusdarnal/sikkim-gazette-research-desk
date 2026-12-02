@@ -2,9 +2,17 @@
 
 **Snapshot:** 2 December 2026  
 **Task count:** 46  
-**Completed:** 18 · **In progress:** 6 · **Needs verification:** 7 · **Decision needed:** 3 · **Not started:** 12 · **Blocked:** 0
+**Completed:** 18 · **In progress:** 8 · **Needs verification:** 7 · **Decision needed:** 3 · **Not started:** 10 · **Blocked:** 0
 
 Use this file as the repository-visible status register. The downloadable workbook provides the fuller acceptance criteria, owner and estimate fields, dashboard formulas and editable dropdowns. Keep task IDs stable across this file, workbook, commits, PRs and future issues.
+
+## Latest implementation — 2 December 2026
+
+- **PR #64 (merged):** repaired three Prettier failures affecting the PDF viewer and OCR limits. Standard `main` CI passed after merge.
+- **PR #65 (merged):** added abortable/stale-response-safe Gazette searches; preserves previous results while refreshing and only changes the displayed page after a successful response; adds sort modes for the currently loaded portal page (newest, oldest, number and title) with URL state; adds safe term highlighting in PDF search snippets. Standard `main` CI passed in run [46933841540](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/46933841540). This is not archive-wide database sorting.
+- **Protected ingestion implementation (branch `feat/protected-resumable-ingestion`, pending PR):** adds a fail-closed bearer-authenticated `/api/cron/ingest` route, one-page-per-invocation portal ingestion using the existing validated listing parser, a Postgres active-run lock, resumable page cursor, a per-run record ledger, inserted/updated/failure counters, retryable transient invocation errors, a daily Vercel Cron declaration, and README setup instructions. The branch passed `npm ci`, `npm run check`, `npm run lint`, `npm test` and `npm run build` in run [46934637551](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/46934637551).
+- **Not activated in production:** the owner must provision/authorize PostgreSQL, apply `database/migrations/0001_initial.sql`, and set Vercel `DATABASE_URL` and `CRON_SECRET` (at least 32 characters). Without those settings, the cron route fails closed. The database migration has not been run against a live database and no ingestion data has been loaded.
+- **Cross-cutting verification remains open:** live Chromium/Firefox/Safari and physical Android/iOS checks, OCR accuracy on representative scanned Gazette PDFs, assistive-technology/WCAG 2.2 AA audit, independent security review, mobile performance/memory, production runtime headers/CSP checks, backup/restore, monitoring and production smoke QA.
 
 ## 2 December 2026 implementation notes
 
@@ -117,12 +125,12 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 | GD-301 | Phase 3 | Choose a Vercel Marketplace PostgreSQL provider after cost/limits review           | P1       | Decision Needed    | GD-108; GD-203                                 |
 | GD-302 | Phase 3 | Design Drizzle schema for Gazettes, files, pages, versions and runs                | P1       | Done               | GD-301; GD-203                                 |
 | GD-303 | Phase 3 | Build idempotent backfill and incremental ingestion                                | P1       | In Progress        | GD-302; GD-206                                 |
-| GD-304 | Phase 3 | Schedule incremental sync using Vercel Cron                                        | P1       | Not Started        | GD-303                                         |
+| GD-304 | Phase 3 | Schedule incremental sync using Vercel Cron                                        | P1       | In Progress        | GD-303                                         |
 | GD-305 | Phase 3 | Add canonical URL and content-hash duplicate detection                             | P1       | Needs Verification | GD-302; GD-303                                 |
 | GD-306 | Phase 3 | Evaluate Vercel Blob for cached PDFs and extraction artifacts                      | P2       | Done               | GD-301; GD-203                                 |
 | GD-307 | Phase 3 | Implement full-text search with ranked snippets and facets                         | P1       | Not Started        | GD-302; GD-303                                 |
 | GD-401 | Phase 4 | Create stable Gazette detail page with metadata and viewer                         | P1       | Not Started        | GD-202; GD-302                                 |
-| GD-402 | Phase 4 | Add result sorting, counts and matched-text highlighting                           | P1       | Not Started        | GD-307                                         |
+| GD-402 | Phase 4 | Add result sorting, counts and matched-text highlighting                           | P1       | In Progress        | GD-307                                         |
 | GD-403 | Phase 4 | Build citation copy/export with page references                                    | P1       | In Progress        | GD-401; GD-203                                 |
 | GD-404 | Phase 4 | Add recent searches and local bookmarks                                            | P2       | Needs Verification | GD-401; GD-402                                 |
 | GD-405 | Phase 4 | Link amendments, corrigenda and related Gazettes                                   | P1       | Not Started        | GD-206; GD-307                                 |
