@@ -49,7 +49,9 @@ try {
   security.checks.contentSecurityPolicyPresent = Boolean(csp);
   security.checks.scriptPolicyRestrictsInline =
     Boolean(scriptDirective) && !scriptDirective.includes("'unsafe-inline'");
-  security.checks.frameAncestorsDenied = /(?:^|;)\s*frame-ancestors\s+'none'(?:\s|;|$)/.test(csp);
+  security.checks.frameAncestorsDenied = /(?:^|;)\s*frame-ancestors\s+'none'(?:\s|;|$)/.test(
+    csp,
+  );
   security.checks.nosniff = response.headers.get("x-content-type-options") === "nosniff";
   security.checks.referrerPolicy =
     response.headers.get("referrer-policy") === "strict-origin-when-cross-origin";
