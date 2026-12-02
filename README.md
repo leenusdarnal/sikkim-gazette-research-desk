@@ -14,7 +14,7 @@ The application is built and deployed on Vercel:
 
 ## Requirements
 
-- Node.js 22.17 or newer
+- Node.js 22.17.x
 - npm
 
 ## Development
@@ -40,6 +40,7 @@ npm run build
 - Search the official Gazette listing using department, classification, date, keyword and page filters.
 - Preserve portal listing metadata and the original source link; do not treat a listing title as a substitute for the PDF.
 - Open an official Gazette PDF in the in-app reader, navigate pages, zoom, extract selectable text and search by page.
+- Flag potential Gazette number/date differences between the portal listing and readable first-page PDF header, retaining both values for review.
 - Copy a source citation and save up to 200 records locally in the current browser profile.
 - Preview PDFs through a same-origin endpoint restricted to official Sikkim Gazette URLs, with byte-range validation and a 25 MB hard body cap.
 - Switch between System, Light and Dark appearance modes.
