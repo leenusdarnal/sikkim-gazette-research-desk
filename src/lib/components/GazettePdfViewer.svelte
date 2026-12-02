@@ -148,7 +148,8 @@
       let characterCount = 0;
 
       for (const item of content.items) {
-        if (typeof item.str !== "string" || characterCount >= limit) continue;
+        if (characterCount >= limit) break;
+        if (typeof item.str !== "string") continue;
         const separator = parts.length > 0 ? " " : "";
         const available = limit - characterCount - separator.length;
         if (available <= 0) break;
