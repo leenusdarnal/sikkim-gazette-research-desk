@@ -68,7 +68,10 @@ export const GET: RequestHandler = async ({ url, request, fetch }) => {
       if (value) responseHeaders.set(name, value);
     }
 
-    return new Response(pdfBytes, {
+    const responseBody: Uint8Array<ArrayBuffer> = new Uint8Array(new ArrayBuffer(pdfBytes.byteLength));
+    responseBody.set(pdfBytes);
+
+    return new Response(responseBody, {
       status: upstream.status,
       headers: responseHeaders
     });
