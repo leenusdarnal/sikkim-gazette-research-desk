@@ -56,10 +56,19 @@ try {
     directive(name).split(/\s+/).slice(1).includes(value);
 
   security.checks.contentSecurityPolicyPresent = Boolean(csp);
-  security.checks.defaultSourceRestricted = hasDirectiveValue("default-src", "'self'");
-  security.checks.objectSourceDisabled = hasDirectiveValue("object-src", "'none'");
+  security.checks.defaultSourceRestricted = hasDirectiveValue(
+    "default-src",
+    "'self'",
+  );
+  security.checks.objectSourceDisabled = hasDirectiveValue(
+    "object-src",
+    "'none'",
+  );
   security.checks.baseUriRestricted = hasDirectiveValue("base-uri", "'self'");
-  security.checks.formActionRestricted = hasDirectiveValue("form-action", "'self'");
+  security.checks.formActionRestricted = hasDirectiveValue(
+    "form-action",
+    "'self'",
+  );
   security.checks.scriptPolicyRestrictsInline =
     Boolean(scriptDirective) &&
     !scriptDirective.includes("'unsafe-inline'") &&
