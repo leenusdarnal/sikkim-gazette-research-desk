@@ -183,7 +183,7 @@ const report = {
   baseUrl: baseUrl.origin,
   startedAt,
   completedAt,
-  passed: results.length + 1 - failureCount,
+  passed: results.length + 2 - failureCount,
   failed: failureCount,
   results,
   pdfProxy,
