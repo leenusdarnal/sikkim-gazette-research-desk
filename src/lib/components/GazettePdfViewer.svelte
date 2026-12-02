@@ -702,6 +702,7 @@
           <div class="mx-auto w-fit bg-white shadow-xl">
             <canvas
               bind:this={canvas}
+              role="img"
               aria-label={"Gazette PDF page " + pageNumber}
             ></canvas>
           </div>
