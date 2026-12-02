@@ -64,7 +64,7 @@ During production verification on 2 December 2026, two source mismatches were id
 - The live smoke command checks the production listing API for default, Excise, classification, page 2 and combined filters, then verifies a real 1 KB PDF byte-range response. It can be run against another deployment by setting `GAZETTE_DESK_BASE_URL`.
 - Cross-browser and physical Android/iOS accessibility/performance checks remain outstanding, including OCR worker startup, CDN failures, memory and accuracy. Full-document OCR is not implemented.
 - Baseline response headers are applied by the SvelteKit server hook: nosniff, frame denial, referrer policy, restricted permissions, same-origin resource policy, and HTTPS-only HSTS. CSP and an independent security audit remain outstanding.
-- **Deployment note (2 December 2026):** latest `main` is `117a84e`, but the READY Vercel production deployment is still on commit `b69bda3`. New builds are being rejected by the account build-rate limit. GitHub Actions verifies the latest merged code; changes after `b69bda3` are not yet live.
+- **Deployment note (2 December 2026):** latest `main` is `16ca99b`, but the READY Vercel production deployment is still on commit `b69bda3`. New builds are being rejected by the account build-rate limit. GitHub Actions verifies the latest merged code; changes after `b69bda3` are not yet live.
 
 ## Project planning
 
