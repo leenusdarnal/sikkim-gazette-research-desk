@@ -6,6 +6,12 @@ import { handlePdfProxyRequest } from "../src/lib/pdf-api.js";
 
 const pdfUrl = "https://www.sikkim.gov.in/uploads/Gazette/test.pdf";
 
+function proxyUrl() {
+  const url = new URL("https://gazette.example/api/pdf");
+  url.searchParams.set("url", pdfUrl);
+  return url;
+}
+
 function upstreamResponse({ status = 200, contentType = "application/pdf" } = {}) {
   let cancelled = false;
   const body = new ReadableStream({
@@ -29,7 +35,7 @@ function upstreamResponse({ status = 200, contentType = "application/pdf" } = {}
 test("cancels an upstream body when the source does not return a PDF", async () => {
   const upstream = upstreamResponse({ contentType: "text/html" });
   const response = await handlePdfProxyRequest({
-    url: new URL("https://gazette.example/api/pdf?url=" + encodeURIComponent(pdfUrl)),
+    url: proxyUrl(),
     request: new Request("https://gazette.example/api/pdf"),
     fetchImpl: async () => upstream.response,
   });
@@ -42,7 +48,7 @@ test("cancels an upstream body when the source does not return a PDF", async () 
 test("cancels an upstream body when the official source returns an error", async () => {
   const upstream = upstreamResponse({ status: 503 });
   const response = await handlePdfProxyRequest({
-    url: new URL("https://gazette.example/api/pdf?url=" + encodeURIComponent(pdfUrl)),
+    url: proxyUrl(),
     request: new Request("https://gazette.example/api/pdf"),
     fetchImpl: async () => upstream.response,
   });
