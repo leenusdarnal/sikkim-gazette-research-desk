@@ -12,6 +12,10 @@ The application is built and deployed on Vercel:
 - Vercel Functions for the listing API and PDF proxy
 - Vercel-native/Marketplace storage only after persistence requirements, cost and recovery are approved
 
+## Archive architecture
+
+The persistent Gazette archive is planned around PostgreSQL. See [the database architecture and provider evaluation](docs/DATABASE_ARCHITECTURE.md) and the initial schema migration at `database/migrations/0001_initial.sql`. No database is provisioned yet; the live application continues to use the official portal as its source.
+
 ## Requirements
 
 - Node.js 22.17.x
