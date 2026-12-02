@@ -440,3 +440,41 @@ test("recognizes the live short final Excise page and stops pagination", () => {
   assert.equal(result.records[0].department, "Excise Department");
   assert.equal(result.hasNextPage, false);
 });
+
+import { findRepeatedPdfUrls } from "../src/lib/gazette-integrity.js";
+
+test("flags an exact PDF link reused by two Excise portal rows", () => {
+  const result = parseGazetteListing(excisePageTwo);
+  const repeated = findRepeatedPdfUrls(result.records);
+  const reused = "https://sikkim.gov.in/uploads/Gazette/455_20240806.pdf";
+
+  assert.equal(repeated.has(reused), true);
+  assert.equal(
+    result.records.filter((record) => record.pdfUrl === reused).length,
+    2,
+  );
+});
+
+test("does not treat a repeated Gazette number with different PDFs as a reused link", () => {
+  const result = parseGazetteListing(excisePageThree);
+  const repeated = findRepeatedPdfUrls(result.records);
+  const number468 = result.records.filter(
+    (record) => record.gazetteNumber === "468",
+  );
+
+  assert.equal(number468.length, 2);
+  assert.notEqual(number468[0].pdfUrl, number468[1].pdfUrl);
+  assert.equal(repeated.has(number468[0].pdfUrl), false);
+  assert.equal(repeated.has(number468[1].pdfUrl), false);
+});
+
+test("returns no repeated links for unique or empty result sets", () => {
+  assert.equal(findRepeatedPdfUrls([]).size, 0);
+  assert.equal(
+    findRepeatedPdfUrls([
+      { pdfUrl: "https://sikkim.gov.in/uploads/Gazette/a.pdf" },
+      { pdfUrl: "https://sikkim.gov.in/uploads/Gazette/b.pdf" },
+    ]).size,
+    0,
+  );
+});
