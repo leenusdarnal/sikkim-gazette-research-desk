@@ -2,7 +2,7 @@
 
 **Snapshot:** 2 December 2026  
 **Task count:** 46  
-**Completed:** 16 · **In progress:** 4 · **Needs verification:** 6 · **Decision needed:** 4 · **Not started:** 16 · **Blocked:** 0
+**Completed:** 16 · **In progress:** 5 · **Needs verification:** 6 · **Decision needed:** 4 · **Not started:** 15 · **Blocked:** 0
 
 Use this file as the repository-visible status register. The downloadable workbook provides the fuller acceptance criteria, owner and estimate fields, dashboard formulas and editable dropdowns. Keep task IDs stable across this file, workbook, commits, PRs and future issues.
 
@@ -19,6 +19,7 @@ Core application features were implemented in PRs #2–#20; subsequent release-h
 - Same-origin PDF proxy (25 MB cap, byte ranges, bounded official-host redirects) cancels rejected upstream response bodies; PDF.js reader, page-linked selectable-text extraction/search, local bookmarks and citation copy.
 - Baseline server response headers: nosniff, frame denial, referrer policy, restricted permissions, same-origin resource policy and HTTPS-only HSTS. A hash-based SvelteKit CSP is configured for the inline theme bootstrap, pinned OCR CDN, PDF.js/Tesseract workers and required fetch origins. Runtime header verification is now included in the live smoke script but still needs a production run; browser compatibility checks remain open; inline styles are allowed for dynamic viewer sizing.
 - PR #20 adds ten device-local replayable recent searches, bounded multi-page OCR, CSP configuration and rejected-upstream stream cancellation coverage. It also flags the verified Gazette No. 347 wrong-PDF attachment by exact URL; this is a targeted known-issue registry, not archive-wide automatic mismatch detection.
+- **GD-503 implementation (branch `fix/pdf-viewer-keyboard-accessibility`):** the PDF reader dialog now moves initial focus into the viewer, traps forward/reverse Tab navigation within the modal, restores focus to the invoking control on close, and scopes Escape/left/right keyboard handling to the dialog. Page-turn shortcuts ignore form controls, links, buttons and editable text. Pure keyboard-routing helpers have unit tests; this code change does not replace screen-reader, browser or WCAG verification.
 - **PR #26 (GD-110):** listing API retries one time for transient HTTP 429/5xx responses and fetch-level network failures, cancels retryable response streams before retrying, and keeps per-attempt timeouts with bounded backoff. Validation errors, malformed content types, oversized responses and timeouts are not retried. Deterministic tests cover a 503-then-success response and a network-failure-then-success response. PR #26 CI passed Svelte diagnostics, Prettier, tests and the Vercel adapter build.
 - Live production smoke matrix previously passed six checks: 44 listing records had allowlisted PDF URLs, and the PDF byte-range check returned HTTP 206 with a valid PDF signature and Content-Range.
 
@@ -80,7 +81,7 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 | GD-406 | Phase 4 | Evaluate private notes and saved research collections                              | P2       | Decision Needed    | GD-301; GD-404                                 |
 | GD-501 | Phase 5 | Add source provenance and discrepancy warning states                               | P0       | In Progress        | GD-206; GD-302                                 |
 | GD-502 | Phase 5 | Review SSRF, allowlists, XSS, input bounds, rate limits and headers                | P0       | In Progress        | GD-107; GD-201; GD-303                         |
-| GD-503 | Phase 5 | Complete WCAG 2.2 AA audit and remediate critical issues                           | P1       | Not Started        | GD-006; GD-401; GD-402                         |
+| GD-503 | Phase 5 | Complete WCAG 2.2 AA audit and remediate critical issues                           | P1       | In Progress        | GD-006; GD-401; GD-402                         |
 | GD-504 | Phase 5 | Test Core Web Vitals, large PDFs, mobile networks and memory                       | P1       | Not Started        | GD-202; GD-307; GD-401                         |
 | GD-505 | Phase 5 | Add production error and scheduled-ingestion monitoring                            | P1       | Not Started        | GD-304                                         |
 | GD-506 | Phase 5 | Document backup, retention, deletion and recovery policy                           | P1       | Not Started        | GD-301; GD-302; GD-303                         |
@@ -91,11 +92,12 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 
 ## Current next-up sequence
 
-1. **GD-202 / GD-203 / GD-404** — run real-browser PDF reader, text search, citation and bookmark QA.
-2. **GD-204 / GD-205** — verify bounded multi-page OCR on representative scanned Gazettes, including CDN failures, cancellation, confidence and device memory.
-3. **GD-502 / GD-503 / GD-504** — complete CSP design, independent security, accessibility and device/performance reviews.
-4. **GD-301 / GD-306** — select and provision Vercel Marketplace database/storage only after account authorization and cost/recovery review.
-5. **GD-303 / GD-304 / GD-305 / GD-307** — implement persistent ingestion, scheduling, archive deduplication and indexed search after the provider is approved.
+1. **GD-503** — continue WCAG 2.2 AA work; the PDF reader now has modal focus containment/restoration and safer keyboard shortcuts, but browser and assistive-technology verification remains open.
+2. **GD-202 / GD-203 / GD-404** — run real-browser PDF reader, text search, citation and bookmark QA.
+3. **GD-204 / GD-205** — verify bounded multi-page OCR on representative scanned Gazettes, including CDN failures, cancellation, confidence and device memory.
+4. **GD-502 / GD-504** — complete CSP design, independent security and device/performance reviews.
+5. **GD-301 / GD-306** — select and provision Vercel Marketplace database/storage only after account authorization and cost/recovery review.
+6. **GD-303 / GD-304 / GD-305 / GD-307** — implement persistent ingestion, scheduling, archive deduplication and indexed search after the provider is approved.
 
 ## Decisions to resolve when their phase is reached
 
