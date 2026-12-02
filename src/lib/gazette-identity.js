@@ -14,10 +14,11 @@
  * @returns {string}
  */
 export function getGazetteRecordKey(record) {
+  /** @param {string | undefined} value */
   const normalize = (value) =>
     String(value ?? "")
       .normalize("NFKC")
-      .replace(/\\s+/g, " ")
+      .replace(/\s+/g, " ")
       .trim()
       .toLocaleLowerCase("en");
 
@@ -31,5 +32,5 @@ export function getGazetteRecordKey(record) {
     record.sourceUrl,
   ]
     .map(normalize)
-    .join("\\u001f");
+    .join("\u001f");
 }
