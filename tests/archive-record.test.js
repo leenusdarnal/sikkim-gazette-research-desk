@@ -31,25 +31,22 @@ test("normalizes metadata and converts portal dates to ISO", () => {
   });
 });
 
-test(
-  "uses a deterministic listing identity and keeps shared PDF listings distinct",
-  () => {
-    const first = normalizeArchiveRecord(baseRecord);
-    const same = normalizeArchiveRecord({
-      ...baseRecord,
-      sourceUrl: "https://evil.test",
-    });
-    const second = normalizeArchiveRecord({
-      ...baseRecord,
-      gazetteNumber: "0043",
-      title: "A separate Gazette listing",
-    });
+test("uses a deterministic listing identity and keeps shared PDF listings distinct", () => {
+  const first = normalizeArchiveRecord(baseRecord);
+  const same = normalizeArchiveRecord({
+    ...baseRecord,
+    sourceUrl: "https://evil.test",
+  });
+  const second = normalizeArchiveRecord({
+    ...baseRecord,
+    gazetteNumber: "0043",
+    title: "A separate Gazette listing",
+  });
 
-    assert.equal(first.identityKey, same.identityKey);
-    assert.notEqual(first.identityKey, second.identityKey);
-    assert.equal(first.sourcePdfUrl, second.sourcePdfUrl);
-  },
-);
+  assert.equal(first.identityKey, same.identityKey);
+  assert.notEqual(first.identityKey, second.identityKey);
+  assert.equal(first.sourcePdfUrl, second.sourcePdfUrl);
+});
 
 test("rejects non-object records, unsafe PDF links and malformed dates", () => {
   assert.throws(() => normalizeArchiveRecord(null), /must be an object/);
@@ -71,20 +68,17 @@ test("rejects non-object records, unsafe PDF links and malformed dates", () => {
   );
 });
 
-test(
-  "rejects non-text and oversized metadata instead of silently truncating",
-  () => {
-    assert.throws(
-      () => normalizeArchiveRecord({ ...baseRecord, title: 42 }),
-      /title must be text/,
-    );
-    assert.throws(
-      () =>
-        normalizeArchiveRecord({ ...baseRecord, department: "D".repeat(301) }),
-      /department exceeds/,
-    );
-  },
-);
+test("rejects non-text and oversized metadata instead of silently truncating", () => {
+  assert.throws(
+    () => normalizeArchiveRecord({ ...baseRecord, title: 42 }),
+    /title must be text/,
+  );
+  assert.throws(
+    () =>
+      normalizeArchiveRecord({ ...baseRecord, department: "D".repeat(301) }),
+    /department exceeds/,
+  );
+});
 
 test("allows missing optional metadata while retaining source identity", () => {
   const normalized = normalizeArchiveRecord({
