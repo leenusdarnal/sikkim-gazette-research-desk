@@ -28,7 +28,7 @@ Sources (official):
 
 ## Data design
 
-The initial migration in `database/migrations/0001_initial.sql` defines:
+The initial migration in `database/migrations/0001_initial.sql` and typed Drizzle schema in `src/lib/server/db/schema.ts` define:
 
 - **gazette_records:** one row per distinct portal listing identity. Two portal rows must remain separate even if they share the same PDF URL.
 - **source_documents:** a fetched source PDF identified by its SHA-256 hash, with canonical official URL and retrieval metadata. Original PDF bytes are not copied into object storage by this migration.
@@ -37,7 +37,7 @@ The initial migration in `database/migrations/0001_initial.sql` defines:
 - **ingestion_runs / ingestion_run_records:** resumable run metadata and per-record outcomes for retry, audit and operational reporting.
 - **gazette_relations:** explicitly evidenced amendment/corrigendum/related-record links; relationship type and evidence are stored, not inferred.
 
-The SQL uses UUID primary keys, foreign keys, check constraints, uniqueness constraints and GIN full-text indexes. All times are stored as `timestamptz`; portal dates are stored as `date` only after validated normalization, while the original displayed date remains available.
+The SQL migration and Drizzle schema use UUID primary keys, foreign keys, check constraints, uniqueness constraints and GIN full-text indexes. The schema/migration consistency tests run in CI. All times are stored as `timestamptz`; portal dates are stored as `date` only after validated normalization, while the original displayed date remains available.
 
 ## Ingestion and search invariants
 
