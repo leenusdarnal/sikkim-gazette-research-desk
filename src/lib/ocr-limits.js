@@ -29,5 +29,12 @@ export function getOcrRenderScale(width, height) {
   ) {
     throw new TypeError("OCR page dimensions must be positive finite numbers.");
   }
-  return Math.min(MAX_OCR_SCALE, Math.sqrt(MAX_OCR_PIXELS / (width * height)));
+  const scale = Math.min(
+    MAX_OCR_SCALE,
+    Math.sqrt(MAX_OCR_PIXELS / (width * height)),
+  );
+
+  // Leave a tiny floating-point safety margin so the rendered canvas never
+  // crosses the pixel budget due to rounding at the exact square-root limit.
+  return scale * (1 - Number.EPSILON * 4);
 }
