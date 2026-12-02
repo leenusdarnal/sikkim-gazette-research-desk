@@ -13,7 +13,7 @@ const allowedClassifications = classifications.map(
  * The API handler supplies the same query validation, host restrictions,
  * response caps and parser used by the public search route.
  */
-export async function ingestOfficialGazettePage(fetchImpl, page) {
+export async function ingestOfficialGazettePage(fetchImpl: typeof fetch, page: number) {
   const url = new URL("https://gazette-desk.internal/api/gazettes");
   url.searchParams.set("deptId", "0");
   url.searchParams.set("ClassificationID", "0");
