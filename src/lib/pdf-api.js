@@ -8,6 +8,7 @@ const MAX_PDF_BYTES = 25 * 1024 * 1024;
 const MAX_REDIRECTS = 2;
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
+/** @param {unknown} body @param {number} [status] */
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
