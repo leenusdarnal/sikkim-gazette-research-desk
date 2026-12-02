@@ -1,8 +1,7 @@
 import { getGazetteRecordKey } from "./gazette-identity.js";
 import { normalizePortalDate, safePdfUrl } from "./gazette-parser.js";
 
-const OFFICIAL_PORTAL_URL =
-  "https://www.sikkim.gov.in/mygovernment/gazettes";
+const OFFICIAL_PORTAL_URL = "https://www.sikkim.gov.in/mygovernment/gazettes";
 const MONTHS = [
   "Jan",
   "Feb",
