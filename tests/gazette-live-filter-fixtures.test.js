@@ -44,7 +44,11 @@ test("parses mixed-department records from the State Acts classification", () =>
       (record) => record.department === "Health & Family Welfare Department",
     ),
   );
-  assert.ok(result.records.every((record) => record.classification === "State Acts/Ordinance"));
+  assert.ok(
+    result.records.every(
+      (record) => record.classification === "State Acts/Ordinance",
+    ),
+  );
   assert.equal(result.hasNextPage, true);
 });
 
