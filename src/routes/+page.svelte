@@ -2,7 +2,10 @@
   import { onMount } from "svelte";
   import { departments, classifications } from "#lib/gazette-options.ts";
   import { getGazetteRecordKey } from "#lib/gazette-identity.js";
-  import { sanitizeSavedGazetteRecord, sanitizeSavedGazetteRecords } from "#lib/gazette-bookmarks.js";
+  import {
+    sanitizeSavedGazetteRecord,
+    sanitizeSavedGazetteRecords,
+  } from "#lib/gazette-bookmarks.js";
   import {
     findRepeatedPdfUrls,
     getKnownAttachmentIssue,
