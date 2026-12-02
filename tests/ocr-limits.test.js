@@ -32,7 +32,27 @@ test("caps OCR render scale and canvas pixel area", () => {
   assert.ok(3000 * 4000 * scale * scale <= MAX_OCR_PIXELS + 1);
 });
 
-test("rejects invalid OCR canvas dimensions", () => {
+test("keeps rounded canvas dimensions within the pixel budget", () => {
+  const dimensions = [
+    [1000, 1000],
+    [3000, 4000],
+    [2489.7, 1000.3],
+    [100000, 1],
+    [1, 100000],
+    [2_899_374.16, 20_494.63],
+    [1234.56, 2023.45],
+  ];
+
+  for (const [width, height] of dimensions) {
+    const scale = getOcrRenderScale(width, height);
+    const canvasPixels = Math.ceil(width * scale) * Math.ceil(height * scale);
+    assert.ok(canvasPixels <= MAX_OCR_PIXELS, `${width}x${height} exceeded the pixel budget`);
+    assert.ok(scale <= MAX_OCR_SCALE);
+  }
+});
+
+test("rejects invalid OCR canvas dimensions and overflowing page areas", () => {
   assert.throws(() => getOcrRenderScale(0, 100), TypeError);
   assert.throws(() => getOcrRenderScale(100, Infinity), TypeError);
+  assert.throws(() => getOcrRenderScale(Number.MAX_VALUE, 2), TypeError);
 });
