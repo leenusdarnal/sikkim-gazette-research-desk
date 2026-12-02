@@ -2,6 +2,7 @@
   import { onMount, onDestroy } from "svelte";
   import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
   import { compareGazetteMetadata } from "#lib/gazette-metadata.js";
+  import { buildGazetteCitation } from "#lib/gazette-citation.js";
   import {
     getOcrPageLimit,
     getOcrRenderScale,
@@ -514,16 +515,11 @@
     }
   }
 
-  async function copyCitation() {
-    const citation =
-      "Sikkim Government Gazette No. " +
-      (record.gazetteNumber || "—") +
-      ", " +
-      (record.date || "date not listed") +
-      ", " +
-      (record.department || "department not listed") +
-      ". Original PDF: " +
-      record.pdfUrl;
+  async function copyCitation(page?: number) {
+    const citation = buildGazetteCitation(
+      record,
+      Number.isInteger(page) && page && page > 0 ? page : undefined,
+    );
     try {
       await navigator.clipboard.writeText(citation);
       copyMessage = "Citation copied";
@@ -620,7 +616,9 @@
         <button
           class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-soft)]"
           type="button"
-          onclick={copyCitation}>{copyMessage || "Copy citation"}</button
+          onclick={() => copyCitation(pageCount ? pageNumber : undefined)}
+          disabled={loading}
+          >{copyMessage || "Copy page citation"}</button
         >
         <a
           class="inline-flex min-h-10 items-center rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline"
