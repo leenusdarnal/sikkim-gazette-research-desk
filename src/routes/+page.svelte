@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { departments, classifications } from "#lib/gazette-options.ts";
+  import { findRepeatedPdfUrls } from "#lib/gazette-integrity.js";
   import GazettePdfViewer from "#lib/components/GazettePdfViewer.svelte";
 
   type Gazette = {
@@ -28,6 +29,8 @@
   let savedRecords = $state<Gazette[]>([]);
   let selectedRecord = $state<Gazette | null>(null);
   let showSaved = $state(false);
+
+  const repeatedPdfUrls = $derived.by(() => findRepeatedPdfUrls(records));
 
   const activeFilters = $derived(
     [
@@ -692,6 +695,14 @@
                     compare its first-page Gazette number, date and department
                     with this listing.
                   </p>
+                  {#if repeatedPdfUrls.has(record.pdfUrl)}
+                    <p
+                      class="mt-2 rounded-lg border border-amber-500/25 bg-amber-500/5 px-3 py-2 text-[10px] leading-5 text-[var(--ink-secondary)]"
+                    >
+                      This same PDF link appears in multiple portal rows. The
+                      entries are kept separate for verification.
+                    </p>
+                  {/if}
                   <div class="mt-4 flex flex-wrap items-center gap-2">
                     <button
                       class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-[var(--accent-contrast)]"
