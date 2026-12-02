@@ -327,7 +327,6 @@ test("rejects external, non-HTTPS and non-Gazette redirect targets", () => {
   assert.equal(resolveOfficialPdfRedirect(source, null), null);
 });
 
-
 test("flags the observed Gazette No. 384 listing/PDF date discrepancy", () => {
   const result = compareGazetteMetadata(
     { gazetteNumber: "384", date: "27 Nov 2026" },
