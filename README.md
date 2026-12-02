@@ -93,3 +93,9 @@ The application is an independent research interface and is not an official Gove
 4. Build incremental Gazette indexing and full-text search using Vercel-compatible services.
 5. Add source provenance, duplicate detection, saved records and export.
 6. Add accessibility, mobile and cross-browser end-to-end tests.
+
+## Scheduled archive ingestion
+
+The authenticated ingestion endpoint is `/api/cron/ingest`. It processes **one bounded portal page per invocation**, persists run progress and can resume from the saved page cursor. It requires a Vercel environment variable named `CRON_SECRET` containing at least 32 characters. The route rejects missing secrets and unauthorized requests, and returns a generic service error if `DATABASE_URL` or the archive tables are unavailable.
+
+The daily Vercel Cron entry is declared in `vercel.json`. Before enabling production ingestion, provision the approved PostgreSQL database, apply `database/migrations/0001_initial.sql`, and add `DATABASE_URL` and `CRON_SECRET` to the Vercel project. The endpoint intentionally fails closed until those settings exist.
