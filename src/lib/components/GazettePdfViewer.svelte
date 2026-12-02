@@ -57,6 +57,7 @@
   let copyMessage = $state("");
   let pdfDocument = $state<any>(null);
   let renderTask = $state<any>(null);
+  let ocrRenderTask: any = null;
   let destroyed = false;
 
   const proxyUrl = $derived(
@@ -191,6 +192,7 @@
         },
       });
       activeOcrWorker = worker;
+      if (destroyed) return;
 
       page = await pdfDocument.getPage(1);
       const baseViewport = page.getViewport({ scale: 1 });
@@ -207,11 +209,11 @@
         throw new Error("Canvas rendering is unavailable for OCR.");
       }
 
-      const render = page.render({
+      ocrRenderTask = page.render({
         canvasContext: context,
         viewport,
       });
-      await render.promise;
+      await ocrRenderTask.promise;
       if (destroyed) return;
 
       ocrStage = "Recognizing first-page text";
@@ -248,6 +250,7 @@
         ocrCanvas.width = 0;
         ocrCanvas.height = 0;
       }
+      ocrRenderTask = null;
       if (worker) {
         if (activeOcrWorker === worker) activeOcrWorker = null;
         try {
@@ -256,7 +259,7 @@
           /* Worker may already have been terminated during viewer cleanup. */
         }
       }
-      ocring = false;
+      if (!destroyed) ocring = false;
     }
   }
 
@@ -355,6 +358,7 @@
     destroyed = true;
     try {
       renderTask?.cancel();
+      ocrRenderTask?.cancel();
     } catch {
       /* Ignore cleanup errors. */
     }
