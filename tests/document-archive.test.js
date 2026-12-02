@@ -16,7 +16,10 @@ test("reads a complete PDF and preserves source response validators", async () =
   });
 
   const verified = await readVerifiedGazettePdf(response);
-  assert.equal(new TextDecoder().decode(verified.bytes), "%PDF-1.7\nGazette fixture");
+  assert.equal(
+    new TextDecoder().decode(verified.bytes),
+    "%PDF-1.7\nGazette fixture",
+  );
   assert.equal(verified.etag, '"gazette-v1"');
   assert.equal(verified.lastModified, "Wed, 02 Dec 2026 10:00:00 GMT");
 });
