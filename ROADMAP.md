@@ -15,7 +15,7 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 ## Current implementation snapshot — 2 December 2026
 
-The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#20 and release, reliability and accessibility PRs #22–#39 are merged into `main`. The current code includes:
+The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#20 and release, reliability, accessibility and archive-foundation PRs #22–#42 are merged into `main`. The current code includes:
 - Search/filtering against the official Gazette portal with strict validation and a pure HTML parser.
 - Same-origin PDF proxy with exact government-host/path allowlisting, bounded redirects, byte ranges, a 25 MB response cap and cancellation of rejected upstream response bodies.
 - PDF.js reader with page navigation, zoom, page-linked text extraction/search and original-source fallback.
@@ -29,7 +29,7 @@ The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflo
 
 **Data-integrity examples:** Gazette No. 347 is listed as Excise, dated 22 Aug 2025, but its linked PDF identifies Gazette No. 347 dated 16 Aug 2008 and Land Revenue and Disaster Management Department. Gazette No. 384 was listed as 27 Nov 2026 while its PDF heading/footer shows 10 Aug 2026. Both are flagged as potential source/attachment discrepancies; the app preserves both sources and does not infer legal effect.
 
-**Deployment constraint:** latest `main` includes commit `ee518d5` (PR #34). The READY Vercel production deployment is still on commit `b69bda3`; Vercel previously reported a build-rate-limit restriction on newer deployments. The latest changes are CI-verified but not yet live. Production deployment remains user-controlled and has not been initiated.
+**Deployment constraint:** latest `main` includes commit `36b3ad0` (PR #42). The READY Vercel production deployment is still on commit `b69bda3`; Vercel previously reported a build-rate-limit restriction on newer deployments. The latest changes are CI-verified but not yet live. Production deployment remains user-controlled and has not been initiated.
 
 **Remaining evidence gaps:** live-browser and physical Android/iOS/Firefox/Safari verification of the PDF reader, bookmark flow, OCR worker/CDN path, OCR accuracy, accessibility, performance and memory; runtime verification of the configured hash-based CSP against inline theme initialization and OCR assets; independent application-security review (the connected Semgrep plan does not expose scanning); OCR beyond the first 20 pages; persistent Gazette indexing, backfill, Cron ingestion and archive-wide deduplication; monitoring/recovery and final public/restricted access sign-off.
 ## Delivery principles
@@ -102,10 +102,10 @@ Work sequence:
 ## Phase 3 — Indexed Gazette archive
 
 1. **Provider recommendation:** Neon through the Vercel Marketplace for the initial $0 prototype; Supabase is the alternative if Mumbai-region data locality outweighs its smaller free database quota and inactivity pause. Neon provisioning and region selection remain subject to owner authorization and Vercel function-region alignment.
-2. Define the PostgreSQL archive schema for Gazette records, source documents, page text, relations and resumable ingestion runs. The SQL migration, typed Drizzle schema and lazy Neon adapter are merged. PR #41 adds validated record normalization, bounded page processing and an atomic listing upsert. Live migration execution and database-backed ingestion remain pending an authorized database connection.
-3. Build resumable, idempotent backfill and incremental ingestion. Pure listing-to-archive normalization, bounded per-page processing and an atomic identity-key upsert are implemented in PR #41. Database-backed ingestion tests wait for the provisioning gate.
+2. Define the PostgreSQL archive schema for Gazette records, source documents, page text, relations and resumable ingestion runs. The SQL migration, typed Drizzle schema and lazy Neon adapter are merged. PR #41 adds validated record normalization; PR #42 adds bounded page processing and an atomic listing upsert. Live migration execution and database-backed ingestion remain pending an authorized database connection.
+3. Build resumable, idempotent backfill and incremental ingestion. Pure listing-to-archive normalization is implemented in PR #41; bounded per-page processing and an atomic identity-key upsert are implemented in PR #42. Database-backed ingestion tests wait for the provisioning gate.
 4. Schedule bounded incremental sync with Vercel Cron and secure the scheduled route.
-5. Deduplicate by normalized source URL and content hash without merging distinct Gazette records.
+5. Deduplicate by normalized source URL and content hash without merging distinct Gazette records. Canonical URL and bounded SHA-256 helpers are being added; database linking and archive-wide collision checks remain pending.
 6. **Storage decision (GD-306 complete):** do not mirror official PDFs to Vercel Blob in the initial release. Keep canonical official URLs and SHA-256 metadata, and store extracted page text in Postgres. Revisit object storage only if archival/reproducibility requirements justify the cost.
 7. Implement full-text search with ranked snippets, filters and page references.
 
