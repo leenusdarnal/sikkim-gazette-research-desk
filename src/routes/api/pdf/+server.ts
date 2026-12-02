@@ -1,22 +1,20 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { safePdfUrl } from '#lib/gazette-parser.js';
+import { readCappedPdfBody, validatePdfProxyRequest } from '#lib/pdf-proxy.js';
 
 const MAX_PDF_BYTES = 25 * 1024 * 1024;
-const MAX_RANGE_LENGTH = 128;
 
 export const GET: RequestHandler = async ({ url, request, fetch }) => {
-  const rawUrl = url.searchParams.get('url') ?? '';
-  const pdfUrl = safePdfUrl(rawUrl);
+  const validated = validatePdfProxyRequest(
+    url.searchParams.get('url') ?? '',
+    request.headers.get('range')
+  );
 
-  if (!pdfUrl) {
-    return json({ error: 'Only official Sikkim Gazette PDF links can be opened.' }, { status: 400 });
+  if (!validated.ok) {
+    return json({ error: validated.message }, { status: validated.status });
   }
 
-  const range = request.headers.get('range');
-  if (range && (range.length > MAX_RANGE_LENGTH || !/^bytes=\d*-\d*$/.test(range) || range === 'bytes=-')) {
-    return json({ error: 'The requested PDF range is invalid.' }, { status: 400 });
-  }
+  const { pdfUrl, range } = validated;
 
   try {
     const headers = new Headers({
@@ -50,6 +48,11 @@ export const GET: RequestHandler = async ({ url, request, fetch }) => {
       return json({ error: 'The official source returned an empty PDF response.' }, { status: 502 });
     }
 
+    const pdfBytes = await readCappedPdfBody(upstream.body, MAX_PDF_BYTES);
+    if (!pdfBytes) {
+      return json({ error: 'This PDF exceeds the 25 MB preview limit. Open the original source instead.' }, { status: 413 });
+    }
+
     const pathname = new URL(pdfUrl).pathname;
     const filename = pathname.slice(pathname.lastIndexOf('/') + 1).replace(/[^A-Za-z0-9._-]/g, '');
     const responseHeaders = new Headers({
@@ -65,7 +68,7 @@ export const GET: RequestHandler = async ({ url, request, fetch }) => {
       if (value) responseHeaders.set(name, value);
     }
 
-    return new Response(upstream.body, {
+    return new Response(pdfBytes, {
       status: upstream.status,
       headers: responseHeaders
     });
