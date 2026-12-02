@@ -15,7 +15,7 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 ## Current implementation snapshot — 2 December 2026
 
-**Latest verified milestones:** PR #64 repaired the Prettier CI failure; PR #65 improved search resilience, current-page sorting and PDF text highlighting; PR #66 merged protected resumable one-page-per-invocation Gazette ingestion with daily Vercel Cron. Standard CI passed after PR #66 in run [46934851315](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/46934851315). PR #67 is being prepared on branch `feat/indexed-archive-search-and-details`: the formatted archive search/detail/citation implementation passed Svelte checks, Prettier, tests and production build in [run #46936068139](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/46936068139). The new database-backed screens are implemented but will remain unavailable until owner-authorized PostgreSQL provisioning, migration, and `DATABASE_URL` setup. Scheduled ingestion also needs `CRON_SECRET`. No live database operation or production deployment has been performed.
+**Latest verified milestones:** PR #64 repaired the Prettier CI failure; PR #65 improved search resilience, current-page sorting and PDF text highlighting; PR #66 merged protected resumable one-page-per-invocation Gazette ingestion with daily Vercel Cron; PR #67 merged indexed archive search, Gazette detail pages, page-level PDF references, removable search filters and copyable citations. PR #67 merged as `1775c954`. The final archive source passed Svelte checks, Prettier, tests and production build in [run #46938003069](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/46938003069), and the PR's standard CI passed in run [46937820243](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/46937820243). The database-backed screens remain unavailable until owner-authorized PostgreSQL provisioning, migration, and `DATABASE_URL` setup. Scheduled ingestion also needs `CRON_SECRET`. No live database operation or production deployment has been performed.
 
 The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#20 and release, reliability, accessibility and archive-foundation PRs #22–#50 are merged into `main`. The current code includes:
 - Search/filtering against the official Gazette portal with strict validation and a pure HTML parser.
@@ -153,15 +153,14 @@ Work sequence:
 
 ## Immediate execution order
 
-The next implementation cycle should focus on the remaining evidence gaps, not repeat completed work:
+The next implementation cycle should focus on the remaining activation and independent evidence gates, not repeat completed code work:
 
-1. Validate the PDF.js reader, page-linked search, keyboard navigation and independent bookmarks in real Chromium, Firefox and Safari sessions (GD-202/GD-203/GD-404).
-2. Test first-page and bounded multi-page OCR worker/CDN startup, offline/network failures, confidence handling, cancellation, memory use and accuracy on representative scans on desktop and physical Android/iOS; decide whether to raise the 20-page limit (GD-204/GD-205).
-3. Verify the configured hash-based CSP in real browser responses, confirm PDF.js/Tesseract worker compatibility, and run an independent SSRF/XSS/header audit (GD-502).
-4. Complete WCAG 2.2 AA, performance, memory and mobile-network testing (GD-503/GD-504).
-5. Provision/authorize the PostgreSQL provider, apply the migration, set `DATABASE_URL` and `CRON_SECRET`, then validate one bounded scheduled-ingestion run and confirm cursor resume/idempotency against live data.
-6. Continue real-browser/device OCR, PDF, keyboard, bookmark and WCAG testing; complete independent security review, monitoring and restore evidence.
-7. Resolve the Vercel build-rate limit, run the full production smoke matrix on the newest deployment, and ask before production deployment. Do not count the cron schedule as operational until the environment secrets and database are ready.
+1. Select and authorize the PostgreSQL provider; apply `database/migrations/0001_initial.sql`; set `DATABASE_URL` and `CRON_SECRET`; then execute a bounded scheduled-ingestion run and verify cursor recovery, insert/update counters and idempotency against real records (GD-301/GD-303/GD-304/GD-305).
+2. Verify indexed search with representative terms, filters, out-of-range pagination, page snippets and Gazette detail records against live data (GD-307/GD-401/GD-402/GD-403/GD-405).
+3. Validate PDF.js, bookmarks and page-linked search in Chromium, Firefox and Safari; test first-page/multi-page OCR against representative scanned Gazettes on desktop and physical Android/iOS (GD-202/GD-203/GD-204/GD-205/GD-404).
+4. Complete the configured CSP and worker checks in real browser responses, perform an independent SSRF/XSS/header audit, and complete WCAG 2.2 AA screen-reader and keyboard testing (GD-502/GD-503).
+5. Test Core Web Vitals, large PDFs, low-bandwidth/mobile memory behaviour, and define actionable ingestion/API monitoring plus backup/restore and retention evidence (GD-504/GD-505/GD-506).
+6. Resolve the Vercel build-rate limit, run production smoke tests against the newest deployment, and ask before production deployment. GitHub CI success is not proof that the newest source is live.
 
 ## Scope boundaries
 
