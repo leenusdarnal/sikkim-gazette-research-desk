@@ -19,6 +19,8 @@ export const load: PageServerLoad = async ({ url }) => {
       },
       results: [],
       totalCount: 0,
+      page: 1,
+      pageSize: 20,
       archiveUnavailable: false,
       error: normalized.message,
     };
