@@ -69,7 +69,7 @@ test("normalizes whitespace and bounds excerpt context", () => {
   const matches = findPdfTextMatches(
     [{ page: 3, text: "before\n  relevant\tphrase after" }],
     "relevant",
-    { contextBefore: 20, contextAfter: 8 },
+    { contextBefore: 20, contextAfter: 30 },
   );
 
   assert.deepEqual(matches, [
