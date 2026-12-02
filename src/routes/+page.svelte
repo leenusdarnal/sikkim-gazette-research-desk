@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { departments, classifications } from "#lib/gazette-options.ts";
+  import { getGazetteRecordKey } from "#lib/gazette-identity.js";
   import { findRepeatedPdfUrls } from "#lib/gazette-integrity.js";
   import GazettePdfViewer from "#lib/components/GazettePdfViewer.svelte";
 
@@ -105,13 +106,15 @@
     search(1);
   }
 
-  function isSaved(pdfUrl: string) {
-    return savedRecords.some((item) => item.pdfUrl === pdfUrl);
+  function isSaved(record: Gazette) {
+    const key = getGazetteRecordKey(record);
+    return savedRecords.some((item) => getGazetteRecordKey(item) === key);
   }
 
   function toggleSaved(record: Gazette) {
-    savedRecords = isSaved(record.pdfUrl)
-      ? savedRecords.filter((item) => item.pdfUrl !== record.pdfUrl)
+    const key = getGazetteRecordKey(record);
+    savedRecords = isSaved(record)
+      ? savedRecords.filter((item) => getGazetteRecordKey(item) !== key)
       : [record, ...savedRecords].slice(0, 200);
     try {
       localStorage.setItem("gazette-desk-saved", JSON.stringify(savedRecords));
