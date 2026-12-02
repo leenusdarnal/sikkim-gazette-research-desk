@@ -111,6 +111,11 @@ export function averageOcrConfidence(values) {
   return valid.reduce((sum, value) => sum + value, 0) / valid.length;
 }
 
+/**
+ * @param {unknown} value
+ * @param {number} fallback
+ * @returns {number}
+ */
 function normalizeLimit(value, fallback) {
   if (value === undefined) return fallback;
   if (!Number.isFinite(value)) return fallback;
