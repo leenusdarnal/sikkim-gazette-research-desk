@@ -77,6 +77,7 @@ During production verification on 2 December 2026, two source mismatches were id
 
 - [Implementation roadmap](ROADMAP.md) — phased delivery order, dependencies and release gates.
 - [Implementation tracker](IMPLEMENTATION_TRACKER.md) — stable task IDs and repository-visible status.
+- [Operations and recovery runbook](docs/OPERATIONS_RUNBOOK.md) — database activation, scheduled ingestion, backup/restore, incident response and release checks.
 - The editable tracker workbook is maintained as a project working file and should be kept in sync with the task IDs above.
 
 ## Source
@@ -105,3 +106,8 @@ The daily Vercel Cron entry is declared in `vercel.json`. Before enabling produc
 The indexed research workspace is available at `/archive`, with stable record pages under `/gazette/{id}`. It searches Gazette metadata and page-level extracted text, returns ranked snippets and matched PDF-page references, and can display evidenced relationships and copyable page-specific citations.
 
 The archive is database-backed and intentionally displays an unavailable state until an authorized PostgreSQL database has been provisioned and `database/migrations/0001_initial.sql` has been applied. The live portal search on the home page remains available independently. Archive and detail routes currently emit `noindex,nofollow` until the product owner approves the public/restricted access model.
+
+
+## Readiness endpoint
+
+`GET /api/health` executes a minimal database query and returns only `{"status":"ok"}` when the database is reachable or `{"status":"unavailable"}` with HTTP 503 when it is not. It does not disclose connection details. This checks database connectivity only; it does not prove that the Gazette archive has been populated or that scheduled ingestion is working.
