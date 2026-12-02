@@ -7,33 +7,30 @@ import {
   isViewerPageShortcutTarget,
 } from "../src/lib/viewer-keyboard.js";
 
-test("wraps forward Tab from the last dialog control to the first", () => {
+test("focus wraps forward", () => {
   const first = {};
   const last = {};
 
   assert.equal(getFocusTrapDestination([first, last], last, false), first);
 });
 
-test("wraps reverse Tab from the first dialog control to the last", () => {
+test("focus wraps backward", () => {
   const first = {};
   const last = {};
 
   assert.equal(getFocusTrapDestination([first, last], first, true), last);
 });
 
-test(
-  "moves focus into the dialog when focus is on the dialog container",
-  () => {
-    const first = {};
-    const last = {};
-    const dialog = {};
+test("focus enters from the dialog container", () => {
+  const first = {};
+  const last = {};
+  const dialog = {};
 
-    assert.equal(getFocusTrapDestination([first, last], dialog, false), first);
-    assert.equal(getFocusTrapDestination([first, last], dialog, true), last);
-  },
-);
+  assert.equal(getFocusTrapDestination([first, last], dialog, false), first);
+  assert.equal(getFocusTrapDestination([first, last], dialog, true), last);
+});
 
-test("leaves normal Tab movement alone between controls", () => {
+test("focus moves normally between controls", () => {
   const first = {};
   const middle = {};
   const last = {};
@@ -48,42 +45,31 @@ test("leaves normal Tab movement alone between controls", () => {
   );
 });
 
-test(
-  "does not attempt to trap focus when the dialog has no focusable controls",
-  () => {
-    assert.equal(getFocusTrapDestination([], null, false), null);
-  },
-);
+test("empty dialogs do not trap focus", () => {
+  assert.equal(getFocusTrapDestination([], null, false), null);
+});
 
-test("does not intercept page-turn shortcuts on interactive controls", () => {
+test("shortcuts skip interactive controls", () => {
   for (const tagName of ["A", "BUTTON", "INPUT", "SELECT", "TEXTAREA"]) {
-    assert.equal(isViewerPageShortcutTarget({ tagName }), false, tagName);
+    assert.equal(isViewerPageShortcutTarget({ tagName }), false);
   }
 });
 
-test("does not intercept page-turn shortcuts in editable content", () => {
-  assert.equal(
-    isViewerPageShortcutTarget({ tagName: "DIV", isContentEditable: true }),
-    false,
-  );
-  assert.equal(
-    isViewerPageShortcutTarget({
-      tagName: "DIV",
-      getAttribute: () => "textbox",
-    }),
-    false,
-  );
-  assert.equal(
-    isViewerPageShortcutTarget({ tagName: "SPAN", closest: () => ({}) }),
-    false,
-  );
-  assert.equal(
-    isViewerPageShortcutTarget({ tagName: "SVG", closest: () => ({}) }),
-    false,
-  );
+test("shortcuts skip editable content", () => {
+  const editable = { tagName: "DIV", isContentEditable: true };
+  const textbox = { tagName: "DIV", getAttribute: () => "textbox" };
+
+  assert.equal(isViewerPageShortcutTarget(editable), false);
+  assert.equal(isViewerPageShortcutTarget(textbox), false);
 });
 
-test("allows page-turn shortcuts from non-interactive document content", () => {
+test("shortcuts skip nested controls", () => {
+  const iconInButton = { tagName: "SVG", closest: () => ({}) };
+
+  assert.equal(isViewerPageShortcutTarget(iconInButton), false);
+});
+
+test("shortcuts work on document content", () => {
   assert.equal(isViewerPageShortcutTarget({ tagName: "CANVAS" }), true);
   assert.equal(isViewerPageShortcutTarget({ tagName: "DIV" }), true);
 });
