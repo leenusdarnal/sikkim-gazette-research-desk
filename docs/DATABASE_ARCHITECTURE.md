@@ -43,7 +43,7 @@ The SQL uses UUID primary keys, foreign keys, check constraints, uniqueness cons
 
 1. The official portal listing and original PDF remain the source of truth.
 2. Record identity is separate from document identity. Repeated PDF URLs never cause portal records to be merged.
-3. Upserts use a stable `record_key`; document content is deduplicated by SHA-256, while the source URL is retained.
+3. Upserts use the same normalized listing identity fields as the current `getGazetteRecordKey` helper, stored as `identity_key`; document content is deduplicated by SHA-256, while the source URL is retained.
 4. Each extracted page is keyed by document, page number and extraction method. OCR never overwrites selectable-text evidence.
 5. Every derived page retains a link to its source document and original page number.
 6. Ingestion runs are resumable and record individual failures; one malformed Gazette must not abort a whole batch.
