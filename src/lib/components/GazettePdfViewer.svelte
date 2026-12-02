@@ -6,6 +6,7 @@
   import {
     averageOcrConfidence,
     findPdfTextMatches,
+    getOcrCandidatePages,
     mergeOcrPageText,
   } from "#lib/pdf-text-search.js";
   import {
@@ -310,12 +311,14 @@
       worker = ocrWorker;
       activeOcrWorker = ocrWorker;
 
+      const ocrCandidatePages = new Set(
+        getOcrCandidatePages(extractedPages, maxPages),
+      );
       for (let number = 1; number <= maxPages; number += 1) {
         if (destroyed) return;
         activePage = number;
         pageProgress = 0;
-        const existing = extractedPages.find((item) => item.page === number);
-        if (existing && existing.text.length >= 40) {
+        if (!ocrCandidatePages.has(number)) {
           ocrProgress = Math.round((number / maxPages) * 100);
           continue;
         }
