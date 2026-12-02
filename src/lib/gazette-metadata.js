@@ -1,7 +1,9 @@
 import { normalizePortalDate } from "./gazette-parser.js";
 
 /**
- * Compare a portal listing with the first-page PDF header.
+ * Compare a portal listing with first-page PDF evidence.
+ * The PDF heading is preferred. Some scans omit the masthead from selectable
+ * text, so the printed S.G.P.G. footer is used as a guarded fallback.
  * This is a discovery warning only; it does not determine legal effect.
  *
  * @param {{ gazetteNumber?: string; date?: string; department?: string }} listing
@@ -30,7 +32,9 @@ export function compareGazetteMetadata(listing, firstPageText) {
   }
 
   const gazetteStart = text.search(/SIKKIM\s+GOVERNMENT\s+GAZETTE/i);
-  if (gazetteStart < 0) {
+  const governmentStart = text.search(/\bGOVERNMENT\s+OF\s+SIKKIM\b/i);
+  const headerStart = gazetteStart >= 0 ? gazetteStart : governmentStart;
+  if (headerStart < 0) {
     return {
       status: "not-compared",
       pdfGazetteNumber: null,
@@ -40,21 +44,36 @@ export function compareGazetteMetadata(listing, firstPageText) {
     };
   }
 
-  const header = text.slice(gazetteStart, gazetteStart + 1200);
+  const header = text.slice(headerStart, headerStart + 1200);
   const numberMatch = header.match(/\bNo\.?\s*(\d{1,5})\b/i);
+  const footerNumberMatch = text.match(
+    /\bS\.?\s*G\.?\s*P\.?\s*G\.?\s*[-.]\s*(\d{1,5})\b/i,
+  );
   const dateMatch = header.match(
     /\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s+(\d{1,2})\s*(?:st|nd|rd|th)?\s+([A-Za-z]{3,9}),?\s+(\d{4})\b/i,
+  );
+  const footerDateMatch = text.match(
+    /\bDt\s*:?\s*-?\s*(\d{1,2})[./-](\d{1,2})[./-](\d{4})\b/i,
   );
   const departmentMatch = header.match(
     /\bGOVERNMENT\s+OF\s+SIKKIM[\s,:-]+([A-Z0-9&().,\-\s]{2,160}?\bDEPARTMENT)\b/i,
   );
 
-  const pdfGazetteNumber = numberMatch?.[1] ?? null;
-  const pdfDate = dateMatch
+  const pdfGazetteNumber =
+    footerNumberMatch?.[1] ?? numberMatch?.[1] ?? null;
+  const pdfDate = footerDateMatch
     ? normalizePortalDate(
-        dateMatch[1] + " " + dateMatch[2] + " " + dateMatch[3],
+        footerDateMatch[3] +
+          "-" +
+          footerDateMatch[2].padStart(2, "0") +
+          "-" +
+          footerDateMatch[1].padStart(2, "0"),
       )
-    : null;
+    : dateMatch
+      ? normalizePortalDate(
+          dateMatch[1] + " " + dateMatch[2] + " " + dateMatch[3],
+        )
+      : null;
   const pdfDepartment =
     departmentMatch?.[1]?.replace(/\s+/g, " ").trim() ?? null;
   const warnings = [];
@@ -62,7 +81,7 @@ export function compareGazetteMetadata(listing, firstPageText) {
   const listingNumber = String(listing.gazetteNumber ?? "").trim();
   if (listingNumber && pdfGazetteNumber && listingNumber !== pdfGazetteNumber) {
     warnings.push(
-      "Potential discrepancy: the PDF header shows Gazette No. " +
+      "Potential discrepancy: the PDF heading/footer shows Gazette No. " +
         pdfGazetteNumber +
         ", while the portal lists Gazette No. " +
         listingNumber +
@@ -73,7 +92,7 @@ export function compareGazetteMetadata(listing, firstPageText) {
   const listingDate = normalizePortalDate(String(listing.date ?? ""));
   if (listingDate && pdfDate && listingDate !== pdfDate) {
     warnings.push(
-      "Potential date discrepancy: the PDF header shows " +
+      "Potential date discrepancy: the PDF heading/footer shows " +
         pdfDate +
         ", while the portal listing shows " +
         listingDate +
