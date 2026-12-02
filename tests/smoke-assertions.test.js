@@ -29,14 +29,19 @@ test("rejects malformed or incomplete Content-Range values", () => {
 test(
   "rejects a response body whose length does not match Content-Range",
   () => {
-  assert.equal(isValidInitialByteRange("bytes 0-15/128", 15), false);
-  assert.equal(isValidInitialByteRange("bytes 0-15/128", 17), false);
-  assert.equal(isValidInitialByteRange("bytes 0-15/128", 0), false);
-});
+    assert.equal(isValidInitialByteRange("bytes 0-15/128", 15), false);
+    assert.equal(isValidInitialByteRange("bytes 0-15/128", 17), false);
+    assert.equal(isValidInitialByteRange("bytes 0-15/128", 0), false);
+  },
+);
 
 test("matches exact CSP directive source tokens", () => {
-  const policy =
-    "default-src 'self'; object-src 'none'; script-src 'self' https://cdn.example";
+  const policy = [
+    "default-src 'self'",
+    "object-src 'none'",
+    "script-src 'self' https://cdn.example",
+  ].join("; ");
+
   assert.equal(
     hasCspDirectiveValue(policy, "default-src", "'self'"),
     true,
