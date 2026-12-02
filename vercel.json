@@ -5,10 +5,5 @@
       "path": "/api/cron/ingest",
       "schedule": "0 2 * * *"
     }
-  ],
-  "functions": {
-    "src/routes/api/cron/ingest/+server.ts": {
-      "maxDuration": 60
-    }
-  }
+  ]
 }
