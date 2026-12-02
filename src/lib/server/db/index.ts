@@ -1,4 +1,4 @@
-import { env } from "node:process";
+import { env } from "$env/dynamic/private";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 
