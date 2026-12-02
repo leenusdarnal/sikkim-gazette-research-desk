@@ -165,3 +165,39 @@ export function getOcrCandidatePages(pages, pageLimit, minimumCharacters = 40) {
 
   return [...candidates].sort((left, right) => left - right);
 }
+
+
+/**
+ * Split a plain-text PDF excerpt into escaped-by-default segments for safe
+ * highlighted rendering. The caller must render segments as text nodes.
+ *
+ * @param {string} excerpt
+ * @param {string} query
+ * @returns {{ text: string; matched: boolean }[]}
+ */
+export function splitPdfMatchExcerpt(excerpt, query) {
+  if (typeof excerpt !== "string" || !excerpt) return [];
+  const term = typeof query === "string" ? query.trim() : "";
+  if (!term) return [{ text: excerpt, matched: false }];
+
+  const normalizedExcerpt = excerpt.toLocaleLowerCase();
+  const normalizedTerm = term.toLocaleLowerCase();
+  if (!normalizedTerm) return [{ text: excerpt, matched: false }];
+
+  const segments = [];
+  let cursor = 0;
+  while (cursor < excerpt.length) {
+    const offset = normalizedExcerpt.indexOf(normalizedTerm, cursor);
+    if (offset < 0) break;
+    if (offset > cursor) {
+      segments.push({ text: excerpt.slice(cursor, offset), matched: false });
+    }
+    const end = offset + term.length;
+    segments.push({ text: excerpt.slice(offset, end), matched: true });
+    cursor = end;
+  }
+  if (cursor < excerpt.length) {
+    segments.push({ text: excerpt.slice(cursor), matched: false });
+  }
+  return segments;
+}
