@@ -76,4 +76,3 @@ The application is an independent research interface and is not an official Gove
 4. Build incremental Gazette indexing and full-text search using Vercel-compatible services.
 5. Add source provenance, duplicate detection, saved records and export.
 6. Add accessibility, mobile and cross-browser end-to-end tests.
-
