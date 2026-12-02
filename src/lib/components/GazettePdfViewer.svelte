@@ -75,6 +75,7 @@
   let ocrConfidence = $state<number | null>(null);
   let fullOcrComplete = $state(false);
   let fullOcrPageCount = $state(0);
+  let completedOcrPages = new Set<number>();
   let activeOcrWorker: OcrWorker | null = null;
   let findTerm = $state("");
   let copyMessage = $state("");
@@ -312,7 +313,9 @@
       activeOcrWorker = ocrWorker;
 
       const ocrCandidatePages = new Set(
-        getOcrCandidatePages(extractedPages, maxPages),
+        getOcrCandidatePages(extractedPages, maxPages).filter(
+          (number) => !completedOcrPages.has(number),
+        ),
       );
       for (let number = 1; number <= maxPages; number += 1) {
         if (destroyed) return;
@@ -350,7 +353,20 @@
           const text = String(result.data.text ?? "")
             .replace(/\s+/g, " ")
             .trim();
-          if (text) recognizedPages.set(number, text);
+          if (text) {
+            recognizedPages.set(number, text);
+            completedOcrPages.add(number);
+            extractedPages = mergeOcrPageText(
+              extractedPages,
+              new Map([[number, text]]),
+            );
+            if (number === 1) {
+              ocrText = text;
+              metadataCheck = compareGazetteMetadata(record, text);
+              needsOcr = false;
+            }
+            fullOcrPageCount = completedOcrPages.size;
+          }
           if (Number.isFinite(result.data.confidence)) {
             confidenceValues.push(result.data.confidence);
           }
@@ -365,16 +381,8 @@
       }
 
       if (destroyed) return;
-      extractedPages = mergeOcrPageText(extractedPages, recognizedPages);
-
-      fullOcrPageCount = recognizedPages.size;
+      fullOcrPageCount = completedOcrPages.size;
       fullOcrComplete = true;
-      const firstPageText = recognizedPages.get(1);
-      if (firstPageText) {
-        ocrText = firstPageText;
-        metadataCheck = compareGazetteMetadata(record, firstPageText);
-        needsOcr = false;
-      }
       const averageConfidence = averageOcrConfidence(confidenceValues);
       if (averageConfidence !== null) {
         ocrConfidence = averageConfidence;
@@ -386,10 +394,14 @@
       }
     } catch (cause) {
       if (!destroyed) {
-        ocrError =
+        const reason =
           cause instanceof Error
             ? cause.message
             : "Document OCR could not be completed.";
+        ocrError =
+          completedOcrPages.size > 0
+            ? `${reason} Progress from ${completedOcrPages.size} scanned page(s) was saved. Retry to continue with the remaining pages.`
+            : reason;
       }
     } finally {
       ocrRenderTask = null;
