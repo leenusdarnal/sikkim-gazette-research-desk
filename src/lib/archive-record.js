@@ -75,6 +75,7 @@ export function normalizeArchiveRecord(input) {
   }
 
   const record = /** @type {Record<string, unknown>} */ (input);
+  /** @param {string} key @param {number} maxLength @param {string} [fallback] */
   const readText = (key, maxLength, fallback = "") => {
     const value = record[key];
     if (value === undefined || value === null) return fallback;
