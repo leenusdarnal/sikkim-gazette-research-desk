@@ -4,6 +4,11 @@
   import { compareGazetteMetadata } from "#lib/gazette-metadata.js";
   import { buildGazetteCitation } from "#lib/gazette-citation.js";
   import {
+    averageOcrConfidence,
+    findPdfTextMatches,
+    mergeOcrPageText,
+  } from "#lib/pdf-text-search.js";
+  import {
     getOcrPageLimit,
     getOcrRenderScale,
     MAX_OCR_PAGES,
@@ -83,31 +88,7 @@
     "/api/pdf?url=" + encodeURIComponent(record.pdfUrl),
   );
 
-  const matches = $derived(
-    findTerm.trim()
-      ? extractedPages.flatMap((item) => {
-          const query = findTerm.trim().toLocaleLowerCase();
-          const text = item.text.toLocaleLowerCase();
-          const found: number[] = [];
-          let from = 0;
-          while (found.length < 25) {
-            const at = text.indexOf(query, from);
-            if (at < 0) break;
-            found.push(at);
-            from = at + query.length;
-          }
-          return found.map((offset) => ({
-            page: item.page,
-            excerpt: item.text
-              .slice(
-                Math.max(0, offset - 90),
-                Math.min(item.text.length, offset + query.length + 130),
-              )
-              .replace(/\s+/g, " "),
-          }));
-        })
-      : [],
-  );
+  const matches = $derived(findPdfTextMatches(extractedPages, findTerm));
 
   async function renderPage() {
     if (!pdfDocument || !canvas || destroyed) return;
@@ -381,18 +362,7 @@
       }
 
       if (destroyed) return;
-      const mergedPages = [...extractedPages];
-      for (const [number, text] of recognizedPages) {
-        const existingIndex = mergedPages.findIndex(
-          (item) => item.page === number,
-        );
-        if (existingIndex < 0) {
-          mergedPages.push({ page: number, text });
-        } else if (text.length > mergedPages[existingIndex].text.length) {
-          mergedPages[existingIndex] = { page: number, text };
-        }
-      }
-      extractedPages = mergedPages.sort((a, b) => a.page - b.page);
+      extractedPages = mergeOcrPageText(extractedPages, recognizedPages);
 
       fullOcrPageCount = recognizedPages.size;
       fullOcrComplete = true;
@@ -402,10 +372,9 @@
         metadataCheck = compareGazetteMetadata(record, firstPageText);
         needsOcr = false;
       }
-      if (confidenceValues.length) {
-        ocrConfidence =
-          confidenceValues.reduce((sum, value) => sum + value, 0) /
-          confidenceValues.length;
+      const averageConfidence = averageOcrConfidence(confidenceValues);
+      if (averageConfidence !== null) {
+        ocrConfidence = averageConfidence;
       }
       ocrProgress = 100;
       ocrStage = "Document OCR complete";
