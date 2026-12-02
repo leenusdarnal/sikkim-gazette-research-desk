@@ -64,10 +64,7 @@ test("continues after invalid rows and failed writes", async () => {
       ["failed", "persistence"],
     ],
   );
-  assert.equal(
-    result.results[2].reason,
-    "Gazette record could not be saved.",
-  );
+  assert.equal(result.results[2].reason, "Gazette record could not be saved.");
   assert.equal(
     JSON.stringify(result).includes("private database error"),
     false,
