@@ -2,6 +2,7 @@
   import { onMount, onDestroy } from "svelte";
   import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
   import { compareGazetteMetadata } from "#lib/gazette-metadata.js";
+  import { joinPdfTextItems } from "#lib/pdf-text-limits.js";
   import { buildGazetteCitation } from "#lib/gazette-citation.js";
   import {
     averageOcrConfidence,
@@ -141,25 +142,7 @@
     const page = await pdfDocument.getPage(number);
     try {
       const content = await page.getTextContent();
-      const limit = Number.isFinite(maxCharacters)
-        ? Math.max(0, Math.floor(maxCharacters))
-        : Number.MAX_SAFE_INTEGER;
-      const parts: string[] = [];
-      let characterCount = 0;
-
-      for (const item of content.items) {
-        if (characterCount >= limit) break;
-        if (typeof item.str !== "string") continue;
-        const separator = parts.length > 0 ? " " : "";
-        const available = limit - characterCount - separator.length;
-        if (available <= 0) break;
-        const value = item.str.slice(0, available);
-        parts.push(value);
-        characterCount += separator.length + value.length;
-        if (value.length < item.str.length) break;
-      }
-
-      return parts.join(" ").replace(/\s+/g, " ").trim();
+      return joinPdfTextItems(content.items, maxCharacters);
     } finally {
       page.cleanup();
     }
