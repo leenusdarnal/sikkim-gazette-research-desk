@@ -2,6 +2,7 @@
   import { onMount, tick } from "svelte";
   import { departments, classifications } from "#lib/gazette-options.ts";
   import { getGazetteRecordKey } from "#lib/gazette-identity.js";
+  import { sanitizeRecentSearches } from "#lib/gazette-recent-searches.js";
   import {
     sanitizeSavedGazetteRecord,
     sanitizeSavedGazetteRecords,
@@ -77,10 +78,7 @@
       label: parts.length ? parts.join(" · ") : "All Gazette records",
       searchedAt: new Date().toISOString(),
     };
-    recentSearches = [
-      item,
-      ...recentSearches.filter((entry) => entry.query !== query),
-    ].slice(0, 10);
+    recentSearches = sanitizeRecentSearches([item, ...recentSearches]);
     try {
       localStorage.setItem(
         "gazette-desk-recent-searches",
@@ -293,17 +291,7 @@
       const recent = JSON.parse(
         localStorage.getItem("gazette-desk-recent-searches") ?? "[]",
       );
-      if (Array.isArray(recent)) {
-        recentSearches = recent
-          .filter(
-            (item) =>
-              item &&
-              typeof item.query === "string" &&
-              typeof item.label === "string" &&
-              typeof item.searchedAt === "string",
-          )
-          .slice(0, 10);
-      }
+      recentSearches = sanitizeRecentSearches(recent);
     } catch {
       /* Ignore malformed recent-search history. */
     }
