@@ -1,4 +1,4 @@
-name: Validate indexed archive
+name: Validate indexed archive (single formatter retry)
 on:
   push:
     branches:
