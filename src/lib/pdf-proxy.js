@@ -161,4 +161,3 @@ export function isValidPartialContentResponse(
 
   return start === Math.max(0, total - suffixLength) && end === total - 1;
 }
-
