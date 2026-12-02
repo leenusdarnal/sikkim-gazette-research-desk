@@ -796,8 +796,9 @@
             role="status"
             aria-live="polite"
             aria-atomic="true"
-            >{records.length} records on this page</span
           >
+            {records.length} records on this page
+          </span>
         </div>
         {#if loading}
           <div
