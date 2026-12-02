@@ -1,0 +1,118 @@
+/**
+ * Find bounded, page-aware snippets in text extracted from a PDF.
+ *
+ * @param {{ page: number, text: string }[]} pages
+ * @param {string} query
+ * @param {{ maxMatchesPerPage?: number, contextBefore?: number, contextAfter?: number }} [options]
+ */
+export function findPdfTextMatches(pages, query, options = {}) {
+  const term = typeof query === "string" ? query.trim() : "";
+  if (!term || !Array.isArray(pages)) return [];
+
+  const maxMatchesPerPage = normalizeLimit(options.maxMatchesPerPage, 25);
+  const contextBefore = normalizeLimit(options.contextBefore, 90);
+  const contextAfter = normalizeLimit(options.contextAfter, 130);
+  if (maxMatchesPerPage === 0) return [];
+
+  const normalizedTerm = term.toLocaleLowerCase();
+  const matches = [];
+
+  for (const item of pages) {
+    if (
+      !item ||
+      !Number.isInteger(item.page) ||
+      item.page < 1 ||
+      typeof item.text !== "string" ||
+      !item.text
+    ) {
+      continue;
+    }
+
+    const normalizedText = item.text.toLocaleLowerCase();
+    let from = 0;
+    let count = 0;
+
+    while (count < maxMatchesPerPage) {
+      const offset = normalizedText.indexOf(normalizedTerm, from);
+      if (offset < 0) break;
+
+      matches.push({
+        page: item.page,
+        excerpt: item.text
+          .slice(
+            Math.max(0, offset - contextBefore),
+            Math.min(item.text.length, offset + term.length + contextAfter),
+          )
+          .replace(/\\s+/g, " ")
+          .trim(),
+      });
+
+      from = offset + normalizedTerm.length;
+      count += 1;
+    }
+  }
+
+  return matches;
+}
+
+/**
+ * Merge OCR results without losing searchable text or its original page
+ * boundaries. OCR replaces an existing page only when it yields more text.
+ *
+ * @param {{ page: number, text: string }[]} existingPages
+ * @param {Map<number, string>} recognizedPages
+ */
+export function mergeOcrPageText(existingPages, recognizedPages) {
+  const pages = new Map();
+
+  for (const item of Array.isArray(existingPages) ? existingPages : []) {
+    if (
+      item &&
+      Number.isInteger(item.page) &&
+      item.page > 0 &&
+      typeof item.text === "string"
+    ) {
+      pages.set(item.page, item.text);
+    }
+  }
+
+  if (recognizedPages instanceof Map) {
+    for (const [page, rawText] of recognizedPages) {
+      if (!Number.isInteger(page) || page < 1 || typeof rawText !== "string") {
+        continue;
+      }
+      const text = rawText.trim();
+      if (!text) continue;
+
+      const existing = pages.get(page);
+      if (existing === undefined || text.length > existing.length) {
+        pages.set(page, text);
+      }
+    }
+  }
+
+  return [...pages.entries()]
+    .sort(([left], [right]) => left - right)
+    .map(([page, text]) => ({ page, text }));
+}
+
+/**
+ * Average valid Tesseract confidence values (0–100).
+ *
+ * @param {number[]} values
+ * @returns {number | null}
+ */
+export function averageOcrConfidence(values) {
+  if (!Array.isArray(values)) return null;
+  const valid = values.filter(
+    (value) => Number.isFinite(value) && value >= 0 && value <= 100,
+  );
+  if (!valid.length) return null;
+  return valid.reduce((sum, value) => sum + value, 0) / valid.length;
+}
+
+function normalizeLimit(value, fallback) {
+  if (value === undefined) return fallback;
+  if (!Number.isFinite(value)) return fallback;
+  return Math.max(0, Math.min(1000, Math.floor(value)));
+}
