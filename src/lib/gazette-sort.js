@@ -48,7 +48,7 @@ function parseGazetteDate(value) {
 /**
  * Sort only the currently loaded portal page. This never implies that the
  * current page's rows represent the complete Gazette archive.
- * @param {Array<{ gazetteNumber?: unknown, title?: unknown, date?: unknown }>} records
+ * @param {Array<{ gazetteNumber: string, title: string, date: string, department: string, classification: string, pdfUrl: string, sourceUrl: string }>} records
  * @param {"newest" | "oldest" | "number" | "title"} [mode]
  */
 export function sortGazetteRecords(records, mode = "newest") {
