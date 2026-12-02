@@ -54,7 +54,7 @@ test("accepts both official Sikkim Gazette PDF hostnames and rejects lookalike h
 
 test("does not expose non-official PDF links from a Gazette row", () => {
   const html = pageOne.replace(
-    "https://evil.example/file.pdf",
+    "https://sikkim.gov.in/uploads/Gazette/384_20261127.pdf",
     "https://evil.example/file.pdf",
   );
   const result = parseGazetteListing(html);
