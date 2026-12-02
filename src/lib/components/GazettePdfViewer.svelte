@@ -2,7 +2,12 @@
   import { onMount, onDestroy } from "svelte";
   import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
   import { compareGazetteMetadata } from "#lib/gazette-metadata.js";
-  import { joinPdfTextItems } from "#lib/pdf-text-limits.js";
+  import {
+    joinPdfTextItems,
+    MAX_PDF_PAGE_TEXT_CHARACTERS,
+    MAX_PDF_TEXT_CHARACTERS,
+    MAX_PDF_TEXT_PAGES,
+  } from "#lib/pdf-text-limits.js";
   import { buildGazetteCitation } from "#lib/gazette-citation.js";
   import {
     averageOcrConfidence,
@@ -137,7 +142,7 @@
 
   async function readPageText(
     number: number,
-    maxCharacters = Number.POSITIVE_INFINITY,
+    maxCharacters = MAX_PDF_PAGE_TEXT_CHARACTERS,
   ): Promise<string> {
     const page = await pdfDocument.getPage(number);
     try {
@@ -433,12 +438,15 @@
     extractionWarning = "";
     const pages: ExtractedPage[] = [];
     let totalCharacters = 0;
-    const maxPages = Math.min(pdfDocument.numPages, 200);
+    const maxPages = Math.min(pdfDocument.numPages, MAX_PDF_TEXT_PAGES);
     const warnings: string[] = [];
     try {
       for (let number = 1; number <= maxPages; number += 1) {
         if (destroyed) return;
-        const remainingCharacters = Math.max(0, 1_000_000 - totalCharacters);
+        const remainingCharacters = Math.max(
+          0,
+          MAX_PDF_TEXT_CHARACTERS - totalCharacters,
+        );
         const text = await readPageText(number, remainingCharacters + 1);
         const boundedText = text.slice(0, remainingCharacters);
         totalCharacters += boundedText.length;
@@ -449,15 +457,15 @@
         ) {
           warnings.push(
             boundedText.length < text.length
-              ? "Text extraction stopped at 1 million characters to keep the browser responsive; the final page's text is partial."
-              : "Text extraction reached 1 million characters. Remaining pages were not searched to keep the browser responsive.",
+              ? "Text extraction stopped at the 1-million-character limit; the final page's text is partial."
+              : "Text extraction reached the 1-million-character limit. Remaining pages were not searched to keep the browser responsive.",
           );
           break;
         }
       }
       if (pdfDocument.numPages > maxPages) {
         warnings.push(
-          "This document has more than 200 pages. Only the first 200 pages were searched.",
+          `This document has more than ${MAX_PDF_TEXT_PAGES} pages. Only the first ${MAX_PDF_TEXT_PAGES} pages were searched.`,
         );
       }
       extractedPages = pages;
