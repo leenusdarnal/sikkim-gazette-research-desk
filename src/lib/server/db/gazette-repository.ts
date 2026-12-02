@@ -1,0 +1,51 @@
+import { getDatabase } from "./index.js";
+import { gazetteRecords } from "./schema.js";
+import type { normalizeArchiveRecord } from "#lib/archive-record.js";
+
+type NormalizedArchiveRecord = ReturnType<typeof normalizeArchiveRecord>;
+
+/**
+ * Persist one validated listing with a single atomic PostgreSQL upsert.
+ * Replaying the same listing identity updates its latest portal observation
+ * instead of creating a duplicate row.
+ */
+export async function persistGazetteRecord(
+  record: NormalizedArchiveRecord,
+): Promise<{ id: string; identityKey: string }> {
+  const now = new Date();
+
+  const [saved] = await getDatabase()
+    .insert(gazetteRecords)
+    .values({
+      ...record,
+      lastSeenAt: now,
+      lastVerifiedAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: gazetteRecords.identityKey,
+      set: {
+        gazetteNumber: record.gazetteNumber,
+        title: record.title,
+        classification: record.classification,
+        department: record.department,
+        listedDate: record.listedDate,
+        listedDateDisplay: record.listedDateDisplay,
+        sourceUrl: record.sourceUrl,
+        sourcePdfUrl: record.sourcePdfUrl,
+        lastSeenAt: now,
+        lastVerifiedAt: now,
+        updatedAt: now,
+      },
+    })
+    .returning({
+      id: gazetteRecords.id,
+      identityKey: gazetteRecords.identityKey,
+    });
+
+  if (!saved) {
+    throw new Error("Gazette listing upsert returned no record.");
+  }
+
+  return saved;
+}
