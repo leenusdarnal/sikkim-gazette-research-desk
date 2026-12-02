@@ -12,7 +12,9 @@
     getKnownAttachmentIssue,
   } from "#lib/gazette-integrity.js";
   import GazettePdfViewer from "#lib/components/GazettePdfViewer.svelte";
-  import { sortGazetteRecords, type GazetteSortMode } from "#lib/gazette-sort.js";
+  import { sortGazetteRecords } from "#lib/gazette-sort.js";
+
+  type GazetteSortMode = "newest" | "oldest" | "number" | "title";
 
   type Gazette = {
     title: string;
@@ -818,7 +820,8 @@
           rel="noreferrer">Open official portal ↗</a
         >
       </div>
-    {:else if searched}
+    {/if}
+    {#if searched}
       <section class="mt-12" aria-labelledby="results-title">
         {#if loading && records.length > 0}
           <p class="mb-4 rounded-lg bg-[var(--accent-soft)] px-3 py-2 text-xs text-[var(--ink-secondary)]" role="status" aria-live="polite">
