@@ -105,9 +105,7 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
     }
 
     const contentLengthHeader = upstream.headers.get("content-length");
-    const contentLength = contentLengthHeader
-      ? Number(contentLengthHeader)
-      : 0;
+    const contentLength = contentLengthHeader ? Number(contentLengthHeader) : 0;
     if (
       !Number.isFinite(contentLength) ||
       contentLength < 0 ||
