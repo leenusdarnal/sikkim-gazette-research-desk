@@ -23,7 +23,7 @@ Implemented in PRs #2–#19, all merged into `main`:
 
 **Deployment constraint:** latest `main` is `16ca99b`; the READY Vercel production deployment remains on commit `b69bda3`. Vercel currently rejects new deployments with a build-rate-limit status. The latest merged code is CI-verified but is not yet live.
 
-**Remaining evidence gaps:** real-browser and physical Android/iOS, Firefox/Safari QA for PDF reader, bookmarks, OCR/CDN behavior, accessibility/performance/memory; CSP; independent security review (Semgrep scan is unavailable under the current connected plan); OCR beyond page 20; persistent indexing, backfill, scheduled ingestion, archive-wide duplicate detection, monitoring/recovery and final access-mode sign-off.
+**Remaining evidence gaps:** real-browser and physical Android/iOS, Firefox/Safari QA for PDF reader, bookmarks, OCR/CDN behavior, accessibility/performance/memory; CSP runtime-header verification; independent security review (Semgrep scan is unavailable under the current connected plan); OCR beyond page 20; persistent indexing, backfill, scheduled ingestion, archive-wide duplicate detection, monitoring/recovery and final access-mode sign-off.
 ## Status rules
 
 - **Done:** acceptance criteria are met and evidence is recorded.
