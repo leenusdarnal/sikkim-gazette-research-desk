@@ -3,7 +3,10 @@
  * @param {Array<{str?: unknown}>} items
  * @param {number} [maxCharacters]
  */
-export function joinPdfTextItems(items, maxCharacters = Number.POSITIVE_INFINITY) {
+export function joinPdfTextItems(
+  items,
+  maxCharacters = Number.POSITIVE_INFINITY,
+) {
   const limit = Number.isFinite(maxCharacters)
     ? Math.max(0, Math.floor(maxCharacters))
     : Number.MAX_SAFE_INTEGER;
