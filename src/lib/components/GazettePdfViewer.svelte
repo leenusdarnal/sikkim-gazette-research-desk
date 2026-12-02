@@ -134,16 +134,31 @@
     }
   }
 
-  async function readPageText(number: number): Promise<string> {
+  async function readPageText(
+    number: number,
+    maxCharacters = Number.POSITIVE_INFINITY,
+  ): Promise<string> {
     const page = await pdfDocument.getPage(number);
     try {
       const content = await page.getTextContent();
-      return content.items
-        .filter((item: { str?: string }) => typeof item.str === "string")
-        .map((item: { str: string }) => item.str)
-        .join(" ")
-        .replace(/\s+/g, " ")
-        .trim();
+      const limit = Number.isFinite(maxCharacters)
+        ? Math.max(0, Math.floor(maxCharacters))
+        : Number.MAX_SAFE_INTEGER;
+      const parts: string[] = [];
+      let characterCount = 0;
+
+      for (const item of content.items) {
+        if (typeof item.str !== "string" || characterCount >= limit) continue;
+        const separator = parts.length > 0 ? " " : "";
+        const available = limit - characterCount - separator.length;
+        if (available <= 0) break;
+        const value = item.str.slice(0, available);
+        parts.push(value);
+        characterCount += separator.length + value.length;
+        if (value.length < item.str.length) break;
+      }
+
+      return parts.join(" ").replace(/\s+/g, " ").trim();
     } finally {
       page.cleanup();
     }
@@ -427,7 +442,7 @@
       for (let number = 1; number <= maxPages; number += 1) {
         if (destroyed) return;
         const remainingCharacters = Math.max(0, 1_000_000 - totalCharacters);
-        const text = await readPageText(number);
+        const text = await readPageText(number, remainingCharacters + 1);
         const boundedText = text.slice(0, remainingCharacters);
         totalCharacters += boundedText.length;
         pages.push({ page: number, text: boundedText });
