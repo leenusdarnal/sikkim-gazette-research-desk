@@ -100,7 +100,8 @@ export function compareGazetteMetadata(listing, firstPageText) {
   ) {
     const displayPdfDepartment = pdfDepartment
       .toLocaleLowerCase("en")
-      .replace(/(^|\s)[a-z]/g, (letter) => letter.toLocaleUpperCase("en"));
+      .replace(/(^|\s)[a-z]/g, (letter) => letter.toLocaleUpperCase("en"))
+      .replace(/\bAnd\b/g, "and");
     warnings.push(
       "Potential department mismatch: the portal lists " +
         listingDepartment +
