@@ -341,7 +341,7 @@ test("flags the observed Gazette No. 384 listing/PDF date discrepancy", () => {
 });
 
 
-test("flags an Excise listing whose linked PDF is a Land Revenue corrigendum", () => {
+test("detects a wrong-department Gazette attachment", () => {
   const result = compareGazetteMetadata(
     {
       gazetteNumber: "347",
@@ -359,9 +359,7 @@ test("flags an Excise listing whose linked PDF is a Land Revenue corrigendum", (
     "LAND REVENUE AND DISASTER MANAGEMENT DEPARTMENT",
   );
   assert.ok(
-    result.warnings.some((warning) =>
-      warning.includes("Excise Department"),
-    ),
+    result.warnings.some((warning) => warning.includes("Excise Department")),
   );
   assert.ok(
     result.warnings.some((warning) =>
@@ -370,7 +368,7 @@ test("flags an Excise listing whose linked PDF is a Land Revenue corrigendum", (
   );
 });
 
-test("does not flag a matching portal and PDF department", () => {
+test("accepts matching Gazette department metadata", () => {
   const result = compareGazetteMetadata(
     { gazetteNumber: "120", department: "Excise Department" },
     "SIKKIM GOVERNMENT GAZETTE Gangtok Saturday 16th August, 2008 No. 120 GOVERNMENT OF SIKKIM EXCISE DEPARTMENT",
