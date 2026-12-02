@@ -7,6 +7,10 @@
     getOcrRenderScale,
     MAX_OCR_PAGES,
   } from "#lib/ocr-limits.js";
+  import {
+    getFocusTrapDestination,
+    isViewerPageShortcutTarget,
+  } from "#lib/viewer-keyboard.js";
 
   type GazetteRecord = {
     title: string;
@@ -71,6 +75,8 @@
   let renderTask = $state<any>(null);
   let ocrRenderTask: any = null;
   let destroyed = false;
+  let dialogElement: HTMLDivElement | undefined = $state(undefined);
+  let previouslyFocusedElement: HTMLElement | null = null;
 
   const proxyUrl = $derived(
     "/api/pdf?url=" + encodeURIComponent(record.pdfUrl),
@@ -473,6 +479,41 @@
     renderPage();
   }
 
+  function handleDialogKeydown(event: KeyboardEvent) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      onClose();
+      return;
+    }
+
+    if (event.key === "Tab") {
+      const focusable = dialogElement?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      const destination = getFocusTrapDestination(
+        Array.from(focusable ?? []),
+        document.activeElement,
+        event.shiftKey,
+      );
+      if (destination) {
+        event.preventDefault();
+        destination.focus();
+      }
+      return;
+    }
+
+    if (!isViewerPageShortcutTarget(event.target)) return;
+
+    if (event.key === "ArrowRight" && pageNumber < pageCount) {
+      event.preventDefault();
+      goToPage(pageNumber + 1);
+    }
+    if (event.key === "ArrowLeft" && pageNumber > 1) {
+      event.preventDefault();
+      goToPage(pageNumber - 1);
+    }
+  }
+
   async function copyCitation() {
     const citation =
       "Sikkim Government Gazette No. " +
@@ -492,6 +533,14 @@
   }
 
   onMount(async () => {
+    previouslyFocusedElement =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    dialogElement
+      ?.querySelector<HTMLElement>('[aria-label="Close document viewer"]')
+      ?.focus();
+
     try {
       const pdfjs = await import("pdfjs-dist");
       pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -528,17 +577,11 @@
     if (activeOcrWorker) void activeOcrWorker.terminate();
     activeOcrWorker = null;
     if (pdfDocument) void pdfDocument.destroy();
+    if (previouslyFocusedElement?.isConnected) {
+      previouslyFocusedElement.focus({ preventScroll: true });
+    }
   });
 </script>
-
-<svelte:window
-  onkeydown={(event) => {
-    if (event.key === "Escape") onClose();
-    if (event.key === "ArrowRight" && pageNumber < pageCount)
-      goToPage(pageNumber + 1);
-    if (event.key === "ArrowLeft" && pageNumber > 1) goToPage(pageNumber - 1);
-  }}
-/>
 
 <div
   class="fixed inset-0 z-50 flex items-stretch justify-center bg-black/60 p-0 backdrop-blur-sm sm:p-4"
@@ -548,6 +591,8 @@
   }}
 >
   <div
+    bind:this={dialogElement}
+    onkeydown={handleDialogKeydown}
     class="flex h-full w-full max-w-[1500px] flex-col overflow-hidden border border-[var(--line)] bg-[var(--page)] shadow-2xl sm:rounded-2xl"
     role="dialog"
     aria-modal="true"
