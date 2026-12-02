@@ -339,6 +339,11 @@
 </svelte:head>
 
 <div class="min-h-screen bg-[var(--page)] text-[var(--ink)]">
+  <a
+    class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--surface)] focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[var(--ink)] focus:shadow-lg"
+    href="#main-content"
+    >Skip to main content</a
+  >
   <div
     class="pointer-events-none fixed inset-x-0 top-0 z-0 h-80 bg-[radial-gradient(ellipse_at_top,var(--accent-soft),transparent_68%)] opacity-70"
   ></div>
@@ -455,6 +460,8 @@
   </header>
 
   <main
+    id="main-content"
+    tabindex="-1"
     class="relative z-10 mx-auto max-w-[1440px] px-5 pb-16 pt-12 sm:px-8 sm:pt-16 xl:px-12"
   >
     <section
