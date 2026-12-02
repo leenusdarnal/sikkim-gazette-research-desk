@@ -24,7 +24,8 @@ function upstreamResponse({
     cancel() {
       cancelled = true;
     },
-  });
+    },
+);
 
   return {
     response: new Response(body, {
@@ -61,12 +62,16 @@ test("cancels an upstream body on HTTP errors", async () => {
   assert.equal(upstream.wasCancelled(), true);
 });
 
-test("cancels an approved redirect body before fetching its destination", async () => {
+test(
+  "cancels an approved redirect body before fetching its destination",
+  async () => {
   let redirectBodyCancelled = false;
   let fetchCount = 0;
   const redirectBody = new ReadableStream({
     start(controller) {
-      controller.enqueue(new Uint8Array([114, 101, 100, 105, 114, 101, 99, 116]));
+      controller.enqueue(
+        new Uint8Array([114, 101, 100, 105, 114, 101, 99, 116]),
+      );
     },
     cancel() {
       redirectBodyCancelled = true;
