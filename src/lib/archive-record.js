@@ -95,9 +95,7 @@ export function normalizeArchiveRecord(input) {
   const classification = readText("classification", 300) || null;
   const department = readText("department", 300) || null;
   const listedDateDisplay = readText("date", 80) || null;
-  const listedDate = listedDateDisplay
-    ? toIsoDate(listedDateDisplay)
-    : null;
+  const listedDate = listedDateDisplay ? toIsoDate(listedDateDisplay) : null;
   const rawPdfUrl = readText("pdfUrl", 4096);
   const sourcePdfUrl = safePdfUrl(rawPdfUrl);
 
