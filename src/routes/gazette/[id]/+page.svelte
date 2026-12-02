@@ -2,6 +2,7 @@
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();
+  let citationStatus = $state("");
 
   function pageText(value: string) {
     return value.length > 2400 ? value.slice(0, 2400).trimEnd() + " …" : value;
@@ -20,6 +21,18 @@
       record.sourcePdfUrl,
     ].filter(Boolean);
     return parts.join(", ");
+  }
+
+  async function copyCitation(pageNumber?: number) {
+    if (!data.record) return;
+    try {
+      await navigator.clipboard.writeText(citation(data.record, pageNumber));
+      citationStatus = pageNumber
+        ? "Page-specific citation copied."
+        : "Gazette citation copied.";
+    } catch {
+      citationStatus = "Clipboard access is unavailable in this browser.";
+    }
   }
 </script>
 
@@ -161,7 +174,15 @@
             class="inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-secondary)] no-underline"
             >Official listing ↗</a
           >
+          <button
+            type="button"
+            onclick={() => copyCitation()}
+            class="inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)]"
+          >Copy citation</button>
         </div>
+        {#if citationStatus}
+          <p class="mt-3 text-xs text-[var(--ink-secondary)]" role="status" aria-live="polite">{citationStatus}</p>
+        {/if}
         <p class="mt-4 text-[11px] leading-5 text-[var(--ink-muted)]">
           The official Gazette PDF is the authoritative source. Portal metadata
           and extracted text are indexing aids; check the document itself before
@@ -213,6 +234,11 @@
                     class="text-xs font-semibold text-[var(--accent)] no-underline hover:underline"
                     >Open source page ↗</a
                   >
+                  <button
+                    type="button"
+                    onclick={() => copyCitation(page.pageNumber)}
+                    class="text-xs font-semibold text-[var(--ink-muted)] underline underline-offset-4 hover:text-[var(--accent)]"
+                  >Copy page citation</button>
                 </div>
                 <p
                   class="mt-3 whitespace-pre-wrap break-words text-xs leading-6 text-[var(--ink-secondary)]"
