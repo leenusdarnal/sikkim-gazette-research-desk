@@ -8,7 +8,7 @@ Use this file as the repository-visible status register. The downloadable workbo
 
 ## 2 December 2026 implementation notes
 
-Core application features were implemented in PRs #2–#20; subsequent release-hardening, reliability and accessibility improvements through PR #48 are merged into `main`:
+Core application features were implemented in PRs #2–#20; subsequent release-hardening, reliability and accessibility and PDF-proxy hardening improvements through PR #50 are merged into `main`:
 
 - Pure Gazette HTML parser, calendar-safe date normalization, strict official PDF host/path validation, query bounds and graceful upstream failures.
 - Real portal fixtures cover Excise pages 1/2/3/20, Home Department page 1, State Acts/Ordinance, an exact date + department filter, and the official no-record state. A separate synthetic fixture covers short/blank rows, unsafe/malformed URLs and missing grid markup.
@@ -50,7 +50,9 @@ Core application features were implemented in PRs #2–#20; subsequent release-h
 
 - **PR #48 (GD-502 incremental hardening):** the PDF proxy now cancels the response body of each approved redirect before following its destination. A regression test confirms the redirect stream is released and the final PDF remains available. GitHub Actions passed Svelte diagnostics, Prettier, tests and the Vercel adapter build. This is incremental hardening, not an independent security audit.
 
-**Deployment constraint:** latest `main` includes commit `55b6c9d` (PR #48; cancels followed PDF redirect response bodies); the READY Vercel production deployment remains on commit `b69bda3`. Vercel previously rejected new deployments with a build-rate-limit status. The latest merged code is CI-verified but is not yet live. Production deployment has not been initiated.
+- **PR #50 (GD-502 incremental hardening):** the PDF proxy now validates upstream HTTP 206 `Content-Range` values against the requested byte range and actual body length. Malformed, unsolicited and mismatched partial responses are rejected. Tests cover explicit, open-ended, suffix and clipped ranges, mismatched offsets and body lengths, and valid/invalid proxy responses. GitHub Actions passed Svelte diagnostics, Prettier, tests and the Vercel adapter build. This remains incremental hardening, not an independent security audit.
+
+**Deployment constraint:** latest `main` includes commit `681bdf1` (PR #50). The latest READY Vercel production deployment is on commit `2a39475` (PR #49). Vercel's check for the newer main commit reports the account build-rate limit; the latest code is CI-verified but not yet live. No manual production deployment was initiated.
 
 **Release-smoke hardening (PR #23; 2 December 2026):** the smoke script now treats the PDF byte-range check as a strict contract: HTTP 206 is required, `Content-Range` must describe the requested initial byte window, and the returned body length must match that range. Runtime security checks now also verify `default-src`, `object-src`, `base-uri`, `form-action`, Permissions-Policy and Cross-Origin-Resource-Policy in addition to the existing CSP and header checks. PR #24 extracted the CSP-token and initial byte-range assertions into pure helpers and added unit tests for valid ranges, malformed ranges, body-length mismatches and exact CSP token matching. These checks are automated but still require execution against the newly deployed commit; no deployment is initiated.
 
