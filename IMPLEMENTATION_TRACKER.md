@@ -8,7 +8,7 @@ Use this file as the repository-visible status register. The downloadable workbo
 
 ## 2 December 2026 implementation notes
 
-Core application features were implemented in PRs #2–#20; subsequent release-hardening, reliability and accessibility improvements through PR #34 are merged into `main`:
+Core application features were implemented in PRs #2–#20; subsequent release-hardening, reliability and accessibility improvements through PR #36 are merged into `main`:
 
 - Pure Gazette HTML parser, calendar-safe date normalization, strict official PDF host/path validation, query bounds and graceful upstream failures.
 - Real portal fixtures cover Excise pages 1/2/3/20, Home Department page 1, State Acts/Ordinance, an exact date + department filter, and the official no-record state. A separate synthetic fixture covers short/blank rows, unsafe/malformed URLs and missing grid markup.
@@ -29,9 +29,11 @@ Core application features were implemented in PRs #2–#20; subsequent release-h
 - **PR #33 (GD-503):** first-page and multi-page OCR progress indicators now expose accessible progress-bar roles, labels, numeric values and text alternatives. Manual screen-reader/browser verification remains open.
 - **PR #34 (GD-503):** the application now provides a keyboard skip link to main content; Saved Gazettes and Recent searches disclosures expose `aria-controls`/expanded state and accessible panel names, and their Close actions restore focus to the originating toggle. Automated CI passed Svelte diagnostics, Prettier, tests and the production adapter build; manual WCAG verification remains open.
 - **PR #35 (GD-502 incremental hardening):** additional tests reject credentialed URLs, non-standard ports, encoded traversal/separator paths and oversized byte ranges, and confirm canonicalization strips query/fragment data. CI passed Svelte diagnostics, Prettier, the full test suite and the Vercel adapter build. This is regression coverage, not an independent security audit.
+- **PR #36 (GD-204 incremental implementation):** sparse-selectable-text pages are now selected for OCR through a pure helper that preserves one-based page references and the bounded OCR window. Tests cover blank/sparse pages, malformed entries and configurable thresholds. Main CI passed; real scanned-Gazette accuracy and device benchmarking remain open.
+- **Database foundation (branch `docs/neon-archive-foundation`):** provider evaluation recommends Neon through Vercel Marketplace for a $0 prototype, with Supabase as the Mumbai-region alternative. An initial Postgres SQL schema and archive architecture document are drafted. No database has been provisioned; owner authorization, `DATABASE_URL`, Drizzle dependency installation, migration execution and restore testing remain prerequisites.
 - Live production smoke matrix previously passed six checks: 44 listing records had allowlisted PDF URLs, and the PDF byte-range check returned HTTP 206 with a valid PDF signature and Content-Range.
 
-**Deployment constraint:** latest `main` includes commit `277be59` (PR #35; includes the latest PDF proxy URL-boundary regression coverage); the READY Vercel production deployment remains on commit `b69bda3`. Vercel previously rejected new deployments with a build-rate-limit status. The latest merged code is CI-verified but is not yet live. Production deployment has not been initiated.
+**Deployment constraint:** latest `main` includes commit `ad369e6` (PR #36; includes sparse-text OCR candidate selection and PR #35 PDF proxy URL-boundary coverage); the READY Vercel production deployment remains on commit `b69bda3`. Vercel previously rejected new deployments with a build-rate-limit status. The latest merged code is CI-verified but is not yet live. Production deployment has not been initiated.
 
 **Release-smoke hardening (PR #23; 2 December 2026):** the smoke script now treats the PDF byte-range check as a strict contract: HTTP 206 is required, `Content-Range` must describe the requested initial byte window, and the returned body length must match that range. Runtime security checks now also verify `default-src`, `object-src`, `base-uri`, `form-action`, Permissions-Policy and Cross-Origin-Resource-Policy in addition to the existing CSP and header checks. PR #24 extracted the CSP-token and initial byte-range assertions into pure helpers and added unit tests for valid ranges, malformed ranges, body-length mismatches and exact CSP token matching. These checks are automated but still require execution against the newly deployed commit; no deployment is initiated.
 
@@ -81,7 +83,7 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 | GD-205 | Phase 2 | Implement bounded OCR fallback for scanned Gazettes                                | P1       | Needs Verification | GD-204                                         |
 | GD-206 | Phase 2 | Compare extracted PDF content with listing metadata                                | P0       | In Progress        | GD-203                                         |
 | GD-301 | Phase 3 | Choose a Vercel Marketplace PostgreSQL provider after cost/limits review           | P1       | Decision Needed    | GD-108; GD-203                                 |
-| GD-302 | Phase 3 | Design Drizzle schema for Gazettes, files, pages, versions and runs                | P1       | Not Started        | GD-301; GD-203                                 |
+| GD-302 | Phase 3 | Design Drizzle schema for Gazettes, files, pages, versions and runs                | P1       | In Progress        | GD-301; GD-203                                 |
 | GD-303 | Phase 3 | Build idempotent backfill and incremental ingestion                                | P1       | Not Started        | GD-302; GD-206                                 |
 | GD-304 | Phase 3 | Schedule incremental sync using Vercel Cron                                        | P1       | Not Started        | GD-303                                         |
 | GD-305 | Phase 3 | Add canonical URL and content-hash duplicate detection                             | P1       | Not Started        | GD-302; GD-303                                 |

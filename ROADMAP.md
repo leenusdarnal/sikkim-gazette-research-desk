@@ -15,7 +15,7 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 ## Current implementation snapshot — 2 December 2026
 
-The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#20 and release, reliability and accessibility PRs #22–#35 are merged into `main`. The current code includes:
+The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#20 and release, reliability and accessibility PRs #22–#36 are merged into `main`. The current code includes:
 - Search/filtering against the official Gazette portal with strict validation and a pure HTML parser.
 - Same-origin PDF proxy with exact government-host/path allowlisting, bounded redirects, byte ranges, a 25 MB response cap and cancellation of rejected upstream response bodies.
 - PDF.js reader with page navigation, zoom, page-linked text extraction/search and original-source fallback.
@@ -101,12 +101,12 @@ Work sequence:
 
 ## Phase 3 — Indexed Gazette archive
 
-1. Select a PostgreSQL provider through the Vercel Marketplace only after documenting pricing, region, plan limits, backups and restore capability.
-2. Define Drizzle schema for Gazette records, source files, pages/text, document versions, hashes and ingestion runs.
+1. **Provider recommendation:** Neon through the Vercel Marketplace for the initial $0 prototype; Supabase is the alternative if Mumbai-region data locality outweighs its smaller free database quota and inactivity pause. Neon provisioning and region selection remain subject to owner authorization and Vercel function-region alignment.
+2. Draft the PostgreSQL archive schema for Gazette records, source documents, page text, relations and resumable ingestion runs. The SQL migration is prepared; Drizzle runtime mapping remains pending installation of the database dependencies and approved connection configuration.
 3. Build resumable, idempotent backfill and incremental ingestion.
 4. Schedule bounded incremental sync with Vercel Cron and secure the scheduled route.
 5. Deduplicate by normalized source URL and content hash without merging distinct Gazette records.
-6. Evaluate Vercel Blob for cached PDFs or extraction artifacts; keep direct official links if caching does not justify its cost.
+6. **Initial storage decision:** do not mirror official PDFs to Blob yet. Keep canonical official URLs and SHA-256 metadata, and store extracted page text in Postgres. Revisit Blob only if archival/reproducibility requirements justify the cost.
 7. Implement full-text search with ranked snippets, filters and page references.
 
 **Exit gate:** ingestion can be safely re-run, failures can resume, every indexed record has provenance, and a search result links to the exact source PDF/page evidence.
