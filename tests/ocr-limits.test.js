@@ -46,7 +46,10 @@ test("keeps rounded canvas dimensions within the pixel budget", () => {
   for (const [width, height] of dimensions) {
     const scale = getOcrRenderScale(width, height);
     const canvasPixels = Math.ceil(width * scale) * Math.ceil(height * scale);
-    assert.ok(canvasPixels <= MAX_OCR_PIXELS, `${width}x${height} exceeded the pixel budget`);
+    assert.ok(
+      canvasPixels <= MAX_OCR_PIXELS,
+      `${width}x${height} exceeded the pixel budget`,
+    );
     assert.ok(scale <= MAX_OCR_SCALE);
   }
 });

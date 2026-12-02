@@ -207,10 +207,7 @@
 
       page = await pdfDocument.getPage(1);
       const baseViewport = page.getViewport({ scale: 1 });
-      const scale = getOcrRenderScale(
-        baseViewport.width,
-        baseViewport.height,
-      );
+      const scale = getOcrRenderScale(baseViewport.width, baseViewport.height);
       const viewport = page.getViewport({ scale });
       ocrCanvas = document.createElement("canvas");
       ocrCanvas.width = Math.ceil(viewport.width);
