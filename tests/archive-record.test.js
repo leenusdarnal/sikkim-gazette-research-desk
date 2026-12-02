@@ -15,9 +15,7 @@ const baseRecord = {
   sourceUrl: "https://attacker.example/forged-listing",
 };
 
-test(
-  "normalizes metadata and converts portal dates to ISO",
-  () => {
+test("normalizes metadata and converts portal dates to ISO", () => {
     const normalized = normalizeArchiveRecord(baseRecord);
     assert.deepEqual(normalized, {
       identityKey: normalized.identityKey,
@@ -89,9 +87,7 @@ test(
   },
 );
 
-test(
-  "allows missing optional metadata while retaining source identity",
-  () => {
+test("allows missing optional metadata while retaining source identity", () => {
     const normalized = normalizeArchiveRecord({
       title: " Gazette notice ",
       pdfUrl: "https://www.sikkim.gov.in/uploads/Gazette/notice.pdf",
