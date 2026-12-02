@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
   import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+  import { compareGazetteMetadata } from '#lib/gazette-metadata.js';
 
   type GazetteRecord = {
     title: string;
@@ -25,6 +26,7 @@
   let extracted = $state(false);
   let extractedPages = $state<ExtractedPage[]>([]);
   let extractionWarning = $state('');
+  let metadataCheck = $state<ReturnType<typeof compareGazetteMetadata> | null>(null);
   let findTerm = $state('');
   let copyMessage = $state('');
   let pdfDocument = $state<any>(null);
@@ -111,6 +113,7 @@
         extractionWarning = 'This document has more than 200 pages. Only the first 200 pages were searched.';
       }
       extractedPages = pages;
+      metadataCheck = compareGazetteMetadata(record, pages[0]?.text ?? '');
       extracted = true;
       if (totalCharacters < 120) {
         extractionWarning = 'Very little selectable text was found. This may be a scanned document; automatic OCR is not available in this version.';
@@ -227,6 +230,19 @@
           <label class="mt-4 block"><span class="mb-2 block text-xs font-medium text-[var(--ink-secondary)]">Find words in this Gazette</span><input class="h-11 w-full rounded-lg border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]" type="search" bind:value={findTerm} placeholder="Search extracted text…" /></label>
           {#if extractionWarning}
             <p class="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-5 text-[var(--ink-secondary)]">{extractionWarning}</p>
+          {/if}
+          {#if metadataCheck?.status === 'review'}
+            <section class="mt-3 rounded-lg border border-amber-500/40 p-3" aria-live="polite" aria-label="Potential source metadata discrepancies">
+              <strong class="text-xs font-semibold text-[var(--ink)]">Potential source discrepancy</strong>
+              {#each metadataCheck.warnings as warning}
+                <p class="mt-2 text-xs leading-5 text-[var(--ink-secondary)]">{warning}</p>
+              {/each}
+              <p class="mt-2 text-[10px] leading-4 text-[var(--ink-muted)]">This automated comparison is a research aid only. Check the original PDF and issuing record; it does not determine legal effect.</p>
+            </section>
+          {:else if metadataCheck?.status === 'consistent'}
+            <p class="mt-3 text-xs leading-5 text-[var(--ink-muted)]">The readable Gazette number/date in the PDF header appears consistent with the portal listing. This is not a legal verification.</p>
+          {:else if metadataCheck?.status === 'not-compared'}
+            <p class="mt-3 text-xs leading-5 text-[var(--ink-muted)]">The first-page header did not contain enough readable Gazette metadata for an automatic comparison.</p>
           {/if}
           {#if findTerm.trim()}
             <div class="mt-3 flex items-center justify-between text-xs text-[var(--ink-muted)]"><span>{matches.length} matches (up to 25 per page)</span></div>
