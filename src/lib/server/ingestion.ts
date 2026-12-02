@@ -1,19 +1,53 @@
+import { handleGazetteListRequest } from "#lib/gazette-api.js";
 import { ingestGazettePage } from "#lib/archive-ingestion.js";
+import { classifications, departments } from "#lib/gazette-options.ts";
 import { persistGazetteRecord } from "./db/gazette-repository.js";
 
+const allowedDepartments = departments.map((department) => department.id);
+const allowedClassifications = classifications.map(
+  (classification) => classification.id,
+);
+
 /**
- * Persist one official portal page into the archive.
- * This server-only entry point is ready for a future authenticated backfill
- * or scheduled sync route; it is not exposed as a public endpoint.
+ * Fetch and persist one bounded page from the official Gazette portal.
+ * The API handler supplies the same query validation, host restrictions,
+ * response caps and parser used by the public search route.
  */
-export function ingestPortalGazettePage(
-  records: unknown[],
-  page: number,
-  hasNextPage: boolean,
-) {
-  return ingestGazettePage(records, {
+export async function ingestOfficialGazettePage(fetchImpl, page) {
+  const url = new URL("https://gazette-desk.internal/api/gazettes");
+  url.searchParams.set("deptId", "0");
+  url.searchParams.set("ClassificationID", "0");
+  url.searchParams.set("SearchTerm", "");
+  url.searchParams.set("SDate", "");
+  url.searchParams.set("PageNo", String(page));
+
+  const response = await handleGazetteListRequest({
+    url,
+    fetchImpl,
+    allowedDepartments,
+    allowedClassifications,
+  });
+  const body = await response.json();
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      status: response.status,
+    };
+  }
+  if (!Array.isArray(body.records) || typeof body.hasNextPage !== "boolean") {
+    return {
+      ok: false,
+      status: 502,
+    };
+  }
+
+  const result = await ingestGazettePage(body.records, {
     page,
-    hasNextPage,
+    hasNextPage: body.hasNextPage,
+    maxRecords: 10,
     persistRecord: persistGazetteRecord,
   });
+
+  return { ok: true, result };
 }
