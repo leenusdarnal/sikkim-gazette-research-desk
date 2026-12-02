@@ -1,9 +1,3 @@
-import {
-  MAX_OCR_PAGES,
-  MAX_OCR_PIXELS,
-  MAX_OCR_SCALE,
-} from "./ocr-limits.js";
-
 /**
  * Find bounded, page-aware snippets in text extracted from a PDF.
  *
@@ -49,7 +43,7 @@ export function findPdfTextMatches(pages, query, options = {}) {
             Math.max(0, offset - contextBefore),
             Math.min(item.text.length, offset + term.length + contextAfter),
           )
-          .replace(/\\s+/g, " ")
+          .replace(/\s+/g, " ")
           .trim(),
       });
 
