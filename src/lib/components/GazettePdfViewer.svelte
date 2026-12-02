@@ -2,6 +2,11 @@
   import { onMount, onDestroy } from "svelte";
   import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
   import { compareGazetteMetadata } from "#lib/gazette-metadata.js";
+  import {
+    getOcrPageLimit,
+    getOcrRenderScale,
+    MAX_OCR_PAGES,
+  } from "#lib/ocr-limits.js";
 
   type GazetteRecord = {
     title: string;
@@ -57,6 +62,8 @@
   let ocrError = $state("");
   let ocrText = $state("");
   let ocrConfidence = $state<number | null>(null);
+  let fullOcrComplete = $state(false);
+  let fullOcrPageCount = $state(0);
   let activeOcrWorker: OcrWorker | null = null;
   let findTerm = $state("");
   let copyMessage = $state("");
@@ -187,7 +194,7 @@
         /* @vite-ignore */ moduleUrl
       )) as TesseractModule;
 
-      worker = await tesseract.createWorker("eng", 1, {
+      const ocrWorker = await tesseract.createWorker("eng", 1, {
         workerPath:
           "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js",
         corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0",
@@ -200,7 +207,8 @@
           }
         },
       });
-      activeOcrWorker = worker;
+      worker = ocrWorker;
+      activeOcrWorker = ocrWorker;
       if (destroyed) return;
 
       page = await pdfDocument.getPage(1);
@@ -226,7 +234,7 @@
       if (destroyed) return;
 
       ocrStage = "Recognizing first-page text";
-      const result = await worker.recognize(ocrCanvas);
+      const result = await ocrWorker.recognize(ocrCanvas);
       if (destroyed) return;
 
       const recognizedText = String(result.data.text ?? "")
@@ -259,6 +267,152 @@
         ocrCanvas.width = 0;
         ocrCanvas.height = 0;
       }
+      ocrRenderTask = null;
+      if (worker) {
+        if (activeOcrWorker === worker) activeOcrWorker = null;
+        try {
+          await worker.terminate();
+        } catch {
+          /* Worker may already have been terminated during viewer cleanup. */
+        }
+      }
+      if (!destroyed) ocring = false;
+    }
+  }
+
+  async function runDocumentOcr() {
+    if (!pdfDocument || !extracted || ocring || fullOcrComplete) return;
+
+    const maxPages = getOcrPageLimit(pdfDocument.numPages);
+    if (maxPages === 0) return;
+
+    ocring = true;
+    ocrProgress = 0;
+    ocrStage = "Loading OCR engine";
+    ocrError = "";
+    let worker: OcrWorker | null = null;
+    let activePage = 0;
+    let pageProgress = 0;
+    const recognizedPages = new Map<number, string>();
+    const confidenceValues: number[] = [];
+
+    try {
+      const moduleUrl =
+        "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.esm.min.js";
+      const tesseract = (await import(
+        /* @vite-ignore */ moduleUrl
+      )) as TesseractModule;
+
+      const ocrWorker = await tesseract.createWorker("eng", 1, {
+        workerPath:
+          "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js",
+        corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0",
+        langPath: "https://tessdata.projectnaptha.com/4.0.0",
+        logger: (message) => {
+          if (destroyed) return;
+          ocrStage = `Page ${activePage || 1}: ${message.status ?? "Recognizing text"}`;
+          if (typeof message.progress === "number") {
+            pageProgress = message.progress;
+            ocrProgress = Math.round(
+              ((activePage - 1 + pageProgress) / maxPages) * 100,
+            );
+          }
+        },
+      });
+      worker = ocrWorker;
+      activeOcrWorker = ocrWorker;
+
+      for (let number = 1; number <= maxPages; number += 1) {
+        if (destroyed) return;
+        activePage = number;
+        pageProgress = 0;
+        const existing = extractedPages.find((item) => item.page === number);
+        if (existing && existing.text.length >= 40) {
+          ocrProgress = Math.round((number / maxPages) * 100);
+          continue;
+        }
+
+        let page: any = null;
+        let ocrCanvas: HTMLCanvasElement | null = null;
+        try {
+          page = await pdfDocument.getPage(number);
+          const baseViewport = page.getViewport({ scale: 1 });
+          const scale = getOcrRenderScale(
+            baseViewport.width,
+            baseViewport.height,
+          );
+          const viewport = page.getViewport({ scale });
+          ocrCanvas = document.createElement("canvas");
+          ocrCanvas.width = Math.ceil(viewport.width);
+          ocrCanvas.height = Math.ceil(viewport.height);
+          const context = ocrCanvas.getContext("2d");
+          if (!context) {
+            throw new Error("Canvas rendering is unavailable for OCR.");
+          }
+
+          ocrRenderTask = page.render({ canvasContext: context, viewport });
+          await ocrRenderTask.promise;
+          if (destroyed) return;
+
+          const result = await ocrWorker.recognize(ocrCanvas);
+          if (destroyed) return;
+          const text = String(result.data.text ?? "")
+            .replace(/\s+/g, " ")
+            .trim();
+          if (text) recognizedPages.set(number, text);
+          if (Number.isFinite(result.data.confidence)) {
+            confidenceValues.push(result.data.confidence);
+          }
+        } finally {
+          page?.cleanup();
+          if (ocrCanvas) {
+            ocrCanvas.width = 0;
+            ocrCanvas.height = 0;
+          }
+          ocrRenderTask = null;
+        }
+      }
+
+      if (destroyed) return;
+      const mergedPages = [...extractedPages];
+      for (const [number, text] of recognizedPages) {
+        const existingIndex = mergedPages.findIndex(
+          (item) => item.page === number,
+        );
+        if (existingIndex < 0) {
+          mergedPages.push({ page: number, text });
+        } else if (text.length > mergedPages[existingIndex].text.length) {
+          mergedPages[existingIndex] = { page: number, text };
+        }
+      }
+      extractedPages = mergedPages.sort((a, b) => a.page - b.page);
+
+      fullOcrPageCount = recognizedPages.size;
+      fullOcrComplete = true;
+      const firstPageText = recognizedPages.get(1);
+      if (firstPageText) {
+        ocrText = firstPageText;
+        metadataCheck = compareGazetteMetadata(record, firstPageText);
+        needsOcr = false;
+      }
+      if (confidenceValues.length) {
+        ocrConfidence =
+          confidenceValues.reduce((sum, value) => sum + value, 0) /
+          confidenceValues.length;
+      }
+      ocrProgress = 100;
+      ocrStage = "Document OCR complete";
+      if (pdfDocument.numPages > maxPages) {
+        extractionWarning = `OCR processed scanned pages within the first ${maxPages} pages. The remaining ${pdfDocument.numPages - maxPages} pages were not processed to limit browser memory and CPU use.`;
+      }
+    } catch (cause) {
+      if (!destroyed) {
+        ocrError =
+          cause instanceof Error
+            ? cause.message
+            : "Document OCR could not be completed.";
+      }
+    } finally {
       ocrRenderTask = null;
       if (worker) {
         if (activeOcrWorker === worker) activeOcrWorker = null;
@@ -650,6 +804,58 @@
           </p>
         {/if}
         {#if extracted}
+          {#if extractedPages.some((item) => item.page <= MAX_OCR_PAGES && item.text.length < 40) && !fullOcrComplete}
+            <section
+              class="mb-4 rounded-xl border border-[var(--line)] bg-[var(--page)] p-3"
+            >
+              <strong class="text-xs font-semibold text-[var(--ink)]"
+                >Search scanned pages with OCR</strong
+              >
+              <p class="mt-2 text-xs leading-5 text-[var(--ink-secondary)]">
+                OCR runs locally in this browser and adds recognized text to
+                page search. It processes scanned pages within the first {MAX_OCR_PAGES}
+                pages only; later pages are left untouched to limit memory and CPU
+                use. The OCR engine and English model are downloaded from public CDNs.
+                The PDF is not uploaded.
+              </p>
+              <button
+                class="mt-3 min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white disabled:opacity-50"
+                type="button"
+                onclick={runDocumentOcr}
+                disabled={ocring}
+              >
+                {ocring
+                  ? "Processing document…"
+                  : "OCR scanned pages (up to " + MAX_OCR_PAGES + ")"}
+              </button>
+              {#if ocring}
+                <p
+                  class="mt-2 text-xs text-[var(--ink-muted)]"
+                  role="status"
+                  aria-live="polite"
+                >
+                  {ocrStage} · {ocrProgress}%
+                </p>
+              {/if}
+              {#if ocrError}
+                <p
+                  class="mt-2 text-xs leading-5 text-amber-700 dark:text-amber-300"
+                  role="alert"
+                >
+                  {ocrError}
+                </p>
+              {/if}
+            </section>
+          {:else if fullOcrComplete}
+            <p
+              class="mb-4 rounded-lg border border-[var(--line)] p-3 text-xs leading-5 text-[var(--ink-secondary)]"
+            >
+              OCR finished. Recognized text was added for {fullOcrPageCount} scanned
+              pages. Confidence is approximate; verify the original PDF before relying
+              on the text.
+            </p>
+          {/if}
+
           <label class="mt-4 block"
             ><span
               class="mb-2 block text-xs font-medium text-[var(--ink-secondary)]"

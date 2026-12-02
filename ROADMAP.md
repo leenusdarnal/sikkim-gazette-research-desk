@@ -15,13 +15,13 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 ## Current implementation snapshot — 2 December 2026
 
-The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#17 are merged into `main`. The current code includes:
+The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#19 are merged into `main`. The current code includes:
 - Search/filtering against the official Gazette portal with strict validation and a pure HTML parser.
-- Same-origin PDF proxy with exact government-host/path allowlisting, bounded redirects, byte ranges and a 25 MB response cap.
+- Same-origin PDF proxy with exact government-host/path allowlisting, bounded redirects, byte ranges, a 25 MB response cap and cancellation of rejected upstream response bodies.
 - PDF.js reader with page navigation, zoom, page-linked text extraction/search and original-source fallback.
 - Automatic first-page metadata comparison for Gazette number, date and issuing department, including a guarded `S.G.P.G.` footer fallback when masthead text is absent.
-- Opt-in, first-page-only browser OCR using pinned Tesseract.js assets; it does not upload the PDF. Full-document OCR is not implemented.
-- Device-local bookmarks keyed by complete Gazette listing identity, current-page reused-PDF URL warnings, source guidance and citations.
+- Opt-in first-page OCR for metadata comparison plus bounded multi-page OCR for searchable text. Multi-page OCR processes scanned pages only within the first 20 pages and caps each temporary canvas at 2.5 million pixels; it does not upload the PDF.
+- Device-local bookmarks keyed by complete Gazette listing identity; verified wrong-department attachment quarantine, ten replayable recent searches, current-page reused-PDF URL warnings, source guidance and citations.
 - Real portal fixtures for Excise pages 1/2/3/20, Home Department, State Acts/Ordinance, an exact date filter, no-record responses and malformed markup.
 - Baseline browser security headers on SvelteKit responses.
 
@@ -29,9 +29,9 @@ The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflo
 
 **Data-integrity examples:** Gazette No. 347 is listed as Excise, dated 22 Aug 2025, but its linked PDF identifies Gazette No. 347 dated 16 Aug 2008 and Land Revenue and Disaster Management Department. Gazette No. 384 was listed as 27 Nov 2026 while its PDF heading/footer shows 10 Aug 2026. Both are flagged as potential source/attachment discrepancies; the app preserves both sources and does not infer legal effect.
 
-**Deployment constraint:** latest `main` is `117a84e`. The READY Vercel production deployment is still on commit `b69bda3`; Vercel reports a build-rate-limit restriction on newer deployments. The latest changes are CI-verified but not yet live.
+**Deployment constraint:** latest `main` is `16ca99b`. The READY Vercel production deployment is still on commit `b69bda3`; Vercel reports a build-rate-limit restriction on newer deployments. The latest changes are CI-verified but not yet live.
 
-**Remaining evidence gaps:** live-browser and physical Android/iOS/Firefox/Safari verification of the PDF reader, bookmark flow, OCR worker/CDN path, OCR accuracy, accessibility, performance and memory; a CSP design compatible with inline theme initialization and OCR assets; independent application-security review (the connected Semgrep plan does not expose scanning); full-document OCR; persistent Gazette indexing, backfill, Cron ingestion and archive-wide deduplication; monitoring/recovery and final public/restricted access sign-off.
+**Remaining evidence gaps:** live-browser and physical Android/iOS/Firefox/Safari verification of the PDF reader, bookmark flow, OCR worker/CDN path, OCR accuracy, accessibility, performance and memory; a CSP design compatible with inline theme initialization and OCR assets; independent application-security review (the connected Semgrep plan does not expose scanning); OCR beyond the first 20 pages; persistent Gazette indexing, backfill, Cron ingestion and archive-wide deduplication; monitoring/recovery and final public/restricted access sign-off.
 ## Delivery principles
 
 1. **Correctness before scale:** parser fixtures and API tests precede bulk indexing.
@@ -146,8 +146,8 @@ Work sequence:
 The next implementation cycle should focus on the remaining evidence gaps, not repeat completed work:
 
 1. Validate the PDF.js reader, page-linked search, keyboard navigation and independent bookmarks in real Chromium, Firefox and Safari sessions (GD-202/GD-203/GD-404).
-2. Test first-page OCR worker/CDN startup, offline/network failures, confidence handling, and accuracy on representative scans on desktop and physical Android/iOS; decide whether full-document OCR is justified (GD-204/GD-205).
-3. Finalize a nonce/hash-aware CSP that accommodates the inline theme bootstrap, PDF.js worker and opt-in OCR worker/CDN; run an independent SSRF/XSS/header audit (GD-502).
+2. Test first-page and bounded multi-page OCR worker/CDN startup, offline/network failures, confidence handling, cancellation, memory use and accuracy on representative scans on desktop and physical Android/iOS; decide whether to raise the 20-page limit (GD-204/GD-205).
+3. Verify the configured hash-based CSP in real browser responses, confirm PDF.js/Tesseract worker compatibility, and run an independent SSRF/XSS/header audit (GD-502).
 4. Complete WCAG 2.2 AA, performance, memory and mobile-network testing (GD-503/GD-504).
 5. Resolve the Vercel build-rate limit and deploy the latest CI-verified `main` commit.
 6. Once deployment is unblocked, perform the production smoke matrix again against the newest deployment, then proceed to the Vercel database/Blob decisions and indexing phase.
