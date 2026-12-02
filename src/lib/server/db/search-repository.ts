@@ -4,6 +4,7 @@ import {
   desc,
   eq,
   gte,
+  inArray,
   lte,
   or,
   sql,
@@ -16,6 +17,7 @@ import {
   gazetteRecordDocuments,
   gazetteRecords,
   gazetteRelations,
+  sourceDocuments,
 } from "./schema.js";
 
 export type ArchiveSearchInput = {
@@ -205,7 +207,7 @@ export async function getArchiveGazetteById(id: string) {
 
   if (!record) return null;
 
-  const pages = await database
+  const pageRows = await database
     .select({
       pageNumber: gazettePages.pageNumber,
       extractionMethod: gazettePages.extractionMethod,
@@ -213,16 +215,38 @@ export async function getArchiveGazetteById(id: string) {
       ocrConfidence: gazettePages.ocrConfidence,
       extractedAt: gazettePages.extractedAt,
       documentId: gazettePages.documentId,
+      sourcePdfUrl: sourceDocuments.canonicalPdfUrl,
     })
     .from(gazetteRecordDocuments)
+    .innerJoin(
+      sourceDocuments,
+      eq(sourceDocuments.id, gazetteRecordDocuments.documentId),
+    )
     .innerJoin(
       gazettePages,
       eq(gazettePages.documentId, gazetteRecordDocuments.documentId),
     )
     .where(eq(gazetteRecordDocuments.recordId, id))
-    .orderBy(asc(gazettePages.pageNumber), asc(gazettePages.extractionMethod));
+    .orderBy(asc(gazettePages.pageNumber), asc(gazettePages.extractionMethod))
+    .limit(200);
 
-  const relationships = await database
+  // Prefer the richest extracted text when the same source page has both
+  // selectable text and OCR results. Preserve separate linked documents.
+  const pageMap = new Map();
+  for (const page of pageRows) {
+    const key = page.documentId + ":" + page.pageNumber;
+    const previous = pageMap.get(key);
+    if (!previous || page.extractedText.length > previous.extractedText.length) {
+      pageMap.set(key, page);
+    }
+  }
+  const pages = [...pageMap.values()].sort(
+    (left, right) =>
+      left.documentId.localeCompare(right.documentId) ||
+      left.pageNumber - right.pageNumber,
+  );
+
+  const relationRows = await database
     .select({
       id: gazetteRelations.id,
       fromRecordId: gazetteRelations.fromRecordId,
@@ -239,6 +263,38 @@ export async function getArchiveGazetteById(id: string) {
         eq(gazetteRelations.toRecordId, id),
       ),
     );
+
+  const relatedIds = [
+    ...new Set(
+      relationRows.map((relation) =>
+        relation.fromRecordId === id
+          ? relation.toRecordId
+          : relation.fromRecordId,
+      ),
+    ),
+  ];
+  const relatedRecords =
+    relatedIds.length > 0
+      ? await database
+          .select({
+            id: gazetteRecords.id,
+            gazetteNumber: gazetteRecords.gazetteNumber,
+            title: gazetteRecords.title,
+            department: gazetteRecords.department,
+            listedDateDisplay: gazetteRecords.listedDateDisplay,
+          })
+          .from(gazetteRecords)
+          .where(inArray(gazetteRecords.id, relatedIds))
+      : [];
+  const relatedById = new Map(relatedRecords.map((related) => [related.id, related]));
+  const relationships = relationRows.map((relation) => ({
+    ...relation,
+    relatedRecord: relatedById.get(
+      relation.fromRecordId === id
+        ? relation.toRecordId
+        : relation.fromRecordId,
+    ) ?? null,
+  }));
 
   return { record, pages, relationships };
 }
