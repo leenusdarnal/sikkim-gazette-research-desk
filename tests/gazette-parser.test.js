@@ -210,3 +210,39 @@ test('rejects missing streams and invalid PDF byte limits', async () => {
   assert.equal(await readCappedPdfBody(null, 100), null);
   assert.equal(await readCappedPdfBody(new ReadableStream(), 0), null);
 });
+
+import { compareGazetteMetadata } from '../src/lib/gazette-metadata.js';
+
+test('flags portal and PDF header date differences without changing source values', () => {
+  const result = compareGazetteMetadata(
+    { gazetteNumber: '384', date: '27 Nov 2026' },
+    'SIKKIM GOVERNMENT GAZETTE Gangtok Monday 10 th August, 2026 No. 384 S.G.P.G. -384/Com.'
+  );
+
+  assert.equal(result.status, 'review');
+  assert.equal(result.pdfGazetteNumber, '384');
+  assert.equal(result.pdfDate, '10 Aug 2026');
+  assert.equal(result.warnings.length, 1);
+  assert.match(result.warnings[0], /PDF header shows 10 Aug 2026/);
+  assert.match(result.warnings[0], /portal listing shows 27 Nov 2026/);
+});
+
+test('flags a Gazette number difference between portal and PDF header', () => {
+  const result = compareGazetteMetadata(
+    { gazetteNumber: '385', date: '10 Aug 2026' },
+    'SIKKIM GOVERNMENT GAZETTE Gangtok Monday 10 th August, 2026 No. 384'
+  );
+  assert.equal(result.status, 'review');
+  assert.equal(result.pdfGazetteNumber, '384');
+  assert.equal(result.warnings.length, 1);
+  assert.match(result.warnings[0], /Gazette No. 384/);
+});
+
+test('does not infer consistency when a PDF header cannot be read', () => {
+  const result = compareGazetteMetadata(
+    { gazetteNumber: '384', date: '27 Nov 2026' },
+    'This document has no readable Gazette heading.'
+  );
+  assert.equal(result.status, 'not-compared');
+  assert.deepEqual(result.warnings, []);
+});
