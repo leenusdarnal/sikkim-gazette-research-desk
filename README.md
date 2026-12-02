@@ -33,6 +33,7 @@ npm run check
 npm run lint
 npm test
 npm run build
+npm run smoke:live
 ```
 
 ## Current research features
@@ -47,14 +48,17 @@ npm run build
 
 The portal currently renders a `NaN` last-page marker. Gazette Desk therefore uses the observed ten-row page size to expose a conservative next-page signal; it does not display an invented total page count.
 
+During production verification on 2 December 2026, a live portal row for Gazette No. 384 showed 27 Nov 2026 while the linked PDF's first-page Gazette heading showed 10 Aug 2026. Gazette Desk flags this as a potential metadata discrepancy; this finding does not determine the document's legal issue date or effect. Verify the complete original document and issuing record.
+
 ## Known limitations
 
 - Scanned/image-only PDFs are detected by very low extracted text, but OCR is not implemented.
 - Text extraction is bounded to 200 pages or 1 million characters per PDF session.
 - Bookmarks are local to a browser/device; they are not synchronized.
 - There is no persistent Gazette index, scheduled backfill, user account, or shared collection yet. These require a separate Vercel-compatible storage/provider decision.
-- The parser test fixtures do not yet represent the full range of filtered and real page-two portal responses; live smoke tests and API integration tests remain release gates.
-- Cross-browser and physical Android/iOS accessibility/performance checks remain outstanding.
+- The checked-in HTML fixture set still needs more real filtered and page-two portal captures. API handlers now have deterministic mocked integration coverage.
+- The live smoke command checks the production listing API for default, Excise, classification, page 2 and combined filters, then verifies a real 1 KB PDF byte-range response. It can be run against another deployment by setting `GAZETTE_DESK_BASE_URL`.
+- Cross-browser and physical Android/iOS accessibility/performance checks remain outstanding. Scanned-PDF OCR is not implemented.
 
 ## Project planning
 
