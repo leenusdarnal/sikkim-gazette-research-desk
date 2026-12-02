@@ -9,12 +9,17 @@ const STALE_RUN_AFTER_MS = 10 * 60 * 1000;
  * Return or atomically claim the single active Gazette ingestion run.
  * A crashed run can be reclaimed after its short execution lease expires.
  */
-export async function claimCronIngestionRun(now = new Date()) {
+export async function claimCronIngestionRun(now: Date = new Date()) {
   const database = getDatabase();
   let [run] = await database
     .select()
     .from(ingestionRuns)
-    .where(inArray(ingestionRuns.status, ["queued", "running"]))
+    .where(
+      and(
+        eq(ingestionRuns.triggerType, "cron"),
+        inArray(ingestionRuns.status, ["queued", "running"]),
+      ),
+    )
     .orderBy(desc(ingestionRuns.createdAt))
     .limit(1);
 
@@ -96,7 +101,10 @@ export async function claimCronIngestionRun(now = new Date()) {
  * Persist row outcomes idempotently, recalculate run counters from the
  * per-run ledger, and move the cursor only after every row was attempted.
  */
-export async function recordCronIngestionPage(runId, pageResult) {
+export async function recordCronIngestionPage(
+  runId: string,
+  pageResult: Awaited<ReturnType<typeof import("#lib/archive-ingestion.js").ingestGazettePage>>,
+) {
   const database = getDatabase();
 
   for (const result of pageResult.results) {
@@ -177,7 +185,7 @@ export async function recordCronIngestionPage(runId, pageResult) {
  * Release a failed invocation back to the queue without advancing its cursor.
  * The next scheduled attempt will retry the same portal page.
  */
-export async function queueCronIngestionRetry(runId, reason) {
+export async function queueCronIngestionRetry(runId: string, reason: string) {
   const [updated] = await getDatabase()
     .update(ingestionRuns)
     .set({
