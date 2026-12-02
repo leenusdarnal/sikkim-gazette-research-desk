@@ -17,10 +17,10 @@ Implemented in PR #2 and PDF redirect hotfix PR #3, both merged into `main`; pro
 - 35 automated tests: parser/query validation, actual API handler responses, upstream HTTP/content-type/size/timeout failures, PDF range forwarding, allowlisted redirects and redirect escape rejection.
 - A live production smoke matrix on 2 December 2026: five listing cases covering 44 records and 44 allowlisted PDF links, plus a sixth PDF-proxy check that returned a valid 1,024-byte HTTP 206 range response (six checks passed).
 - Same-origin PDF proxy (25 MB cap, byte ranges, bounded official-host redirects), PDF.js viewer, page-linked selectable-text extraction/search, and device-local bookmarks.
-- First-page PDF header comparison for Gazette number/date, with non-legal potential-discrepancy warnings.
+- First-page PDF header comparison for Gazette number/date/department, with non-legal potential-discrepancy warnings; the Gazette No. 347 Excise-to-Land-Revenue attachment is now a regression case.
 - Lockfile, formatter configuration, and CI workflow using `npm ci`, Svelte check, formatting, tests and build; hosted Node 22.17 CI passed.
 
-**Remaining evidence gaps:** the checked-in fixtures need more real filtered/empty/second-page examples; live browser interaction testing of the PDF reader/bookmarks and physical Android/iOS + Firefox/Safari accessibility/performance review remain outstanding. OCR, persistent full-text indexing and scheduled Gazette ingestion are not implemented. The first-page PDF comparison checks readable Gazette number/date only and is a discrepancy aid, not a legal conclusion. A production record verified on 2 December 2026 exposed Gazette No. 384 with portal date 27 Nov 2026 and PDF heading date 10 Aug 2026; the comparison helper correctly returns a review warning for this example.
+**Remaining evidence gaps:** the checked-in fixtures need more real filtered/empty/second-page examples; live browser interaction testing of the PDF reader/bookmarks and physical Android/iOS + Firefox/Safari accessibility/performance review remain outstanding. OCR, persistent full-text indexing and scheduled Gazette ingestion are not implemented. The first-page PDF comparison checks readable Gazette number/date/department and is a discrepancy aid, not a legal conclusion. A production record verified on 2 December 2026 exposed Gazette No. 384 with portal date 27 Nov 2026 and PDF heading date 10 Aug 2026; the comparison helper correctly returns a review warning for this example.
 
 ## Status rules
 
