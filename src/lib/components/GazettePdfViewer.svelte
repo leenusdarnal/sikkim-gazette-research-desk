@@ -2,7 +2,7 @@
   import { onMount, onDestroy } from "svelte";
   import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
   import { compareGazetteMetadata } from "#lib/gazette-metadata.js";
-  import { getOcrPageLimit, getOcrRenderScale } from "#lib/ocr-limits.js";
+  import { getOcrPageLimit, getOcrRenderScale, MAX_OCR_PAGES } from "#lib/ocr-limits.js";
 
   type GazetteRecord = {
     title: string;
@@ -801,11 +801,11 @@
           </p>
         {/if}
         {#if extracted}
-          {#if extractedPages.some((item) => item.text.length < 40) && !fullOcrComplete}
+          {#if extractedPages.some((item) => item.page <= MAX_OCR_PAGES && item.text.length < 40) && !fullOcrComplete}
             <section class="mb-4 rounded-xl border border-[var(--line)] bg-[var(--page)] p-3">
               <strong class="text-xs font-semibold text-[var(--ink)]">Search scanned pages with OCR</strong>
               <p class="mt-2 text-xs leading-5 text-[var(--ink-secondary)]">
-                OCR runs locally in this browser and adds recognized text to page search. It processes scanned pages within the first 20 pages only; later pages are left untouched to limit memory and CPU use. The OCR engine and English model are downloaded from public CDNs. The PDF is not uploaded.
+                OCR runs locally in this browser and adds recognized text to page search. It processes scanned pages within the first {MAX_OCR_PAGES} pages only; later pages are left untouched to limit memory and CPU use. The OCR engine and English model are downloaded from public CDNs. The PDF is not uploaded.
               </p>
               <button
                 class="mt-3 min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white disabled:opacity-50"
@@ -813,7 +813,7 @@
                 onclick={runDocumentOcr}
                 disabled={ocring}
               >
-                {ocring ? "Processing document…" : "OCR scanned pages (up to 20)"}
+                {ocring ? "Processing document…" : "OCR scanned pages (up to " + MAX_OCR_PAGES + ")"}
               </button>
               {#if ocring}
                 <p class="mt-2 text-xs text-[var(--ink-muted)]" role="status" aria-live="polite">
