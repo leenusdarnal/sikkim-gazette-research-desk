@@ -26,7 +26,8 @@
     "svelte": "^5.59.2",
     "@tailwindcss/vite": "^4.3.3",
     "tailwindcss": "^4.3.3",
-    "pdfjs-dist": "6.5.438"
+    "pdfjs-dist": "6.5.438",
+    "drizzle-orm": "0.45.4"
   },
   "devDependencies": {
     "@sveltejs/adapter-vercel": "^7.0.5",
