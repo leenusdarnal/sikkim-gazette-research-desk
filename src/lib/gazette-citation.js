@@ -14,7 +14,9 @@
  */
 export function buildGazetteCitation(record, page) {
   const pageReference =
-    Number.isInteger(page) && page > 0 ? ", p. " + page : "";
+    typeof page === "number" && Number.isInteger(page) && page > 0
+      ? ", p. " + page
+      : "";
 
   return (
     "Sikkim Government Gazette No. " +
