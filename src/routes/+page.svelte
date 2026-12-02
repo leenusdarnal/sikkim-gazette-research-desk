@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { departments, classifications } from "#lib/gazette-options.ts";
   import { getGazetteRecordKey } from "#lib/gazette-identity.js";
-  import { findRepeatedPdfUrls } from "#lib/gazette-integrity.js";
+  import { findRepeatedPdfUrls, getKnownAttachmentIssue } from "#lib/gazette-integrity.js";
   import GazettePdfViewer from "#lib/components/GazettePdfViewer.svelte";
 
   type Gazette = {
@@ -803,11 +803,23 @@
                       ? ` · ${record.classification}`
                       : ""}
                   </p>
-                  <p class="mt-2 text-[10px] leading-5 text-[var(--ink-muted)]">
-                    The original PDF opens directly. Use the in-app reader to
-                    compare its first-page Gazette number, date and department
-                    with this listing.
-                  </p>
+                  {#if getKnownAttachmentIssue(record)}
+                    <div
+                      class="mt-3 rounded-xl border border-rose-500/30 bg-rose-500/5 px-3 py-3 text-xs leading-5 text-[var(--ink-secondary)]"
+                      role="alert"
+                    >
+                      <p class="font-semibold text-rose-500">Verified PDF attachment mismatch</p>
+                      <p class="mt-1">{getKnownAttachmentIssue(record)?.detail}</p>
+                      <p class="mt-1">Portal department: {getKnownAttachmentIssue(record)?.listingDepartment}. PDF department: {getKnownAttachmentIssue(record)?.pdfDepartment}.</p>
+                      <p class="mt-1">Do not rely on this PDF as the Excise notification. The portal listing is retained, but its attachment is quarantined.</p>
+                    </div>
+                  {:else}
+                    <p class="mt-2 text-[10px] leading-5 text-[var(--ink-muted)]">
+                      The original PDF opens directly. Use the in-app reader to
+                      compare its first-page Gazette number, date and department
+                      with this listing.
+                    </p>
+                  {/if}
                   {#if repeatedPdfUrls.has(record.pdfUrl)}
                     <p
                       class="mt-2 rounded-lg border border-amber-500/25 bg-amber-500/5 px-3 py-2 text-[10px] leading-5 text-[var(--ink-secondary)]"
@@ -818,10 +830,11 @@
                   {/if}
                   <div class="mt-4 flex flex-wrap items-center gap-2">
                     <button
-                      class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-[var(--accent-contrast)]"
+                      class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-[var(--accent-contrast)] disabled:cursor-not-allowed disabled:opacity-40"
                       type="button"
                       onclick={() => openReader(record)}
-                      >Read &amp; search PDF</button
+                      disabled={Boolean(getKnownAttachmentIssue(record))}
+                      >{getKnownAttachmentIssue(record) ? "PDF quarantined" : "Read &amp; search PDF"}</button
                     ><button
                       class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)]"
                       type="button"
@@ -831,7 +844,7 @@
                       class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:brightness-95"
                       href={record.pdfUrl}
                       target="_blank"
-                      rel="noreferrer">Original PDF ↗</a
+                      rel="noreferrer">{getKnownAttachmentIssue(record) ? "Open mismatched PDF ↗" : "Original PDF ↗"}</a
                     ><a
                       class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--ink-secondary)] no-underline transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]"
                       href={record.sourceUrl}
