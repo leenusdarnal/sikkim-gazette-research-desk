@@ -53,7 +53,7 @@ During production verification on 2 December 2026, two source mismatches were id
 
 ## Known limitations
 
-- Scanned/image-only PDFs are detected by very low extracted text. The in-app reader offers opt-in OCR for the first page to help compare Gazette metadata; OCR of the complete document is not implemented. The first-page OCR engine/model are fetched from public CDNs and run in the browser worker; the PDF itself is not uploaded.
+- Scanned/image-only PDFs are detected by very low extracted text. The in-app reader offers opt-in OCR for the first page to help compare Gazette metadata; OCR of the complete document is not implemented. The first-page OCR engine, worker and WASM core are pinned to Tesseract.js 7.0.0; English trained data is fetched from the documented 4.0.0 dataset path. They run in the browser worker, while the PDF itself is not uploaded. A strict Content Security Policy must allow the required script/CDN connections and blob workers.
 - Text extraction is bounded to 200 pages or 1 million characters per PDF session.
 - Bookmarks are local to a browser/device; they are not synchronized.
 - There is no persistent Gazette index, scheduled backfill, user account, or shared collection yet. These require a separate Vercel-compatible storage/provider decision.
