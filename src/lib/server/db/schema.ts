@@ -1,5 +1,6 @@
 import { sql, type SQL } from "drizzle-orm";
 import {
+  bigint,
   bigserial,
   boolean,
   char,
@@ -90,7 +91,7 @@ export const sourceDocuments = pgTable(
     sha256: char("sha256", { length: 64 }).notNull().unique(),
     canonicalPdfUrl: text("canonical_pdf_url").notNull(),
     contentType: text("content_type").default("application/pdf").notNull(),
-    byteSize: integer("byte_size"),
+    byteSize: bigint("byte_size", { mode: "number" }),
     etag: text("etag"),
     lastModified: text("last_modified"),
     fetchedAt: timestamp("fetched_at", { withTimezone: true })
