@@ -83,7 +83,10 @@ test("Gazette API forwards normalized filters and returns parsed, traceable reco
 
   assert.equal(response.status, 200);
   assert.equal(body.records.length, 1);
-  assert.equal(body.records[0].pdfUrl, "https://sikkim.gov.in/uploads/Gazette/384_20261127.pdf");
+  assert.equal(
+    body.records[0].pdfUrl,
+    "https://sikkim.gov.in/uploads/Gazette/384_20261127.pdf",
+  );
   assert.equal(body.page, 2);
   assert.equal(body.source, "https://www.sikkim.gov.in/mygovernment/gazettes");
   assert.equal(body.fetchedAt, "2026-12-02T00:00:00.000Z");
@@ -99,8 +102,8 @@ test("Gazette API handles empty listing results without fabricating records", as
     new URL("./fixtures/gazette-empty.html", import.meta.url),
     "utf8",
   );
-  const mock = mockFetch(() =>
-    new Response(empty, { headers: { "Content-Type": "text/html" } }),
+  const mock = mockFetch(
+    () => new Response(empty, { headers: { "Content-Type": "text/html" } }),
   );
   const response = await handleGazetteListRequest({
     url: apiUrl("/api/gazettes"),
@@ -116,7 +119,9 @@ test("Gazette API handles empty listing results without fabricating records", as
 });
 
 test("Gazette API maps upstream HTTP and content-type failures to gateway errors", async () => {
-  const httpMock = mockFetch(() => new Response("Unavailable", { status: 503 }));
+  const httpMock = mockFetch(
+    () => new Response("Unavailable", { status: 503 }),
+  );
   const httpResponse = await handleGazetteListRequest({
     url: apiUrl("/api/gazettes"),
     fetchImpl: httpMock.fetchImpl,
@@ -126,10 +131,11 @@ test("Gazette API maps upstream HTTP and content-type failures to gateway errors
   assert.equal(httpResponse.status, 502);
   assert.match((await httpResponse.json()).error, /HTTP 503/);
 
-  const typeMock = mockFetch(() =>
-    new Response("not html", {
-      headers: { "Content-Type": "application/json" },
-    }),
+  const typeMock = mockFetch(
+    () =>
+      new Response("not html", {
+        headers: { "Content-Type": "application/json" },
+      }),
   );
   const typeResponse = await handleGazetteListRequest({
     url: apiUrl("/api/gazettes"),
@@ -142,13 +148,14 @@ test("Gazette API maps upstream HTTP and content-type failures to gateway errors
 });
 
 test("Gazette API rejects oversized upstream responses", async () => {
-  const largeMock = mockFetch(() =>
-    new Response("too large", {
-      headers: {
-        "Content-Type": "text/html",
-        "Content-Length": "3000001",
-      },
-    }),
+  const largeMock = mockFetch(
+    () =>
+      new Response("too large", {
+        headers: {
+          "Content-Type": "text/html",
+          "Content-Length": "3000001",
+        },
+      }),
   );
   const response = await handleGazetteListRequest({
     url: apiUrl("/api/gazettes"),
@@ -215,7 +222,7 @@ test("PDF API forwards byte ranges and preserves partial response metadata", asy
         "Content-Type": "application/pdf",
         "Content-Range": "bytes 0-3/10",
         "Content-Length": "4",
-        "ETag": '"fixture"',
+        ETag: '"fixture"',
       },
     });
   });
@@ -233,7 +240,10 @@ test("PDF API forwards byte ranges and preserves partial response metadata", asy
   assert.equal(response.headers.get("content-range"), "bytes 0-3/10");
   assert.equal(response.headers.get("etag"), '"fixture"');
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
-  assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], [37, 80, 68, 70]);
+  assert.deepEqual(
+    [...new Uint8Array(await response.arrayBuffer())],
+    [37, 80, 68, 70],
+  );
 });
 
 test("PDF API permits only bounded redirects that remain in the Gazette allowlist", async () => {
@@ -241,7 +251,9 @@ test("PDF API permits only bounded redirects that remain in the Gazette allowlis
     if (call === 1) {
       return new Response(null, {
         status: 302,
-        headers: { Location: "https://www.sikkim.gov.in/uploads/Gazette/final.pdf" },
+        headers: {
+          Location: "https://www.sikkim.gov.in/uploads/Gazette/final.pdf",
+        },
       });
     }
     return new Response(new Uint8Array([37, 80, 68, 70]), {
@@ -263,11 +275,12 @@ test("PDF API permits only bounded redirects that remain in the Gazette allowlis
 });
 
 test("PDF API rejects external redirect targets and redirect loops", async () => {
-  const external = mockFetch(() =>
-    new Response(null, {
-      status: 302,
-      headers: { Location: "https://evil.example/file.pdf" },
-    }),
+  const external = mockFetch(
+    () =>
+      new Response(null, {
+        status: 302,
+        headers: { Location: "https://evil.example/file.pdf" },
+      }),
   );
   const externalResponse = await handlePdfProxyRequest({
     url: apiUrl("/api/pdf", { url: pdfUrl }),
@@ -277,11 +290,12 @@ test("PDF API rejects external redirect targets and redirect loops", async () =>
   assert.equal(externalResponse.status, 502);
   assert.equal(external.calls.length, 1);
 
-  const looping = mockFetch(() =>
-    new Response(null, {
-      status: 302,
-      headers: { Location: "/uploads/Gazette/another.pdf" },
-    }),
+  const looping = mockFetch(
+    () =>
+      new Response(null, {
+        status: 302,
+        headers: { Location: "/uploads/Gazette/another.pdf" },
+      }),
   );
   const loopResponse = await handlePdfProxyRequest({
     url: apiUrl("/api/pdf", { url: pdfUrl }),
@@ -293,10 +307,11 @@ test("PDF API rejects external redirect targets and redirect loops", async () =>
 });
 
 test("PDF API rejects non-PDF and oversized upstream responses", async () => {
-  const typeMock = mockFetch(() =>
-    new Response("not a PDF", {
-      headers: { "Content-Type": "text/html" },
-    }),
+  const typeMock = mockFetch(
+    () =>
+      new Response("not a PDF", {
+        headers: { "Content-Type": "text/html" },
+      }),
   );
   const typeResponse = await handlePdfProxyRequest({
     url: apiUrl("/api/pdf", { url: pdfUrl }),
@@ -305,13 +320,14 @@ test("PDF API rejects non-PDF and oversized upstream responses", async () => {
   });
   assert.equal(typeResponse.status, 502);
 
-  const sizeMock = mockFetch(() =>
-    new Response(null, {
-      headers: {
-        "Content-Type": "application/pdf",
-        "Content-Length": String(25 * 1024 * 1024 + 1),
-      },
-    }),
+  const sizeMock = mockFetch(
+    () =>
+      new Response(null, {
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Length": String(25 * 1024 * 1024 + 1),
+        },
+      }),
   );
   const sizeResponse = await handlePdfProxyRequest({
     url: apiUrl("/api/pdf", { url: pdfUrl }),
