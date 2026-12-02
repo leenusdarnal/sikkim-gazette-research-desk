@@ -513,6 +513,7 @@ test("does not throw on missing or malformed Gazette table markup", () => {
   );
 });
 
+// Regression coverage for the portal row whose PDF points to another department.
 test("quarantines the verified wrong-department Gazette 347 attachment by exact PDF URL", () => {
   const issue = getKnownAttachmentIssue({
     pdfUrl: "https://sikkim.gov.in/uploads/Gazette/347_20250922.pdf",
