@@ -4,6 +4,7 @@ const MAX_PAGE_SIZE = 50;
 const DEFAULT_PAGE_SIZE = 20;
 const SORT_MODES = new Set(["relevance", "newest", "oldest", "number", "title"]);
 
+/** @param {string} value */
 function validIsoDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
