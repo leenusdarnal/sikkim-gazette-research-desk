@@ -369,7 +369,7 @@
         aria-expanded={showSaved}
         aria-label="Toggle saved Gazettes"
         title="Saved Gazettes"
-        ><span>Saved</span><span
+        ><span class="hidden sm:inline">Saved</span><span
           class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]"
           >{savedRecords.length}</span
         ></button
@@ -382,7 +382,7 @@
         aria-label="Toggle recent searches"
         title="Recent searches"
       >
-        <span>Recent</span>
+        <span class="hidden sm:inline">Recent</span>
         <span class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]">{recentSearches.length}</span>
       </button>
       <button
@@ -417,7 +417,7 @@
             /></svg
           >
         {/if}
-        <span
+        <span class="hidden sm:inline"
           >{themePreference === "system"
             ? "System"
             : themePreference === "dark"
