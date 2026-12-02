@@ -4,9 +4,7 @@ import test from "node:test";
 
 import { withSecurityHeaders } from "../src/lib/security-headers.js";
 
-test(
-  "applies browser security headers without changing body or response status",
-  async () => {
+test("applies browser security headers without changing body or response status", async () => {
   const response = new Response("Gazette Desk", {
     status: 201,
     headers: {
@@ -38,8 +36,7 @@ test(
     "same-origin",
   );
   assert.equal(secured.headers.get("Strict-Transport-Security"), null);
-  },
-);
+});
 
 test("adds HSTS only when the request is served over HTTPS", async () => {
   const httpsResponse = withSecurityHeaders(new Response("secure"), {
