@@ -1,3 +1,4 @@
+// @ts-nocheck
 #!/usr/bin/env node
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
