@@ -102,9 +102,7 @@ test("filters unsafe bookmarks, deduplicates identities and caps the list", () =
 
   assert.equal(records.length, 200);
   assert.equal(records[0].title, validRecord.title);
-  assert.ok(
-    records.every((record) => record.sourceUrl === officialSource),
-  );
+  assert.ok(records.every((record) => record.sourceUrl === officialSource));
 });
 
 test("returns an empty list for malformed storage payloads or limits", () => {
