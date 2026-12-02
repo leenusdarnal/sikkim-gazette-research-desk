@@ -12,14 +12,16 @@ const INTERACTIVE_TARGETS = new Set([
  *
  * @template T
  * @param {T[]} elements
- * @param {T | null} activeElement
+ * @param {Element | null} activeElement
  * @param {boolean} shiftKey
  * @returns {T | null}
  */
 export function getFocusTrapDestination(elements, activeElement, shiftKey) {
   if (!Array.isArray(elements) || elements.length === 0) return null;
 
-  const activeIndex = elements.indexOf(activeElement);
+  const activeIndex = activeElement
+    ? elements.indexOf(/** @type {T} */ (activeElement))
+    : -1;
   if (shiftKey) {
     return activeIndex <= 0 ? elements[elements.length - 1] : null;
   }
