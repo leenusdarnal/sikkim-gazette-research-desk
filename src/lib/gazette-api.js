@@ -4,6 +4,7 @@ import { validateGazetteQuery } from "./gazette-query.js";
 const PORTAL = "https://www.sikkim.gov.in/mygovernment/gazettes";
 const MAX_PORTAL_HTML_BYTES = 3_000_000;
 
+/** @param {unknown} body @param {number} [status] @param {Record<string, string>} [headers] */
 function jsonResponse(body, status = 200, headers = {}) {
   return new Response(JSON.stringify(body), {
     status,
