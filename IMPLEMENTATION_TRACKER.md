@@ -2,13 +2,13 @@
 
 **Snapshot:** 2 December 2026  
 **Task count:** 46  
-**Completed:** 15 · **In progress:** 5 · **Needs verification:** 6 · **Decision needed:** 4 · **Not started:** 16 · **Blocked:** 0
+**Completed:** 16 · **In progress:** 4 · **Needs verification:** 6 · **Decision needed:** 4 · **Not started:** 16 · **Blocked:** 0
 
 Use this file as the repository-visible status register. The downloadable workbook provides the fuller acceptance criteria, owner and estimate fields, dashboard formulas and editable dropdowns. Keep task IDs stable across this file, workbook, commits, PRs and future issues.
 
 ## 2 December 2026 implementation notes
 
-Core application features were implemented in PRs #2–#20; subsequent release-hardening changes in PRs #22–#24 are also merged into `main`:
+Core application features were implemented in PRs #2–#20; subsequent release-hardening and upstream reliability changes in PRs #22–#26 are also merged into `main`:
 
 - Pure Gazette HTML parser, calendar-safe date normalization, strict official PDF host/path validation, query bounds and graceful upstream failures.
 - Real portal fixtures cover Excise pages 1/2/3/20, Home Department page 1, State Acts/Ordinance, an exact date + department filter, and the official no-record state. A separate synthetic fixture covers short/blank rows, unsafe/malformed URLs and missing grid markup.
@@ -19,10 +19,10 @@ Core application features were implemented in PRs #2–#20; subsequent release-h
 - Same-origin PDF proxy (25 MB cap, byte ranges, bounded official-host redirects) cancels rejected upstream response bodies; PDF.js reader, page-linked selectable-text extraction/search, local bookmarks and citation copy.
 - Baseline server response headers: nosniff, frame denial, referrer policy, restricted permissions, same-origin resource policy and HTTPS-only HSTS. A hash-based SvelteKit CSP is configured for the inline theme bootstrap, pinned OCR CDN, PDF.js/Tesseract workers and required fetch origins. Runtime header verification is now included in the live smoke script but still needs a production run; browser compatibility checks remain open; inline styles are allowed for dynamic viewer sizing.
 - PR #20 adds ten device-local replayable recent searches, bounded multi-page OCR, CSP configuration and rejected-upstream stream cancellation coverage. It also flags the verified Gazette No. 347 wrong-PDF attachment by exact URL; this is a targeted known-issue registry, not archive-wide automatic mismatch detection.
-- **61 automated tests passed** on the PR #20 CI revision. Hosted Node 22.17.0 checks: Svelte diagnostics 0 errors/0 warnings, Prettier pass, tests 59/59, Vercel adapter build pass.
+- **PR #26 (GD-110):** listing API retries one time for transient HTTP 429/5xx responses and fetch-level network failures, cancels retryable response streams before retrying, and keeps per-attempt timeouts with bounded backoff. Validation errors, malformed content types, oversized responses and timeouts are not retried. Deterministic tests cover a 503-then-success response and a network-failure-then-success response. PR #26 CI passed Svelte diagnostics, Prettier, tests and the Vercel adapter build.
 - Live production smoke matrix previously passed six checks: 44 listing records had allowlisted PDF URLs, and the PDF byte-range check returned HTTP 206 with a valid PDF signature and Content-Range.
 
-**Deployment constraint:** latest `main` includes merge commit `3ed9725` (PR #24); the READY Vercel production deployment remains on commit `b69bda3`. Vercel previously rejected new deployments with a build-rate-limit status. The latest merged code is CI-verified but is not yet live. Production deployment has not been initiated.
+**Deployment constraint:** latest `main` includes merge commit `a3e81ad` (PR #25; includes PRs #23–#24 and documentation sync); the READY Vercel production deployment remains on commit `b69bda3`. Vercel previously rejected new deployments with a build-rate-limit status. The latest merged code is CI-verified but is not yet live. Production deployment has not been initiated.
 
 **Release-smoke hardening (PR #23; 2 December 2026):** the smoke script now treats the PDF byte-range check as a strict contract: HTTP 206 is required, `Content-Range` must describe the requested initial byte window, and the returned body length must match that range. Runtime security checks now also verify `default-src`, `object-src`, `base-uri`, `form-action`, Permissions-Policy and Cross-Origin-Resource-Policy in addition to the existing CSP and header checks. PR #24 extracted the CSP-token and initial byte-range assertions into pure helpers and added unit tests for valid ranges, malformed ranges, body-length mismatches and exact CSP token matching. These checks are automated but still require execution against the newly deployed commit; no deployment is initiated.
 
@@ -58,7 +58,7 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 | GD-107 | Phase 1 | Add API integration tests for filters, errors, timeout and empty results           | P0       | Done               | GD-105; GD-106                                 |
 | GD-108 | Phase 1 | Run documented live smoke tests across representative queries                      | P0       | Done               | GD-107                                          |
 | GD-109 | Phase 1 | Add lockfile and deterministic CI with check, lint, tests and build                | P0       | Done               | GD-106; GD-107                                  |
-| GD-110 | Phase 1 | Add bounded retry, cache policy and graceful upstream failure handling             | P1       | In Progress        | GD-107; GD-108                                 |
+| GD-110 | Phase 1 | Add bounded retry, cache policy and graceful upstream failure handling             | P1       | Done               | GD-107; GD-108                                 |
 | GD-201 | Phase 2 | Verify PDF responses, content type, size and range support                         | P0       | Done               | GD-108                                         |
 | GD-202 | Phase 2 | Build embedded PDF viewer with download/open-original fallbacks                    | P1       | Needs Verification | GD-201                                         |
 | GD-203 | Phase 2 | Extract searchable PDF text while retaining page boundaries                        | P0       | Needs Verification | GD-201                                         |

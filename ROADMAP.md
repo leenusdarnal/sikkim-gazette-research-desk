@@ -15,7 +15,7 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 ## Current implementation snapshot — 2 December 2026
 
-The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#20 are merged into `main`. The current code includes:
+The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#20 and release/reliability PRs #22–#26 are merged into `main`. The current code includes:
 - Search/filtering against the official Gazette portal with strict validation and a pure HTML parser.
 - Same-origin PDF proxy with exact government-host/path allowlisting, bounded redirects, byte ranges, a 25 MB response cap and cancellation of rejected upstream response bodies.
 - PDF.js reader with page navigation, zoom, page-linked text extraction/search and original-source fallback.
@@ -25,7 +25,7 @@ The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflo
 - Real portal fixtures for Excise pages 1/2/3/20, Home Department, State Acts/Ordinance, an exact date filter, no-record responses and malformed markup.
 - Baseline browser security headers and a hash-based Content Security Policy on SvelteKit responses.
 
-**Verified on 2 December 2026:** hosted GitHub Actions on Node 22.17.0 passed Svelte diagnostics (0 errors/0 warnings), Prettier, automated tests and the Vercel adapter production build for PRs #17, #22, #23 and #24. PR #23 strengthens the production smoke checks for HTTP 206/Content-Range consistency and security headers; PR #24 extracts and unit-tests the pure smoke assertions. The live production smoke matrix previously passed six checks: five listing cases covered 44 records and 44 allowlisted PDF URLs; a PDF range request returned HTTP 206 with `application/pdf`, `%PDF-` and a valid `Content-Range`.
+**Verified on 2 December 2026:** hosted GitHub Actions on Node 22.17.0 passed Svelte diagnostics (0 errors/0 warnings), Prettier, automated tests and the Vercel adapter production build for PRs #17 and #22–#26. PR #23 strengthens the production smoke checks for HTTP 206/Content-Range consistency and security headers; PR #24 extracts and unit-tests the pure smoke assertions. The live production smoke matrix previously passed six checks: five listing cases covered 44 records and 44 allowlisted PDF URLs; a PDF range request returned HTTP 206 with `application/pdf`, `%PDF-` and a valid `Content-Range`.
 
 **Data-integrity examples:** Gazette No. 347 is listed as Excise, dated 22 Aug 2025, but its linked PDF identifies Gazette No. 347 dated 16 Aug 2008 and Land Revenue and Disaster Management Department. Gazette No. 384 was listed as 27 Nov 2026 while its PDF heading/footer shows 10 Aug 2026. Both are flagged as potential source/attachment discrepancies; the app preserves both sources and does not infer legal effect.
 
@@ -84,7 +84,7 @@ Work sequence:
 5. Add parser unit tests and API-handler integration tests with mocked upstream responses. **Implemented:** 34 tests now cover validation, upstream errors/timeouts, empty listings, PDF range handling, allowed redirects and redirect escapes.
 6. Run a controlled live smoke-test matrix across default, Excise, classification, page 2 and combined filters. **Implemented:** the production matrix passed on 2 December 2026; the scheduled/manual workflow now also checks a real PDF byte range.
 7. Make CI deterministic with a committed lockfile and `npm ci`; run type checking, lint, tests and build. **Implemented:** hosted CI on `main` is green; the hardening PR must pass its own run before merge.
-8. Keep the existing CDN cache/graceful error behavior. A bounded retry is intentionally not enabled until live failure evidence shows it is needed; retries can amplify load on the official portal.
+8. Retain shared CDN caching and graceful errors; use only one bounded retry for transient HTTP 429/5xx and fetch-level network failures. Cancel retryable response bodies before retrying, keep per-attempt timeouts, and never retry validation, content-type, oversized-response or timeout failures. PR #26 implements and tests this policy.
 
 **Exit gate:** every stored fixture returns its expected Gazette number, title, classification, department, displayed date and allowed PDF link; API validation and error tests pass; the live smoke-test report is stored in the repository; GitHub Actions and Vercel checks are green.
 
@@ -149,7 +149,7 @@ The next implementation cycle should focus on the remaining evidence gaps, not r
 2. Test first-page and bounded multi-page OCR worker/CDN startup, offline/network failures, confidence handling, cancellation, memory use and accuracy on representative scans on desktop and physical Android/iOS; decide whether to raise the 20-page limit (GD-204/GD-205).
 3. Verify the configured hash-based CSP in real browser responses, confirm PDF.js/Tesseract worker compatibility, and run an independent SSRF/XSS/header audit (GD-502).
 4. Complete WCAG 2.2 AA, performance, memory and mobile-network testing (GD-503/GD-504).
-5. Resolve the Vercel build-rate limit and deploy the latest CI-verified `main` commit.
+5. Resolve the Vercel build-rate limit and deploy the latest CI-verified `main` commit (currently after PR #26).
 6. Once deployment is unblocked, perform the production smoke matrix again against the newest deployment, then proceed to the Vercel database/Blob decisions and indexing phase.
 
 ## Scope boundaries
