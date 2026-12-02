@@ -1,0 +1,33 @@
+name: Live Gazette portal smoke tests
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 1 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-gazette-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.17.0
+      - name: Check the live production listing API
+        run: node scripts/live-smoke.mjs
+      - name: Upload smoke-test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-gazette-smoke-report
+          path: artifacts/live-smoke-report.json
+          if-no-files-found: warn
+          retention-days: 30
