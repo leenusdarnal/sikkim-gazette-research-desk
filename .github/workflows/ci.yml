@@ -24,8 +24,6 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check
-      - run: npx prettier src/lib/server/pdf-response.js
-      - run: npx prettier --write src/lib/server/pdf-response.js && git diff -- src/lib/server/pdf-response.js
       - run: npm run lint
       - run: npm test
       - run: npm run build
