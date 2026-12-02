@@ -145,3 +145,68 @@ test('defaults missing search parameters to the first unfiltered page', () => {
     }
   );
 });
+
+import {
+  readCappedPdfBody,
+  validatePdfProxyRequest
+} from '../src/lib/pdf-proxy.js';
+
+test('accepts official PDF URLs and valid single byte ranges', () => {
+  const result = validatePdfProxyRequest(
+    'https://sikkim.gov.in/uploads/Gazette/384_20261127.pdf',
+    'bytes=0-65535'
+  );
+  assert.deepEqual(result, {
+    ok: true,
+    pdfUrl: 'https://sikkim.gov.in/uploads/Gazette/384_20261127.pdf',
+    range: 'bytes=0-65535'
+  });
+  assert.equal(
+    validatePdfProxyRequest('https://www.sikkim.gov.in/uploads/Gazette/a.pdf', 'bytes=-1024').ok,
+    true
+  );
+});
+
+test('rejects external PDF hosts, multi-ranges and malformed byte ranges', () => {
+  assert.equal(validatePdfProxyRequest('https://evil.example/file.pdf', null).ok, false);
+  for (const range of ['bytes=-', 'bytes=1-2,4-5', 'items=1-2', 'bytes=abc-def']) {
+    assert.equal(
+      validatePdfProxyRequest('https://sikkim.gov.in/uploads/Gazette/a.pdf', range).ok,
+      false,
+      range
+    );
+  }
+});
+
+test('reads PDF bodies up to the configured byte limit', async () => {
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array([1, 2]));
+      controller.enqueue(new Uint8Array([3, 4]));
+      controller.close();
+    }
+  });
+  const bytes = await readCappedPdfBody(stream, 4);
+  assert.deepEqual([...bytes], [1, 2, 3, 4]);
+});
+
+test('cancels PDF bodies that exceed the configured byte limit', async () => {
+  let cancelled = false;
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array([1, 2, 3]));
+      controller.enqueue(new Uint8Array([4, 5, 6]));
+    },
+    cancel() {
+      cancelled = true;
+    }
+  });
+  const bytes = await readCappedPdfBody(stream, 5);
+  assert.equal(bytes, null);
+  assert.equal(cancelled, true);
+});
+
+test('rejects missing streams and invalid PDF byte limits', async () => {
+  assert.equal(await readCappedPdfBody(null, 100), null);
+  assert.equal(await readCappedPdfBody(new ReadableStream(), 0), null);
+});
