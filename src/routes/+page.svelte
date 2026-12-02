@@ -500,7 +500,9 @@
         <div
           class="flex items-center justify-between gap-3 border-b border-[var(--line)] px-5 py-4"
         >
-          <h2 id="saved-gazettes-title" class="text-base font-semibold">Saved Gazettes</h2>
+          <h2 id="saved-gazettes-title" class="text-base font-semibold">
+            Saved Gazettes
+          </h2>
           <button
             class="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)]"
             type="button"
