@@ -17,7 +17,7 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 The initial SvelteKit 3 + Tailwind CSS v4 + Vercel application is deployed. PR #2 and PDF redirect hotfix PR #3 are merged into `main`; the production Vercel deployment is READY. The release adds a testable Gazette parser, input/date validation, an official-host-only PDF proxy with bounded allowlisted redirects, a PDF.js reader with page-linked selectable-text search, local bookmarks, first-page metadata discrepancy warnings and deterministic CI.
 
-**Verified:** 22 automated tests pass; Svelte diagnostics report 0 errors/0 warnings; Prettier passes; Vercel adapter build passes; hosted GitHub Actions CI passed on the configured Node 22.17.0 runtime. The production deployment is READY and production health/search/PDF endpoints have been smoke-tested.
+**Verified on 2 December 2026:** 35 automated tests pass; Svelte diagnostics report 0 errors/0 warnings; Prettier passes; the Vercel adapter build passes. The latest `main` CI run passed on Node 22.17.0. A live production smoke matrix passed six checks: five listing scenarios returned HTTP 200 and validated all 44 returned PDF URLs against the official-host/path allowlist; the sixth real PDF range request returned HTTP 206, `application/pdf`, the expected `%PDF-` signature and a valid `Content-Range`. The current hardening branch is awaiting its own hosted Node 22.17.0 CI run and review before merge.
 
 **Known constraints:** the portal exposes ten rows per page but currently renders a `NaN` last-page marker, so the app uses a conservative `hasNextPage` signal rather than an invented total. The fixture corpus still needs real filtered and second-page examples. OCR, persistent indexing and automated ingestion remain outstanding. The current first-page comparison flags readable Gazette number/date differences but needs broader validation and does not determine legal effect.
 
@@ -70,10 +70,10 @@ Work sequence:
 2. Extract the parser into a pure, independently testable server-side module.
 3. Keep strict validation for department/classification IDs, date, search text, page number and trusted PDF paths.
 4. Make pagination calculations robust; do not infer total pages from only the current page or accept malformed page links.
-5. Add parser unit tests and API tests with mocked upstream responses.
-6. Run a controlled live smoke-test matrix across default, Excise, another department, classification, date, keyword, pagination and no-results.
-7. Make CI deterministic with a committed lockfile and `npm ci`; run type checking, lint, tests and build.
-8. Add bounded caching/retry behavior and graceful upstream failure handling.
+5. Add parser unit tests and API-handler integration tests with mocked upstream responses. **Implemented:** 34 tests now cover validation, upstream errors/timeouts, empty listings, PDF range handling, allowed redirects and redirect escapes.
+6. Run a controlled live smoke-test matrix across default, Excise, classification, page 2 and combined filters. **Implemented:** the production matrix passed on 2 December 2026; the scheduled/manual workflow now also checks a real PDF byte range.
+7. Make CI deterministic with a committed lockfile and `npm ci`; run type checking, lint, tests and build. **Implemented:** hosted CI on `main` is green; the hardening PR must pass its own run before merge.
+8. Keep the existing CDN cache/graceful error behavior and add a bounded retry only where it will not amplify portal load. The retry policy remains open.
 
 **Exit gate:** every stored fixture returns its expected Gazette number, title, classification, department, displayed date and allowed PDF link; API validation and error tests pass; the live smoke-test report is stored in the repository; GitHub Actions and Vercel checks are green.
 
@@ -132,14 +132,13 @@ Work sequence:
 
 ## Immediate execution order
 
-The next implementation cycle should focus on **Phase 1**:
+The next implementation cycle should focus on the remaining evidence gaps, not repeat completed work:
 
-1. Add sanitized portal HTML fixtures.
-2. Isolate and harden the parser.
-3. Add parser and API tests.
-4. Commit the npm lockfile and make CI deterministic.
-5. Run live smoke tests and record the results.
-6. Start PDF validation only after the ingestion gate passes.
+1. Capture representative real filtered, empty and second-page HTML fixtures (GD-101/GD-104).
+2. Complete pagination behavior verification against those fixtures and the live portal.
+3. Review whether any bounded retry is justified by live failure patterns (GD-110); preserve current caching and graceful error handling.
+4. Validate the PDF.js reader, page-linked search, keyboard navigation and bookmarks in real Chromium, Firefox and Safari sessions (GD-202/GD-203/GD-404).
+5. Benchmark representative scanned Gazettes before selecting an OCR engine (GD-204/GD-205).
 
 ## Scope boundaries
 
