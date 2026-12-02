@@ -617,8 +617,7 @@
           class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-soft)]"
           type="button"
           onclick={() => copyCitation(pageCount ? pageNumber : undefined)}
-          disabled={loading}
-          >{copyMessage || "Copy page citation"}</button
+          disabled={loading}>{copyMessage || "Copy page citation"}</button
         >
         <a
           class="inline-flex min-h-10 items-center rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline"
