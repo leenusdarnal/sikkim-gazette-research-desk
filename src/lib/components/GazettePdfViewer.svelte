@@ -283,6 +283,8 @@
     let activePage = 0;
     let pageProgress = 0;
     const confidenceValues: number[] = [];
+    const failedPages: number[] = [];
+    let firstPageError = "";
 
     try {
       const moduleUrl =
@@ -367,6 +369,12 @@
           if (Number.isFinite(result.data.confidence)) {
             confidenceValues.push(result.data.confidence);
           }
+        } catch (cause) {
+          failedPages.push(number);
+          if (!firstPageError) {
+            firstPageError =
+              cause instanceof Error ? cause.message : "Unknown page error.";
+          }
         } finally {
           page?.cleanup();
           if (ocrCanvas) {
@@ -378,6 +386,11 @@
       }
 
       if (destroyed) return;
+      if (failedPages.length > 0) {
+        throw new Error(
+          `OCR could not process scanned page(s) ${failedPages.join(", ")}: ${firstPageError}`,
+        );
+      }
       fullOcrPageCount = completedOcrPages.size;
       fullOcrComplete = true;
       const averageConfidence = averageOcrConfidence(confidenceValues);
