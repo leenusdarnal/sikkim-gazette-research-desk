@@ -28,3 +28,7 @@ Also captured on 2 December 2026:
 | `gazette-no-records.html` | Empty Excise page/no-match search | 0 | Preserves the portal's “Oops! No Record found” response shape rather than assuming an empty table |
 
 The Excise page-21 request and a no-match keyword search both returned the no-record page on this capture date.
+
+## Malformed markup fixture
+
+`gazette-malformed-rows.html` is a purpose-built parser edge-case fixture. It contains a short row, an unsafe external PDF URL, a blank row, a malformed percent-encoded URL, and one relative official Gazette link. It is not a copy of a portal response; it tests defensive behavior if upstream HTML changes or contains unexpected values.
