@@ -63,8 +63,7 @@ export function compareGazetteMetadata(listing, firstPageText) {
     /\bGOVERNMENT\s+OF\s+SIKKIM[\s,:-]+([A-Z0-9&().,\-\s]{2,160}?\bDEPARTMENT)\b/i,
   );
 
-  const pdfGazetteNumber =
-    footerNumberMatch?.[1] ?? numberMatch?.[1] ?? null;
+  const pdfGazetteNumber = footerNumberMatch?.[1] ?? numberMatch?.[1] ?? null;
   const pdfDate = footerDateMatch
     ? normalizePortalDate(
         footerDateMatch[3] +
