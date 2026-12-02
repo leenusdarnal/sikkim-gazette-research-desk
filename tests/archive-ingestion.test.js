@@ -4,7 +4,10 @@ import test from "node:test";
 
 import { ingestGazettePage } from "../src/lib/archive-ingestion.js";
 
-const record = (number, pdf = `https://www.sikkim.gov.in/uploads/Gazette/${number}.pdf`) => ({
+const record = (
+  number,
+  pdf = `https://www.sikkim.gov.in/uploads/Gazette/${number}.pdf`,
+) => ({
   gazetteNumber: String(number),
   title: `Gazette notice ${number}`,
   department: "Excise Department",
@@ -43,7 +46,9 @@ test("continues after invalid rows and persistence failures", async () => {
       page: 1,
       hasNextPage: false,
       persistRecord: async (item) => {
-        if (item.gazetteNumber === "3") throw new Error("private database error");
+        if (item.gazetteNumber === "3") {
+          throw new Error("private database error");
+        }
       },
     },
   );
