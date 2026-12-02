@@ -26,7 +26,9 @@ test("rejects malformed or incomplete Content-Range values", () => {
   }
 });
 
-test("rejects a response body whose length does not match Content-Range", () => {
+test(
+  "rejects a response body whose length does not match Content-Range",
+  () => {
   assert.equal(isValidInitialByteRange("bytes 0-15/128", 15), false);
   assert.equal(isValidInitialByteRange("bytes 0-15/128", 17), false);
   assert.equal(isValidInitialByteRange("bytes 0-15/128", 0), false);
