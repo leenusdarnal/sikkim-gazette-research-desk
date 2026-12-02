@@ -716,7 +716,7 @@
                       class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)]"
                       type="button"
                       onclick={() => toggleSaved(record)}
-                      >{isSaved(record.pdfUrl) ? "Saved ✓" : "Save"}</button
+                      >{isSaved(record) ? "Saved ✓" : "Save"}</button
                     ><a
                       class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:brightness-95"
                       href={record.pdfUrl}
