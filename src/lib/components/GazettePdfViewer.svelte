@@ -283,7 +283,6 @@
     let worker: OcrWorker | null = null;
     let activePage = 0;
     let pageProgress = 0;
-    const recognizedPages = new Map<number, string>();
     const confidenceValues: number[] = [];
 
     try {
@@ -354,7 +353,6 @@
             .replace(/\s+/g, " ")
             .trim();
           if (text) {
-            recognizedPages.set(number, text);
             completedOcrPages.add(number);
             extractedPages = mergeOcrPageText(
               extractedPages,
