@@ -3,6 +3,21 @@ import { safePdfUrl } from "./gazette-parser.js";
 const MAX_RANGE_LENGTH = 128;
 
 /**
+ * Check the PDF magic marker near the beginning of a complete or initial-range
+ * response. PDF files may contain a short header preamble before the marker.
+ *
+ * @param {Uint8Array} bytes
+ * @returns {boolean}
+ */
+export function hasPdfSignature(bytes) {
+  return (
+    bytes instanceof Uint8Array &&
+    bytes.byteLength >= 5 &&
+    new TextDecoder().decode(bytes.subarray(0, 1024)).includes("%PDF-")
+  );
+}
+
+/**
  * Validate an untrusted PDF proxy URL and a single byte range.
  *
  * @param {string} rawUrl

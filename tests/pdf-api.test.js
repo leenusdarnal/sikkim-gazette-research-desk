@@ -35,6 +35,34 @@ function upstreamResponse({
   };
 }
 
+test("rejects a response labelled PDF when its body has no PDF signature", async () => {
+  const response = await handlePdfProxyRequest({
+    url: proxyUrl(),
+    request: new Request("https://gazette.example/api/pdf"),
+    fetchImpl: async () =>
+      new Response("<html>not a PDF</html>", {
+        headers: { "Content-Type": "application/pdf" },
+      }),
+  });
+
+  assert.equal(response.status, 502);
+  assert.match((await response.json()).error, /valid PDF file/i);
+});
+
+test("accepts a complete response with a PDF signature", async () => {
+  const response = await handlePdfProxyRequest({
+    url: proxyUrl(),
+    request: new Request("https://gazette.example/api/pdf"),
+    fetchImpl: async () =>
+      new Response("%PDF-1.7\nfixture", {
+        headers: { "Content-Type": "application/pdf" },
+      }),
+  });
+
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), "%PDF-1.7\nfixture");
+});
+
 test("cancels a non-PDF upstream body", async () => {
   const upstream = upstreamResponse({ contentType: "text/html" });
   const response = await handlePdfProxyRequest({
