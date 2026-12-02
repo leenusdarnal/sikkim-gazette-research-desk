@@ -22,5 +22,5 @@ export function joinPdfTextItems(items, maxCharacters = Number.POSITIVE_INFINITY
     if (value.length < item.str.length) break;
   }
 
-  return parts.join(" ").replace(/\\s+/g, " ").trim();
+  return parts.join(" ").replace(/\s+/g, " ").trim();
 }
