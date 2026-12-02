@@ -24,10 +24,6 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check
-      - name: Diagnose Svelte formatting
-        run: |
-          npx prettier --write src/routes/+page.svelte
-          git --no-pager diff -- src/routes/+page.svelte
       - run: npm run lint
       - run: npm test
       - run: npm run build
