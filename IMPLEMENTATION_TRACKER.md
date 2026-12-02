@@ -108,4 +108,3 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 5. Review P0 tasks, blocked items, decisions and phase exit gates at each implementation checkpoint.
 
 See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. See the [project README](README.md) for platform and source-of-truth notes.
-
