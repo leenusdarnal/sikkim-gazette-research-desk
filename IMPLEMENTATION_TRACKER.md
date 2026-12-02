@@ -8,7 +8,7 @@ Use this file as the repository-visible status register. The downloadable workbo
 
 ## 2 December 2026 implementation notes
 
-Implemented in PRs #2–#20, all merged into `main`:
+Core application features were implemented in PRs #2–#20; subsequent release-hardening changes in PRs #22–#24 are also merged into `main`:
 
 - Pure Gazette HTML parser, calendar-safe date normalization, strict official PDF host/path validation, query bounds and graceful upstream failures.
 - Real portal fixtures cover Excise pages 1/2/3/20, Home Department page 1, State Acts/Ordinance, an exact date + department filter, and the official no-record state. A separate synthetic fixture covers short/blank rows, unsafe/malformed URLs and missing grid markup.
@@ -22,9 +22,9 @@ Implemented in PRs #2–#20, all merged into `main`:
 - **61 automated tests passed** on the PR #20 CI revision. Hosted Node 22.17.0 checks: Svelte diagnostics 0 errors/0 warnings, Prettier pass, tests 59/59, Vercel adapter build pass.
 - Live production smoke matrix previously passed six checks: 44 listing records had allowlisted PDF URLs, and the PDF byte-range check returned HTTP 206 with a valid PDF signature and Content-Range.
 
-**Deployment constraint:** latest `main` includes merge commit `5a517b7` (PR #20); the READY Vercel production deployment remains on commit `b69bda3`. Vercel previously rejected new deployments with a build-rate-limit status. The latest merged code is CI-verified but is not yet live. Production deployment has not been initiated.
+**Deployment constraint:** latest `main` includes merge commit `3ed9725` (PR #24); the READY Vercel production deployment remains on commit `b69bda3`. Vercel previously rejected new deployments with a build-rate-limit status. The latest merged code is CI-verified but is not yet live. Production deployment has not been initiated.
 
-**Release-smoke hardening (2 December 2026):** the smoke script now treats the PDF byte-range check as a strict contract: HTTP 206 is required, `Content-Range` must describe the requested initial byte window, and the returned body length must match that range. Runtime security checks now also verify `default-src`, `object-src`, `base-uri`, `form-action`, Permissions-Policy and Cross-Origin-Resource-Policy in addition to the existing CSP and header checks. These checks are automated but still require execution against the newly deployed commit; no deployment is initiated.
+**Release-smoke hardening (PR #23; 2 December 2026):** the smoke script now treats the PDF byte-range check as a strict contract: HTTP 206 is required, `Content-Range` must describe the requested initial byte window, and the returned body length must match that range. Runtime security checks now also verify `default-src`, `object-src`, `base-uri`, `form-action`, Permissions-Policy and Cross-Origin-Resource-Policy in addition to the existing CSP and header checks. PR #24 extracted the CSP-token and initial byte-range assertions into pure helpers and added unit tests for valid ranges, malformed ranges, body-length mismatches and exact CSP token matching. These checks are automated but still require execution against the newly deployed commit; no deployment is initiated.
 
 **Remaining evidence gaps:** real-browser and physical Android/iOS, Firefox/Safari QA for PDF reader, bookmarks, OCR/CDN behavior, accessibility/performance/memory; production execution of the strengthened CSP/security and strict PDF range smoke checks; independent security review (Semgrep scan is unavailable under the current connected plan); OCR beyond page 20; persistent indexing, backfill, scheduled ingestion, archive-wide duplicate detection, monitoring/recovery and final access-mode sign-off.
 ## Status rules
