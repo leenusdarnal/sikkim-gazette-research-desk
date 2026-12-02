@@ -1,0 +1,151 @@
+import { parseGazetteListing } from "./gazette-parser.js";
+import { validateGazetteQuery } from "./gazette-query.js";
+
+const PORTAL = "https://www.sikkim.gov.in/mygovernment/gazettes";
+const MAX_PORTAL_HTML_BYTES = 3_000_000;
+
+function jsonResponse(body, status = 200, headers = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
+      ...headers,
+    },
+  });
+}
+
+/**
+ * Handle the Gazette listing request outside the SvelteKit adapter so that the
+ * complete HTTP contract can be tested with a deterministic fetch mock.
+ *
+ * @param {{
+ *   url: URL;
+ *   fetchImpl: typeof fetch;
+ *   allowedDepartments: string[];
+ *   allowedClassifications: string[];
+ *   now?: () => Date;
+ * }} input
+ * @returns {Promise<Response>}
+ */
+export async function handleGazetteListRequest({
+  url,
+  fetchImpl,
+  allowedDepartments,
+  allowedClassifications,
+  now = () => new Date(),
+}) {
+  const query = validateGazetteQuery(
+    url.searchParams,
+    allowedDepartments,
+    allowedClassifications,
+  );
+
+  if (!query.ok) {
+    return jsonResponse({ error: query.message }, query.status, {
+      "Cache-Control": "no-store",
+    });
+  }
+
+  const params = new URLSearchParams({
+    SDate: query.date,
+    deptId: query.deptId,
+    ClassificationID: query.classificationId,
+    SearchTerm: query.searchTerm,
+    PageNo: String(query.page),
+  });
+
+  try {
+    const upstream = await fetchImpl(PORTAL + "?" + params.toString(), {
+      headers: {
+        "User-Agent": "GazetteDesk/1.0 (public Gazette research interface)",
+        Accept: "text/html,application/xhtml+xml",
+      },
+      credentials: "omit",
+      redirect: "error",
+      signal: AbortSignal.timeout(15000),
+    });
+
+    if (!upstream.ok) {
+      return jsonResponse(
+        {
+          error:
+            "The official Gazette portal returned HTTP " +
+            upstream.status +
+            ".",
+        },
+        502,
+        { "Cache-Control": "no-store" },
+      );
+    }
+
+    const contentLengthHeader = upstream.headers.get("content-length");
+    const contentLength = contentLengthHeader
+      ? Number(contentLengthHeader)
+      : 0;
+    if (
+      !Number.isFinite(contentLength) ||
+      contentLength < 0 ||
+      contentLength > MAX_PORTAL_HTML_BYTES
+    ) {
+      return jsonResponse(
+        { error: "The official Gazette portal response was unexpectedly large." },
+        502,
+        { "Cache-Control": "no-store" },
+      );
+    }
+
+    const contentType = upstream.headers.get("content-type") ?? "";
+    if (
+      contentType &&
+      !/text\/html|application\/xhtml\+xml/i.test(contentType)
+    ) {
+      return jsonResponse(
+        {
+          error:
+            "The official Gazette portal returned an unexpected response format.",
+        },
+        502,
+        { "Cache-Control": "no-store" },
+      );
+    }
+
+    const html = await upstream.text();
+    if (new TextEncoder().encode(html).byteLength > MAX_PORTAL_HTML_BYTES) {
+      return jsonResponse(
+        { error: "The official Gazette portal response was unexpectedly large." },
+        502,
+        { "Cache-Control": "no-store" },
+      );
+    }
+
+    const parsed = parseGazetteListing(html);
+    return jsonResponse(
+      {
+        records: parsed.records,
+        page: query.page,
+        hasNextPage: parsed.hasNextPage,
+        source: PORTAL,
+        fetchedAt: now().toISOString(),
+        note: "Portal listing information is for discovery. Verify each original Gazette PDF before relying on its contents.",
+      },
+      200,
+      {
+        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+      },
+    );
+  } catch (error) {
+    const timedOut =
+      error instanceof Error &&
+      (error.name === "TimeoutError" || error.name === "AbortError");
+    return jsonResponse(
+      {
+        error: timedOut
+          ? "The official portal took too long to respond. Please try again."
+          : "Could not connect to the official Gazette portal.",
+      },
+      502,
+      { "Cache-Control": "no-store" },
+    );
+  }
+}
