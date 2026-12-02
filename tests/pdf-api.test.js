@@ -12,7 +12,10 @@ function proxyUrl() {
   return url;
 }
 
-function upstreamResponse({ status = 200, contentType = "application/pdf" } = {}) {
+function upstreamResponse({
+  status = 200,
+  contentType = "application/pdf",
+} = {}) {
   let cancelled = false;
   const body = new ReadableStream({
     start(controller) {
@@ -32,7 +35,7 @@ function upstreamResponse({ status = 200, contentType = "application/pdf" } = {}
   };
 }
 
-test("cancels an upstream body when the source does not return a PDF", async () => {
+test("cancels a non-PDF upstream body", async () => {
   const upstream = upstreamResponse({ contentType: "text/html" });
   const response = await handlePdfProxyRequest({
     url: proxyUrl(),
@@ -45,7 +48,7 @@ test("cancels an upstream body when the source does not return a PDF", async () 
   assert.equal(upstream.wasCancelled(), true);
 });
 
-test("cancels an upstream body when the official source returns an error", async () => {
+test("cancels an upstream body on HTTP errors", async () => {
   const upstream = upstreamResponse({ status: 503 });
   const response = await handlePdfProxyRequest({
     url: proxyUrl(),
