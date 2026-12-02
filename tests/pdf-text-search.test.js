@@ -5,6 +5,7 @@ import test from "node:test";
 import {
   averageOcrConfidence,
   findPdfTextMatches,
+  getOcrCandidatePages,
   mergeOcrPageText,
 } from "../src/lib/pdf-text-search.js";
 
@@ -123,4 +124,34 @@ test("averages only finite OCR confidence values from zero through one hundred",
   assert.equal(averageOcrConfidence([80, 90, 100, NaN, Infinity, -1, 101]), 90);
   assert.equal(averageOcrConfidence([]), null);
   assert.equal(averageOcrConfidence([NaN, Infinity, -4, 120]), null);
+});
+
+test("selects sparse-text pages for bounded OCR", () => {
+  const selectableText =
+    "Selectable Gazette text with more than forty characters.";
+  assert.deepEqual(
+    getOcrCandidatePages(
+      [
+        { page: 1, text: selectableText },
+        { page: 2, text: "   " },
+        { page: 3, text: "Short text" },
+        { page: 4, text: "This page is outside the OCR limit." },
+        { page: 0, text: "" },
+        { page: 5, text: null },
+      ],
+      3,
+    ),
+    [2, 3],
+  );
+});
+
+test("configures OCR text threshold and validates limits", () => {
+  const pages = [
+    { page: 1, text: "12345" },
+    { page: 2, text: "1234567890" },
+  ];
+  assert.deepEqual(getOcrCandidatePages(pages, 2, 6), [1]);
+  assert.deepEqual(getOcrCandidatePages(pages, 0), []);
+  assert.deepEqual(getOcrCandidatePages(pages, 2, -1), []);
+  assert.deepEqual(getOcrCandidatePages(null, 2), []);
 });
