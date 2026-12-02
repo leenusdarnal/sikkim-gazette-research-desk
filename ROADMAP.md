@@ -15,9 +15,9 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 ## Current implementation snapshot — 2 December 2026
 
-The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#20 and release, reliability, accessibility and archive-foundation PRs #22–#46 are merged into `main`. The current code includes:
+The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#20 and release, reliability, accessibility and archive-foundation PRs #22–#48 are merged into `main`. The current code includes:
 - Search/filtering against the official Gazette portal with strict validation and a pure HTML parser.
-- Same-origin PDF proxy with exact government-host/path allowlisting, bounded redirects, byte ranges, a 25 MB response cap and cancellation of rejected upstream response bodies.
+- Same-origin PDF proxy with exact government-host/path allowlisting, bounded redirects, byte ranges, a 25 MB response cap and cancellation of rejected and followed-redirect response bodies.
 - PDF.js reader with page navigation, zoom, page-linked text extraction/search and original-source fallback.
 - Automatic first-page metadata comparison for Gazette number, date and issuing department, including a guarded `S.G.P.G.` footer fallback when masthead text is absent.
 - Opt-in first-page OCR for metadata comparison plus bounded multi-page OCR for searchable text. Multi-page OCR processes scanned pages only within the first 20 pages and caps each temporary canvas at 2.5 million pixels; it does not upload the PDF.
@@ -31,7 +31,9 @@ The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflo
 
 **Accessibility updates:** PR #45 adds dynamic accessible names for saved/recent counts and a polite live region for result-count changes. PR #46 exposes the rendered PDF canvas as a labelled image. Both passed the complete GitHub Actions pipeline; manual browser and screen-reader verification remains outstanding.
 
-**Deployment constraint:** latest `main` includes commit `aa1ee61` (PR #46). The READY Vercel production deployment is still on commit `b69bda3`; Vercel previously reported a build-rate-limit restriction on newer deployments. The latest changes are CI-verified but not yet live. Production deployment remains user-controlled and has not been initiated.
+**PDF proxy hardening:** PR #48 now cancels approved redirect response bodies before following their destinations; regression coverage confirms the redirect stream is released. CI passed the complete verification pipeline.
+
+**Deployment constraint:** latest `main` includes commit `55b6c9d` (PR #48). The READY Vercel production deployment is still on commit `b69bda3`; Vercel previously reported a build-rate-limit restriction on newer deployments. The latest changes are CI-verified but not yet live. Production deployment remains user-controlled and has not been initiated.
 
 **Remaining evidence gaps:** live-browser and physical Android/iOS/Firefox/Safari verification of the PDF reader, bookmark flow, OCR worker/CDN path, OCR accuracy, accessibility, performance and memory; runtime verification of the configured hash-based CSP against inline theme initialization and OCR assets; independent application-security review (the connected Semgrep plan does not expose scanning); OCR beyond the first 20 pages; persistent Gazette indexing, backfill, Cron ingestion and archive-wide deduplication; monitoring/recovery and final public/restricted access sign-off.
 ## Delivery principles
