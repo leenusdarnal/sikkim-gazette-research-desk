@@ -57,7 +57,8 @@ export function findPdfTextMatches(pages, query, options = {}) {
 
 /**
  * Merge OCR results without losing searchable text or its original page
- * boundaries. OCR replaces an existing page only when it yields more text.
+ * boundaries. For duplicate extracted entries, retain the longest text for
+ * each page. OCR replaces an existing page only when it yields more text.
  *
  * @param {{ page: number, text: string }[]} existingPages
  * @param {Map<number, string>} recognizedPages
@@ -72,7 +73,10 @@ export function mergeOcrPageText(existingPages, recognizedPages) {
       item.page > 0 &&
       typeof item.text === "string"
     ) {
-      pages.set(item.page, item.text);
+      const existing = pages.get(item.page);
+      if (existing === undefined || item.text.length > existing.length) {
+        pages.set(item.page, item.text);
+      }
     }
   }
 

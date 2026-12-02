@@ -99,6 +99,23 @@ test("merges OCR text in page order without replacing longer extracted text", ()
   ]);
 });
 
+test("keeps the longest duplicate extracted text for each page", () => {
+  const merged = mergeOcrPageText(
+    [
+      { page: 2, text: "A substantially longer selectable page text." },
+      { page: 2, text: "Short duplicate" },
+      { page: 1, text: "Short" },
+      { page: 1, text: "Longer page one text" },
+    ],
+    new Map([[2, "OCR text"]]),
+  );
+
+  assert.deepEqual(merged, [
+    { page: 1, text: "Longer page one text" },
+    { page: 2, text: "A substantially longer selectable page text." },
+  ]);
+});
+
 test("ignores malformed OCR entries and duplicate extracted page numbers", () => {
   const merged = mergeOcrPageText(
     [
