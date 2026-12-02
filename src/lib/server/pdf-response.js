@@ -56,4 +56,3 @@ export async function readVerifiedGazettePdf(response) {
     lastModified: response.headers.get("last-modified"),
   };
 }
-
