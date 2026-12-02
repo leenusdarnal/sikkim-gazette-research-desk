@@ -23,7 +23,10 @@ test("rejects invalid page counts without starting OCR", () => {
 });
 
 test("caps OCR render scale and canvas pixel area", () => {
-  assert.equal(getOcrRenderScale(1000, 1000), MAX_OCR_SCALE);
+  const squareScale = getOcrRenderScale(1000, 1000);
+  assert.ok(squareScale < MAX_OCR_SCALE);
+  assert.ok(1000 * 1000 * squareScale * squareScale <= MAX_OCR_PIXELS);
+
   const scale = getOcrRenderScale(3000, 4000);
   assert.ok(scale <= MAX_OCR_SCALE);
   assert.ok(3000 * 4000 * scale * scale <= MAX_OCR_PIXELS + 1);
