@@ -7,10 +7,8 @@ import {
   sanitizeSavedGazetteRecords,
 } from "../src/lib/gazette-bookmarks.js";
 
-const officialPdf =
-  "https://sikkim.gov.in/uploads/Gazette/384_20261127.pdf";
-const officialSource =
-  "https://www.sikkim.gov.in/mygovernment/gazettes";
+const officialPdf = "https://sikkim.gov.in/uploads/Gazette/384_20261127.pdf";
+const officialSource = "https://www.sikkim.gov.in/mygovernment/gazettes";
 
 const validRecord = {
   title: "Gazette No. 384",
