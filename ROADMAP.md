@@ -29,7 +29,7 @@ The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflo
 
 **Data-integrity examples:** Gazette No. 347 is listed as Excise, dated 22 Aug 2025, but its linked PDF identifies Gazette No. 347 dated 16 Aug 2008 and Land Revenue and Disaster Management Department. Gazette No. 384 was listed as 27 Nov 2026 while its PDF heading/footer shows 10 Aug 2026. Both are flagged as potential source/attachment discrepancies; the app preserves both sources and does not infer legal effect.
 
-**Deployment constraint:** latest `main` is `117a84e`. The READY Vercel production deployment is still on commit `b69bda3`; Vercel reports a build-rate-limit restriction on newer deployments. The latest changes are CI-verified but not yet live.
+**Deployment constraint:** latest `main` is `16ca99b`. The READY Vercel production deployment is still on commit `b69bda3`; Vercel reports a build-rate-limit restriction on newer deployments. The latest changes are CI-verified but not yet live.
 
 **Remaining evidence gaps:** live-browser and physical Android/iOS/Firefox/Safari verification of the PDF reader, bookmark flow, OCR worker/CDN path, OCR accuracy, accessibility, performance and memory; a CSP design compatible with inline theme initialization and OCR assets; independent application-security review (the connected Semgrep plan does not expose scanning); OCR beyond the first 20 pages; persistent Gazette indexing, backfill, Cron ingestion and archive-wide deduplication; monitoring/recovery and final public/restricted access sign-off.
 ## Delivery principles
