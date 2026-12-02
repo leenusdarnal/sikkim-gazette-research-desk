@@ -9,10 +9,8 @@ The application is built and deployed on Vercel:
 - SvelteKit 3 with Svelte 5 and TypeScript
 - Vercel adapter and Vercel Functions for server-side routes
 - Vercel deployments, previews, build logs and environment configuration
-- Vercel Blob for document/object storage when persistent copies are introduced
-- Vercel Marketplace storage integrations only where a dedicated database or queue is required
-
-
+- Vercel Functions for the listing API and PDF proxy
+- Vercel-native/Marketplace storage only after persistence requirements, cost and recovery are approved
 
 ## Requirements
 
@@ -21,8 +19,10 @@ The application is built and deployed on Vercel:
 
 ## Development
 
+Use Node.js 22.17.x and a lockfile-backed install:
+
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
@@ -30,9 +30,30 @@ npm run dev
 
 ```sh
 npm run check
+npm run lint
+npm test
 npm run build
 ```
 
+## Current research features
+
+- Search the official Gazette listing using department, classification, date, keyword and page filters.
+- Preserve portal listing metadata and the original source link; do not treat a listing title as a substitute for the PDF.
+- Open an official Gazette PDF in the in-app reader, navigate pages, zoom, extract selectable text and search by page.
+- Copy a source citation and save up to 200 records locally in the current browser profile.
+- Preview PDFs through a same-origin endpoint restricted to official Sikkim Gazette URLs, with byte-range validation and a 25 MB hard body cap.
+- Switch between System, Light and Dark appearance modes.
+
+The portal currently renders a `NaN` last-page marker. Gazette Desk therefore uses the observed ten-row page size to expose a conservative next-page signal; it does not display an invented total page count.
+
+## Known limitations
+
+- Scanned/image-only PDFs are detected by very low extracted text, but OCR is not implemented.
+- Text extraction is bounded to 200 pages or 1 million characters per PDF session.
+- Bookmarks are local to a browser/device; they are not synchronized.
+- There is no persistent Gazette index, scheduled backfill, user account, or shared collection yet. These require a separate Vercel-compatible storage/provider decision.
+- The parser test fixtures do not yet represent the full range of filtered and real page-two portal responses; live smoke tests and API integration tests remain release gates.
+- Cross-browser and physical Android/iOS accessibility/performance checks remain outstanding.
 
 ## Project planning
 
@@ -54,3 +75,4 @@ The application is an independent research interface and is not an official Gove
 4. Build incremental Gazette indexing and full-text search using Vercel-compatible services.
 5. Add source provenance, duplicate detection, saved records and export.
 6. Add accessibility, mobile and cross-browser end-to-end tests.
+
