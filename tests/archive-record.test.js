@@ -15,7 +15,9 @@ const baseRecord = {
   sourceUrl: "https://attacker.example/forged-listing",
 };
 
-test("normalizes portal metadata and converts dates to ISO without losing display date", () => {
+test(
+  "normalizes portal metadata and converts dates to ISO without losing display date",
+  () => {
   assert.deepEqual(normalizeArchiveRecord(baseRecord), {
     identityKey: normalizeArchiveRecord(baseRecord).identityKey,
     gazetteNumber: "0042",
@@ -30,9 +32,14 @@ test("normalizes portal metadata and converts dates to ISO without losing displa
   });
 });
 
-test("uses a deterministic listing identity and keeps shared PDF listings distinct", () => {
+test(
+  "uses a deterministic listing identity and keeps shared PDF listings distinct",
+  () => {
   const first = normalizeArchiveRecord(baseRecord);
-  const same = normalizeArchiveRecord({ ...baseRecord, sourceUrl: "https://evil.test" });
+  const same = normalizeArchiveRecord({
+    ...baseRecord,
+    sourceUrl: "https://evil.test",
+  });
   const second = normalizeArchiveRecord({
     ...baseRecord,
     gazetteNumber: "0043",
@@ -64,18 +71,23 @@ test("rejects non-object records, unsafe PDF links and malformed dates", () => {
   );
 });
 
-test("rejects non-text and oversized metadata instead of silently truncating", () => {
+test(
+  "rejects non-text and oversized metadata instead of silently truncating",
+  () => {
   assert.throws(
     () => normalizeArchiveRecord({ ...baseRecord, title: 42 }),
     /title must be text/,
   );
   assert.throws(
-    () => normalizeArchiveRecord({ ...baseRecord, department: "D".repeat(301) }),
+    () =>
+      normalizeArchiveRecord({ ...baseRecord, department: "D".repeat(301) }),
     /department exceeds/,
   );
 });
 
-test("allows missing optional date and metadata while retaining required source identity", () => {
+test(
+  "allows missing optional date and metadata while retaining required source identity",
+  () => {
   const normalized = normalizeArchiveRecord({
     title: " Gazette notice ",
     pdfUrl: "https://www.sikkim.gov.in/uploads/Gazette/notice.pdf",
@@ -86,5 +98,8 @@ test("allows missing optional date and metadata while retaining required source 
   assert.equal(normalized.gazetteNumber, null);
   assert.equal(normalized.department, null);
   assert.equal(normalized.classification, null);
-  assert.equal(normalized.sourceUrl, "https://www.sikkim.gov.in/mygovernment/gazettes");
+  assert.equal(
+    normalized.sourceUrl,
+    "https://www.sikkim.gov.in/mygovernment/gazettes",
+  );
 });
