@@ -12,6 +12,8 @@ import {
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
+export const config = { maxDuration: 60 };
+
 export const GET: RequestHandler = async ({ request, fetch }) => {
   const secret = env.CRON_SECRET;
   if (typeof secret !== "string" || secret.length < 32) {
