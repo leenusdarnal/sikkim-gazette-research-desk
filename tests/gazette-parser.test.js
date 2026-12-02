@@ -537,8 +537,9 @@ test("does not quarantine unrelated Gazette PDFs based on similar Gazette number
   );
 });
 
-
-test("rejects credentialed, nonstandard-port and encoded traversal PDF URLs", () => {
+test(
+  "rejects credentialed, nonstandard-port and encoded traversal PDF URLs",
+  () => {
   assert.equal(
     safePdfUrl(
       "https://researcher@sikkim.gov.in/uploads/Gazette/384.pdf",
@@ -563,7 +564,9 @@ test("rejects credentialed, nonstandard-port and encoded traversal PDF URLs", ()
   );
 });
 
-test("canonicalizes accepted PDF URLs without retaining query or fragment data", () => {
+test(
+  "canonicalizes accepted PDF URLs without retaining query or fragment data",
+  () => {
   assert.equal(
     safePdfUrl(
       "https://WWW.SIKKIM.GOV.IN/uploads/Gazette/384.pdf?download=1#page=2",
@@ -572,7 +575,9 @@ test("canonicalizes accepted PDF URLs without retaining query or fragment data",
   );
 });
 
-test("rejects oversized byte-range headers before contacting the upstream host", () => {
+test(
+  "rejects oversized byte-range headers before contacting the upstream host",
+  () => {
   const result = validatePdfProxyRequest(
     "https://sikkim.gov.in/uploads/Gazette/384.pdf",
     "bytes=" + "1".repeat(130) + "-",
