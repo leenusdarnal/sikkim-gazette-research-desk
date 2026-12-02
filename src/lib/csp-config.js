@@ -1,5 +1,5 @@
 export const csp = {
-  mode: "hash",
+  mode: /** @type {"hash"} */ ("hash"),
   directives: {
     "default-src": ["self"],
     "base-uri": ["self"],
