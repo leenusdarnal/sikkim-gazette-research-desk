@@ -118,6 +118,6 @@ export function averageOcrConfidence(values) {
  */
 function normalizeLimit(value, fallback) {
   if (value === undefined) return fallback;
-  if (!Number.isFinite(value)) return fallback;
+  if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
   return Math.max(0, Math.min(1000, Math.floor(value)));
 }
