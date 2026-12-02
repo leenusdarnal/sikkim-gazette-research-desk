@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
-import { safePdfUrl } from "./gazette-parser.js";
+import { safePdfUrl } from "../gazette-parser.js";
+import { MAX_PDF_BYTES } from "../pdf-limits.js";
 
-export const MAX_ARCHIVE_PDF_BYTES = 25 * 1024 * 1024;
+export const MAX_ARCHIVE_PDF_BYTES = MAX_PDF_BYTES;
 
 /**
  * Return the canonical official PDF URL used for document-level comparison.
@@ -57,8 +58,7 @@ export function hashGazettePdf(input) {
 export function createGazetteDocumentIdentity(url, bytes) {
   const canonicalPdfUrl = canonicalizeGazettePdfUrl(url);
   const sha256 = hashGazettePdf(bytes);
-  const byteSize =
-    bytes instanceof Uint8Array ? bytes.byteLength : bytes.byteLength;
+  const byteSize = bytes.byteLength;
 
   return { canonicalPdfUrl, sha256, byteSize };
 }
