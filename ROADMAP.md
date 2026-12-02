@@ -15,11 +15,13 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 ## Current implementation snapshot — 2 December 2026
 
-The initial SvelteKit 3 + Tailwind CSS v4 + Vercel application is deployed. PR #2 and PDF redirect hotfix PR #3 are merged into `main`; the production Vercel deployment is READY. The release adds a testable Gazette parser, input/date validation, an official-host-only PDF proxy with bounded allowlisted redirects, a PDF.js reader with page-linked selectable-text search, local bookmarks, first-page metadata discrepancy warnings and deterministic CI.
+The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research features are implemented. PRs #2–#8 are merged into `main`. The release includes a testable Gazette parser, query/date validation, an official-host-only PDF proxy with bounded allowlisted redirects, a PDF.js reader with page-linked selectable-text search, local bookmarks, first-page number/date/department comparison, result-card source guidance and non-destructive reused-PDF-link warnings.
 
-**Verified on 2 December 2026:** 35 automated tests pass; Svelte diagnostics report 0 errors/0 warnings; Prettier passes; the Vercel adapter build passes. The latest `main` CI run passed on Node 22.17.0. A live production smoke matrix passed six checks: five listing scenarios returned HTTP 200 and validated all 44 returned PDF URLs against the official-host/path allowlist; the sixth real PDF range request returned HTTP 206, `application/pdf`, the expected `%PDF-` signature and a valid `Content-Range`. The current hardening branch is awaiting its own hosted Node 22.17.0 CI run and review before merge.
+**Verified on 2 December 2026:** 44 automated tests pass; Svelte diagnostics report 0 errors/0 warnings; Prettier passes; the Vercel adapter build passes on Node 22.17.0. A live production smoke matrix previously passed six checks: five listing scenarios returned HTTP 200 and validated all 44 returned PDF URLs against the official-host/path allowlist; the sixth PDF range request returned HTTP 206, `application/pdf`, the expected `%PDF-` signature and a valid `Content-Range`. New regression fixtures now capture Excise department pages 1, 2, 3 and 20. The one-row page 20 returns `hasNextPage: false`; duplicate Gazette No. 455 rows with the same PDF URL remain separate records; Gazette No. 468 rows with different PDF URLs are not treated as the same attachment.
 
-**Known constraints:** the portal exposes ten rows per page but currently renders a `NaN` last-page marker, so the app uses a conservative `hasNextPage` signal rather than an invented total. The fixture corpus still needs real filtered and second-page examples. OCR, persistent indexing and automated ingestion remain outstanding. The first-page comparison now flags readable Gazette number, date and department differences, including the observed Gazette No. 347 cross-department attachment. It remains a discovery aid, needs broader validation, and does not determine legal effect.
+**Deployment constraint:** latest `main` is `cb924905`; the READY Vercel production deployment is still on commit `7940809`. Vercel currently rejects new deployments with a build-rate-limit status. The latest code is CI-verified but is not yet live.
+
+**Known constraints:** the official portal still renders a `NaN` last-page marker, so the app uses a tested ten-row `hasNextPage` signal rather than inventing a total count. More fixtures are needed for other departments, classifications, empty results and malformed markup. OCR, persistent indexing and automated ingestion remain outstanding. The first-page comparison and reused-link indicators are research aids, not legal conclusions.
 
 ## Delivery principles
 
@@ -69,11 +71,11 @@ Work sequence:
 1. Save sanitized HTML fixtures for the default listing, several filters, page 2, empty results and malformed rows.
 2. Extract the parser into a pure, independently testable server-side module.
 3. Keep strict validation for department/classification IDs, date, search text, page number and trusted PDF paths.
-4. Make pagination calculations robust; do not infer total pages from only the current page or accept malformed page links.
+4. Make pagination calculations robust; do not infer total pages from only the current page or accept malformed page links. **Verified for the current Excise result set:** captured pages 1–3 contain ten rows each and captured page 20 contains one row; the parser exposes a next-page signal for full pages and stops on the short page.
 5. Add parser unit tests and API-handler integration tests with mocked upstream responses. **Implemented:** 34 tests now cover validation, upstream errors/timeouts, empty listings, PDF range handling, allowed redirects and redirect escapes.
 6. Run a controlled live smoke-test matrix across default, Excise, classification, page 2 and combined filters. **Implemented:** the production matrix passed on 2 December 2026; the scheduled/manual workflow now also checks a real PDF byte range.
 7. Make CI deterministic with a committed lockfile and `npm ci`; run type checking, lint, tests and build. **Implemented:** hosted CI on `main` is green; the hardening PR must pass its own run before merge.
-8. Keep the existing CDN cache/graceful error behavior and add a bounded retry only where it will not amplify portal load. The retry policy remains open.
+8. Keep the existing CDN cache/graceful error behavior. A bounded retry is intentionally not enabled until live failure evidence shows it is needed; retries can amplify load on the official portal.
 
 **Exit gate:** every stored fixture returns its expected Gazette number, title, classification, department, displayed date and allowed PDF link; API validation and error tests pass; the live smoke-test report is stored in the repository; GitHub Actions and Vercel checks are green.
 
@@ -134,11 +136,11 @@ Work sequence:
 
 The next implementation cycle should focus on the remaining evidence gaps, not repeat completed work:
 
-1. Capture representative real filtered, empty and second-page HTML fixtures (GD-101/GD-104).
-2. Complete pagination behavior verification against those fixtures and the live portal.
-3. Review whether any bounded retry is justified by live failure patterns (GD-110); preserve current caching and graceful error handling.
-4. Validate the PDF.js reader, page-linked search, keyboard navigation and bookmarks in real Chromium, Firefox and Safari sessions (GD-202/GD-203/GD-404).
-5. Benchmark representative scanned Gazettes before selecting an OCR engine (GD-204/GD-205).
+1. Complete the remaining real fixture corpus for other departments/classifications, empty results and malformed markup (GD-101).
+2. Decide and document the retry policy from observed portal failures; retain caching and graceful errors without increasing upstream load (GD-110).
+3. Validate the PDF.js reader, page-linked search, keyboard navigation and bookmarks in real Chromium, Firefox and Safari sessions (GD-202/GD-203/GD-404).
+4. Benchmark representative scanned Gazettes before selecting an OCR engine (GD-204/GD-205).
+5. Resolve the Vercel build-rate limit and deploy the latest CI-verified `main` commit.
 
 ## Scope boundaries
 
