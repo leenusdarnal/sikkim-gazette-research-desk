@@ -15,7 +15,7 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 ## Current implementation snapshot — 2 December 2026
 
-The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#19 are merged into `main`. The current code includes:
+The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#20 are merged into `main`. The current code includes:
 - Search/filtering against the official Gazette portal with strict validation and a pure HTML parser.
 - Same-origin PDF proxy with exact government-host/path allowlisting, bounded redirects, byte ranges, a 25 MB response cap and cancellation of rejected upstream response bodies.
 - PDF.js reader with page navigation, zoom, page-linked text extraction/search and original-source fallback.
@@ -23,15 +23,15 @@ The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflo
 - Opt-in first-page OCR for metadata comparison plus bounded multi-page OCR for searchable text. Multi-page OCR processes scanned pages only within the first 20 pages and caps each temporary canvas at 2.5 million pixels; it does not upload the PDF.
 - Device-local bookmarks keyed by complete Gazette listing identity; verified wrong-department attachment quarantine, ten replayable recent searches, current-page reused-PDF URL warnings, source guidance and citations.
 - Real portal fixtures for Excise pages 1/2/3/20, Home Department, State Acts/Ordinance, an exact date filter, no-record responses and malformed markup.
-- Baseline browser security headers on SvelteKit responses.
+- Baseline browser security headers and a hash-based Content Security Policy on SvelteKit responses.
 
 **Verified on 2 December 2026:** hosted GitHub Actions on Node 22.17.0 passed Svelte diagnostics (0 errors/0 warnings), Prettier, 59 automated tests and the Vercel adapter production build for PR #17. The live production smoke matrix previously passed six checks: five listing cases covered 44 records and 44 allowlisted PDF URLs; a PDF range request returned HTTP 206 with `application/pdf`, `%PDF-` and a valid `Content-Range`.
 
 **Data-integrity examples:** Gazette No. 347 is listed as Excise, dated 22 Aug 2025, but its linked PDF identifies Gazette No. 347 dated 16 Aug 2008 and Land Revenue and Disaster Management Department. Gazette No. 384 was listed as 27 Nov 2026 while its PDF heading/footer shows 10 Aug 2026. Both are flagged as potential source/attachment discrepancies; the app preserves both sources and does not infer legal effect.
 
-**Deployment constraint:** latest `main` is `16ca99b`. The READY Vercel production deployment is still on commit `b69bda3`; Vercel reports a build-rate-limit restriction on newer deployments. The latest changes are CI-verified but not yet live.
+**Deployment constraint:** latest `main` includes merge commit `5a517b7` (PR #20). The READY Vercel production deployment is still on commit `b69bda3`; Vercel previously reported a build-rate-limit restriction on newer deployments. The latest changes are CI-verified but not yet live. Production deployment remains user-controlled and has not been initiated.
 
-**Remaining evidence gaps:** live-browser and physical Android/iOS/Firefox/Safari verification of the PDF reader, bookmark flow, OCR worker/CDN path, OCR accuracy, accessibility, performance and memory; a CSP design compatible with inline theme initialization and OCR assets; independent application-security review (the connected Semgrep plan does not expose scanning); OCR beyond the first 20 pages; persistent Gazette indexing, backfill, Cron ingestion and archive-wide deduplication; monitoring/recovery and final public/restricted access sign-off.
+**Remaining evidence gaps:** live-browser and physical Android/iOS/Firefox/Safari verification of the PDF reader, bookmark flow, OCR worker/CDN path, OCR accuracy, accessibility, performance and memory; runtime verification of the configured hash-based CSP against inline theme initialization and OCR assets; independent application-security review (the connected Semgrep plan does not expose scanning); OCR beyond the first 20 pages; persistent Gazette indexing, backfill, Cron ingestion and archive-wide deduplication; monitoring/recovery and final public/restricted access sign-off.
 ## Delivery principles
 
 1. **Correctness before scale:** parser fixtures and API tests precede bulk indexing.

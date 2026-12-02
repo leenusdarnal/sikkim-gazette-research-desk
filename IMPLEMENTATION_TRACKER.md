@@ -8,20 +8,21 @@ Use this file as the repository-visible status register. The downloadable workbo
 
 ## 2 December 2026 implementation notes
 
-Implemented in PRs #2–#19, all merged into `main`:
+Implemented in PRs #2–#20, all merged into `main`:
 
 - Pure Gazette HTML parser, calendar-safe date normalization, strict official PDF host/path validation, query bounds and graceful upstream failures.
 - Real portal fixtures cover Excise pages 1/2/3/20, Home Department page 1, State Acts/Ordinance, an exact date + department filter, and the official no-record state. A separate synthetic fixture covers short/blank rows, unsafe/malformed URLs and missing grid markup.
 - Pagination tests confirm ten-row continuation and a one-row final page; the portal's `NaN` last-page marker is not presented as a total.
 - First-page metadata comparison checks Gazette number/date/department; the S.G.P.G. footer fallback takes precedence over older Gazette references inside the document body. Gazette No. 347 and No. 384 discrepancies have regression coverage.
-- Opt-in first-page browser OCR uses pinned Tesseract.js 7.0.0 module/worker/core assets and English 4.0.0 trained data. Bounded multi-page OCR now adds scanned-page text to search for pages 1–20 only, with a 2.5-million-pixel temporary-canvas cap. The PDF stays in the browser and is not uploaded. Real-browser/device accuracy, CDN and memory checks remain open.
+- Opt-in first-page browser OCR uses pinned Tesseract.js 7.0.0 module/worker/core assets and English 4.0.0 trained data. Bounded multi-page OCR adds scanned-page text to search for pages 1–20 only, with a 2.5-million-pixel temporary-canvas cap. The PDF stays in the browser and is not uploaded. Real-browser/device accuracy, CDN and memory checks remain open.
 - Result-card source guidance, current-page reused-PDF link warnings without merging portal rows, full-metadata bookmark identity, and ten device-local recent searches that can be replayed or cleared.
 - Same-origin PDF proxy (25 MB cap, byte ranges, bounded official-host redirects) cancels rejected upstream response bodies; PDF.js reader, page-linked selectable-text extraction/search, local bookmarks and citation copy.
 - Baseline server response headers: nosniff, frame denial, referrer policy, restricted permissions, same-origin resource policy and HTTPS-only HSTS. A hash-based SvelteKit CSP is configured for the inline theme bootstrap, pinned OCR CDN, PDF.js/Tesseract workers and required fetch origins. Runtime header verification and browser compatibility checks remain open; inline styles are allowed for dynamic viewer sizing.
+- PR #20 adds ten device-local replayable recent searches, bounded multi-page OCR, CSP configuration and rejected-upstream stream cancellation coverage. It also flags the verified Gazette No. 347 wrong-PDF attachment by exact URL; this is a targeted known-issue registry, not archive-wide automatic mismatch detection.
 - **59 automated tests pass** on the PR #17 CI revision. Hosted Node 22.17.0 checks: Svelte diagnostics 0 errors/0 warnings, Prettier pass, tests 59/59, Vercel adapter build pass.
 - Live production smoke matrix previously passed six checks: 44 listing records had allowlisted PDF URLs, and the PDF byte-range check returned HTTP 206 with a valid PDF signature and Content-Range.
 
-**Deployment constraint:** latest `main` is `16ca99b`; the READY Vercel production deployment remains on commit `b69bda3`. Vercel currently rejects new deployments with a build-rate-limit status. The latest merged code is CI-verified but is not yet live.
+**Deployment constraint:** latest `main` includes merge commit `5a517b7` (PR #20); the READY Vercel production deployment remains on commit `b69bda3`. Vercel previously rejected new deployments with a build-rate-limit status. The latest merged code is CI-verified but is not yet live. Production deployment has not been initiated.
 
 **Remaining evidence gaps:** real-browser and physical Android/iOS, Firefox/Safari QA for PDF reader, bookmarks, OCR/CDN behavior, accessibility/performance/memory; CSP runtime-header verification; independent security review (Semgrep scan is unavailable under the current connected plan); OCR beyond page 20; persistent indexing, backfill, scheduled ingestion, archive-wide duplicate detection, monitoring/recovery and final access-mode sign-off.
 ## Status rules
