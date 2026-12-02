@@ -29,12 +29,25 @@ export function getOcrRenderScale(width, height) {
   ) {
     throw new TypeError("OCR page dimensions must be positive finite numbers.");
   }
-  const scale = Math.min(
-    MAX_OCR_SCALE,
-    Math.sqrt(MAX_OCR_PIXELS / (width * height)),
-  );
+  const area = width * height;
+  if (!Number.isFinite(area)) {
+    throw new TypeError("OCR page area must be a finite number.");
+  }
 
-  // Leave a tiny floating-point safety margin so the rendered canvas never
-  // crosses the pixel budget due to rounding at the exact square-root limit.
-  return scale * (1 - Number.EPSILON * 4);
+  let scale = Math.min(MAX_OCR_SCALE, Math.sqrt(MAX_OCR_PIXELS / area));
+  let pixelWidth = Math.ceil(width * scale);
+  let pixelHeight = Math.ceil(height * scale);
+
+  // Canvas dimensions are rounded up to whole pixels. Correct the scale using
+  // those actual dimensions, not only the unrounded viewport area.
+  while (pixelWidth * pixelHeight > MAX_OCR_PIXELS) {
+    const correction = Math.sqrt(
+      MAX_OCR_PIXELS / (pixelWidth * pixelHeight),
+    );
+    scale *= correction * (1 - Number.EPSILON * 4);
+    pixelWidth = Math.ceil(width * scale);
+    pixelHeight = Math.ceil(height * scale);
+  }
+
+  return scale;
 }
