@@ -1,0 +1,54 @@
+const INTERACTIVE_TARGETS = new Set([
+  "A",
+  "BUTTON",
+  "INPUT",
+  "SELECT",
+  "TEXTAREA",
+]);
+
+/**
+ * Return the element to focus when Tab would otherwise leave a modal dialog.
+ * A null result means the browser's normal in-dialog Tab movement can proceed.
+ *
+ * @template T
+ * @param {T[]} elements
+ * @param {Element | null} activeElement
+ * @param {boolean} shiftKey
+ * @returns {T | null}
+ */
+export function getFocusTrapDestination(elements, activeElement, shiftKey) {
+  if (!Array.isArray(elements) || elements.length === 0) return null;
+
+  const activeIndex = elements.indexOf(activeElement);
+  if (shiftKey) {
+    return activeIndex <= 0 ? elements[elements.length - 1] : null;
+  }
+
+  return activeIndex === -1 || activeIndex === elements.length - 1
+    ? elements[0]
+    : null;
+}
+
+/**
+ * Prevent document page shortcuts from stealing arrow keys from controls.
+ *
+ * @param {EventTarget | null} target
+ * @returns {boolean}
+ */
+export function isViewerPageShortcutTarget(target) {
+  if (!target || typeof target !== "object") return false;
+
+  const element = /** @type {HTMLElement} */ (target);
+  const tagName = String(element.tagName ?? "").toUpperCase();
+  const editableAncestor =
+    typeof element.closest === "function"
+      ? element.closest('[contenteditable="true"]')
+      : null;
+
+  return !(
+    INTERACTIVE_TARGETS.has(tagName) ||
+    element.isContentEditable ||
+    element.getAttribute?.("role") === "textbox" ||
+    editableAncestor
+  );
+}
