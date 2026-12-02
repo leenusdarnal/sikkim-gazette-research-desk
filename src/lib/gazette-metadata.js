@@ -18,6 +18,7 @@ export function compareGazetteMetadata(listing, firstPageText) {
   const text = String(firstPageText ?? "")
     .replace(/\s+/g, " ")
     .trim();
+
   if (!text) {
     return {
       status: "not-compared",
@@ -54,9 +55,8 @@ export function compareGazetteMetadata(listing, firstPageText) {
         dateMatch[1] + " " + dateMatch[2] + " " + dateMatch[3],
       )
     : null;
-  const pdfDepartment = departmentMatch?.[1]
-    ?.replace(/\s+/g, " ")
-    .trim() ?? null;
+  const pdfDepartment =
+    departmentMatch?.[1]?.replace(/\s+/g, " ").trim() ?? null;
   const warnings = [];
 
   const listingNumber = String(listing.gazetteNumber ?? "").trim();
@@ -83,13 +83,14 @@ export function compareGazetteMetadata(listing, firstPageText) {
 
   /** @param {string} value */
   const normalizeDepartment = (value) =>
-    String(value ?? "")
+    value
       .toLocaleLowerCase("en")
       .replace(/&/g, " and ")
       .replace(/\bdepartment\b/g, " ")
       .replace(/[^a-z0-9]+/g, " ")
       .trim()
       .replace(/\s+/g, " ");
+
   const listingDepartment = String(listing.department ?? "").trim();
   if (
     listingDepartment &&
