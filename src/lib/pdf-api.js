@@ -8,6 +8,22 @@ const MAX_PDF_BYTES = 25 * 1024 * 1024;
 const MAX_REDIRECTS = 2;
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
+/**
+ * Release an upstream response body when its headers make it unusable.
+ * This matters for streamed responses: returning an error without cancelling
+ * the body can leave the upstream connection and its resources occupied.
+ *
+ * @param {Response} response
+ */
+async function discardUpstreamBody(response) {
+  if (!response.body) return;
+  try {
+    await response.body.cancel();
+  } catch {
+    // The response is already unusable; preserve the intended proxy error.
+  }
+}
+
 /** @param {unknown} body @param {number} [status] */
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -85,6 +101,7 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
     }
 
     if (upstream.status !== 200 && upstream.status !== 206) {
+      await discardUpstreamBody(upstream);
       return jsonResponse(
         {
           error:
@@ -98,6 +115,7 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
 
     const contentType = upstream.headers.get("content-type") ?? "";
     if (!/^application\/pdf(?:\s*;|$)/i.test(contentType)) {
+      await discardUpstreamBody(upstream);
       return jsonResponse(
         { error: "The official source did not return a PDF file." },
         502,
@@ -111,6 +129,7 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
       contentLength < 0 ||
       contentLength > MAX_PDF_BYTES
     ) {
+      await discardUpstreamBody(upstream);
       return jsonResponse(
         {
           error:
