@@ -53,6 +53,17 @@ test("uses an atomic identity-key upsert for replay-safe Gazette ingestion", asy
   assert.match(repository, /lastVerifiedAt: now/);
 });
 
+test("deduplicates source documents by SHA-256 and links records idempotently", async () => {
+  const repository = await readFile(
+    new URL("../src/lib/server/db/document-repository.ts", import.meta.url),
+    "utf8",
+  );
+
+  assert.match(repository, /onConflictDoNothing\(\{ target: sourceDocuments\.sha256 \}\)/);
+  assert.match(repository, /relationshipType: "primary_pdf"/);
+  assert.match(repository, /gazetteRecordDocuments\.relationshipType/);
+});
+
 test("adds full-text GIN indexes to Gazette metadata and page text", () => {
   assert.match(schema, /gazette_records_search_idx/);
   assert.match(schema, /gazette_pages_search_idx/);
