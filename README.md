@@ -14,7 +14,7 @@ The application is built and deployed on Vercel:
 
 ## Archive architecture
 
-The persistent Gazette archive is planned around PostgreSQL. See [the database architecture and provider evaluation](docs/DATABASE_ARCHITECTURE.md) and the initial schema migration at `database/migrations/0001_initial.sql`. The typed Drizzle schema, initial SQL migration, lazy Neon adapter, validated archive-record mapper, bounded page-ingestion orchestrator and atomic listing upsert are implemented. No database is provisioned or connected yet; the live application continues to use the official portal as its source.
+The persistent Gazette archive is planned around PostgreSQL. See [the database architecture and provider evaluation](docs/DATABASE_ARCHITECTURE.md) and the initial schema migration at `database/migrations/0001_initial.sql`. The typed Drizzle schema, initial SQL migration, lazy Neon adapter, validated archive-record mapper, bounded page-ingestion orchestrator, atomic listing upsert and verified PDF content-deduplication service are implemented. No database is provisioned or connected yet; the live application continues to use the official portal as its source.
 
 ## Requirements
 
@@ -70,7 +70,7 @@ During production verification on 2 December 2026, two source mismatches were id
 - The listing API retains 60-second shared caching with a 300-second stale-while-revalidate window and retries once for transient HTTP 429/5xx or fetch-level network failures. Retryable response bodies are cancelled first; validation failures, unexpected content types, oversized responses and timeouts are not retried. The live smoke command checks the production listing API for default, Excise, classification, page 2 and combined filters, verifies a strict HTTP 206 PDF byte-range response (including `Content-Range` and body-length consistency), and checks CSP plus baseline security headers. It can be run against another deployment by setting `GAZETTE_DESK_BASE_URL`.
 - Cross-browser and physical Android/iOS accessibility/performance checks remain outstanding, including screen-reader navigation, PDF reader focus behavior, OCR worker startup, CDN failures, memory and accuracy. Full-document OCR beyond page 20 is not implemented.
 - Baseline response headers are applied by the SvelteKit server hook: nosniff, frame denial, referrer policy, restricted permissions, same-origin resource policy, and HTTPS-only HSTS. A hash-based Content Security Policy is configured through SvelteKit. Runtime header verification, browser compatibility and an independent security audit remain outstanding. Local bookmark records are now checked against the official Gazette PDF allowlist before use.
-- **Deployment note (2 December 2026):** latest `main` includes commit `36b3ad0` (PR #42; includes bounded Gazette page ingestion and the atomic listing upsert). The READY Vercel production deployment is still on commit `b69bda3`; newer builds were previously rejected by the account build-rate limit. GitHub Actions verification does not mean these changes are live. Production deployment remains deferred until the user initiates it.
+- **Deployment note (2 December 2026):** latest `main` includes commit `75e7b8d` (PR #44; includes verified PDF archiving and SHA-256 document deduplication). The READY Vercel production deployment is still on commit `b69bda3`; newer builds were previously rejected by the account build-rate limit. GitHub Actions verification does not mean these changes are live. Production deployment remains deferred until the user initiates it.
 
 ## Project planning
 
