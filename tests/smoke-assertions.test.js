@@ -35,9 +35,21 @@ test("rejects a response body whose length does not match Content-Range", () => 
 test("matches exact CSP directive source tokens", () => {
   const policy =
     "default-src 'self'; object-src 'none'; script-src 'self' https://cdn.example";
-  assert.equal(hasCspDirectiveValue(policy, "default-src", "'self'"), true);
-  assert.equal(hasCspDirectiveValue(policy, "object-src", "'none'"), true);
-  assert.equal(hasCspDirectiveValue(policy, "script-src", "https://cdn.example"), true);
-  assert.equal(hasCspDirectiveValue(policy, "script-src", "https://cdn"), false);
+  assert.equal(
+    hasCspDirectiveValue(policy, "default-src", "'self'"),
+    true,
+  );
+  assert.equal(
+    hasCspDirectiveValue(policy, "object-src", "'none'"),
+    true,
+  );
+  assert.equal(
+    hasCspDirectiveValue(policy, "script-src", "https://cdn.example"),
+    true,
+  );
+  assert.equal(
+    hasCspDirectiveValue(policy, "script-src", "https://cdn"),
+    false,
+  );
   assert.equal(hasCspDirectiveValue(policy, "img-src", "'self'"), false);
 });
