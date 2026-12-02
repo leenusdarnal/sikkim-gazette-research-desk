@@ -10,13 +10,11 @@ function record(number, pdf) {
     title: `Gazette notice ${number}`,
     department: "Excise Department",
     date: "27 Nov 2026",
-    pdfUrl:
-      pdf ??
-      `https://www.sikkim.gov.in/uploads/Gazette/${number}.pdf`,
+    pdfUrl: pdf ?? `https://www.sikkim.gov.in/uploads/Gazette/${number}.pdf`,
   };
 }
 
-test("persists a bounded page sequentially and advances the cursor only when another page exists", async () => {
+test("persists pages in order and advances the cursor", async () => {
   const order = [];
   const result = await ingestGazettePage([record(1), record(2)], {
     page: 3,
@@ -36,7 +34,7 @@ test("persists a bounded page sequentially and advances the cursor only when ano
   );
 });
 
-test("continues after invalid rows and persistence failures", async () => {
+test("continues after invalid rows and failed writes", async () => {
   const result = await ingestGazettePage(
     [
       record(1),
@@ -76,7 +74,7 @@ test("continues after invalid rows and persistence failures", async () => {
   );
 });
 
-test("rejects invalid page state, missing persistence and oversized batches", async () => {
+test("rejects invalid cursors and oversized pages", async () => {
   await assert.rejects(
     ingestGazettePage([record(1)], {
       page: 0,
@@ -105,7 +103,7 @@ test("rejects invalid page state, missing persistence and oversized batches", as
   );
 });
 
-test("validates the configurable page limit and preserves empty final pages", async () => {
+test("validates page limits and empty final pages", async () => {
   const empty = await ingestGazettePage([], {
     page: 8,
     hasNextPage: false,
