@@ -127,7 +127,8 @@ test("averages only finite OCR confidence values from zero through one hundred",
 });
 
 test("selects sparse-text pages for bounded OCR", () => {
-  const selectableText = "Selectable Gazette text with more than forty characters.";
+  const selectableText =
+    "Selectable Gazette text with more than forty characters.";
   assert.deepEqual(
     getOcrCandidatePages(
       [
@@ -144,7 +145,7 @@ test("selects sparse-text pages for bounded OCR", () => {
   );
 });
 
-test("applies configurable OCR text thresholds and rejects invalid limits", () => {
+test("configures OCR text threshold and validates limits", () => {
   const pages = [
     { page: 1, text: "12345" },
     { page: 2, text: "1234567890" },
