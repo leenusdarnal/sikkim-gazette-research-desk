@@ -377,3 +377,66 @@ test("accepts matching Gazette department metadata", () => {
   assert.equal(result.status, "consistent");
   assert.deepEqual(result.warnings, []);
 });
+
+const excisePageOne = await readFile(
+  new URL("./fixtures/gazette-excise-page-1.html", import.meta.url),
+  "utf8",
+);
+const excisePageTwo = await readFile(
+  new URL("./fixtures/gazette-excise-page-2.html", import.meta.url),
+  "utf8",
+);
+const excisePageThree = await readFile(
+  new URL("./fixtures/gazette-excise-page-3.html", import.meta.url),
+  "utf8",
+);
+const excisePageTwenty = await readFile(
+  new URL("./fixtures/gazette-excise-page-20.html", import.meta.url),
+  "utf8",
+);
+
+test("parses the live Excise page-one fixture and retains the Gazette No. 347 row", () => {
+  const result = parseGazetteListing(excisePageOne);
+
+  assert.equal(result.records.length, 10);
+  assert.equal(result.records[0].gazetteNumber, "347");
+  assert.equal(result.records[0].department, "Excise Department");
+  assert.equal(result.records[0].date, "22 Aug 2025");
+  assert.equal(
+    result.records[0].pdfUrl,
+    "https://sikkim.gov.in/uploads/Gazette/347_20250922.pdf",
+  );
+  assert.equal(result.hasNextPage, true);
+});
+
+test("preserves repeated Gazette numbers as separate live portal rows", () => {
+  const result = parseGazetteListing(excisePageTwo);
+  const duplicates = result.records.filter(
+    (record) => record.gazetteNumber === "455",
+  );
+
+  assert.equal(result.records.length, 10);
+  assert.equal(duplicates.length, 2);
+  assert.notEqual(duplicates[0].title, duplicates[1].title);
+  assert.equal(duplicates[0].pdfUrl, duplicates[1].pdfUrl);
+  assert.equal(result.hasNextPage, true);
+});
+
+test("parses the live Excise page-three fixture", () => {
+  const result = parseGazetteListing(excisePageThree);
+
+  assert.equal(result.records.length, 10);
+  assert.equal(result.records[0].gazetteNumber, "472");
+  assert.equal(result.records[0].department, "Excise Department");
+  assert.equal(result.records.at(-1).gazetteNumber, "468");
+  assert.equal(result.hasNextPage, true);
+});
+
+test("recognizes the live short final Excise page and stops pagination", () => {
+  const result = parseGazetteListing(excisePageTwenty);
+
+  assert.equal(result.records.length, 1);
+  assert.equal(result.records[0].gazetteNumber, "513");
+  assert.equal(result.records[0].department, "Excise Department");
+  assert.equal(result.hasNextPage, false);
+});
