@@ -17,12 +17,6 @@ test("announces search result count changes politely", () => {
 });
 
 test("exposes current saved and recent counts in toggle labels", () => {
-  assert.match(
-    page,
-    /aria-label=\{`Toggle saved Gazettes, \$\{savedRecords\.length\} saved`\}/,
-  );
-  assert.match(
-    page,
-    /aria-label=\{`Toggle recent searches, \$\{recentSearches\.length\} available`\}/,
-  );
+  assert.ok(page.includes("aria-label={`Saved Gazettes (${savedRecords.length})`}"));
+  assert.ok(page.includes("aria-label={`Recent searches (${recentSearches.length})`}"));
 });
