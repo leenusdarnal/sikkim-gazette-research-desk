@@ -786,6 +786,12 @@
                 </div>
                 <div
                   class="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--surface-soft)]"
+                  role="progressbar"
+                  aria-label="First-page OCR progress"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow={ocrProgress}
+                  aria-valuetext={ocrStage + ", " + ocrProgress + "%"}
                 >
                   <div
                     class="h-full rounded-full bg-[var(--accent)] transition-[width]"
@@ -840,13 +846,19 @@
                   : "OCR scanned pages (up to " + MAX_OCR_PAGES + ")"}
               </button>
               {#if ocring}
-                <p
+                <div
                   class="mt-2 text-xs text-[var(--ink-muted)]"
-                  role="status"
-                  aria-live="polite"
+                  role="progressbar"
+                  aria-label="Multi-page OCR progress"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow={ocrProgress}
+                  aria-valuetext={ocrStage + ", " + ocrProgress + "%"}
                 >
-                  {ocrStage} · {ocrProgress}%
-                </p>
+                  <p role="status" aria-live="polite">
+                    {ocrStage} · {ocrProgress}%
+                  </p>
+                </div>
               {/if}
               {#if ocrError}
                 <p
