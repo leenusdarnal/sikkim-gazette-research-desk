@@ -58,3 +58,23 @@ test("handles the official portal's no-record response without fabricating a res
   assert.deepEqual(result.records, []);
   assert.equal(result.hasNextPage, false);
 });
+
+const dateFilteredHome = await readFile(
+  new URL("./fixtures/gazette-date-filtered-home.html", import.meta.url),
+  "utf8",
+);
+
+test("parses the live date-filtered Home Department Gazette result", () => {
+  const result = parseGazetteListing(dateFilteredHome);
+
+  assert.equal(result.records.length, 1);
+  assert.equal(result.records[0].gazetteNumber, "384");
+  assert.equal(result.records[0].date, "27 Nov 2026");
+  assert.equal(result.records[0].department, "Home Department");
+  assert.equal(result.records[0].classification, "State Acts/Ordinance");
+  assert.equal(
+    result.records[0].pdfUrl,
+    "https://sikkim.gov.in/uploads/Gazette/384_20261127.pdf",
+  );
+  assert.equal(result.hasNextPage, false);
+});
