@@ -111,17 +111,11 @@ export function isValidPartialContentResponse(
   contentRange,
   byteLength,
 ) {
-  if (
-    !requestedRange ||
-    !Number.isSafeInteger(byteLength) ||
-    byteLength < 1
-  ) {
+  if (!requestedRange || !Number.isSafeInteger(byteLength) || byteLength < 1) {
     return false;
   }
 
-  const contentMatch = /^bytes (\d+)-(\d+)\/(\d+)$/i.exec(
-    contentRange ?? "",
-  );
+  const contentMatch = /^bytes (\d+)-(\d+)\/(\d+)$/i.exec(contentRange ?? "");
   if (!contentMatch) return false;
 
   const start = Number(contentMatch[1]);
@@ -155,8 +149,7 @@ export function isValidPartialContentResponse(
     }
 
     return (
-      start === requestedStart &&
-      end === Math.min(requestedEnd, total - 1)
+      start === requestedStart && end === Math.min(requestedEnd, total - 1)
     );
   }
 
