@@ -110,4 +110,4 @@ The archive is database-backed and intentionally displays an unavailable state u
 
 ## Readiness endpoint
 
-`GET /api/health` executes a minimal database query and returns only `{"status":"ok"}` when the database is reachable or `{"status":"unavailable"}` with HTTP 503 when it is not. It does not disclose connection details. This checks database connectivity only; it does not prove that the Gazette archive has been populated or that scheduled ingestion is working.
+`GET /api/ready` executes a minimal database query and returns only `{"status":"ok"}` when the database is reachable or `{"status":"unavailable"}` with HTTP 503 when it is not. It does not disclose connection details. This checks database connectivity only; it does not prove that the Gazette archive has been populated or that scheduled ingestion is working.
