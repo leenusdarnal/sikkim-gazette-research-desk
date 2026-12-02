@@ -68,7 +68,7 @@ test("returns no matches for empty queries, zero limits or invalid pages", () =>
 
 test("normalizes whitespace and bounds excerpt context", () => {
   const matches = findPdfTextMatches(
-    [{ page: 3, text: "before\n  relevant\tphrase after" }],
+    [{ page: 3, text: "before\\n  relevant\\tphrase after" }],
     "relevant",
     { contextBefore: 20, contextAfter: 30 },
   );
@@ -96,6 +96,23 @@ test("merges OCR text in page order without replacing longer extracted text", ()
     { page: 1, text: "OCR text for page one is longer" },
     { page: 2, text: "OCR-only page two" },
     { page: 3, text: "Existing selectable text is longer." },
+  ]);
+});
+
+test("keeps the longest duplicate extracted text for each page", () => {
+  const merged = mergeOcrPageText(
+    [
+      { page: 2, text: "A substantially longer selectable page text." },
+      { page: 2, text: "Short duplicate" },
+      { page: 1, text: "Short" },
+      { page: 1, text: "Longer page one text" },
+    ],
+    new Map([[2, "OCR text"]]),
+  );
+
+  assert.deepEqual(merged, [
+    { page: 1, text: "Longer page one text" },
+    { page: 2, text: "A substantially longer selectable page text." },
   ]);
 });
 
