@@ -126,11 +126,12 @@ test("averages only finite OCR confidence values from zero through one hundred",
   assert.equal(averageOcrConfidence([NaN, Infinity, -4, 120]), null);
 });
 
-test("identifies sparse-text pages for bounded OCR without labelling them as scanned", () => {
+test("selects sparse-text pages for bounded OCR", () => {
+  const selectableText = "Selectable Gazette text with more than forty characters.";
   assert.deepEqual(
     getOcrCandidatePages(
       [
-        { page: 1, text: "Selectable Gazette text with more than forty characters." },
+        { page: 1, text: selectableText },
         { page: 2, text: "   " },
         { page: 3, text: "Short text" },
         { page: 4, text: "This page is outside the OCR limit." },
