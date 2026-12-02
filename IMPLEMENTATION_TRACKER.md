@@ -8,7 +8,7 @@ Use this file as the repository-visible status register. The downloadable workbo
 
 ## 2 December 2026 implementation notes
 
-Core application features were implemented in PRs #2–#20; subsequent release-hardening, reliability and accessibility improvements through PR #44 are merged into `main`:
+Core application features were implemented in PRs #2–#20; subsequent release-hardening, reliability and accessibility improvements through PR #46 are merged into `main`:
 
 - Pure Gazette HTML parser, calendar-safe date normalization, strict official PDF host/path validation, query bounds and graceful upstream failures.
 - Real portal fixtures cover Excise pages 1/2/3/20, Home Department page 1, State Acts/Ordinance, an exact date + department filter, and the official no-record state. A separate synthetic fixture covers short/blank rows, unsafe/malformed URLs and missing grid markup.
@@ -45,7 +45,10 @@ Core application features were implemented in PRs #2–#20; subsequent release-h
 - **Recent-search storage hardening (branch `fix/sanitize-recent-search-history`):** device-local history is being normalized through a pure validator that allowlists search parameters, enforces portal query/date bounds, removes duplicates, resets replay to page one and caps the history at ten entries. Automated malformed-storage and replay-normalization tests are included; actual browser storage and Back/Forward behavior still need device verification.
 - Live production smoke matrix previously passed six checks: 44 listing records had allowlisted PDF URLs, and the PDF byte-range check returned HTTP 206 with a valid PDF signature and Content-Range.
 
-**Deployment constraint:** latest `main` includes commit `75e7b8d` (PR #44; includes verified PDF archiving and SHA-256 document deduplication); the READY Vercel production deployment remains on commit `b69bda3`. Vercel previously rejected new deployments with a build-rate-limit status. The latest merged code is CI-verified but is not yet live. Production deployment has not been initiated.
+- **PR #45 (GD-503):** saved Gazette and recent-search toggle names now include their current counts; result-count changes are announced through a polite, atomic status region. Regression tests cover the accessible names and live-region semantics. CI passed Svelte diagnostics, Prettier, tests and the Vercel adapter build. Manual screen-reader and browser verification remains open.
+- **PR #46 (GD-503):** the rendered PDF canvas now exposes an explicit image role with a page-specific accessible name. A regression test verifies the semantics. CI passed Svelte diagnostics, Prettier, tests and the Vercel adapter build. Manual assistive-technology verification remains open.
+
+**Deployment constraint:** latest `main` includes commit `aa1ee61` (PR #46; adds accessible PDF canvas semantics; PR #45 adds dynamic accessible announcements); the READY Vercel production deployment remains on commit `b69bda3`. Vercel previously rejected new deployments with a build-rate-limit status. The latest merged code is CI-verified but is not yet live. Production deployment has not been initiated.
 
 **Release-smoke hardening (PR #23; 2 December 2026):** the smoke script now treats the PDF byte-range check as a strict contract: HTTP 206 is required, `Content-Range` must describe the requested initial byte window, and the returned body length must match that range. Runtime security checks now also verify `default-src`, `object-src`, `base-uri`, `form-action`, Permissions-Policy and Cross-Origin-Resource-Policy in addition to the existing CSP and header checks. PR #24 extracted the CSP-token and initial byte-range assertions into pure helpers and added unit tests for valid ranges, malformed ranges, body-length mismatches and exact CSP token matching. These checks are automated but still require execution against the newly deployed commit; no deployment is initiated.
 
