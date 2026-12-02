@@ -60,7 +60,7 @@ export async function hashGazettePdf(input) {
  *
  * @param {unknown} url
  * @param {ArrayBuffer | Uint8Array} bytes
- * @returns {{ canonicalPdfUrl: string; sha256: string; byteSize: number }}
+ * @returns {Promise<{ canonicalPdfUrl: string; sha256: string; byteSize: number }>}
  */
 export async function createGazetteDocumentIdentity(url, bytes) {
   const canonicalPdfUrl = canonicalizeGazettePdfUrl(url);
