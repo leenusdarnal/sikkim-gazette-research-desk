@@ -147,7 +147,7 @@ The next implementation cycle should focus on the remaining evidence gaps, not r
 
 1. Validate the PDF.js reader, page-linked search, keyboard navigation and independent bookmarks in real Chromium, Firefox and Safari sessions (GD-202/GD-203/GD-404).
 2. Test first-page and bounded multi-page OCR worker/CDN startup, offline/network failures, confidence handling, cancellation, memory use and accuracy on representative scans on desktop and physical Android/iOS; decide whether to raise the 20-page limit (GD-204/GD-205).
-3. Finalize a nonce/hash-aware CSP that accommodates the inline theme bootstrap, PDF.js worker and opt-in OCR worker/CDN; run an independent SSRF/XSS/header audit (GD-502).
+3. Verify the configured hash-based CSP in real browser responses, confirm PDF.js/Tesseract worker compatibility, and run an independent SSRF/XSS/header audit (GD-502).
 4. Complete WCAG 2.2 AA, performance, memory and mobile-network testing (GD-503/GD-504).
 5. Resolve the Vercel build-rate limit and deploy the latest CI-verified `main` commit.
 6. Once deployment is unblocked, perform the production smoke matrix again against the newest deployment, then proceed to the Vercel database/Blob decisions and indexing phase.
