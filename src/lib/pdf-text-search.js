@@ -121,3 +121,43 @@ function normalizeLimit(value, fallback) {
   if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
   return Math.max(0, Math.min(1000, Math.floor(value)));
 }
+
+/**
+ * Identify pages that are candidates for OCR because selectable text is sparse.
+ * This is a heuristic, not proof that a page is scanned; blank pages can also
+ * be returned. Page numbers remain one-based to match PDF.js.
+ *
+ * @param {{ page: number, text: string }[]} pages
+ * @param {number} pageLimit
+ * @param {number} [minimumCharacters]
+ * @returns {number[]}
+ */
+export function getOcrCandidatePages(pages, pageLimit, minimumCharacters = 40) {
+  if (
+    !Array.isArray(pages) ||
+    !Number.isInteger(pageLimit) ||
+    pageLimit < 1 ||
+    !Number.isFinite(minimumCharacters) ||
+    minimumCharacters < 0
+  ) {
+    return [];
+  }
+
+  const candidates = new Set();
+  for (const item of pages) {
+    if (
+      !item ||
+      !Number.isInteger(item.page) ||
+      item.page < 1 ||
+      item.page > pageLimit ||
+      typeof item.text !== "string"
+    ) {
+      continue;
+    }
+    if (item.text.trim().length < minimumCharacters) {
+      candidates.add(item.page);
+    }
+  }
+
+  return [...candidates].sort((left, right) => left - right);
+}
