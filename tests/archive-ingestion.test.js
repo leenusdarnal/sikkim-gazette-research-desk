@@ -4,16 +4,17 @@ import test from "node:test";
 
 import { ingestGazettePage } from "../src/lib/archive-ingestion.js";
 
-const record = (
-  number,
-  pdf = `https://www.sikkim.gov.in/uploads/Gazette/${number}.pdf`,
-) => ({
-  gazetteNumber: String(number),
-  title: `Gazette notice ${number}`,
-  department: "Excise Department",
-  date: "27 Nov 2026",
-  pdfUrl: pdf,
-});
+function record(number, pdf) {
+  return {
+    gazetteNumber: String(number),
+    title: `Gazette notice ${number}`,
+    department: "Excise Department",
+    date: "27 Nov 2026",
+    pdfUrl:
+      pdf ??
+      `https://www.sikkim.gov.in/uploads/Gazette/${number}.pdf`,
+  };
+}
 
 test("persists a bounded page sequentially and advances the cursor only when another page exists", async () => {
   const order = [];
