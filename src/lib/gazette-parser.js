@@ -181,4 +181,3 @@ export function parseGazetteListing(html) {
     hasNextPage: rowCount >= GAZETTE_PAGE_SIZE,
   };
 }
-
