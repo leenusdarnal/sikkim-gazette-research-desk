@@ -185,12 +185,9 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
       "Accept-Ranges": upstream.headers.get("accept-ranges") ?? "bytes",
     });
 
-    for (const name of [
-      "content-length",
-      "content-range",
-      "etag",
-      "last-modified",
-    ]) {
+    responseHeaders.set("Content-Length", String(pdfBytes.byteLength));
+
+    for (const name of ["content-range", "etag", "last-modified"]) {
       const value = upstream.headers.get(name);
       if (value) responseHeaders.set(name, value);
     }
