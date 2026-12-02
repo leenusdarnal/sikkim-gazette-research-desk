@@ -9,7 +9,7 @@ export default defineConfig({
     tailwindcss(),
     sveltekit({
       adapter: adapter(),
-      csp,
+      csp: csp as NonNullable<Parameters<typeof sveltekit>[0]>["csp"],
     }),
   ],
 });
