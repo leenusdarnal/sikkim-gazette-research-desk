@@ -586,9 +586,9 @@
               Scanned or partially readable first page
             </strong>
             <p class="mt-2 text-xs leading-5 text-[var(--ink-secondary)]">
-              OCR can try to read the printed Gazette heading. It processes
-              only page 1 in this browser. The OCR engine and English model
-              are downloaded from public CDNs; the PDF itself is not uploaded.
+              OCR can try to read the printed Gazette heading. It processes only
+              page 1 in this browser. The OCR engine and English model are
+              downloaded from public CDNs; the PDF itself is not uploaded.
             </p>
             <button
               class="mt-3 min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white disabled:opacity-50"
@@ -604,11 +604,15 @@
             </button>
             {#if ocring}
               <div class="mt-3" role="status" aria-live="polite">
-                <div class="flex items-center justify-between gap-2 text-[10px] text-[var(--ink-muted)]">
+                <div
+                  class="flex items-center justify-between gap-2 text-[10px] text-[var(--ink-muted)]"
+                >
                   <span>{ocrStage}</span>
                   <span>{ocrProgress}%</span>
                 </div>
-                <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--surface-soft)]">
+                <div
+                  class="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--surface-soft)]"
+                >
                   <div
                     class="h-full rounded-full bg-[var(--accent)] transition-[width]"
                     style={"width:" + ocrProgress + "%"}
@@ -617,14 +621,19 @@
               </div>
             {/if}
             {#if ocrError}
-              <p class="mt-2 text-xs leading-5 text-amber-700 dark:text-amber-300" role="alert">
+              <p
+                class="mt-2 text-xs leading-5 text-amber-700 dark:text-amber-300"
+                role="alert"
+              >
                 {ocrError}
               </p>
             {/if}
           </section>
         {/if}
         {#if ocrText}
-          <p class="mt-3 rounded-lg border border-[var(--line)] p-3 text-xs leading-5 text-[var(--ink-secondary)]">
+          <p
+            class="mt-3 rounded-lg border border-[var(--line)] p-3 text-xs leading-5 text-[var(--ink-secondary)]"
+          >
             First-page OCR completed{ocrConfidence !== null
               ? " · " + Math.round(ocrConfidence) + "% confidence"
               : ""}. This is an approximate reading; verify the visible PDF
