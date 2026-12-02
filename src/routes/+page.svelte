@@ -687,6 +687,11 @@
                       ? ` · ${record.classification}`
                       : ""}
                   </p>
+                  <p class="mt-2 text-[10px] leading-5 text-[var(--ink-muted)]">
+                    The original PDF opens directly. Use the in-app reader to
+                    compare its first-page Gazette number, date and department
+                    with this listing.
+                  </p>
                   <div class="mt-4 flex flex-wrap items-center gap-2">
                     <button
                       class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-[var(--accent-contrast)]"
