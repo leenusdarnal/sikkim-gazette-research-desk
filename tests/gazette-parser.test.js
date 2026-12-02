@@ -339,3 +339,41 @@ test("flags the observed Gazette No. 384 listing/PDF date discrepancy", () => {
   assert.match(result.warnings[0], /portal listing shows 27 Nov 2026/);
   assert.match(result.warnings[0], /PDF header shows 10 Aug 2026/);
 });
+
+test("detects a wrong-department Gazette attachment", () => {
+  const result = compareGazetteMetadata(
+    {
+      gazetteNumber: "347",
+      date: "22 Aug 2025",
+      department: "Excise Department",
+    },
+    "SIKKIM GOVERNMENT GAZETTE Gangtok Saturday 16th August, 2008 No. 347 GOVERNMENT OF SIKKIM LAND REVENUE AND DISASTER MANAGEMENT DEPARTMENT NO:56/876/LR&DMD(S) Dated:-14.08.2008 CORRIGENDUM",
+  );
+
+  assert.equal(result.status, "review");
+  assert.equal(result.pdfGazetteNumber, "347");
+  assert.equal(result.pdfDate, "16 Aug 2008");
+  assert.equal(
+    result.pdfDepartment,
+    "LAND REVENUE AND DISASTER MANAGEMENT DEPARTMENT",
+  );
+  assert.ok(
+    result.warnings.some((warning) => warning.includes("Excise Department")),
+  );
+  assert.ok(
+    result.warnings.some((warning) =>
+      warning.includes("Land Revenue and Disaster Management Department"),
+    ),
+  );
+});
+
+test("accepts matching Gazette department metadata", () => {
+  const result = compareGazetteMetadata(
+    { gazetteNumber: "120", department: "Excise Department" },
+    "SIKKIM GOVERNMENT GAZETTE Gangtok Saturday 16th August, 2008 No. 120 GOVERNMENT OF SIKKIM EXCISE DEPARTMENT",
+  );
+
+  assert.equal(result.pdfDepartment, "EXCISE DEPARTMENT");
+  assert.equal(result.status, "consistent");
+  assert.deepEqual(result.warnings, []);
+});

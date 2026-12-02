@@ -4,12 +4,13 @@ import { normalizePortalDate } from "./gazette-parser.js";
  * Compare a portal listing with the first-page PDF header.
  * This is a discovery warning only; it does not determine legal effect.
  *
- * @param {{ gazetteNumber?: string; date?: string }} listing
+ * @param {{ gazetteNumber?: string; date?: string; department?: string }} listing
  * @param {string} firstPageText
  * @returns {{
  *   status: 'consistent' | 'review' | 'not-compared';
  *   pdfGazetteNumber: string | null;
  *   pdfDate: string | null;
+ *   pdfDepartment: string | null;
  *   warnings: string[];
  * }}
  */
@@ -17,11 +18,13 @@ export function compareGazetteMetadata(listing, firstPageText) {
   const text = String(firstPageText ?? "")
     .replace(/\s+/g, " ")
     .trim();
+
   if (!text) {
     return {
       status: "not-compared",
       pdfGazetteNumber: null,
       pdfDate: null,
+      pdfDepartment: null,
       warnings: [],
     };
   }
@@ -32,14 +35,18 @@ export function compareGazetteMetadata(listing, firstPageText) {
       status: "not-compared",
       pdfGazetteNumber: null,
       pdfDate: null,
+      pdfDepartment: null,
       warnings: [],
     };
   }
 
-  const header = text.slice(gazetteStart, gazetteStart + 700);
+  const header = text.slice(gazetteStart, gazetteStart + 1200);
   const numberMatch = header.match(/\bNo\.?\s*(\d{1,5})\b/i);
   const dateMatch = header.match(
     /\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s+(\d{1,2})\s*(?:st|nd|rd|th)?\s+([A-Za-z]{3,9}),?\s+(\d{4})\b/i,
+  );
+  const departmentMatch = header.match(
+    /\bGOVERNMENT\s+OF\s+SIKKIM[\s,:-]+([A-Z0-9&().,\-\s]{2,160}?\bDEPARTMENT)\b/i,
   );
 
   const pdfGazetteNumber = numberMatch?.[1] ?? null;
@@ -48,6 +55,8 @@ export function compareGazetteMetadata(listing, firstPageText) {
         dateMatch[1] + " " + dateMatch[2] + " " + dateMatch[3],
       )
     : null;
+  const pdfDepartment =
+    departmentMatch?.[1]?.replace(/\s+/g, " ").trim() ?? null;
   const warnings = [];
 
   const listingNumber = String(listing.gazetteNumber ?? "").trim();
@@ -72,8 +81,40 @@ export function compareGazetteMetadata(listing, firstPageText) {
     );
   }
 
+  /** @param {string} value */
+  const normalizeDepartment = (value) =>
+    value
+      .toLocaleLowerCase("en")
+      .replace(/&/g, " and ")
+      .replace(/\bdepartment\b/g, " ")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim()
+      .replace(/\s+/g, " ");
+
+  const listingDepartment = String(listing.department ?? "").trim();
+  if (
+    listingDepartment &&
+    pdfDepartment &&
+    normalizeDepartment(listingDepartment) !==
+      normalizeDepartment(pdfDepartment)
+  ) {
+    const displayPdfDepartment = pdfDepartment
+      .toLocaleLowerCase("en")
+      .replace(/(^|\s)[a-z]/g, (letter) => letter.toLocaleUpperCase("en"))
+      .replace(/\bAnd\b/g, "and");
+    warnings.push(
+      "Potential department mismatch: the portal lists " +
+        listingDepartment +
+        ", while the first-page PDF heading identifies " +
+        displayPdfDepartment +
+        ". Verify the attachment and official record before relying on it.",
+    );
+  }
+
   const comparable = Boolean(
-    (listingNumber && pdfGazetteNumber) || (listingDate && pdfDate),
+    (listingNumber && pdfGazetteNumber) ||
+    (listingDate && pdfDate) ||
+    (listingDepartment && pdfDepartment),
   );
 
   return {
@@ -84,6 +125,7 @@ export function compareGazetteMetadata(listing, firstPageText) {
         : "not-compared",
     pdfGazetteNumber,
     pdfDate,
+    pdfDepartment,
     warnings,
   };
 }

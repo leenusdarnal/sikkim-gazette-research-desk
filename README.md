@@ -41,14 +41,14 @@ npm run smoke:live
 - Search the official Gazette listing using department, classification, date, keyword and page filters.
 - Preserve portal listing metadata and the original source link; do not treat a listing title as a substitute for the PDF.
 - Open an official Gazette PDF in the in-app reader, navigate pages, zoom, extract selectable text and search by page.
-- Flag potential Gazette number/date differences between the portal listing and readable first-page PDF header, retaining both values for review.
+- Compare Gazette number, date and department in the portal listing with the readable first-page PDF header; preserve both sources and flag potential discrepancies.
 - Copy a source citation and save up to 200 records locally in the current browser profile.
 - Preview PDFs through a same-origin endpoint restricted to official Sikkim Gazette URLs, with byte-range validation and a 25 MB hard body cap.
 - Switch between System, Light and Dark appearance modes.
 
 The portal currently renders a `NaN` last-page marker. Gazette Desk therefore uses the observed ten-row page size to expose a conservative next-page signal; it does not display an invented total page count.
 
-During production verification on 2 December 2026, a live portal row for Gazette No. 384 showed 27 Nov 2026 while the linked PDF's first-page Gazette heading showed 10 Aug 2026. Gazette Desk flags this as a potential metadata discrepancy; this finding does not determine the document's legal issue date or effect. Verify the complete original document and issuing record.
+During production verification on 2 December 2026, two source mismatches were identified. Gazette No. 384 was listed as 27 Nov 2026 while its PDF header showed 10 Aug 2026. Gazette No. 347 was listed under Excise Department on 22 Aug 2025, but the linked PDF header identifies Gazette No. 347 dated 16 Aug 2008 and Land Revenue and Disaster Management Department. Gazette Desk flags these as potential metadata/attachment discrepancies; it does not determine legal issue date or effect. Verify the complete original document and issuing record.
 
 ## Known limitations
 

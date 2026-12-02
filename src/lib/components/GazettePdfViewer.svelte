@@ -30,6 +30,7 @@
   let metadataCheck = $state<ReturnType<typeof compareGazetteMetadata> | null>(
     null,
   );
+  let checkingMetadata = $state(false);
   let findTerm = $state("");
   let copyMessage = $state("");
   let pdfDocument = $state<any>(null);
@@ -108,6 +109,36 @@
     }
   }
 
+  async function readPageText(number: number): Promise<string> {
+    const page = await pdfDocument.getPage(number);
+    try {
+      const content = await page.getTextContent();
+      return content.items
+        .filter((item: { str?: string }) => typeof item.str === "string")
+        .map((item: { str: string }) => item.str)
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
+    } finally {
+      page.cleanup();
+    }
+  }
+
+  async function checkFirstPageMetadata() {
+    if (!pdfDocument || checkingMetadata || metadataCheck) return;
+    checkingMetadata = true;
+    try {
+      const firstPageText = await readPageText(1);
+      if (!destroyed) {
+        metadataCheck = compareGazetteMetadata(record, firstPageText);
+      }
+    } catch {
+      // Keep PDF viewing available if metadata extraction is not supported.
+    } finally {
+      checkingMetadata = false;
+    }
+  }
+
   async function extractText() {
     if (!pdfDocument || extracting || extracted) return;
     extracting = true;
@@ -118,17 +149,9 @@
     try {
       for (let number = 1; number <= maxPages; number += 1) {
         if (destroyed) return;
-        const page = await pdfDocument.getPage(number);
-        const content = await page.getTextContent();
-        const text = content.items
-          .filter((item: { str?: string }) => typeof item.str === "string")
-          .map((item: { str: string }) => item.str)
-          .join(" ")
-          .replace(/\s+/g, " ")
-          .trim();
+        const text = await readPageText(number);
         totalCharacters += text.length;
         pages.push({ page: number, text });
-        page.cleanup();
         if (totalCharacters > 1_000_000) {
           extractionWarning =
             "Text extraction stopped at 1 million characters to keep the browser responsive.";
@@ -196,6 +219,7 @@
       pageCount = pdfDocument.numPages;
       loading = false;
       await renderPage();
+      void checkFirstPageMetadata();
     } catch (cause) {
       loading = false;
       error =
@@ -389,6 +413,45 @@
           Extracted text keeps page numbers so you can return to the source
           page.
         </p>
+        {#if checkingMetadata}
+          <p
+            class="mt-3 rounded-lg border border-[var(--line)] p-3 text-xs text-[var(--ink-secondary)]"
+            role="status"
+          >
+            Checking the first-page Gazette heading against the portal listing…
+          </p>
+        {:else if metadataCheck?.status === "review"}
+          <section
+            class="mt-3 rounded-lg border border-amber-500/40 p-3"
+            aria-live="polite"
+            aria-label="Potential source metadata discrepancies"
+          >
+            <strong class="text-xs font-semibold text-[var(--ink)]"
+              >Potential source discrepancy</strong
+            >
+            {#each metadataCheck.warnings as warning}
+              <p class="mt-2 text-xs leading-5 text-[var(--ink-secondary)]">
+                {warning}
+              </p>
+            {/each}
+            <p class="mt-2 text-[10px] leading-4 text-[var(--ink-muted)]">
+              This automated comparison is a research aid only. Check the
+              original PDF and issuing record; it does not determine legal
+              effect.
+            </p>
+          </section>
+        {:else if metadataCheck?.status === "consistent"}
+          <p class="mt-3 text-xs leading-5 text-[var(--ink-muted)]">
+            The readable Gazette number/date and department in the PDF header
+            appear consistent with the portal listing. This is not a legal
+            verification.
+          </p>
+        {:else if metadataCheck?.status === "not-compared"}
+          <p class="mt-3 text-xs leading-5 text-[var(--ink-muted)]">
+            The first-page header did not contain enough readable Gazette
+            metadata for an automatic comparison.
+          </p>
+        {/if}
         {#if extracted}
           <label class="mt-4 block"
             ><span
@@ -406,38 +469,6 @@
               class="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-5 text-[var(--ink-secondary)]"
             >
               {extractionWarning}
-            </p>
-          {/if}
-          {#if metadataCheck?.status === "review"}
-            <section
-              class="mt-3 rounded-lg border border-amber-500/40 p-3"
-              aria-live="polite"
-              aria-label="Potential source metadata discrepancies"
-            >
-              <strong class="text-xs font-semibold text-[var(--ink)]"
-                >Potential source discrepancy</strong
-              >
-              {#each metadataCheck.warnings as warning}
-                <p class="mt-2 text-xs leading-5 text-[var(--ink-secondary)]">
-                  {warning}
-                </p>
-              {/each}
-              <p class="mt-2 text-[10px] leading-4 text-[var(--ink-muted)]">
-                This automated comparison is a research aid only. Check the
-                original PDF and issuing record; it does not determine legal
-                effect.
-              </p>
-            </section>
-          {:else if metadataCheck?.status === "consistent"}
-            <p class="mt-3 text-xs leading-5 text-[var(--ink-muted)]">
-              The readable Gazette number/date in the PDF header appears
-              consistent with the portal listing. This is not a legal
-              verification.
-            </p>
-          {:else if metadataCheck?.status === "not-compared"}
-            <p class="mt-3 text-xs leading-5 text-[var(--ink-muted)]">
-              The first-page header did not contain enough readable Gazette
-              metadata for an automatic comparison.
             </p>
           {/if}
           {#if findTerm.trim()}
