@@ -83,7 +83,9 @@ export function compareGazetteMetadata(listing, firstPageText) {
 
   /** @param {string | number | null | undefined} value */
   const normalizeGazetteNumber = (value) => {
-    const normalized = String(value ?? "").trim().replace(/^0+(?=\d)/, "");
+    const normalized = String(value ?? "")
+      .trim()
+      .replace(/^0+(?=\d)/, "");
     return normalized;
   };
   const listingNumber = normalizeGazetteNumber(listing.gazetteNumber);
