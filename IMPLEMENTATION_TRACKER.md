@@ -88,12 +88,11 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 
 ## Current next-up sequence
 
-1. **GD-101 / GD-104** — add real filtered, empty and page-two fixtures; verify the ten-row pagination heuristic against the live portal.
-2. **GD-110** — decide whether a tightly bounded retry is justified; do not retry blindly or amplify upstream load.
-3. **GD-202 / GD-203 / GD-404** — run real-browser PDF reader, text search, citation and bookmark QA.
-4. **GD-204 / GD-205** — benchmark OCR on representative scanned Gazettes before selecting and implementing an engine.
-5. **GD-301 / GD-306** — provision the approved Vercel Marketplace database/storage integrations only after account authorization and cost/recovery review.
-6. **GD-502 / GD-503 / GD-504** — complete independent security, accessibility and device/performance reviews.
+1. **GD-202 / GD-203 / GD-404** — run real-browser PDF reader, text search, citation and bookmark QA.
+2. **GD-204 / GD-205** — verify bounded multi-page OCR on representative scanned Gazettes, including CDN failures, cancellation, confidence and device memory.
+3. **GD-502 / GD-503 / GD-504** — complete CSP design, independent security, accessibility and device/performance reviews.
+4. **GD-301 / GD-306** — select and provision Vercel Marketplace database/storage only after account authorization and cost/recovery review.
+5. **GD-303 / GD-304 / GD-305 / GD-307** — implement persistent ingestion, scheduling, archive deduplication and indexed search after the provider is approved.
 
 ## Decisions to resolve when their phase is reached
 
