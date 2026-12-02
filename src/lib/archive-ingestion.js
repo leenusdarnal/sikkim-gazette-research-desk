@@ -59,6 +59,7 @@ export async function ingestGazettePage(records, options) {
   /** @type {Array<{
    *   index: number;
    *   identityKey?: string;
+   *   operation?: "inserted" | "updated";
    *   status: "persisted" | "failed";
    *   stage?: "validation" | "persistence";
    *   reason?: string;
