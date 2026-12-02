@@ -44,6 +44,7 @@ npm run smoke:live
 - Compare Gazette number, date and department in the portal listing with readable first-page PDF evidence when the in-app reader opens; preserve both sources and flag potential discrepancies. If the masthead is absent from selectable text, use a guarded S.G.P.G. footer fallback.
 - Flag an exact PDF URL reused by multiple rows on the current results page without merging or deleting any portal row.
 - Save distinct Gazette listings independently even when they share the same PDF URL.
+- Quarantine a verified incorrect Gazette PDF attachment while retaining the portal listing row and showing the PDF's actual department.
 - Keep the ten most recent searches locally on the current device and replay or clear that history.
 - Apply baseline browser security headers across server responses.
 - Copy a source citation and save up to 200 records locally in the current browser profile.
