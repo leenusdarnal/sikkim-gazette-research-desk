@@ -1,3 +1,7 @@
+export const MAX_PDF_TEXT_PAGES = 200;
+export const MAX_PDF_TEXT_CHARACTERS = 1_000_000;
+export const MAX_PDF_PAGE_TEXT_CHARACTERS = 100_000;
+
 /**
  * Join PDF.js text items without retaining more than the requested characters.
  * @param {Array<{str?: unknown}>} items
