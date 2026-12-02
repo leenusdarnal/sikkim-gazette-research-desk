@@ -15,7 +15,7 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 ## Current implementation snapshot — 2 December 2026
 
-The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#20 and release, reliability, accessibility and archive-foundation PRs #22–#44 are merged into `main`. The current code includes:
+The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#20 and release, reliability, accessibility and archive-foundation PRs #22–#46 are merged into `main`. The current code includes:
 - Search/filtering against the official Gazette portal with strict validation and a pure HTML parser.
 - Same-origin PDF proxy with exact government-host/path allowlisting, bounded redirects, byte ranges, a 25 MB response cap and cancellation of rejected upstream response bodies.
 - PDF.js reader with page navigation, zoom, page-linked text extraction/search and original-source fallback.
@@ -29,7 +29,9 @@ The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflo
 
 **Data-integrity examples:** Gazette No. 347 is listed as Excise, dated 22 Aug 2025, but its linked PDF identifies Gazette No. 347 dated 16 Aug 2008 and Land Revenue and Disaster Management Department. Gazette No. 384 was listed as 27 Nov 2026 while its PDF heading/footer shows 10 Aug 2026. Both are flagged as potential source/attachment discrepancies; the app preserves both sources and does not infer legal effect.
 
-**Deployment constraint:** latest `main` includes commit `75e7b8d` (PR #44). The READY Vercel production deployment is still on commit `b69bda3`; Vercel previously reported a build-rate-limit restriction on newer deployments. The latest changes are CI-verified but not yet live. Production deployment remains user-controlled and has not been initiated.
+**Accessibility updates:** PR #45 adds dynamic accessible names for saved/recent counts and a polite live region for result-count changes. PR #46 exposes the rendered PDF canvas as a labelled image. Both passed the complete GitHub Actions pipeline; manual browser and screen-reader verification remains outstanding.
+
+**Deployment constraint:** latest `main` includes commit `aa1ee61` (PR #46). The READY Vercel production deployment is still on commit `b69bda3`; Vercel previously reported a build-rate-limit restriction on newer deployments. The latest changes are CI-verified but not yet live. Production deployment remains user-controlled and has not been initiated.
 
 **Remaining evidence gaps:** live-browser and physical Android/iOS/Firefox/Safari verification of the PDF reader, bookmark flow, OCR worker/CDN path, OCR accuracy, accessibility, performance and memory; runtime verification of the configured hash-based CSP against inline theme initialization and OCR assets; independent application-security review (the connected Semgrep plan does not expose scanning); OCR beyond the first 20 pages; persistent Gazette indexing, backfill, Cron ingestion and archive-wide deduplication; monitoring/recovery and final public/restricted access sign-off.
 ## Delivery principles
