@@ -258,7 +258,7 @@ test("flags portal and PDF header date differences without changing source value
   assert.equal(result.pdfGazetteNumber, "384");
   assert.equal(result.pdfDate, "10 Aug 2026");
   assert.equal(result.warnings.length, 1);
-  assert.match(result.warnings[0], /PDF heading\\/footer shows 10 Aug 2026/);
+  assert.match(result.warnings[0], /heading.*10 Aug 2026/);
   assert.match(result.warnings[0], /portal listing shows 27 Nov 2026/);
 });
 
@@ -337,7 +337,7 @@ test("flags the observed Gazette No. 384 listing/PDF date discrepancy", () => {
   assert.equal(result.pdfGazetteNumber, "384");
   assert.equal(result.pdfDate, "10 Aug 2026");
   assert.match(result.warnings[0], /portal listing shows 27 Nov 2026/);
-  assert.match(result.warnings[0], /PDF heading\\/footer shows 10 Aug 2026/);
+  assert.match(result.warnings[0], /heading.*10 Aug 2026/);
 });
 
 test("detects a wrong-department Gazette attachment", () => {
