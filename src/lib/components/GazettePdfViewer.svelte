@@ -203,7 +203,8 @@
           }
         },
       });
-      activeOcrWorker = worker;
+      worker = ocrWorker;
+      activeOcrWorker = ocrWorker;
       if (destroyed) return;
 
       page = await pdfDocument.getPage(1);
@@ -229,7 +230,7 @@
       if (destroyed) return;
 
       ocrStage = "Recognizing first-page text";
-      const result = await worker.recognize(ocrCanvas);
+      const result = await ocrWorker.recognize(ocrCanvas);
       if (destroyed) return;
 
       const recognizedText = String(result.data.text ?? "")
@@ -298,7 +299,7 @@
         /* @vite-ignore */ moduleUrl
       )) as TesseractModule;
 
-      worker = await tesseract.createWorker("eng", 1, {
+      const ocrWorker = await tesseract.createWorker("eng", 1, {
         workerPath:
           "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js",
         corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0",
