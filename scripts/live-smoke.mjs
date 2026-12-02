@@ -3,6 +3,10 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import process from "node:process";
+import {
+  hasCspDirectiveValue,
+  isValidInitialByteRange,
+} from "./smoke-assertions.mjs";
 
 const DEFAULT_BASE_URL = "https://gazette-desk.vercel.app";
 const baseUrl = new URL(process.env.GAZETTE_DESK_BASE_URL ?? DEFAULT_BASE_URL);
@@ -47,25 +51,24 @@ try {
     .split(";")
     .map((part) => part.trim())
     .find((part) => part.startsWith("script-src "));
-  const directive = (name) =>
-    csp
-      .split(";")
-      .map((part) => part.trim())
-      .find((part) => part.startsWith(`${name} `)) ?? "";
-  const hasDirectiveValue = (name, value) =>
-    directive(name).split(/\s+/).slice(1).includes(value);
-
   security.checks.contentSecurityPolicyPresent = Boolean(csp);
-  security.checks.defaultSourceRestricted = hasDirectiveValue(
+  security.checks.defaultSourceRestricted = hasCspDirectiveValue(
+    csp,
     "default-src",
     "'self'",
   );
-  security.checks.objectSourceDisabled = hasDirectiveValue(
+  security.checks.objectSourceDisabled = hasCspDirectiveValue(
+    csp,
     "object-src",
     "'none'",
   );
-  security.checks.baseUriRestricted = hasDirectiveValue("base-uri", "'self'");
-  security.checks.formActionRestricted = hasDirectiveValue(
+  security.checks.baseUriRestricted = hasCspDirectiveValue(
+    csp,
+    "base-uri",
+    "'self'",
+  );
+  security.checks.formActionRestricted = hasCspDirectiveValue(
+    csp,
     "form-action",
     "'self'",
   );
@@ -73,7 +76,8 @@ try {
     Boolean(scriptDirective) &&
     !scriptDirective.includes("'unsafe-inline'") &&
     !scriptDirective.includes("'unsafe-eval'");
-  security.checks.frameAncestorsDenied = hasDirectiveValue(
+  security.checks.frameAncestorsDenied = hasCspDirectiveValue(
+    csp,
     "frame-ancestors",
     "'none'",
   );
@@ -197,20 +201,10 @@ if (!samplePdfUrl) {
     pdfProxy.byteCount = bytes.byteLength;
     pdfProxy.pdfMagic = String.fromCharCode(...bytes.slice(0, 5));
     pdfProxy.contentRange = response.headers.get("content-range");
-    const rangeMatch = /^bytes (\d+)-(\d+)\/(\d+)$/i.exec(
-      pdfProxy.contentRange ?? "",
+    pdfProxy.contentRangeValid = isValidInitialByteRange(
+      pdfProxy.contentRange,
+      bytes.byteLength,
     );
-    if (rangeMatch) {
-      const rangeStart = Number(rangeMatch[1]);
-      const rangeEnd = Number(rangeMatch[2]);
-      const totalBytes = Number(rangeMatch[3]);
-      pdfProxy.contentRangeValid =
-        rangeStart === 0 &&
-        rangeEnd >= rangeStart &&
-        rangeEnd < 1024 &&
-        totalBytes > rangeEnd &&
-        bytes.byteLength === rangeEnd - rangeStart + 1;
-    }
     if (
       response.status !== 206 ||
       !pdfProxy.contentType.startsWith("application/pdf") ||
