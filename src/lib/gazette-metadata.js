@@ -81,6 +81,7 @@ export function compareGazetteMetadata(listing, firstPageText) {
     );
   }
 
+  /** @param {string} value */
   const normalizeDepartment = (value) =>
     String(value ?? "")
       .toLocaleLowerCase("en")
