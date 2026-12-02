@@ -20,12 +20,14 @@ The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflo
 - Same-origin PDF proxy with exact government-host/path allowlisting, bounded redirects, byte ranges, a 25 MB response cap, cancellation of rejected and followed-redirect response bodies, and validation of upstream HTTP 206 Content-Range/body-length consistency.
 - PDF.js reader with page navigation, zoom, page-linked text extraction/search and original-source fallback.
 - Automatic first-page metadata comparison for Gazette number, date and issuing department, including a guarded `S.G.P.G.` footer fallback when masthead text is absent.
-- Opt-in first-page OCR for metadata comparison plus bounded multi-page OCR for searchable text. Multi-page OCR processes scanned pages only within the first 20 pages and caps each temporary canvas at 2.5 million pixels; it does not upload the PDF.
+- Opt-in first-page OCR for metadata comparison plus bounded multi-page OCR for searchable text. Multi-page OCR processes scanned pages only within the first 20 pages and caps each temporary canvas at 2.5 million pixels, including rounded canvas dimensions. OCR preserves successful pages across failures, retries only unfinished candidates, and isolates individual page failures. PDF text extraction is capped at 200 pages and one million characters; first-page metadata reads are capped at 100,000 characters. The PDF is not uploaded.
 - Device-local bookmarks keyed by complete Gazette listing identity; verified wrong-department attachment quarantine, ten replayable recent searches, current-page reused-PDF URL warnings, source guidance and citations.
 - Real portal fixtures for Excise pages 1/2/3/20, Home Department, State Acts/Ordinance, an exact date filter, no-record responses and malformed markup.
 - Baseline browser security headers and a hash-based Content Security Policy on SvelteKit responses.
 
-**Verified on 2 December 2026:** hosted GitHub Actions on Node 22.17.0 passed Svelte diagnostics (0 errors/0 warnings), Prettier, automated tests and the Vercel adapter production build for PRs #17 and #22–#34. PR #23 strengthens the production smoke checks for HTTP 206/Content-Range consistency and security headers; PR #24 extracts and unit-tests the pure smoke assertions. The live production smoke matrix previously passed six checks: five listing cases covered 44 records and 44 allowlisted PDF URLs; a PDF range request returned HTTP 206 with `application/pdf`, `%PDF-` and a valid `Content-Range`.
+**Verified on 2 December 2026:** hosted GitHub Actions on Node 22.17.0 passed Svelte diagnostics (0 errors/0 warnings), Prettier, automated tests and the Vercel adapter production build for PRs #17 and #22–#34.
+
+**Recent PDF/OCR hardening (PRs #56–#62, merged 2 December 2026):** shared and rounded-canvas OCR pixel limits; partial OCR progress preservation and per-page failure recovery; bounded PDF text joining and extraction (200 pages / 1 million characters); bounded first-page metadata text (100,000 characters). These PRs were merged at the user's direction while Vercel reported its daily deployment build-rate limit. The connected GitHub status did not expose separate Actions workflow runs for these PR heads, so do not treat them as CI-verified. Run the full CI pipeline and production smoke suite after the deployment limit resets. PR #23 strengthens the production smoke checks for HTTP 206/Content-Range consistency and security headers; PR #24 extracts and unit-tests the pure smoke assertions. The live production smoke matrix previously passed six checks: five listing cases covered 44 records and 44 allowlisted PDF URLs; a PDF range request returned HTTP 206 with `application/pdf`, `%PDF-` and a valid `Content-Range`.
 
 **Data-integrity examples:** Gazette No. 347 is listed as Excise, dated 22 Aug 2025, but its linked PDF identifies Gazette No. 347 dated 16 Aug 2008 and Land Revenue and Disaster Management Department. Gazette No. 384 was listed as 27 Nov 2026 while its PDF heading/footer shows 10 Aug 2026. Both are flagged as potential source/attachment discrepancies; the app preserves both sources and does not infer legal effect.
 
@@ -155,8 +157,8 @@ The next implementation cycle should focus on the remaining evidence gaps, not r
 2. Test first-page and bounded multi-page OCR worker/CDN startup, offline/network failures, confidence handling, cancellation, memory use and accuracy on representative scans on desktop and physical Android/iOS; decide whether to raise the 20-page limit (GD-204/GD-205).
 3. Verify the configured hash-based CSP in real browser responses, confirm PDF.js/Tesseract worker compatibility, and run an independent SSRF/XSS/header audit (GD-502).
 4. Complete WCAG 2.2 AA, performance, memory and mobile-network testing (GD-503/GD-504).
-5. Resolve the Vercel build-rate limit and deploy the latest CI-verified `main` commit (currently after PR #26).
-6. Once deployment is unblocked, perform the production smoke matrix again against the newest deployment, then proceed to the Vercel database/Blob decisions and indexing phase.
+5. Resolve the Vercel build-rate limit, run the full GitHub Actions CI pipeline on the latest `main` commit (PR #62), then ask before production deployment.
+6. Once deployment is unblocked and approved, perform the production smoke matrix against the newest deployment, then proceed to the Vercel database/Blob decisions and indexing phase.
 
 ## Scope boundaries
 
