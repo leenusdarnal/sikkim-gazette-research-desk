@@ -41,7 +41,8 @@ npm run smoke:live
 - Search the official Gazette listing using department, classification, date, keyword and page filters.
 - Preserve portal listing metadata and the original source link; do not treat a listing title as a substitute for the PDF.
 - Open an official Gazette PDF in the in-app reader, navigate pages, zoom, extract selectable text and search by page.
-- Compare Gazette number, date and department in the portal listing with the readable first-page PDF header; preserve both sources and flag potential discrepancies.
+- Compare Gazette number, date and department in the portal listing with the readable first-page PDF header when the in-app reader opens; preserve both sources and flag potential discrepancies.
+- Flag an exact PDF URL reused by multiple rows on the current results page without merging or deleting any portal row.
 - Copy a source citation and save up to 200 records locally in the current browser profile.
 - Preview PDFs through a same-origin endpoint restricted to official Sikkim Gazette URLs, with byte-range validation and a 25 MB hard body cap.
 - Switch between System, Light and Dark appearance modes.
@@ -56,9 +57,11 @@ During production verification on 2 December 2026, two source mismatches were id
 - Text extraction is bounded to 200 pages or 1 million characters per PDF session.
 - Bookmarks are local to a browser/device; they are not synchronized.
 - There is no persistent Gazette index, scheduled backfill, user account, or shared collection yet. These require a separate Vercel-compatible storage/provider decision.
-- The checked-in HTML fixture set still needs more real filtered and page-two portal captures. API handlers now have deterministic mocked integration coverage.
+- The fixture set now includes real Excise portal captures for pages 1, 2, 3 and 20. The page-20 capture contains one record and tests the final-page signal. More real captures are still needed for other departments, classifications, empty results and malformed upstream markup.
+- Repeated-PDF detection currently covers the visible result page only; archive-wide canonical URL/content-hash deduplication requires the future indexed archive.
 - The live smoke command checks the production listing API for default, Excise, classification, page 2 and combined filters, then verifies a real 1 KB PDF byte-range response. It can be run against another deployment by setting `GAZETTE_DESK_BASE_URL`.
 - Cross-browser and physical Android/iOS accessibility/performance checks remain outstanding. Scanned-PDF OCR is not implemented.
+- **Deployment note (2 December 2026):** latest `main` is `cb924905`, but Vercel's production deployment is still on commit `7940809` because new builds are being rejected by the account build-rate limit. GitHub Actions verifies the merged code; the latest changes are not yet live.
 
 ## Project planning
 
