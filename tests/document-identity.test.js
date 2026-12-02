@@ -23,19 +23,19 @@ test("canonicalizes only official HTTPS Gazette PDF URLs", () => {
   assert.throws(() => canonicalizeGazettePdfUrl(null), /must be text/);
 });
 
-test("hashes identical byte sequences to a stable SHA-256 identity", () => {
+test("hashes identical byte sequences to a stable SHA-256 identity", async () => {
   const bytes = new TextEncoder().encode("gazette-pdf-fixture");
   assert.equal(
-    hashGazettePdf(bytes),
+    await hashGazettePdf(bytes),
     "72b173421a0898dee2950b4f875838780cf2cbff72520e3543d0d168468ea2b6",
   );
-  assert.equal(hashGazettePdf(bytes.buffer), hashGazettePdf(bytes));
+  assert.equal(await hashGazettePdf(bytes.buffer), await hashGazettePdf(bytes));
 });
 
-test("builds a document identity with canonical URL, hash and byte size", () => {
+test("builds a document identity with canonical URL, hash and byte size", async () => {
   const bytes = new TextEncoder().encode("gazette-pdf-fixture");
   assert.deepEqual(
-    createGazetteDocumentIdentity(
+    await createGazetteDocumentIdentity(
       "https://sikkim.gov.in/uploads/Gazette/notice.pdf?download=1",
       bytes,
     ),
@@ -49,11 +49,11 @@ test("builds a document identity with canonical URL, hash and byte size", () => 
   );
 });
 
-test("rejects empty, unsupported and oversized PDF byte buffers", () => {
-  assert.throws(() => hashGazettePdf(new Uint8Array()), /missing/);
-  assert.throws(() => hashGazettePdf("not bytes"), /missing/);
-  assert.throws(
-    () => hashGazettePdf(new Uint8Array(MAX_ARCHIVE_PDF_BYTES + 1)),
+test("rejects empty, unsupported and oversized PDF byte buffers", async () => {
+  await assert.rejects(hashGazettePdf(new Uint8Array()), /missing/);
+  await assert.rejects(hashGazettePdf("not bytes"), /missing/);
+  await assert.rejects(
+    hashGazettePdf(new Uint8Array(MAX_ARCHIVE_PDF_BYTES + 1)),
     /hashing limit/,
   );
 });
