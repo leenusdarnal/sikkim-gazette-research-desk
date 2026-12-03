@@ -333,7 +333,6 @@ export type SourceDocument = typeof sourceDocuments.$inferSelect;
 export type GazettePage = typeof gazettePages.$inferSelect;
 export type IngestionRun = typeof ingestionRuns.$inferSelect;
 
-
 export const documentTextExtractions = pgTable(
   "document_text_extractions",
   {
