@@ -900,18 +900,26 @@
                   : "OCR scanned pages (up to " + MAX_OCR_PAGES + ")"}
               </button>
               {#if ocring}
-                <div
-                  class="mt-2 text-xs text-[var(--ink-muted)]"
-                  role="progressbar"
-                  aria-label="Multi-page OCR progress"
-                  aria-valuemin="0"
-                  aria-valuemax="100"
-                  aria-valuenow={ocrProgress}
-                  aria-valuetext={ocrStage + ", " + ocrProgress + "%"}
-                >
-                  <p role="status" aria-live="polite">
-                    {ocrStage} · {ocrProgress}%
-                  </p>
+                <div class="mt-3 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-3">
+                  <div class="flex items-start justify-between gap-3 text-xs">
+                    <p class="min-w-0 font-medium text-[var(--ink-secondary)]" role="status" aria-live="polite" aria-atomic="true">{ocrStage}</p>
+                    <span class="shrink-0 font-mono tabular-nums text-[var(--ink)]">{ocrProgress}%</span>
+                  </div>
+                  <div
+                    class="mt-2 h-2 overflow-hidden rounded-full bg-[var(--surface-soft)]"
+                    role="progressbar"
+                    aria-label="Multi-page OCR progress"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow={ocrProgress}
+                    aria-valuetext={ocrStage + ", " + ocrProgress + "%"}
+                  >
+                    <div
+                      class="h-full rounded-full bg-[var(--accent)] transition-[width] duration-200 motion-reduce:transition-none"
+                      style={"width:" + ocrProgress + "%"}
+                    ></div>
+                  </div>
+                  <p class="mt-2 text-[10px] leading-4 text-[var(--ink-muted)]">Keep this document open while OCR runs. Recognized pages become searchable as they finish.</p>
                 </div>
               {/if}
               {#if ocrError}
