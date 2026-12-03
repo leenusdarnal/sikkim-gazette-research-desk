@@ -1,0 +1,27 @@
+/**
+ * Decide whether an ingestion page can advance its cursor.
+ * Validation failures are permanent for this source row; persistence failures
+ * are retried by keeping the current page as the next cursor.
+ * @param {{ page: number; nextPage: number | null; results: Array<{ status: string; stage?: string }> }} pageResult
+ * @returns {{ status: "queued" | "partial" | "completed"; cursorPage: number; finished: boolean }}
+ */
+export function getIngestionPageProgress(pageResult) {
+  const hasRetryableFailures = pageResult.results.some(
+    (result) => result.status === "failed" && result.stage === "persistence",
+  );
+  const hasPermanentFailures = pageResult.results.some(
+    (result) => result.status === "failed" && result.stage === "validation",
+  );
+
+  if (hasRetryableFailures) {
+    return { status: "queued", cursorPage: pageResult.page, finished: false };
+  }
+  if (pageResult.nextPage !== null) {
+    return { status: "queued", cursorPage: pageResult.nextPage, finished: false };
+  }
+  return {
+    status: hasPermanentFailures ? "partial" : "completed",
+    cursorPage: pageResult.page,
+    finished: true,
+  };
+}
