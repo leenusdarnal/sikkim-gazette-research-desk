@@ -178,3 +178,18 @@ The following facts were checked against the connected Neon and Vercel project A
 - The observed free plan's six-hour history window may be insufficient for the eventual approved recovery objectives. Decide the acceptable RPO/RTO and compare plan/cost options before changing it.
 - Monitoring should rely on durable application-level ingestion run records and an external alert destination rather than short-retention runtime logs alone. Keep the cron ledger as the source of truth for run status once ingestion is enabled.
 - No authenticated ingestion was performed; the approved one-page test remains pending a trusted environment that already has access to the production secret. No credentials were read or exposed.
+
+
+## Isolated Neon ingestion integration tests
+
+The optional integration suite in `tests/ingestion-database.integration.test.js` exercises PostgreSQL behavior that unit tests cannot prove: competing claims, stale-lease fencing, partial ledger failure/retry, replay-safe counters and terminal-run protection.
+
+Run it only against a disposable Neon branch cloned from the application schema. Never point this suite at the production branch or a database containing user data.
+
+1. Create a temporary Neon branch from the current schema-bearing branch.
+2. Obtain that branch's connection string from Neon and set it locally as `NEON_TEST_DATABASE_URL`. Do not commit the value, place it in a workflow file, or print it in logs.
+3. Run `NEON_TEST_DATABASE_URL="$NEON_TEST_DATABASE_URL" node --test tests/ingestion-database.integration.test.js`.
+4. Confirm all integration cases pass, then delete the temporary Neon branch.
+5. The suite creates uniquely named `ingestion_runs` fixtures and deletes only those fixture runs in `finally` blocks. It never performs broad table cleanup.
+
+The ordinary `npm test` run safely skips this optional suite when `NEON_TEST_DATABASE_URL` is absent. The standard CI job therefore does not require a database credential. A live Neon integration pass must be recorded separately from the standard CI result.
