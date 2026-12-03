@@ -112,7 +112,7 @@
               {data.record.department || "Not listed"}
             </dd>
           </div>
-          <div>
+          <div class="rounded-xl bg-[var(--page)] p-3">
             <dt
               class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]"
             >
@@ -122,7 +122,7 @@
               {data.record.classification || "Not listed"}
             </dd>
           </div>
-          <div>
+          <div class="rounded-xl bg-[var(--page)] p-3">
             <dt
               class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]"
             >
@@ -132,7 +132,7 @@
               {data.record.listedDateDisplay || "Not listed"}
             </dd>
           </div>
-          <div>
+          <div class="rounded-xl bg-[var(--page)] p-3">
             <dt
               class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]"
             >
