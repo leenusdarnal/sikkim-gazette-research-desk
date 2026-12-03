@@ -24,7 +24,9 @@ test("keeps primary Gazette navigation available on narrow screens", () => {
   assert.ok(!navigation[1].split(/\s+/).includes("hidden"));
   assert.ok(home.includes('href="#search">Search archive'));
   assert.ok(home.includes('href="/archive">Indexed archive'));
-  assert.ok(home.includes('href="https://www.sikkim.gov.in/mygovernment/gazettes"'));
+  assert.ok(
+    home.includes('href="https://www.sikkim.gov.in/mygovernment/gazettes"'),
+  );
 });
 
 test("gives the mobile PDF preview and text workspace separate scrollable rows", () => {
@@ -45,5 +47,5 @@ test("preserves the PDF dialog and its core navigation and search controls", () 
   assert.ok(viewer.includes("goToPage(pageNumber + 1)"));
   assert.ok(viewer.includes("onclick={extractText}"));
   assert.ok(viewer.includes('placeholder="Search extracted text…"'));
-  assert.ok(viewer.includes('href={record.pdfUrl}'));
+  assert.ok(viewer.includes("href={record.pdfUrl}"));
 });
