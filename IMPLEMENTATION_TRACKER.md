@@ -263,3 +263,11 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - **Safety boundary:** no extraction cron is configured and no bulk PDF archive has been started. The first PDF was downloaded only by the user's explicit authenticated archive request. After migration and deployment, test only the already archived PDF first.
 - **Acceptance:** page rows in Neon match actual extracted pages; image-only pages remain represented with empty `pdf_text` rows and document status `needs_ocr`; full-text search returns a result with the expected page reference; retrying a batch creates no duplicate page rows; concurrent requests cannot hold the same active lease.
 
+
+
+## Final implementation checkpoint before QA — 3 December 2026
+
+- **PDF zoom controls — commits `af1540a`, `6a29418`, `2d6a8f5`:** centralized zoom updates with bounded 60%–240% scaling, disabled controls at the limits, and a one-action reset to the reader's 115% default. Existing page rendering and scroll-to-inspect behavior are retained.
+- **OCR recovery — commit `af1540a`:** a scanned page that produces no readable text is now treated as a failed page rather than silently counted as a successful document OCR run. Successfully recognized pages remain available; failed pages are excluded from the completed set and can be retried.
+- **Theme and form accessibility — commit `11c7faa`:** improved muted text contrast tokens in light and dark themes and extended the global visible keyboard-focus treatment to textareas.
+- **Validation boundary:** these are implementation changes only. No QA, CI run, preview deployment or production deployment was initiated in this checkpoint. Browser/device, keyboard/screen-reader, contrast measurement and PDF/OCR behavior still require the separately planned QA pass.
