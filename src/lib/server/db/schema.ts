@@ -332,3 +332,50 @@ export type NewGazetteRecord = typeof gazetteRecords.$inferInsert;
 export type SourceDocument = typeof sourceDocuments.$inferSelect;
 export type GazettePage = typeof gazettePages.$inferSelect;
 export type IngestionRun = typeof ingestionRuns.$inferSelect;
+
+export const documentTextExtractions = pgTable(
+  "document_text_extractions",
+  {
+    documentId: uuid("document_id")
+      .primaryKey()
+      .references(() => sourceDocuments.id, { onDelete: "cascade" }),
+    status: text("status").default("pending").notNull(),
+    pageCount: integer("page_count"),
+    nextPage: integer("next_page").default(1).notNull(),
+    pagesExtracted: integer("pages_extracted").default(0).notNull(),
+    charactersExtracted: integer("characters_extracted").default(0).notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    check(
+      "document_text_extractions_status",
+      sql`${table.status} IN (
+        'pending', 'processing', 'completed', 'needs_ocr', 'truncated'
+      )`,
+    ),
+    check(
+      "document_text_extractions_page_count",
+      sql`${table.pageCount} IS NULL OR ${table.pageCount} >= 1`,
+    ),
+    check(
+      "document_text_extractions_next_page",
+      sql`${table.nextPage} >= 1`,
+    ),
+    check(
+      "document_text_extractions_pages",
+      sql`${table.pagesExtracted} >= 0`,
+    ),
+    check(
+      "document_text_extractions_characters",
+      sql`${table.charactersExtracted} >= 0`,
+    ),
+    index("document_text_extractions_queue_idx").on(
+      table.status,
+      table.updatedAt,
+    ),
+  ],
+);

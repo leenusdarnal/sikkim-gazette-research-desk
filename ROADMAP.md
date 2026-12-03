@@ -172,3 +172,11 @@ Not in the initial critical path: generative summaries, embeddings/semantic sear
 - **Repository task register:** [IMPLEMENTATION_TRACKER.md](IMPLEMENTATION_TRACKER.md).
 - Task IDs are stable and should be reused in commits, pull requests and future issues.
 - Status definitions and update rules are in the tracker workbook's **How to Use** sheet.
+
+
+## Gazette PDF archive and text indexing — 3 December 2026
+
+- **PR #78 (merged as `f2d715f6`):** adds an authenticated one-PDF-per-request archive endpoint. Production archived the first PDF successfully and its SHA-256, byte size, `source_documents` row and `primary_pdf` relationship were verified directly in Neon.
+- **Text extraction implementation in progress:** introduce migration 0002 for per-document extraction leases/cursors; use the existing PDF.js dependency's Node legacy build; extract at most ten pages per authenticated invocation, up to 200 pages / one million characters per PDF; upsert page text idempotently into `gazette_pages`; and make existing PostgreSQL full-text search discover it. Image-only PDFs are marked `needs_ocr` rather than falsely marked complete.
+- **Release gates:** apply and verify migration 0002 in Neon before deploying the extraction route; pass check/lint/tests/build; verify extraction against the already archived document; confirm `gazette_pages` rows and a search hit; then continue one document at a time. Do not enable a scheduled extraction cron or broad PDF backfill as part of this change.
+

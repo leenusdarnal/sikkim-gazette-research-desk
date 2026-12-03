@@ -213,3 +213,12 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - Vercel live checks: `/api/health` HTTP 200, `/api/ready` HTTP 200, unauthenticated cron HTTP 401. Runtime error aggregation for 24 hours reported no errors; a 30-minute runtime-log query returned no logs. Hobby runtime-log retention is one hour, so longer log history is unavailable.
 - Keep recovery objectives, snapshot schedule, independent backup destination, alert delivery and owner approval as release gates. Durable ingestion ledger records must be the source of truth after ingestion is activated.
 - The approved one-page ingestion test remains pending a trusted authenticated execution path; no secret was accessed and no archive rows were written.
+
+
+## First PDF archive and bounded text extraction — 3 December 2026
+
+- **GD-701 — bounded PDF archiving:** PR #78 merged as `f2d715f6`, production deployment READY. The first authenticated archive invocation returned `status=processed`. Neon independently verified record `9916702c-060c-4195-ba42-f4ea542f0430` linked to document `a539a13a-dff6-4bda-9af9-c1f3cd6481f8`, SHA-256 `71d602608b1866ffd4b1eb6f53a7f9944241db69c2ac946cca49d3356058bd13`, 61,250 bytes and content type `application/pdf`.
+- **GD-702 — text extraction:** implementing additive migration 0002, an extraction queue/lease table, ten-page request batches, a 200-page / one-million-character per-document cap, idempotent page upserts and the authenticated `/api/cron/extract-text` route. The current PR remains subject to CI and runtime verification.
+- **Safety boundary:** no extraction cron is configured and no bulk PDF archive has been started. The first PDF was downloaded only by the user's explicit authenticated archive request. After migration and deployment, test only the already archived PDF first.
+- **Acceptance:** page rows in Neon match actual extracted pages; image-only pages remain represented with empty `pdf_text` rows and document status `needs_ocr`; full-text search returns a result with the expected page reference; retrying a batch creates no duplicate page rows; concurrent requests cannot hold the same active lease.
+
