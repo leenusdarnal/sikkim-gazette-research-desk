@@ -698,7 +698,7 @@
         aria-label="PDF zoom and text extraction controls"
       >
         <button
-          class="grid size-10 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)]"
+          class="grid size-10 shrink-0 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:bg-[var(--surface-soft)] disabled:cursor-not-allowed disabled:opacity-40"
           type="button"
           onclick={() => {
             changeZoom(zoom - ZOOM_STEP);
@@ -706,9 +706,11 @@
           aria-label="Zoom out"
           disabled={zoom <= MIN_ZOOM}>−</button
         >
-        <span
-          class="min-w-12 text-center font-mono text-[10px] text-[var(--ink-muted)]"
-          >{Math.round(zoom * 100)}%</span
+        <output
+          class="min-w-12 text-center font-mono text-[10px] tabular-nums text-[var(--ink-muted)]"
+          aria-label="Current PDF zoom"
+          aria-live="polite"
+          >{Math.round(zoom * 100)}%</output
         >
         <button
           class="grid size-10 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)]"
@@ -744,7 +746,7 @@
       class="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(240px,0.9fr)_minmax(240px,1fr)] lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1"
     >
       <div
-        class="relative min-h-0 overflow-auto bg-[var(--surface-soft)] p-4 sm:p-6"
+        class="relative min-h-0 min-w-0 overflow-auto bg-[var(--surface-soft)] p-3 sm:p-6"
       >
         {#if loading}
           <div
@@ -778,7 +780,7 @@
       </div>
 
       <aside
-        class="min-h-0 overflow-auto border-t border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5 lg:border-l lg:border-t-0"
+        class="min-h-0 min-w-0 overflow-auto border-t border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5 lg:border-l lg:border-t-0"
       >
         <h3 class="text-sm font-semibold text-[var(--ink)]">
           Document text search
