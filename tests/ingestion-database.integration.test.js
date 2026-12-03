@@ -86,7 +86,10 @@ test("a delayed stale reclaimer cannot clear a newer lease", integrationOptions,
   }
 });
 
-test("a partial ledger failure leaves the cursor unchanged and retry is idempotent", integrationOptions, async () => {
+test(
+  "a partial ledger failure leaves the cursor unchanged and retry is idempotent",
+  integrationOptions,
+  async () => {
   let runId;
   try {
     const lease = new Date();
@@ -160,7 +163,10 @@ test("a partial ledger failure leaves the cursor unchanged and retry is idempote
   }
 });
 
-test("replaying a completed page does not inflate unique ledger counters", integrationOptions, async () => {
+test(
+  "replaying a completed page does not inflate unique ledger counters",
+  integrationOptions,
+  async () => {
   let runId;
   try {
     const lease = new Date();
@@ -205,7 +211,10 @@ test("replaying a completed page does not inflate unique ledger counters", integ
   }
 });
 
-test("retry release cannot reopen a completed run", integrationOptions, async () => {
+test(
+  "retry release cannot reopen a completed run",
+  integrationOptions,
+  async () => {
   let runId;
   try {
     const lease = new Date();
