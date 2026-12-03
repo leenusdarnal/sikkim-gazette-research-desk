@@ -35,9 +35,7 @@ export const GET: RequestHandler = async ({ fetch, request }) => {
     );
   }
 
-  if (
-    !isAuthorizedCronRequest(request.headers.get("authorization"), secret)
-  ) {
+  if (!isAuthorizedCronRequest(request.headers.get("authorization"), secret)) {
     return json({ error: "Unauthorized." }, { status: 401, headers: NO_STORE });
   }
 
