@@ -601,7 +601,7 @@
   <div
     bind:this={dialogElement}
     onkeydown={handleDialogKeydown}
-    class="flex h-full w-full max-w-[1500px] flex-col overflow-hidden border border-[var(--line)] bg-[var(--page)] shadow-2xl sm:rounded-2xl"
+    class="flex h-[100dvh] w-full max-w-[1500px] flex-col overflow-hidden border border-[var(--line)] bg-[var(--page)] shadow-2xl sm:h-full sm:rounded-2xl"
     role="dialog"
     aria-modal="true"
     aria-labelledby="pdf-title"
@@ -663,14 +663,14 @@
           disabled={pageNumber <= 1}>Previous</button
         >
         <label
-          class="flex items-center gap-2 text-xs text-[var(--ink-secondary)]"
+          class="flex min-h-10 items-center gap-2 text-xs text-[var(--ink-secondary)]"
           >Page <input
             class="h-10 w-14 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2 text-center text-[var(--ink)]"
             type="number"
             min="1"
             max={pageCount}
             bind:value={pageNumber}
-            onchange={() => renderPage()}
+            onchange={() => goToPage(pageNumber)}
           />
           of {pageCount || "—"}</label
         >
@@ -723,7 +723,7 @@
     </div>
 
     <div
-      class="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_minmax(0,0.85fr)] lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1"
+      class="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(240px,0.9fr)_minmax(240px,1fr)] lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1"
     >
       <div
         class="relative min-h-0 overflow-auto bg-[var(--surface-soft)] p-4 sm:p-6"
