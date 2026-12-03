@@ -54,7 +54,10 @@ test("stale recovery is fenced by the observed lease", options, async () => {
   }
 });
 
-test("partial ledger failure retries without advancing early", options, async () => {
+test(
+  "partial ledger failure retries without advancing early",
+  options,
+  async () => {
   let id;
   try {
     const lease = new Date();
