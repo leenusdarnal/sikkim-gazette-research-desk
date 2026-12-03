@@ -1,0 +1,49 @@
+// @ts-nocheck
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const homePath = new URL("../src/routes/+page.svelte", import.meta.url);
+const viewerPath = new URL(
+  "../src/lib/components/GazettePdfViewer.svelte",
+  import.meta.url,
+);
+const [home, viewer] = await Promise.all([
+  readFile(homePath, "utf8"),
+  readFile(viewerPath, "utf8"),
+]);
+
+test("keeps primary Gazette navigation available on narrow screens", () => {
+  const navigation = home.match(
+    /<nav\s+class="([^"]+)"\s+aria-label="Main navigation"/,
+  );
+
+  assert.ok(navigation);
+  assert.ok(navigation[1].includes("w-full"));
+  assert.ok(navigation[1].includes("overflow-x-auto"));
+  assert.ok(!navigation[1].split(/\s+/).includes("hidden"));
+  assert.ok(home.includes('href="#search">Search archive'));
+  assert.ok(home.includes('href="/archive">Indexed archive'));
+  assert.ok(home.includes('href="https://www.sikkim.gov.in/mygovernment/gazettes"'));
+});
+
+test("gives the mobile PDF preview and text workspace separate scrollable rows", () => {
+  assert.ok(
+    viewer.includes(
+      "grid-rows-[minmax(0,1fr)_minmax(0,0.85fr)] lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1",
+    ),
+  );
+  assert.ok(viewer.includes("relative min-h-0 overflow-auto"));
+  assert.ok(viewer.includes("min-h-0 overflow-auto border-t"));
+});
+
+test("preserves the PDF dialog and its core navigation and search controls", () => {
+  assert.ok(viewer.includes('role="dialog"'));
+  assert.ok(viewer.includes('aria-modal="true"'));
+  assert.ok(viewer.includes('aria-label="Close document viewer"'));
+  assert.ok(viewer.includes("goToPage(pageNumber - 1)"));
+  assert.ok(viewer.includes("goToPage(pageNumber + 1)"));
+  assert.ok(viewer.includes("onclick={extractText}"));
+  assert.ok(viewer.includes('placeholder="Search extracted text…"'));
+  assert.ok(viewer.includes('href={record.pdfUrl}'));
+});
