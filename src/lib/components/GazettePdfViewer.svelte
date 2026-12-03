@@ -703,7 +703,8 @@
           onclick={() => {
             changeZoom(zoom - ZOOM_STEP);
           }}
-          aria-label="Zoom out">−</button
+          aria-label="Zoom out"
+          disabled={zoom <= MIN_ZOOM}>−</button
         >
         <span
           class="min-w-12 text-center font-mono text-[10px] text-[var(--ink-muted)]"
@@ -715,7 +716,15 @@
           onclick={() => {
             changeZoom(zoom + ZOOM_STEP);
           }}
-          aria-label="Zoom in">+</button
+          aria-label="Zoom in"
+          disabled={zoom >= MAX_ZOOM}>+</button
+        >
+        <button
+          class="min-h-10 rounded-lg border border-[var(--line)] px-2 text-[10px] font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:opacity-40"
+          type="button"
+          onclick={() => changeZoom(1.15)}
+          aria-label="Reset zoom to 115 percent"
+          disabled={Math.abs(zoom - 1.15) < 0.001}>115%</button
         >
         <button
           class="min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
