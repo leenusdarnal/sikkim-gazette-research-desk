@@ -409,19 +409,19 @@
         >
       </a>
       <nav
-        class="hidden items-center gap-7 md:flex"
+        class="order-last flex w-full items-center gap-1 overflow-x-auto pb-1 md:order-none md:w-auto md:gap-7 md:overflow-visible md:pb-0"
         aria-label="Main navigation"
       >
         <a
-          class="text-sm font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent)]"
+          class="inline-flex min-h-10 shrink-0 items-center rounded-lg px-3 text-xs font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--accent)] md:min-h-0 md:rounded-none md:px-0 md:text-sm md:hover:bg-transparent"
           href="#search">Search archive</a
         >
         <a
-          class="text-sm font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent)]"
+          class="inline-flex min-h-10 shrink-0 items-center rounded-lg px-3 text-xs font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--accent)] md:min-h-0 md:rounded-none md:px-0 md:text-sm md:hover:bg-transparent"
           href="/archive">Indexed archive</a
         >
         <a
-          class="text-sm font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent)]"
+          class="inline-flex min-h-10 shrink-0 items-center rounded-lg px-3 text-xs font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--accent)] md:min-h-0 md:rounded-none md:px-0 md:text-sm md:hover:bg-transparent"
           href="https://www.sikkim.gov.in/mygovernment/gazettes"
           target="_blank"
           rel="noreferrer">Official portal ↗</a

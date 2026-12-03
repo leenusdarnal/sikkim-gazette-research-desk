@@ -624,7 +624,9 @@
           {record.title}
         </h2>
       </div>
-      <div class="flex items-center gap-2">
+      <div
+        class="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto"
+      >
         <button
           class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-soft)]"
           type="button"
@@ -713,7 +715,7 @@
     </div>
 
     <div
-      class="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px]"
+      class="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_minmax(0,0.85fr)] lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1"
     >
       <div
         class="relative min-h-0 overflow-auto bg-[var(--surface-soft)] p-4 sm:p-6"
