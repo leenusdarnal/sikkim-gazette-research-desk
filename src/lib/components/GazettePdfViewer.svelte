@@ -941,6 +941,7 @@
               class="h-11 w-full rounded-lg border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
               type="search"
               bind:value={findTerm}
+              aria-label="Find words in extracted Gazette text"
               placeholder="Search extracted text…"
             /></label
           >
@@ -955,11 +956,22 @@
             <div
               class="mt-3 flex items-center justify-between text-xs text-[var(--ink-muted)]"
             >
-              <span>{matches.length} matches (up to 25 per page)</span>
+              <span aria-live="polite" aria-atomic="true">{matches.length} {matches.length === 1 ? "match" : "matches"} (up to 25 per page)</span>
+              <button
+                class="rounded-md px-2 py-1 font-semibold text-[var(--accent)] underline underline-offset-4 hover:bg-[var(--surface-soft)]"
+                type="button"
+                onclick={() => (findTerm = "")}
+                >Clear</button
+              >
             </div>
+            {#if matches.length === 0}
+              <p class="mt-2 rounded-xl border border-[var(--line)] bg-[var(--page)] p-3 text-xs leading-5 text-[var(--ink-secondary)]">
+                No matches found in the text extracted so far. Try a shorter phrase or run OCR if this Gazette contains scanned pages.
+              </p>
+            {/if}
             {#each matches as match}
               <button
-                class="mt-2 block w-full rounded-lg border border-[var(--line)] p-3 text-left transition hover:bg-[var(--surface-soft)]"
+                class="mt-2 block min-h-16 w-full rounded-lg border border-[var(--line)] p-3 text-left transition hover:border-[var(--accent)] hover:bg-[var(--surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                 type="button"
                 onclick={() => goToPage(match.page)}
               >
