@@ -87,7 +87,7 @@
         >
           Gazette detail record
         </p>
-        <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 class="mt-2 break-words text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
           {data.record.title}
         </h1>
         <p class="mt-3 text-sm text-[var(--ink-secondary)]">
@@ -102,7 +102,7 @@
       >
         <h2 class="text-sm font-semibold">Gazette details</h2>
         <dl class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
+          <div class="rounded-xl bg-[var(--page)] p-3">
             <dt
               class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]"
             >
@@ -152,20 +152,20 @@
             href={data.record.sourcePdfUrl}
             target="_blank"
             rel="noreferrer"
-            class="inline-flex min-h-10 items-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-white no-underline"
+            class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] no-underline transition hover:brightness-110"
             >Open original Gazette PDF ↗</a
           >
           <a
             href={data.record.sourceUrl}
             target="_blank"
             rel="noreferrer"
-            class="inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-secondary)] no-underline"
+            class="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-secondary)] no-underline transition hover:bg-[var(--surface-soft)]"
             >Official listing ↗</a
           >
           <button
             type="button"
             onclick={() => copyCitation()}
-            class="inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)]"
+            class="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)]"
             >Copy citation</button
           >
         </div>
