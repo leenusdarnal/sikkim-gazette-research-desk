@@ -35,7 +35,9 @@ export const GET: RequestHandler = async ({ fetch, request }) => {
     );
   }
 
-  if (!isAuthorizedCronRequest(request.headers.get("authorization"), secret)) {
+  if (
+    !isAuthorizedCronRequest(request.headers.get("authorization"), secret)
+  ) {
     return json({ error: "Unauthorized." }, { status: 401, headers: NO_STORE });
   }
 
@@ -124,13 +126,14 @@ export const GET: RequestHandler = async ({ fetch, request }) => {
       batch.nextPage > MAX_GAZETTE_TEXT_PAGES &&
       batch.pageCount > MAX_GAZETTE_TEXT_PAGES;
 
-    const extractionStatus = hitDocumentLimit || reachedPageLimit
-      ? "truncated"
-      : morePagesRemain
-        ? "pending"
-        : charactersExtracted > 0
-          ? "completed"
-          : "needs_ocr";
+    const extractionStatus =
+      hitDocumentLimit || reachedPageLimit
+        ? "truncated"
+        : morePagesRemain
+          ? "pending"
+          : charactersExtracted > 0
+            ? "completed"
+            : "needs_ocr";
 
     await saveGazetteTextExtractionBatch({
       documentId: claim.documentId,
