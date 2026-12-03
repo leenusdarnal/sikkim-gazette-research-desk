@@ -244,6 +244,12 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - The approved one-page ingestion test remains pending a trusted authenticated execution path; no secret was accessed and no archive rows were written.
 
 
+## Mobile reader and archive accessibility checkpoint — 3 December 2026
+
+- **Commit `a0fe159`:** mobile PDF viewer now uses the dynamic viewport height and gives both the page canvas and text-search pane usable minimum vertical space on narrow screens. Changing the page number now routes through the bounded page-navigation helper so out-of-range entries are clamped consistently.
+- **Commit `5573279`:** archive pagination links now have explicit accessible names, visible keyboard focus, and are removed from keyboard navigation when disabled. The current page is announced, active filters are exposed as a named group, and the archive search field has a visible focus ring.
+- **Validation:** source-level changes only; no deployment was triggered. CI and real mobile/keyboard/screen-reader behavior have not yet been verified.
+
 ## UI refinement checkpoint — 3 December 2026
 
 - **Commit `11e2380`:** archive result summary now reports the visible record range (for example, “Showing 21–40 of 86”) instead of only the overall count, making pagination context clearer.
