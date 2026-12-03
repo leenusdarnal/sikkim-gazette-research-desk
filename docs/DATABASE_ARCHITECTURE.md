@@ -1,8 +1,8 @@
 # Gazette Desk database and archive architecture
 
-**Status:** implementation proposal; database not provisioned  
-**Preferred provider:** Neon Postgres through the Vercel Marketplace  
-**Preferred initial region:** Singapore (`ap-southeast-1`), subject to Vercel Function region alignment  
+**Status:** provisioned and migration verified on 3 December 2026  
+**Active provider:** Neon Postgres through the Vercel Marketplace  
+**Actual database region:** AWS US East (`aws-us-east-1`); this is not an India or Singapore region  
 **Binary PDF storage:** defer; keep the official Gazette PDF as the canonical source
 
 ## Provider evaluation
@@ -15,7 +15,7 @@
 | Serverless fit | Autoscaling/scale-to-zero and pooled/serverless connection options | Standard Postgres and connection pooling; free tier is paused after inactivity |
 | Recovery caveat | Free plan has a limited restore window; production backup policy still required | Free plan has no automatic backups or PITR; Pro starts at $25/month and includes seven days of daily backups |
 
-**Recommendation:** start with Neon via Vercel Marketplace on the free plan for the initial ingestion prototype, with Vercel Functions pinned to Singapore (`sin1`) to avoid a cross-region database hop. Re-check latency from India and actual Vercel region availability before production. The free allowance is not a production availability or backup guarantee; establish an independent backup/restore process and review usage before public release.
+**Deployment decision:** Neon was selected and provisioned through Vercel Marketplace. The live database is in `aws-us-east-1` (US East), not Singapore or India. No Vercel Function-region change has been made as part of this verification. The current topology therefore has a cross-region latency consideration for users and functions in India. Measure actual request latency before changing regions; moving the Neon database is a separate migration decision requiring a target-region choice, backup, restore and cutover plan. The current plan's backup/restore guarantees and usage limits must be reviewed before public release.
 
 Supabase is a credible alternative if Mumbai data locality is more important than the Vercel-native setup and Neon free-tier storage allowance. Its Free plan currently provides 500 MB database storage and pauses inactive projects after one week; Pro starts at $25/month and includes daily backups for seven days.
 
@@ -37,7 +37,7 @@ The initial migration in `database/migrations/0001_initial.sql` and typed Drizzl
 - **ingestion_runs / ingestion_run_records:** resumable run metadata and per-record outcomes for retry, audit and operational reporting.
 - **gazette_relations:** explicitly evidenced amendment/corrigendum/related-record links; relationship type and evidence are stored, not inferred.
 
-The SQL migration and Drizzle schema use UUID primary keys, foreign keys, check constraints, uniqueness constraints and GIN full-text indexes. The schema/migration consistency tests run in CI. Drizzle ORM is pinned to 0.45.4. A lazy Neon HTTP adapter now validates `DATABASE_URL` and initializes only in server-only code; no network request is made until a query runs. The adapter is not used until the Neon integration is authorized. All times are stored as `timestamptz`; portal dates are stored as `date` only after validated normalization, while the original displayed date remains available.
+The SQL migration and Drizzle schema use UUID primary keys, foreign keys, check constraints, uniqueness constraints and GIN full-text indexes. The schema/migration consistency tests run in CI. Drizzle ORM is pinned to 0.45.4. A lazy Neon HTTP adapter validates `DATABASE_URL` and initializes only in server-only code; no network request is made until a query runs. The adapter is connected to the provisioned Neon database. On 3 December 2026 the initial SQL migration was applied to production after temporary-branch validation; all seven Gazette tables, 23 public indexes and 84 table constraints were verified. A transactional temporary-table INSERT/SELECT check succeeded and was rolled back; no test rows remain. All times are stored as `timestamptz`; portal dates are stored as `date` only after validated normalization, while the original displayed date remains available.
 
 ## Ingestion and search invariants
 
@@ -50,9 +50,9 @@ The SQL migration and Drizzle schema use UUID primary keys, foreign keys, check 
 7. Search results return the Gazette record, matched page number, extraction method and snippet.
 8. No user accounts, private notes or access-controlled collections are introduced until access policy is approved.
 
-## Provisioning gate
+## Provisioning and activation status
 
-No database or paid resource has been created. To activate this architecture, the project owner must install/authorize the Neon integration in Vercel Marketplace, select the account and billing owner, and provide the project with the resulting `DATABASE_URL` secret. Do not commit credentials or add a real connection string to GitHub. Before production ingestion, approve the region, spend limits, backup target, restore test and data-retention policy.
+Neon is provisioned and connected to Vercel project `gazette-desk`; the production `DATABASE_URL` integration variables are present. The initial migration is applied and the deployed `/api/ready` endpoint returns HTTP 200. The production archive is still empty. The `CRON_SECRET` Production variable exists and the deployed unauthenticated cron route returns HTTP 401, but its value was not decrypted or inspected. No authenticated ingestion has been performed. Before the first ingestion, approve a bounded one-page test, confirm the official source page to process, and review the resulting records, document hashes, cursor and run ledger. Before routine ingestion/public release, approve spend limits, backup target, restore rehearsal, data-retention policy and the actual US East region's latency implications. Never commit credentials or print secret values.
 
 ## Storage decision
 
