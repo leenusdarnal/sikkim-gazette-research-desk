@@ -6,6 +6,16 @@
 
 Use this file as the repository-visible status register. The downloadable workbook provides the fuller acceptance criteria, owner and estimate fields, dashboard formulas and editable dropdowns. Keep task IDs stable across this file, workbook, commits, PRs and future issues.
 
+
+## Live Neon migration verification — 3 December 2026
+
+- **GD-301 — provider selected and provisioned:** the Vercel Marketplace Neon project `neon-gazzete` (project `green-rain-40783204`) is connected to `gazette-desk`. Its default `main` branch is PostgreSQL 18.7 in `aws-us-east-1` (US East). The application uses the existing Neon serverless/Drizzle adapter; no provider switch was made.
+- **Migration 0001 applied to production:** `database/migrations/0001_initial.sql` was first applied to a temporary Neon branch and verified, then applied to the production `main` branch. Neon confirmed the migration was applied and removed the temporary branch.
+- **Schema verification:** all seven Gazette tables exist in `public` (`gazette_records`, `source_documents`, `gazette_record_documents`, `gazette_pages`, `ingestion_runs`, `ingestion_run_records`, `gazette_relations`). Verification found 23 public indexes and 84 table constraints. Existing `neon_auth` tables were preserved.
+- **Database read/write verification:** a transactional temporary-table INSERT and SELECT returned the expected `write-ok` value; the transaction was rolled back, leaving no test data. The production `/api/ready` endpoint returned HTTP 200 with `{"status":"ok"}`.
+- **Ingestion remains gated:** Vercel's environment-variable inventory now lists a sensitive `CRON_SECRET` targeted to Production (created 3 December 2026). Its value was not decrypted, so its length and validity remain unverified. The currently deployed production cron route still returns HTTP 503 (`Gazette archive ingestion is not configured`), indicating the current deployment has not loaded a valid configured secret. Do not trigger ingestion or mark GD-304 operationally complete until a new deployment and runtime authentication checks succeed.
+- **Outstanding:** update the workbook, verify Vercel cron activation after a new production deployment, run a separately authorized controlled one-page ingestion, and verify persisted records/PDF deduplication and monitoring. No ingestion was triggered during this migration.
+
 ## Phase 5 operational readiness — implementation in progress
 
 - **PR #68 (merged as `5e529e2e`):** added a database readiness evaluator and an operations/recovery runbook. The runbook documents approved database setup, migration application, secret handling, scheduled ingestion checks, backup/restore examples, incident response and release acceptance. No live database, backup or restore rehearsal was performed.
@@ -134,7 +144,7 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 | GD-204 | Phase 2 | Detect scanned PDFs and benchmark OCR approaches                                   | P1       | In Progress        | GD-203                                         |
 | GD-205 | Phase 2 | Implement bounded OCR fallback for scanned Gazettes                                | P1       | Needs Verification | GD-204                                         |
 | GD-206 | Phase 2 | Compare extracted PDF content with listing metadata                                | P0       | In Progress        | GD-203                                         |
-| GD-301 | Phase 3 | Choose a Vercel Marketplace PostgreSQL provider after cost/limits review           | P1       | Decision Needed    | GD-108; GD-203                                 |
+| GD-301 | Phase 3 | Choose a Vercel Marketplace PostgreSQL provider after cost/limits review           | P1       | Done    | GD-108; GD-203                                 |
 | GD-302 | Phase 3 | Design Drizzle schema for Gazettes, files, pages, versions and runs                | P1       | Done               | GD-301; GD-203                                 |
 | GD-303 | Phase 3 | Build idempotent backfill and incremental ingestion                                | P1       | In Progress        | GD-302; GD-206                                 |
 | GD-304 | Phase 3 | Schedule incremental sync using Vercel Cron                                        | P1       | In Progress        | GD-303                                         |

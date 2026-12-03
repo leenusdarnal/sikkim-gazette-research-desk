@@ -14,7 +14,7 @@ The application is built and deployed on Vercel:
 
 ## Archive architecture
 
-The persistent Gazette archive is planned around PostgreSQL. See [the database architecture and provider evaluation](docs/DATABASE_ARCHITECTURE.md) and the initial schema migration at `database/migrations/0001_initial.sql`. The typed Drizzle schema, initial SQL migration, lazy Neon adapter, validated archive-record mapper, bounded page-ingestion orchestrator, atomic listing upsert and verified PDF content-deduplication service are implemented. No database is provisioned or connected yet; the live application continues to use the official portal as its source.
+The persistent Gazette archive is planned around PostgreSQL. See [the database architecture and provider evaluation](docs/DATABASE_ARCHITECTURE.md) and the initial schema migration at `database/migrations/0001_initial.sql`. The typed Drizzle schema, initial SQL migration, lazy Neon adapter, validated archive-record mapper, bounded page-ingestion orchestrator, atomic listing upsert and verified PDF content-deduplication service are implemented. The Vercel Marketplace Neon project `neon-gazzete` is provisioned and connected to `gazette-desk`. On 3 December 2026, `database/migrations/0001_initial.sql` was applied to the production `main` branch after successful temporary-branch validation. All seven Gazette archive tables, 23 public indexes and 84 table constraints were verified. A transactional temporary-table INSERT/SELECT test passed and was rolled back. Existing `neon_auth` tables were preserved. The application continues to use the official portal as its source for ingestion; the archive remains empty until controlled ingestion is enabled.
 
 ## Requirements
 
@@ -99,7 +99,7 @@ The application is an independent research interface and is not an official Gove
 
 The authenticated ingestion endpoint is `/api/cron/ingest`. It processes **one bounded portal page per invocation**, persists run progress and can resume from the saved page cursor. It requires a Vercel environment variable named `CRON_SECRET` containing at least 32 characters. The route rejects missing secrets and unauthorized requests, and returns a generic service error if `DATABASE_URL` or the archive tables are unavailable.
 
-The daily Vercel Cron entry is declared in `vercel.json`. Before enabling production ingestion, provision the approved PostgreSQL database, apply `database/migrations/0001_initial.sql`, and add `DATABASE_URL` and `CRON_SECRET` to the Vercel project. The endpoint intentionally fails closed until those settings exist.
+The daily Vercel Cron entry is declared in `vercel.json`. The Neon database has been provisioned and `database/migrations/0001_initial.sql` has been applied and verified on production `main`. Vercel has the Neon `DATABASE_URL` integration variables. **Production ingestion remains gated:** Vercel now lists `CRON_SECRET` as a sensitive Production variable, but its value was not inspected, so its length and validity are not confirmed. The currently deployed production route still returns HTTP 503 (`Gazette archive ingestion is not configured`), showing that the active deployment has not loaded a valid secret. Create a fresh production deployment from `main`, then verify the route returns HTTP 401 without a bearer token. Only after that should a separately authorized one-page ingestion test be considered. Do not trigger ingestion during deployment/authentication verification.
 
 ## Indexed Gazette archive
 
