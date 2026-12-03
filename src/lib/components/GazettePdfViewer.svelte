@@ -649,11 +649,15 @@
     </header>
 
     <div
-      class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-4 py-2 sm:px-6"
+      class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-4 py-2 sm:px-6"
     >
-      <div class="flex items-center gap-2">
+      <div
+        class="flex min-w-0 flex-wrap items-center gap-2"
+        role="group"
+        aria-label="PDF page navigation"
+      >
         <button
-          class="min-h-9 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)] disabled:opacity-40"
+          class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:opacity-40"
           type="button"
           onclick={() => goToPage(pageNumber - 1)}
           disabled={pageNumber <= 1}>Previous</button
@@ -661,7 +665,7 @@
         <label
           class="flex items-center gap-2 text-xs text-[var(--ink-secondary)]"
           >Page <input
-            class="h-9 w-14 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2 text-center text-[var(--ink)]"
+            class="h-10 w-14 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2 text-center text-[var(--ink)]"
             type="number"
             min="1"
             max={pageCount}
@@ -677,9 +681,13 @@
           disabled={pageNumber >= pageCount}>Next</button
         >
       </div>
-      <div class="flex items-center gap-2">
+      <div
+        class="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end"
+        role="group"
+        aria-label="PDF zoom and text extraction controls"
+      >
         <button
-          class="grid size-9 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)]"
+          class="grid size-10 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)]"
           type="button"
           onclick={() => {
             zoom = Math.max(0.6, Number((zoom - 0.15).toFixed(2)));
@@ -692,7 +700,7 @@
           >{Math.round(zoom * 100)}%</span
         >
         <button
-          class="grid size-9 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)]"
+          class="grid size-10 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)]"
           type="button"
           onclick={() => {
             zoom = Math.min(2.4, Number((zoom + 0.15).toFixed(2)));
@@ -701,7 +709,7 @@
           aria-label="Zoom in">+</button
         >
         <button
-          class="min-h-9 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white disabled:opacity-50"
+          class="min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
           type="button"
           onclick={extractText}
           disabled={!pdfDocument || extracting || extracted}
