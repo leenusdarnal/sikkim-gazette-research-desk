@@ -81,15 +81,15 @@
       <p
         class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]"
       >
-        Research workspace
+        Search the indexed records
       </p>
       <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
         Indexed Gazette archive
       </h1>
       <p class="mt-3 text-sm leading-6 text-[var(--ink-secondary)]">
-        Search indexed Gazette metadata and extracted PDF text. Text matches
-        include the source page where available; the official Gazette PDF
-        remains the authoritative document.
+        Search Gazette details and extracted PDF text. Text matches include the
+        source page where available; the official Gazette PDF remains the
+        authoritative document.
       </p>
     </div>
 
@@ -112,95 +112,113 @@
         />
       </label>
 
-      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <label class="block">
-          <span
-            class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
-            >Department</span
-          >
-          <select
-            name="department"
-            value={data.search.department}
-            class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
-          >
-            <option value="">All departments</option>
-            {#each departments.filter((item) => item.id !== "0") as item}
-              <option value={item.name}>{item.name}</option>
-            {/each}
-          </select>
-        </label>
-        <label class="block">
-          <span
-            class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
-            >Classification</span
-          >
-          <select
-            name="classification"
-            value={data.search.classification}
-            class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
-          >
-            <option value="">All classifications</option>
-            {#each classifications.filter((item) => item.id !== "0") as item}
-              <option value={item.name}>{item.name}</option>
-            {/each}
-          </select>
-        </label>
-        <label class="block">
-          <span
-            class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
-            >From date</span
-          >
-          <input
-            name="dateFrom"
-            type="date"
-            value={data.search.dateFrom}
-            class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
-          />
-        </label>
-        <label class="block">
-          <span
-            class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
-            >To date</span
-          >
-          <input
-            name="dateTo"
-            type="date"
-            value={data.search.dateTo}
-            class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
-          />
-        </label>
-      </div>
-
-      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <label
-          class="flex items-center gap-2 text-xs text-[var(--ink-secondary)]"
+      <details
+        class="mt-4 rounded-xl border border-[var(--line)] bg-[var(--page)]/60 p-3"
+        open={Boolean(
+          data.search.department ||
+          data.search.classification ||
+          data.search.dateFrom ||
+          data.search.dateTo,
+        )}
+      >
+        <summary
+          class="min-h-10 cursor-pointer select-none py-2 text-sm font-semibold text-[var(--ink-secondary)] marker:text-[var(--accent)]"
         >
-          <span>Sort by</span>
-          <select
-            name="sort"
-            value={data.search.sort}
-            class="min-h-10 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2 text-xs text-[var(--ink)]"
-          >
-            <option value="relevance">Relevance</option>
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="number">Gazette number</option>
-            <option value="title">Title A–Z</option>
-          </select>
-        </label>
-        <div class="flex items-center gap-2">
-          <a
-            href="/archive"
-            class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--ink-secondary)] no-underline hover:bg-[var(--surface-soft)]"
-            >Clear</a
-          >
-          <button
-            type="submit"
-            class="min-h-10 rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-white shadow-sm transition hover:brightness-110"
-            >Search archive</button
-          >
+          Filters and sorting
+          <span class="ml-2 text-xs font-normal text-[var(--ink-muted)]">
+            Department, classification, date and order
+          </span>
+        </summary>
+        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <label class="block">
+            <span
+              class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
+              >Department</span
+            >
+            <select
+              name="department"
+              value={data.search.department}
+              class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
+            >
+              <option value="">All departments</option>
+              {#each departments.filter((item) => item.id !== "0") as item}
+                <option value={item.name}>{item.name}</option>
+              {/each}
+            </select>
+          </label>
+          <label class="block">
+            <span
+              class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
+              >Classification</span
+            >
+            <select
+              name="classification"
+              value={data.search.classification}
+              class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
+            >
+              <option value="">All classifications</option>
+              {#each classifications.filter((item) => item.id !== "0") as item}
+                <option value={item.name}>{item.name}</option>
+              {/each}
+            </select>
+          </label>
+          <label class="block">
+            <span
+              class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
+              >From date</span
+            >
+            <input
+              name="dateFrom"
+              type="date"
+              value={data.search.dateFrom}
+              class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
+            />
+          </label>
+          <label class="block">
+            <span
+              class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
+              >To date</span
+            >
+            <input
+              name="dateTo"
+              type="date"
+              value={data.search.dateTo}
+              class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
+            />
+          </label>
         </div>
-      </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <label
+            class="flex items-center gap-2 text-xs text-[var(--ink-secondary)]"
+          >
+            <span>Sort by</span>
+            <select
+              name="sort"
+              value={data.search.sort}
+              class="min-h-10 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2 text-xs text-[var(--ink)]"
+            >
+              <option value="relevance">Relevance</option>
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="number">Gazette number</option>
+              <option value="title">Title A–Z</option>
+            </select>
+          </label>
+          <div class="flex items-center gap-2">
+            <a
+              href="/archive"
+              class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--ink-secondary)] no-underline hover:bg-[var(--surface-soft)]"
+              >Clear</a
+            >
+            <button
+              type="submit"
+              class="min-h-10 rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-white shadow-sm transition hover:brightness-110"
+              >Search archive</button
+            >
+          </div>
+        </div>
+      </details>
     </form>
 
     {#if data.search.query || data.search.department || data.search.classification || data.search.dateFrom || data.search.dateTo}
@@ -274,7 +292,9 @@
         class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5"
         role="status"
       >
-        <h2 class="text-sm font-semibold">Indexed archive is not connected</h2>
+        <h2 class="text-sm font-semibold">
+          Indexed archive is temporarily unavailable
+        </h2>
         <p class="mt-2 max-w-2xl text-sm leading-6 text-[var(--ink-secondary)]">
           {data.error}
         </p>

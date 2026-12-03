@@ -113,7 +113,7 @@
       <section
         class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm sm:p-6"
       >
-        <h2 class="text-sm font-semibold">Listing metadata</h2>
+        <h2 class="text-sm font-semibold">Gazette details</h2>
         <dl class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <dt
@@ -139,7 +139,7 @@
             <dt
               class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]"
             >
-              Portal date
+              Date listed on official portal
             </dt>
             <dd class="mt-1 text-sm text-[var(--ink)]">
               {data.record.listedDateDisplay || "Not listed"}
