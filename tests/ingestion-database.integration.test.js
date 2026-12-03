@@ -58,45 +58,46 @@ test(
   "partial ledger failure retries without advancing early",
   options,
   async () => {
-  let id;
-  try {
-    const lease = new Date();
-    id = await fixture("running", lease);
-    await db`INSERT INTO ingestion_run_records
-      (run_id, identity_key, status, attempts)
-      VALUES (${id}, 'fixture:one', 'inserted', 1)`;
-    await assert.rejects(db`INSERT INTO ingestion_run_records
-      (run_id, identity_key, status, attempts)
-      VALUES (${id}, 'fixture:two', 'invalid', 1)`);
-    const [before] = await db`SELECT cursor_page FROM ingestion_runs
-      WHERE id = ${id}`;
-    assert.equal(before.cursor_page, 1);
-
-    await db`INSERT INTO ingestion_run_records
-      (run_id, identity_key, status, attempts)
-      VALUES
-        (${id}, 'fixture:one', 'inserted', 1),
-        (${id}, 'fixture:two', 'updated', 1)
-      ON CONFLICT (run_id, identity_key) DO UPDATE
-      SET status = EXCLUDED.status,
-          attempts = ingestion_run_records.attempts + 1`;
-    const [counts] = await db`SELECT count(*)::int AS seen,
-      count(*) FILTER (WHERE status = 'inserted')::int AS inserted,
-      count(*) FILTER (WHERE status = 'updated')::int AS updated
-      FROM ingestion_run_records WHERE run_id = ${id}`;
-    const [progress] = await db`UPDATE ingestion_runs
-      SET cursor_page = 2, records_seen = ${counts.seen},
-          records_inserted = ${counts.inserted},
-          records_updated = ${counts.updated}
-      WHERE id = ${id} AND status = 'running'
-        AND started_at = ${lease}
-      RETURNING cursor_page`;
-    assert.equal(progress.cursor_page, 2);
-    assert.deepEqual(counts, { seen: 2, inserted: 1, updated: 1 });
-  } finally {
-    await cleanup(id);
-  }
-});
+    let id;
+    try {
+      const lease = new Date();
+      id = await fixture("running", lease);
+      await db`INSERT INTO ingestion_run_records
+        (run_id, identity_key, status, attempts)
+        VALUES (${id}, 'fixture:one', 'inserted', 1)`;
+      await assert.rejects(db`INSERT INTO ingestion_run_records
+        (run_id, identity_key, status, attempts)
+        VALUES (${id}, 'fixture:two', 'invalid', 1)`);
+      const [before] = await db`SELECT cursor_page FROM ingestion_runs
+        WHERE id = ${id}`;
+      assert.equal(before.cursor_page, 1);
+  
+      await db`INSERT INTO ingestion_run_records
+        (run_id, identity_key, status, attempts)
+        VALUES
+          (${id}, 'fixture:one', 'inserted', 1),
+          (${id}, 'fixture:two', 'updated', 1)
+        ON CONFLICT (run_id, identity_key) DO UPDATE
+        SET status = EXCLUDED.status,
+            attempts = ingestion_run_records.attempts + 1`;
+      const [counts] = await db`SELECT count(*)::int AS seen,
+        count(*) FILTER (WHERE status = 'inserted')::int AS inserted,
+        count(*) FILTER (WHERE status = 'updated')::int AS updated
+        FROM ingestion_run_records WHERE run_id = ${id}`;
+      const [progress] = await db`UPDATE ingestion_runs
+        SET cursor_page = 2, records_seen = ${counts.seen},
+            records_inserted = ${counts.inserted},
+            records_updated = ${counts.updated}
+        WHERE id = ${id} AND status = 'running'
+          AND started_at = ${lease}
+        RETURNING cursor_page`;
+      assert.equal(progress.cursor_page, 2);
+      assert.deepEqual(counts, { seen: 2, inserted: 1, updated: 1 });
+    } finally {
+      await cleanup(id);
+    }
+  },
+);
 
 test("replaying a page preserves unique ledger counts", options, async () => {
   let id;
