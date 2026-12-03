@@ -43,6 +43,12 @@
   const totalPages = $derived(
     Math.max(1, Math.ceil(data.totalCount / data.pageSize)),
   );
+  const firstResult = $derived(
+    data.totalCount === 0 ? 0 : (data.page - 1) * data.pageSize + 1,
+  );
+  const lastResult = $derived(
+    Math.min(data.page * data.pageSize, data.totalCount),
+  );
 </script>
 
 <svelte:head>
@@ -317,11 +323,9 @@
       </p>
     {:else}
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p class="text-sm text-[var(--ink-secondary)]" role="status">
-          <strong class="tabular-nums text-[var(--ink)]"
-            >{data.totalCount.toLocaleString("en-IN")}</strong
-          >
-          indexed Gazette records
+        <p class="text-sm text-[var(--ink-secondary)]" role="status" aria-live="polite">
+          Showing <strong class="tabular-nums text-[var(--ink)]">{firstResult.toLocaleString("en-IN")}–{lastResult.toLocaleString("en-IN")}</strong>
+          of <strong class="tabular-nums text-[var(--ink)]">{data.totalCount.toLocaleString("en-IN")}</strong> indexed Gazette records
         </p>
         <p class="text-xs text-[var(--ink-muted)]">
           Page {data.page} of {totalPages}
