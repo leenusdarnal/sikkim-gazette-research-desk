@@ -361,14 +361,8 @@ export const documentTextExtractions = pgTable(
       "document_text_extractions_page_count",
       sql`${table.pageCount} IS NULL OR ${table.pageCount} >= 1`,
     ),
-    check(
-      "document_text_extractions_next_page",
-      sql`${table.nextPage} >= 1`,
-    ),
-    check(
-      "document_text_extractions_pages",
-      sql`${table.pagesExtracted} >= 0`,
-    ),
+    check("document_text_extractions_next_page", sql`${table.nextPage} >= 1`),
+    check("document_text_extractions_pages", sql`${table.pagesExtracted} >= 0`),
     check(
       "document_text_extractions_characters",
       sql`${table.charactersExtracted} >= 0`,
