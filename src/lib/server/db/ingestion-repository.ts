@@ -2,6 +2,7 @@ import { and, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { getDatabase } from "./index.js";
 import { ingestionRunRecords, ingestionRuns } from "./schema.js";
+import { getIngestionPageProgress } from "#lib/ingestion-progress.js";
 
 const STALE_RUN_AFTER_MS = 10 * 60 * 1000;
 
@@ -144,19 +145,14 @@ export async function recordCronIngestionPage(
     .from(ingestionRunRecords)
     .where(eq(ingestionRunRecords.runId, runId));
 
-  const hasNextPage = pageResult.nextPage !== null;
+  const progress = getIngestionPageProgress(pageResult);
   const recordsFailed = Number(counts?.recordsFailed ?? 0);
-  const status = hasNextPage
-    ? "queued"
-    : recordsFailed > 0
-      ? "partial"
-      : "completed";
 
   const [updated] = await database
     .update(ingestionRuns)
     .set({
-      status,
-      cursorPage: pageResult.nextPage ?? pageResult.page,
+      status: progress.status,
+      cursorPage: progress.cursorPage,
       recordsSeen: Number(counts?.recordsSeen ?? 0),
       recordsInserted: Number(counts?.recordsInserted ?? 0),
       recordsUpdated: Number(counts?.recordsUpdated ?? 0),
@@ -165,7 +161,7 @@ export async function recordCronIngestionPage(
         recordsFailed > 0
           ? `${recordsFailed} Gazette row(s) failed validation or persistence.`
           : null,
-      finishedAt: hasNextPage ? null : new Date(),
+      finishedAt: progress.finished ? new Date() : null,
     })
     .where(eq(ingestionRuns.id, runId))
     .returning();
