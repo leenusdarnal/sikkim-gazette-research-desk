@@ -53,7 +53,6 @@ export async function extractGazettePdfTextPages(
   const loadingTask = getDocumentImpl({
     data: bytes,
     useSystemFonts: true,
-    isEvalSupported: false,
     disableFontFace: true,
     verbosity: 0,
   });
@@ -73,9 +72,12 @@ export async function extractGazettePdfTextPages(
       const page = await pdf.getPage(pageNumber);
       try {
         const content = await page.getTextContent();
-        const parts = content.items
-          .filter((item) => item && typeof item.str === "string")
-          .map((item) => item.str + (item.hasEOL ? "\n" : " "));
+        const parts = content.items.map((item) => {
+          const textItem = item as { str?: unknown; hasEOL?: boolean };
+          return typeof textItem.str === "string"
+            ? textItem.str + (textItem.hasEOL ? "\n" : " ")
+            : "";
+        });
         let extractedText = parts
           .join("")
           .replace(/[ \t]+\n/g, "\n")
