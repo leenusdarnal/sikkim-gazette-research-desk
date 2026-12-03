@@ -65,6 +65,9 @@
   let pageNumber = $state(1);
   let pageCount = $state(0);
   let zoom = $state(1.15);
+  const MIN_ZOOM = 0.6;
+  const MAX_ZOOM = 2.4;
+  const ZOOM_STEP = 0.15;
   let extracting = $state(false);
   let extracted = $state(false);
   let extractedPages = $state<ExtractedPage[]>([]);
@@ -356,6 +359,9 @@
           const text = String(result.data.text ?? "")
             .replace(/\s+/g, " ")
             .trim();
+          if (!text) {
+            throw new Error("No readable text was recognized on this scanned page.");
+          }
           if (text) {
             completedOcrPages.add(number);
             extractedPages = mergeOcrPageText(
@@ -484,6 +490,11 @@
     } finally {
       extracting = false;
     }
+  }
+
+  function changeZoom(next: number) {
+    zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(next.toFixed(2))));
+    void renderPage();
   }
 
   function goToPage(next: number) {
@@ -690,8 +701,7 @@
           class="grid size-10 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)]"
           type="button"
           onclick={() => {
-            zoom = Math.max(0.6, Number((zoom - 0.15).toFixed(2)));
-            renderPage();
+            changeZoom(zoom - ZOOM_STEP);
           }}
           aria-label="Zoom out">−</button
         >
@@ -703,8 +713,7 @@
           class="grid size-10 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)]"
           type="button"
           onclick={() => {
-            zoom = Math.min(2.4, Number((zoom + 0.15).toFixed(2)));
-            renderPage();
+            changeZoom(zoom + ZOOM_STEP);
           }}
           aria-label="Zoom in">+</button
         >
