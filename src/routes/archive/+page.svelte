@@ -106,7 +106,7 @@
           maxlength="120"
           value={data.search.query}
           placeholder="Gazette number, order title, department or phrase…"
-          class="min-h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-4 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--accent)]"
+          class="min-h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-4 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30"
         />
       </label>
 
@@ -230,6 +230,7 @@
     {#if data.search.query || data.search.department || data.search.classification || data.search.dateFrom || data.search.dateTo}
       <div
         class="mb-6 flex flex-wrap items-center gap-2"
+        role="group"
         aria-label="Active search filters"
       >
         <span class="mr-1 text-xs font-semibold text-[var(--ink-muted)]"
@@ -445,19 +446,23 @@
           <a
             href={pageHref(Math.max(1, data.page - 1))}
             aria-disabled={data.page <= 1}
-            class={"inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold no-underline " +
+            tabindex={data.page <= 1 ? -1 : undefined}
+            aria-label="Go to previous results page"
+            class={"inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold no-underline transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] " +
               (data.page <= 1
                 ? "pointer-events-none opacity-40"
                 : "text-[var(--ink-secondary)] hover:bg-[var(--surface)]")}
             >Previous</a
           >
-          <span class="text-xs text-[var(--ink-muted)]"
-            >Page {data.page} / {totalPages}</span
-          >
+          <span class="text-xs tabular-nums text-[var(--ink-muted)]" aria-current="page" aria-live="polite">
+            Page {data.page} of {totalPages}
+          </span>
           <a
             href={pageHref(data.page + 1)}
             aria-disabled={data.page >= totalPages}
-            class={"inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold no-underline " +
+            tabindex={data.page >= totalPages ? -1 : undefined}
+            aria-label="Go to next results page"
+            class={"inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold no-underline transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] " +
               (data.page >= totalPages
                 ? "pointer-events-none opacity-40"
                 : "text-[var(--ink-secondary)] hover:bg-[var(--surface)]")}
