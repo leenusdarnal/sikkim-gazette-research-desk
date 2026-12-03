@@ -95,12 +95,10 @@ test("records resumable ingestion cursors and row-level outcomes", async () => {
     new URL("../src/lib/server/db/ingestion-repository.ts", import.meta.url),
     "utf8",
   );
-  assert.match(
-    repository,
-    /cursorPage: pageResult\.nextPage \?\? pageResult\.page/,
-  );
-  assert.match(repository, /status: "queued"/);
-  assert.match(repository, /\? "partial"/);
+  assert.match(repository, /getIngestionPageProgress\(pageResult\)/);
+  assert.match(repository, /cursorPage: progress\.cursorPage/);
+  assert.match(repository, /status: progress\.status/);
+  assert.match(repository, /finishedAt: progress\.finished \?/);
   assert.match(repository, /attempts: sql/);
   assert.match(repository, /invalid-row:/);
 });
