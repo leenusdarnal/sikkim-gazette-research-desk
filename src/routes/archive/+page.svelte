@@ -299,8 +299,13 @@
           {data.error}
         </p>
         <p class="mt-2 text-xs leading-5 text-[var(--ink-muted)]">
-          Live Gazette portal search is still available from the home page. No
-          search records have been fabricated.
+          Live Gazette portal search remains available from the home page.
+          <a
+            href="/"
+            class="font-semibold text-[var(--accent)] underline underline-offset-4"
+            >Open live search →</a
+          >
+          No search records have been fabricated.
         </p>
       </div>
     {:else if data.error}
@@ -341,6 +346,18 @@
             Remove an active filter above, broaden the phrase or widen the date
             range.
           </p>
+          <div class="mt-5 flex flex-wrap justify-center gap-2">
+            <a
+              href="/archive"
+              class="inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-secondary)] no-underline transition hover:bg-[var(--surface-soft)]"
+              >Clear archive search</a
+            >
+            <a
+              href="/"
+              class="inline-flex min-h-10 items-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-white no-underline transition hover:brightness-110"
+              >Search live Gazette portal</a
+            >
+          </div>
         </div>
       {:else}
         <div class="space-y-3">
