@@ -72,12 +72,11 @@ export async function extractGazettePdfTextPages(
       const page = await pdf.getPage(pageNumber);
       try {
         const content = await page.getTextContent();
-        const parts = content.items.map((item) => {
-          const textItem = item as { str?: unknown; hasEOL?: boolean };
-          return typeof textItem.str === "string"
-            ? textItem.str + (textItem.hasEOL ? "\n" : " ")
-            : "";
-        });
+        const parts = content.items.map((item) =>
+          "str" in item && typeof item.str === "string"
+            ? item.str + ("hasEOL" in item && item.hasEOL ? "\n" : " ")
+            : "",
+        );
         let extractedText = parts
           .join("")
           .replace(/[ \t]+\n/g, "\n")
