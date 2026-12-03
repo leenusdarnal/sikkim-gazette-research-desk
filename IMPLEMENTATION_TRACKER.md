@@ -205,3 +205,11 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 5. Review P0 tasks, blocked items, decisions and phase exit gates at each implementation checkpoint.
 
 See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. See the [project README](README.md) for platform and source-of-truth notes.
+
+
+## Live recovery and monitoring assessment — 3 December 2026
+
+- Neon account API confirms the linked organization is on `free_v3`; production history retention is **6 hours**, with **no automatic snapshot schedule** and **no manual snapshots** currently listed. No independent backup or restore rehearsal is configured. No plan or backup settings were changed.
+- Vercel live checks: `/api/health` HTTP 200, `/api/ready` HTTP 200, unauthenticated cron HTTP 401. Runtime error aggregation for 24 hours reported no errors; a 30-minute runtime-log query returned no logs. Hobby runtime-log retention is one hour, so longer log history is unavailable.
+- Keep recovery objectives, snapshot schedule, independent backup destination, alert delivery and owner approval as release gates. Durable ingestion ledger records must be the source of truth after ingestion is activated.
+- The approved one-page ingestion test remains pending a trusted authenticated execution path; no secret was accessed and no archive rows were written.
