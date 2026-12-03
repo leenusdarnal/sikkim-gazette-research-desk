@@ -1,6 +1,6 @@
 # Gazette Desk — Implementation Roadmap
 
-**Baseline:** 2 December 2026  
+**Baseline:** 3 December 2026  
 **Repository:** https://github.com/leenusdarnal/sikkim-gazette-research-desk  
 **Production:** https://gazette-desk.vercel.app  
 **Platform decision:** SvelteKit 3 + Vercel. Cloudflare is not part of this project.
@@ -13,9 +13,9 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 **Source-of-truth rule:** the official Gazette PDF remains authoritative. Portal listing metadata and automated extraction are discovery aids. If listing data and PDF content disagree, show the discrepancy and retain both source values; never silently rewrite the record or infer legal effect.
 
-## Current implementation snapshot — 2 December 2026
+## Current implementation snapshot — 3 December 2026
 
-**Latest verified milestones:** PR #64 repaired the Prettier CI failure; PR #65 improved search resilience, current-page sorting and PDF text highlighting; PR #66 merged protected resumable one-page-per-invocation Gazette ingestion with daily Vercel Cron; PR #67 merged indexed archive search, Gazette detail pages, page-level PDF references, removable search filters and copyable citations; PR #68 added the operations runbook and database readiness foundation; PR #69 separated application liveness (`/api/health`) from PostgreSQL readiness (`/api/ready`). The latest merge is `1dfd4889`; PR #69 CI passed in [run #46941941290](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/46941941290). Database-backed screens and scheduled ingestion remain unactivated until PostgreSQL provisioning, migration, `DATABASE_URL` and `CRON_SECRET` setup. No live database migration or production deployment has been performed. The runbook is a draft; backup/restore exercises, alert ownership and operational sign-off remain open.
+**Latest verified milestones:** PR #64 repaired the Prettier CI failure; PR #65 improved search resilience, current-page sorting and PDF text highlighting; PR #66 merged protected resumable one-page-per-invocation Gazette ingestion with daily Vercel Cron; PR #67 merged indexed archive search, Gazette detail pages, page-level PDF references, removable search filters and copyable citations; PR #68 added the operations runbook and database readiness foundation; PR #69 separated application liveness (`/api/health`) from PostgreSQL readiness (`/api/ready`). The latest implementation/documentation merge is PR #70 (`def6d194`). Neon is provisioned and connected; `database/migrations/0001_initial.sql` is applied to production; all seven archive tables, 23 public indexes and 84 constraints were verified. A rolled-back transactional write/read check passed. The production deployment for `def6d194` is READY at [gazette-desk.vercel.app](https://gazette-desk.vercel.app). Runtime checks returned HTTP 200 from `/api/health` and `/api/ready`; unauthenticated `/api/cron/ingest` returned HTTP 401, confirming the authentication gate is active. No authenticated ingestion has been run and the archive remains empty. Backup/restore exercises, alert ownership, independent browser/device/accessibility/security checks and operational sign-off remain open.
 
 The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#20 and release, reliability, accessibility and archive-foundation PRs #22–#50 are merged into `main`. The current code includes:
 - Search/filtering against the official Gazette portal with strict validation and a pure HTML parser.
@@ -39,9 +39,9 @@ The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflo
 
 **PDF range hardening:** PR #50 validates upstream HTTP 206 responses against the requested byte range and returned body length, rejecting malformed or mismatched partial content. Regression coverage and the complete CI pipeline passed.
 
-**Deployment constraint:** latest `main` includes commit `681bdf1` (PR #50). The latest READY Vercel production deployment is on commit `2a39475` (PR #49). Vercel's check for the newer main commit reports the account build-rate limit. The latest changes are CI-verified but not yet live. No manual production deployment was initiated.
+**Production deployment (3 December 2026):** PR #70 was merged as `def6d194`; the connected GitHub integration automatically produced a READY Vercel production deployment at `gazette-desk.vercel.app`. The deployed runtime returned HTTP 200 from `/api/health` and `/api/ready`, and HTTP 401 from `/api/cron/ingest` without credentials. Do not send or expose the secret. The ingestion route has not been called with authentication; no Gazette records have been ingested.
 
-**Remaining evidence gaps:** live-browser and physical Android/iOS/Firefox/Safari verification of the PDF reader, bookmark flow, OCR worker/CDN path, OCR accuracy, accessibility, performance and memory; runtime verification of the configured hash-based CSP against inline theme initialization and OCR assets; independent application-security review (the connected Semgrep plan does not expose scanning); OCR beyond the first 20 pages; persistent Gazette indexing, backfill, Cron ingestion and archive-wide deduplication; monitoring/recovery and final public/restricted access sign-off.
+**Remaining evidence gaps:** live-browser and physical Android/iOS/Firefox/Safari verification of the PDF reader, bookmark flow, OCR worker/CDN path, OCR accuracy, accessibility, performance and memory; runtime verification of the configured hash-based CSP against inline theme initialization and OCR assets; independent application-security review (the connected Semgrep plan does not expose scanning); OCR beyond the first 20 pages; controlled first-page ingestion and persisted-record verification; broader backfill, archive-wide deduplication validation, monitoring/recovery and final public/restricted access sign-off.
 ## Delivery principles
 
 1. **Correctness before scale:** parser fixtures and API tests precede bulk indexing.
@@ -155,7 +155,7 @@ Work sequence:
 
 The next implementation cycle should focus on the remaining activation and independent evidence gates, not repeat completed code work:
 
-1. Select and authorize the PostgreSQL provider; apply `database/migrations/0001_initial.sql`; set `DATABASE_URL` and `CRON_SECRET`; then execute a bounded scheduled-ingestion run and verify cursor recovery, insert/update counters and idempotency against real records (GD-301/GD-303/GD-304/GD-305).
+1. **Provisioning and migration are complete:** Neon is connected, migration `0001_initial.sql` is applied, and production readiness is verified (GD-301/GD-302). Obtain explicit approval for the first authenticated one-page ingestion, then verify persisted records, cursor recovery, counters and idempotency before enabling routine ingestion (GD-303/GD-304/GD-305).
 2. Verify indexed search with representative terms, filters, out-of-range pagination, page snippets and Gazette detail records against live data (GD-307/GD-401/GD-402/GD-403/GD-405).
 3. Validate PDF.js, bookmarks and page-linked search in Chromium, Firefox and Safari; test first-page/multi-page OCR against representative scanned Gazettes on desktop and physical Android/iOS (GD-202/GD-203/GD-204/GD-205/GD-404).
 4. Complete the configured CSP and worker checks in real browser responses, perform an independent SSRF/XSS/header audit, and complete WCAG 2.2 AA screen-reader and keyboard testing (GD-502/GD-503).
