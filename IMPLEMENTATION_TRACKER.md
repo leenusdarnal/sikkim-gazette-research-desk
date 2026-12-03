@@ -13,9 +13,12 @@ Use this file as the repository-visible status register. The downloadable workbo
 - **Commit `61fc87f`:** added a persistent System / Light / Dark appearance control to the shared archive and Gazette-detail header. The preference is stored locally and follows system theme changes when System is selected.
 - **Commit `993d151`:** clarified that the homepage search queries current official-portal listings, while the Indexed archive provides extracted full-text search and page-level references. Replaced the plain initial loading message with responsive result skeletons.
 - **Commit `8130b13`:** made the skeleton animation respect `prefers-reduced-motion` and exposed the results region's loading state with `aria-busy`.
+- **Commit `78d9a42`:** moved the primary **Search archive** action outside the collapsible filter panel so it remains visible on narrow screens; clarified that filters are optional refinements and renamed the reset action to **Clear all**.
+- **Commit `f6cc84a`:** enlarged the Gazette detail breadcrumb and page-level source/citation controls to consistent touch targets and constrained extracted text to a more readable line width.
+- **Current validation:** GitHub reports no push-triggered Actions run for commit `f6cc84a`; the Vercel status is `failure` with the build-rate-limit upgrade URL. No successful preview is available, and no manual deployment was requested or initiated. Do not mark CI or visual QA complete.
 - **Deployment gate (owner instruction):** do not deploy to GitHub Pages. Do not request or trigger Vercel preview/production deployments while the usage limit is exhausted. Perform visual QA only after the Vercel limit resets and the owner is ready to inspect the UI.
 - **Validation status:** the GitHub Actions connector has not reported a workflow run for these three latest feature-branch commits. No green CI claim is made. The Vercel preview attempt reported on the earlier theme commit failed; no successful preview is available. Run source checks and browser/device QA when the deployment gate is lifted.
-- **Next UI tasks:** harmonise archive and detail page typography with the homepage, improve filter/result hierarchy on small screens, review PDF reader controls and focus states, and complete contrast/reduced-motion checks without changing search, archive, PDF, or database behavior.
+- **Next UI tasks:** refine Gazette result-card hierarchy and empty/loading states, review PDF reader toolbar and keyboard focus at narrow widths, harmonise remaining archive/detail spacing, and complete contrast/reduced-motion checks without changing search, archive, PDF, or database behavior.
 
 ## UI polish and deployment quota gate — 3 December 2026
 
