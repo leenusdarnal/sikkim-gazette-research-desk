@@ -111,3 +111,42 @@ The archive is database-backed and intentionally displays an unavailable state u
 ## Readiness endpoint
 
 `GET /api/ready` executes a minimal database query and returns only `{"status":"ok"}` when the database is reachable or `{"status":"unavailable"}` with HTTP 503 when it is not. It does not disclose connection details. This checks database connectivity only; it does not prove that the Gazette archive has been populated or that scheduled ingestion is working.
+
+
+## Backup, restore and monitoring readiness — 3 December 2026
+
+### Verified state
+
+- Production Neon connectivity is verified by `/api/ready`; this is a connectivity check, not a backup or recoverability check.
+- The production Gazette schema is migrated and verified. The four ingestion/archive tables currently contain zero rows; no Gazette backfill has been run.
+- No backup artifact, external backup destination, restore rehearsal, recovery-point objective (RPO), or recovery-time objective (RTO) has been verified. Do not describe the database as backed up or recoverable until those checks are complete.
+- The production cron route rejects unauthenticated requests. The approved one-page ingestion test remains pending a trusted authenticated execution path; the secret must never be copied into logs, a URL, a PR, or another service.
+
+### Backup policy to approve before ingestion grows
+
+1. Confirm the Neon plan's actual automated backup / point-in-time restore coverage and retention in the Neon console. Record the plan, retention window, restore granularity and any charges; do not infer these from generic product pages.
+2. Select an independent, encrypted backup destination and an owner authorized to access it. Do not store database dumps in this repository, public GitHub artifacts, or an unapproved personal account.
+3. Define and approve RPO, RTO, retention, encryption/key custody, access control and deletion requirements before enabling routine ingestion or public release.
+4. If logical exports are adopted, use a least-privilege database role and a secure transfer path. Keep credentials out of command history and logs; verify the dump exit code and a cryptographic checksum, and restrict artifact access.
+5. Keep the official Gazette portal and PDFs as the primary source of truth. A database backup protects the research index and provenance metadata; it does not replace preserving the original government source documents.
+
+### Safe restore rehearsal
+
+1. Create an isolated Neon branch or separate non-production database from a verified backup. Never restore over production for a rehearsal.
+2. Restore using the documented provider-supported procedure and record the source backup timestamp and restore point.
+3. Verify all seven Gazette tables, indexes, constraints, migration version, row counts, foreign-key integrity and representative record/document SHA-256 relationships.
+4. Run application read-only search/detail checks and `/api/ready` against the isolated target. Confirm that the restored environment cannot invoke production ingestion or send production notifications.
+5. Record elapsed restore time, data-loss window, errors and evidence. Obtain owner sign-off; repeat after material schema or provider changes.
+6. Remove the temporary branch only after evidence is captured and confirm production remains unchanged.
+
+### Monitoring and alert ownership
+
+- Monitor application liveness (`/api/health`) separately from database readiness (`/api/ready`). A successful readiness check does not prove ingestion or archive completeness.
+- For each scheduled ingestion, record whether a run occurred, run status, page cursor, inserted/updated/failed counts, last successful timestamp and retryable failures. Alert on a missed expected run, repeated failures, a stuck cursor, unexpected zero/abnormal throughput after activation, or database unavailability.
+- Never log `CRON_SECRET`, `DATABASE_URL`, authorization headers, or raw credentials. Keep logs to run identifiers, safe counters and redacted error categories.
+- Assign a named operational owner and backup owner, define alert destination and response hours, and document escalation before production sign-off. These ownership/alert integrations are not yet configured or verified.
+- Review Neon compute/storage/transfer usage and Vercel function/cron usage against the selected plan. Set spend alerts or budgets where supported; investigate growth before increasing ingestion frequency.
+
+### Current release gate
+
+Backup coverage, independent backup storage, restore rehearsal, retention/RPO/RTO approval, alert ownership and spend controls remain **not verified**. No production backup or restore was initiated by this implementation. Keep routine ingestion and full backfill gated until the owner approves these controls.

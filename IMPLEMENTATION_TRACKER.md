@@ -171,6 +171,15 @@ Do not mark a task Done just because code has been committed or a Vercel deploym
 | GD-603 | Phase 6 | Write deployment, rollback, ingestion and troubleshooting runbook                  | P1       | In Progress        | GD-304; GD-505; GD-506                         |
 | GD-604 | Phase 6 | Complete controlled pilot and production sign-off                                  | P0       | Not Started        | GD-601; GD-602; GD-603                         |
 
+
+
+## Operational readiness update — 3 December 2026
+
+- **PR #72 merged** as `4904d578`; PR CI and the subsequent `main` push CI both passed `npm ci`, `npm run check`, `npm run lint`, `npm test` and `npm run build`.
+- **GD-506 / GD-603:** added an explicit backup/restore and monitoring checklist to the operations runbook. It distinguishes verified Neon connectivity/schema state from unverified backup coverage, external backup storage, restore rehearsal, retention/RPO/RTO, alert ownership and spend controls. No production backup or restore was run.
+- **Ingestion gate:** the owner-approved one-page test is still pending a trusted authenticated execution path. No secret was read or exposed and no archive rows have been written. Do not start a full backfill.
+- **Next:** confirm the actual Neon plan's backup/restore guarantees and retention; obtain approval for an encrypted independent backup destination and RPO/RTO; rehearse restore in an isolated branch; assign monitoring ownership; then perform the already-approved bounded ingestion test through a trusted environment and verify its ledger and deduplication.
+
 ## Current next-up sequence
 
 1. **GD-503** — continue WCAG 2.2 AA work; the PDF reader now has modal focus containment/restoration and safer keyboard shortcuts, but browser and assistive-technology verification remains open.
