@@ -131,3 +131,44 @@ test("rejects a PDF with no pages and still closes the loading task", async () =
   );
   assert.equal(stub.wasDestroyed(), true);
 });
+
+function createMinimalPdf(text) {
+  const stream = `BT /F1 16 Tf 24 240 Td (${text}) Tj ET`;
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    `<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}\nendstream`,
+  ];
+  const parts = ["%PDF-1.4\n"];
+  const offsets = [0];
+
+  for (let index = 0; index < objects.length; index += 1) {
+    offsets.push(Buffer.byteLength(parts.join("")));
+    parts.push(`${index + 1} 0 obj\n${objects[index]}\nendobj\n`);
+  }
+
+  const xrefOffset = Buffer.byteLength(parts.join(""));
+  parts.push(`xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`);
+  for (const offset of offsets.slice(1)) {
+    parts.push(`${String(offset).padStart(10, "0")} 00000 n \n`);
+  }
+  parts.push(
+    `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`,
+  );
+
+  return new Uint8Array(Buffer.from(parts.join(""), "latin1"));
+}
+
+test("extracts selectable text from a real minimal PDF in the Node runtime", async () => {
+  const result = await extractGazettePdfTextPages(
+    createMinimalPdf("Sikkim Gazette extraction fixture"),
+    { maxPages: 1 },
+  );
+
+  assert.equal(result.pageCount, 1);
+  assert.equal(result.pages.length, 1);
+  assert.match(result.pages[0].extractedText, /Sikkim Gazette extraction fixture/);
+  assert.equal(result.nextPage, 2);
+});
