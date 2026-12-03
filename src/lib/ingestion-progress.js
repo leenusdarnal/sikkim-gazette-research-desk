@@ -14,10 +14,18 @@ export function getIngestionPageProgress(pageResult) {
   );
 
   if (hasRetryableFailures) {
-    return { status: "queued", cursorPage: pageResult.page, finished: false };
+    return {
+      status: "queued",
+      cursorPage: pageResult.page,
+      finished: false,
+    };
   }
   if (pageResult.nextPage !== null) {
-    return { status: "queued", cursorPage: pageResult.nextPage, finished: false };
+    return {
+      status: "queued",
+      cursorPage: pageResult.nextPage,
+      finished: false,
+    };
   }
   return {
     status: hasPermanentFailures ? "partial" : "completed",
