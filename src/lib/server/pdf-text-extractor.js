@@ -3,7 +3,7 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 export const MAX_GAZETTE_TEXT_PAGES = 200;
 export const MAX_GAZETTE_TEXT_CHARACTERS = 1_000_000;
 export const GAZETTE_TEXT_PAGES_PER_RUN = 10;
-export const GAZETTE_TEXT_CHARACTERS_PER_RUN = 200_000;
+export const GAZETTE_TEXT_CHARACTERS_PER_RUN = MAX_GAZETTE_TEXT_CHARACTERS;
 
 /**
  * Extract bounded selectable text from a verified Gazette PDF.
