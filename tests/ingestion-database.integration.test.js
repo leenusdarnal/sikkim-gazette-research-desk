@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import test, { after } from "node:test";
+import test from "node:test";
 
 import { neon } from "@neondatabase/serverless";
 
@@ -27,10 +27,6 @@ async function removeRun(id) {
   }
 }
 
-after(async () => {
-  // Every test removes its own run in a finally block. This hook is
-  // intentionally empty so the test suite never performs broad cleanup.
-});
 
 test("concurrent workers can claim a queued run only once", integrationOptions, async () => {
   let runId;
