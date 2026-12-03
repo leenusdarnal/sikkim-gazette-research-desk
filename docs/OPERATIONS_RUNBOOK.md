@@ -150,3 +150,31 @@ The archive is database-backed and intentionally displays an unavailable state u
 ### Current release gate
 
 Backup coverage, independent backup storage, restore rehearsal, retention/RPO/RTO approval, alert ownership and spend controls remain **not verified**. No production backup or restore was initiated by this implementation. Keep routine ingestion and full backfill gated until the owner approves these controls.
+
+
+## Live backup and monitoring assessment — 3 December 2026
+
+The following facts were checked against the connected Neon and Vercel project APIs on 3 December 2026. They describe the current account/project configuration, not a general guarantee for every Neon plan.
+
+### Neon recovery configuration observed
+
+- The linked Neon organization reports the `free_v3` subscription. The production project `neon-gazzete` is in `aws-us-east-1` and currently reports `history_retention_seconds = 21600` (six hours).
+- The production `main` branch is READY and protected from deletion by its Vercel production-branch restriction, but its Neon branch record currently reports `protected = false`. These are separate controls; do not assume branch protection is enabled.
+- The production branch has no automatic snapshot schedule configured, and the project currently has no listed manual snapshots.
+- Therefore, six-hour history retention is the only observed point-in-time history window; it is not an independently stored backup and does not establish a tested restore. No independent backup destination or restore rehearsal is configured.
+- No changes were made to the Neon plan, history retention, branch protection or snapshot schedule. Do not enable scheduled snapshots or change plan settings until expected retention, cost and account authorization are reviewed.
+
+### Vercel live checks observed
+
+- Production `/api/health`: HTTP 200, `{"status":"ok"}`.
+- Production `/api/ready`: HTTP 200, `{"status":"ok"}`; this confirms database connectivity only.
+- Production unauthenticated `/api/cron/ingest`: HTTP 401, `{"error":"Unauthorized."}`; the auth gate remains active.
+- Vercel runtime error aggregation for the preceding 24 hours reported no runtime errors. The 30-minute runtime-log query returned no logs; this is not proof that no requests or scheduled jobs occurred.
+- The connected Vercel project is on Hobby. Its runtime-log retention is limited to one hour; longer runtime-log queries are rejected. Do not interpret an unavailable historical log window as a clean run.
+
+### Operational implications
+
+- A recurring snapshot policy and an isolated restore rehearsal remain open. The account API exposes manual and scheduled snapshot controls, but no snapshot was created and no restore branch was generated during this assessment.
+- The observed free plan's six-hour history window may be insufficient for the eventual approved recovery objectives. Decide the acceptable RPO/RTO and compare plan/cost options before changing it.
+- Monitoring should rely on durable application-level ingestion run records and an external alert destination rather than short-retention runtime logs alone. Keep the cron ledger as the source of truth for run status once ingestion is enabled.
+- No authenticated ingestion was performed; the approved one-page test remains pending a trusted environment that already has access to the production secret. No credentials were read or exposed.
