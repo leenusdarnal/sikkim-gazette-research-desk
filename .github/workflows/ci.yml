@@ -28,8 +28,6 @@ jobs:
         run: |
           npx prettier --write src/lib/server/db/schema.ts tests/pdf-text-extractor.test.js
           git diff --unified=3 -- src/lib/server/db/schema.ts tests/pdf-text-extractor.test.js
-          npx prettier --write src/lib/components/GazettePdfViewer.svelte tests/responsive-navigation.test.js
-          git diff --unified=3 -- src/lib/components/GazettePdfViewer.svelte tests/responsive-navigation.test.js
       - run: npm run lint
       - run: npm test
       - run: npm run build
