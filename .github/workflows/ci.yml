@@ -28,6 +28,8 @@ jobs:
         run: |
           npx prettier --write src/lib/server/db/schema.ts tests/pdf-text-extractor.test.js
           git diff --unified=3 -- src/lib/server/db/schema.ts tests/pdf-text-extractor.test.js
+          npx prettier --write src/lib/components/GazetteSectionHeader.svelte src/lib/components/GazetteSectionFooter.svelte src/routes/archive/+page.svelte "src/routes/gazette/[id]/+page.svelte"
+          git diff --unified=3 -- src/lib/components/GazetteSectionHeader.svelte src/lib/components/GazetteSectionFooter.svelte src/routes/archive/+page.svelte "src/routes/gazette/[id]/+page.svelte"
       - run: npm run lint
       - run: npm test
       - run: npm run build
