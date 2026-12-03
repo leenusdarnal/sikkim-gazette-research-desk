@@ -106,7 +106,7 @@
           maxlength="120"
           value={data.search.query}
           placeholder="Gazette number, order title, department or phrase…"
-          class="min-h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-4 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30"
+          class="min-h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-4 text-sm text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30"
         />
       </label>
 
@@ -374,7 +374,7 @@
                 <div class="min-w-0 flex-1">
                   <a
                     href={"/gazette/" + record.id}
-                    class="text-base font-semibold leading-6 text-[var(--ink)] underline-offset-4 hover:text-[var(--accent)] hover:underline"
+                    class="break-words text-base font-semibold leading-6 text-[var(--ink)] underline-offset-4 hover:text-[var(--accent)] hover:underline"
                   >
                     {record.title}
                   </a>
