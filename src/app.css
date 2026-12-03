@@ -25,6 +25,7 @@
   --accent-hover: #4338ca;
   --accent-soft: #eef0ff;
   --shadow-card: 0 18px 50px -38px rgb(20 32 56 / 35%);
+  --content-gutter: clamp(1rem, 3vw, 3rem);
 }
 
 :root.dark {
@@ -60,6 +61,7 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  line-height: 1.5;
 }
 button,
 input,
@@ -69,7 +71,8 @@ select {
 button,
 a,
 input,
-select {
+select,
+textarea {
   -webkit-tap-highlight-color: transparent;
 }
 button:focus-visible,
@@ -80,6 +83,35 @@ textarea:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
+button:disabled {
+  cursor: not-allowed;
+}
+
+a,
+button,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+main[id],
+section[id],
+form[id] {
+  scroll-margin-top: 6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 ::selection {
   background: color-mix(in oklab, var(--accent) 24%, transparent);
 }
