@@ -7,6 +7,16 @@
 Use this file as the repository-visible status register. The downloadable workbook provides the fuller acceptance criteria, owner and estimate fields, dashboard formulas and editable dropdowns. Keep task IDs stable across this file, workbook, commits, PRs and future issues.
 
 
+## Continued UI polish — 3 December 2026
+
+- **Feature branch:** `feat/github-pages-ui-preview`; changes are intentionally kept off `main`.
+- **Commit `61fc87f`:** added a persistent System / Light / Dark appearance control to the shared archive and Gazette-detail header. The preference is stored locally and follows system theme changes when System is selected.
+- **Commit `993d151`:** clarified that the homepage search queries current official-portal listings, while the Indexed archive provides extracted full-text search and page-level references. Replaced the plain initial loading message with responsive result skeletons.
+- **Commit `8130b13`:** made the skeleton animation respect `prefers-reduced-motion` and exposed the results region's loading state with `aria-busy`.
+- **Deployment gate (owner instruction):** do not deploy to GitHub Pages. Do not request or trigger Vercel preview/production deployments while the usage limit is exhausted. Perform visual QA only after the Vercel limit resets and the owner is ready to inspect the UI.
+- **Validation status:** the GitHub Actions connector has not reported a workflow run for these three latest feature-branch commits. No green CI claim is made. The Vercel preview attempt reported on the earlier theme commit failed; no successful preview is available. Run source checks and browser/device QA when the deployment gate is lifted.
+- **Next UI tasks:** harmonise archive and detail page typography with the homepage, improve filter/result hierarchy on small screens, review PDF reader controls and focus states, and complete contrast/reduced-motion checks without changing search, archive, PDF, or database behavior.
+
 ## UI polish and deployment quota gate — 3 December 2026
 
 - **PR #82 (merged as `5d964c9a`):** added a consistent responsive navigation header and footer to the indexed archive and Gazette detail pages, plus skip-to-content links and focusable main landmarks. Existing archive queries, filters, sorting, snippets, page links and citations were retained.
