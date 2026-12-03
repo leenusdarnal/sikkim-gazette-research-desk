@@ -20,66 +20,70 @@ test("migration 0002 creates and seeds resumable extraction state", () => {
   );
   assert.match(
     migration,
-    /REFERENCES source_documents\\(id\\) ON DELETE CASCADE/,
+    /REFERENCES source_documents\(id\) ON DELETE CASCADE/,
   );
   assert.match(
     migration,
-    /status IN \\('pending', 'processing', 'completed', 'needs_ocr', 'truncated'\\)/,
+    /status IN \('pending', 'processing', 'completed', 'needs_ocr', 'truncated'\)/,
   );
   assert.match(
     migration,
-    /ON document_text_extractions \\(status, updated_at\\)/,
+    /ON document_text_extractions \(status, updated_at\)/,
   );
   assert.match(
     migration,
-    /INSERT INTO document_text_extractions \\(document_id\\)[\\s\\S]*FROM source_documents[\\s\\S]*ON CONFLICT \\(document_id\\) DO NOTHING/,
+    /INSERT INTO document_text_extractions \(document_id\)[\s\S]*FROM source_documents[\s\S]*ON CONFLICT \(document_id\) DO NOTHING/,
   );
-  assert.match(schema, /pgTable\\([\\s\\S]*?"document_text_extractions"/);
+  assert.match(
+    schema,
+    /pgTable\([\s\S]*?"document_text_extractions"/,
+  );
 });
 
 test("extraction claims one document with a stale-lease recovery window", () => {
-  assert.match(repository, /STALE_EXTRACTION_LEASE_MS = 10 \\* 60 \\* 1000/);
-  assert.match(repository, /\\.limit\\(1\\)/);
+  assert.match(
+    repository,
+    /STALE_EXTRACTION_LEASE_MS = 10 \* 60 \* 1000/,
+  );
+  assert.match(repository, /\.limit\(1\)/);
   assert.match(repository, /status: "processing"/);
   assert.match(
     repository,
-    /eq\\(documentTextExtractions\\.startedAt, candidate\\.startedAt\\)/,
+    /eq\(documentTextExtractions\.startedAt, candidate\.startedAt\)/,
   );
 });
 
 test("page writes are idempotent and progress is fenced to the active lease", () => {
-    assert.match(repository, /\\.onConflictDoUpdate\\(/);
-    assert.match(
-      repository,
-      /target: \\[\\s\\S]*?gazettePages\\.documentId[\\s\\S]*?gazettePages\\.pageNumber[\\s\\S]*?gazettePages\\.extractionMethod/,
-    );
-    assert.match(
-      repository,
-      /eq\\(documentTextExtractions\\.startedAt, leaseStartedAt\\)/,
-    );
-    assert.match(
-      repository,
-      /The text extraction lease changed before progress was saved/,
-    );
-    assert.match(repository, /releaseGazetteTextExtractionLease/);
-  },
-);
+  assert.match(repository, /\.onConflictDoUpdate\(/);
+  assert.match(
+    repository,
+    /target: \[[\s\S]*?gazettePages\.documentId[\s\S]*?gazettePages\.pageNumber[\s\S]*?gazettePages\.extractionMethod/,
+  );
+  assert.match(
+    repository,
+    /eq\(documentTextExtractions\.startedAt, leaseStartedAt\)/,
+  );
+  assert.match(
+    repository,
+    /The text extraction lease changed before progress was saved/,
+  );
+  assert.match(repository, /releaseGazetteTextExtractionLease/);
+});
 
 test("cron extraction is authenticated, bounded and processes one PDF per call", () => {
-    assert.match(route, /isAuthorizedCronRequest/);
-    assert.match(route, /maxDuration: 60/);
-    assert.match(route, /claimNextGazetteDocumentTextExtraction\\(\\)/);
-    assert.match(route, /GAZETTE_TEXT_PAGES_PER_RUN/);
-    assert.match(route, /MAX_GAZETTE_TEXT_PAGES/);
-    assert.match(route, /MAX_GAZETTE_TEXT_CHARACTERS/);
-    assert.match(route, /releaseGazetteTextExtractionLease\\(/);
-    assert.match(route, /Cache-Control/);
-    assert.doesNotMatch(route, /while\\s*\\(/);
-  },
-);
+  assert.match(route, /isAuthorizedCronRequest/);
+  assert.match(route, /maxDuration: 60/);
+  assert.match(route, /claimNextGazetteDocumentTextExtraction\(\)/);
+  assert.match(route, /GAZETTE_TEXT_PAGES_PER_RUN/);
+  assert.match(route, /MAX_GAZETTE_TEXT_PAGES/);
+  assert.match(route, /MAX_GAZETTE_TEXT_CHARACTERS/);
+  assert.match(route, /releaseGazetteTextExtractionLease\(/);
+  assert.match(route, /Cache-Control/);
+  assert.doesNotMatch(route, /while\s*\(/);
+});
 
 test("page-level extracted text participates in Gazette full-text search", () => {
-  assert.match(search, /archive_page\\.search_vector @@/);
-  assert.match(search, /ts_headline\\(/);
+  assert.match(search, /archive_page\.search_vector @@/);
+  assert.match(search, /ts_headline\(/);
   assert.match(search, /matchedPage/);
 });
