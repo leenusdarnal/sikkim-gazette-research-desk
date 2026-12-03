@@ -2,6 +2,8 @@
   import type { PageData } from "./$types";
   import { classifications, departments } from "#lib/gazette-options.ts";
   import { splitArchiveSearchSnippet } from "#lib/archive-search.js";
+  import GazetteSectionHeader from "#lib/components/GazetteSectionHeader.svelte";
+  import GazetteSectionFooter from "#lib/components/GazetteSectionFooter.svelte";
 
   let { data }: { data: PageData } = $props();
 
@@ -53,30 +55,13 @@
 </svelte:head>
 
 <div class="min-h-screen bg-[var(--page)] text-[var(--ink)]">
-  <header class="border-b border-[var(--line)] bg-[var(--surface)]">
-    <div
-      class="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"
-    >
-      <a href="/" class="flex items-center gap-3 text-inherit no-underline">
-        <span
-          class="grid size-9 place-items-center rounded-xl bg-[var(--accent)] font-bold text-white"
-          >G</span
-        >
-        <span>
-          <strong class="block text-sm">Gazette Desk</strong>
-          <span
-            class="block text-[10px] tracking-[0.16em] text-[var(--ink-muted)]"
-            >INDEXED RESEARCH ARCHIVE</span
-          >
-        </span>
-      </a>
-      <a href="/" class="text-sm font-medium text-[var(--accent)] no-underline"
-        >Live portal search</a
-      >
-    </div>
-  </header>
+  <a
+    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--surface)] focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[var(--ink)] focus:shadow-lg"
+    href="#main-content">Skip to main content</a
+  >
+  <GazetteSectionHeader sectionLabel="INDEXED RESEARCH ARCHIVE" active="archive" />
 
-  <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+  <main id="main-content" tabindex="-1" class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
     <div class="mb-7 max-w-3xl">
       <p
         class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]"
@@ -438,4 +423,5 @@
       {/if}
     {/if}
   </main>
+  <GazetteSectionFooter />
 </div>
