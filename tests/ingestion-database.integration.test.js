@@ -71,7 +71,7 @@ test(
       const [before] = await db`SELECT cursor_page FROM ingestion_runs
         WHERE id = ${id}`;
       assert.equal(before.cursor_page, 1);
-  
+
       await db`INSERT INTO ingestion_run_records
         (run_id, identity_key, status, attempts)
         VALUES
