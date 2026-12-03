@@ -87,7 +87,7 @@
         Indexed Gazette archive
       </h1>
       <p class="mt-3 text-sm leading-6 text-[var(--ink-secondary)]">
-        Search indexed Gazette metadata and extracted PDF text. Text matches
+        Search Gazette details and extracted PDF text. Text matches
         include the source page where available; the official Gazette PDF
         remains the authoritative document.
       </p>
@@ -112,7 +112,20 @@
         />
       </label>
 
-      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <details
+        class="mt-4 rounded-xl border border-[var(--line)] bg-[var(--page)]/60 p-3"
+        open={Boolean(
+          data.search.department ||
+            data.search.classification ||
+            data.search.dateFrom ||
+            data.search.dateTo,
+        )}
+      >
+        <summary class="min-h-10 cursor-pointer select-none py-2 text-sm font-semibold text-[var(--ink-secondary)] marker:text-[var(--accent)]">
+          Filters and sorting
+          <span class="ml-2 text-xs font-normal text-[var(--ink-muted)]">Department, classification, date and order</span>
+        </summary>
+        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <label class="block">
           <span
             class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
@@ -200,7 +213,8 @@
             >Search archive</button
           >
         </div>
-      </div>
+        </div>
+      </details>
     </form>
 
     {#if data.search.query || data.search.department || data.search.classification || data.search.dateFrom || data.search.dateTo}
@@ -274,7 +288,7 @@
         class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5"
         role="status"
       >
-        <h2 class="text-sm font-semibold">Indexed archive is not connected</h2>
+        <h2 class="text-sm font-semibold">Indexed archive is temporarily unavailable</h2>
         <p class="mt-2 max-w-2xl text-sm leading-6 text-[var(--ink-secondary)]">
           {data.error}
         </p>
