@@ -31,9 +31,7 @@ type SaveExtractionBatchInput = {
  * The compare-and-set lease prevents concurrent cron invocations processing
  * the same document. A crashed request becomes reclaimable after ten minutes.
  */
-export async function claimNextGazetteDocumentTextExtraction(
-  now = new Date(),
-) {
+export async function claimNextGazetteDocumentTextExtraction(now = new Date()) {
   const database = getDatabase();
 
   await database.execute(sql`
