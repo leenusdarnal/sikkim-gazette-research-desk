@@ -244,6 +244,12 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - The approved one-page ingestion test remains pending a trusted authenticated execution path; no secret was accessed and no archive rows were written.
 
 
+## UI refinement checkpoint — 3 December 2026
+
+- **Commit `11e2380`:** archive result summary now reports the visible record range (for example, “Showing 21–40 of 86”) instead of only the overall count, making pagination context clearer.
+- **Commit `b0d8886`:** multi-page OCR now displays a visible progress track, percentage, live stage announcement and a short explanation that recognized pages become searchable as they finish. Reduced-motion preferences disable the progress animation transition.
+- **Validation:** source changes committed to `feat/github-pages-ui-preview`. No deployment was triggered. Automated checks and real-device/assistive-technology behavior remain unverified pending the available CI/preview path.
+
 ## First PDF archive and bounded text extraction — 3 December 2026
 
 - **GD-701 — bounded PDF archiving:** PR #78 merged as `f2d715f6`, production deployment READY. The first authenticated archive invocation returned `status=processed`. Neon independently verified record `9916702c-060c-4195-ba42-f4ea542f0430` linked to document `a539a13a-dff6-4bda-9af9-c1f3cd6481f8`, SHA-256 `71d602608b1866ffd4b1eb6f53a7f9944241db69c2ac946cca49d3356058bd13`, 61,250 bytes and content type `application/pdf`.
