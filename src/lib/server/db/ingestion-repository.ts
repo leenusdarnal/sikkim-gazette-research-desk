@@ -1,14 +1,17 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { getDatabase } from "./index.js";
 import { ingestionRunRecords, ingestionRuns } from "./schema.js";
 import { getIngestionPageProgress } from "#lib/ingestion-progress.js";
+import { isIngestionLeaseStale } from "#lib/ingestion-lease.js";
 
 const STALE_RUN_AFTER_MS = 10 * 60 * 1000;
 
 /**
  * Return or atomically claim the single active Gazette ingestion run.
- * A crashed run can be reclaimed after its short execution lease expires.
+ * The original started_at value is the lease version: stale recovery must
+ * compare it as well as status so a delayed reclaimer cannot reset a newer
+ * invocation's running lease.
  */
 export async function claimCronIngestionRun(now: Date = new Date()) {
   const database = getDatabase();
@@ -25,17 +28,25 @@ export async function claimCronIngestionRun(now: Date = new Date()) {
     .limit(1);
 
   if (run?.status === "running") {
-    const started = run.startedAt?.getTime() ?? 0;
-    if (now.getTime() - started < STALE_RUN_AFTER_MS) {
+    if (!isIngestionLeaseStale(run.startedAt, now, STALE_RUN_AFTER_MS)) {
       return { run, claimed: false };
     }
+
+    const observedLeaseCondition = run.startedAt
+      ? eq(ingestionRuns.startedAt, run.startedAt)
+      : isNull(ingestionRuns.startedAt);
 
     await database
       .update(ingestionRuns)
       .set({ status: "queued", startedAt: null })
       .where(
-        and(eq(ingestionRuns.id, run.id), eq(ingestionRuns.status, "running")),
-      );
+        and(
+          eq(ingestionRuns.id, run.id),
+          eq(ingestionRuns.status, "running"),
+          observedLeaseCondition,
+        ),
+      )
+      .returning({ id: ingestionRuns.id });
   }
 
   if (!run) {
@@ -58,12 +69,25 @@ export async function claimCronIngestionRun(now: Date = new Date()) {
         throw cause;
       }
 
+      // The active-run index covers every trigger type. Never adopt or claim
+      // a manual/backfill/recovery run just because it caused the conflict.
       [run] = await database
         .select()
         .from(ingestionRuns)
-        .where(inArray(ingestionRuns.status, ["queued", "running"]))
+        .where(
+          and(
+            eq(ingestionRuns.triggerType, "cron"),
+            inArray(ingestionRuns.status, ["queued", "running"]),
+          ),
+        )
         .orderBy(desc(ingestionRuns.createdAt))
         .limit(1);
+
+      if (!run) {
+        throw new Error(
+          "Another Gazette ingestion run is active under a different trigger type.",
+        );
+      }
     }
   } else {
     [run] = await database
@@ -77,6 +101,8 @@ export async function claimCronIngestionRun(now: Date = new Date()) {
     throw new Error("An active Gazette ingestion run could not be created.");
   }
 
+  // Compare-and-set claim: only one concurrent invocation can transition a
+  // queued run to running. A loser receives the current run without ownership.
   const [claimed] = await database
     .update(ingestionRuns)
     .set({
@@ -94,15 +120,31 @@ export async function claimCronIngestionRun(now: Date = new Date()) {
 
 /**
  * Persist row outcomes idempotently, recalculate run counters from the
- * per-run ledger, and move the cursor only after every row was attempted.
+ * per-run ledger, and move the cursor only while this invocation still owns
+ * the exact lease it claimed.
  */
 export async function recordCronIngestionPage(
   runId: string,
+  leaseStartedAt: Date,
   pageResult: Awaited<
     ReturnType<typeof import("#lib/archive-ingestion.js").ingestGazettePage>
   >,
 ) {
   const database = getDatabase();
+  const leaseFilter = and(
+    eq(ingestionRuns.id, runId),
+    eq(ingestionRuns.status, "running"),
+    eq(ingestionRuns.startedAt, leaseStartedAt),
+  );
+  const [activeLease] = await database
+    .select({ id: ingestionRuns.id })
+    .from(ingestionRuns)
+    .where(leaseFilter)
+    .limit(1);
+
+  if (!activeLease) {
+    throw new Error("The Gazette ingestion lease is no longer active.");
+  }
 
   for (const result of pageResult.results) {
     const identityKey =
@@ -163,21 +205,28 @@ export async function recordCronIngestionPage(
           : null,
       finishedAt: progress.finished ? new Date() : null,
     })
-    .where(eq(ingestionRuns.id, runId))
+    .where(leaseFilter)
     .returning();
 
   if (!updated) {
-    throw new Error("Gazette ingestion progress could not be recorded.");
+    throw new Error(
+      "Gazette ingestion progress could not be recorded because its lease changed.",
+    );
   }
 
   return updated;
 }
 
 /**
- * Release a failed invocation back to the queue without advancing its cursor.
- * The next scheduled attempt will retry the same portal page.
+ * Release a failed invocation only if it still owns the running lease.
+ * This prevents a late error handler from re-queuing a completed run or
+ * resetting a newer invocation's lease.
  */
-export async function queueCronIngestionRetry(runId: string, reason: string) {
+export async function queueCronIngestionRetry(
+  runId: string,
+  leaseStartedAt: Date,
+  reason: string,
+) {
   const [updated] = await getDatabase()
     .update(ingestionRuns)
     .set({
@@ -186,7 +235,13 @@ export async function queueCronIngestionRetry(runId: string, reason: string) {
       finishedAt: null,
       errorSummary: String(reason || "Ingestion attempt failed.").slice(0, 500),
     })
-    .where(eq(ingestionRuns.id, runId))
+    .where(
+      and(
+        eq(ingestionRuns.id, runId),
+        eq(ingestionRuns.status, "running"),
+        eq(ingestionRuns.startedAt, leaseStartedAt),
+      ),
+    )
     .returning({ id: ingestionRuns.id });
 
   return Boolean(updated);

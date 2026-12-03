@@ -29,6 +29,7 @@ export const GET: RequestHandler = async ({ request, fetch }) => {
   }
 
   let runId: string | undefined;
+  let leaseStartedAt: Date | undefined;
   try {
     const claim = await claimCronIngestionRun();
     runId = claim.run.id;
@@ -44,6 +45,11 @@ export const GET: RequestHandler = async ({ request, fetch }) => {
       );
     }
 
+    if (!(claim.run.startedAt instanceof Date)) {
+      throw new Error("The Gazette ingestion lease timestamp is missing.");
+    }
+    leaseStartedAt = claim.run.startedAt;
+
     const pageResult = await ingestOfficialGazettePage(
       fetch,
       claim.run.cursorPage,
@@ -51,6 +57,7 @@ export const GET: RequestHandler = async ({ request, fetch }) => {
     if (!pageResult.ok) {
       await queueCronIngestionRetry(
         runId,
+        leaseStartedAt,
         "The official Gazette portal did not return a valid listing page.",
       );
       return json(
@@ -63,7 +70,11 @@ export const GET: RequestHandler = async ({ request, fetch }) => {
       );
     }
 
-    const updated = await recordCronIngestionPage(runId, pageResult.result);
+    const updated = await recordCronIngestionPage(
+      runId,
+      leaseStartedAt,
+      pageResult.result,
+    );
     return json(
       {
         status: updated.status,
@@ -78,10 +89,11 @@ export const GET: RequestHandler = async ({ request, fetch }) => {
       { headers: NO_STORE },
     );
   } catch {
-    if (runId) {
+    if (runId && leaseStartedAt) {
       try {
         await queueCronIngestionRetry(
           runId,
+          leaseStartedAt,
           "The ingestion attempt could not be completed and will be retried.",
         );
       } catch {

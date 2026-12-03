@@ -102,3 +102,42 @@ test("records resumable ingestion cursors and row-level outcomes", async () => {
   assert.match(repository, /attempts: sql/);
   assert.match(repository, /invalid-row:/);
 });
+
+test("fences stale-run recovery to the lease timestamp it observed", async () => {
+  const repository = await readFile(
+    new URL("../src/lib/server/db/ingestion-repository.ts", import.meta.url),
+    "utf8",
+  );
+
+  assert.match(repository, /isIngestionLeaseStale\(run\.startedAt, now/);
+  assert.match(repository, /eq\(ingestionRuns\.startedAt, run\.startedAt\)/);
+  assert.match(repository, /isNull\(ingestionRuns\.startedAt\)/);
+  assert.match(repository, /observedLeaseCondition/);
+  assert.match(repository, /eq\(ingestionRuns\.triggerType, "cron"\)/);
+  assert.match(
+    repository,
+    /Another Gazette ingestion run is active under a different trigger type/,
+  );
+});
+
+test("fences page progress and retry release to the exact active lease", async () => {
+  const repository = await readFile(
+    new URL("../src/lib/server/db/ingestion-repository.ts", import.meta.url),
+    "utf8",
+  );
+  const route = await readFile(
+    new URL("../src/routes/api/cron/ingest/+server.ts", import.meta.url),
+    "utf8",
+  );
+
+  assert.match(repository, /eq\(ingestionRuns\.startedAt, leaseStartedAt\)/);
+  assert.match(repository, /if \(!activeLease\)/);
+  assert.match(repository, /\.where\(leaseFilter\)[\s\S]*?\.returning\(\)/);
+  assert.match(
+    repository,
+    /eq\(ingestionRuns\.status, "running"\)[\s\S]*?eq\(ingestionRuns\.startedAt, leaseStartedAt\)/,
+  );
+  assert.match(route, /leaseStartedAt = claim\.run\.startedAt/);
+  assert.match(route, /recordCronIngestionPage\(\s*runId,\s*leaseStartedAt/);
+  assert.match(route, /queueCronIngestionRetry\(\s*runId,\s*leaseStartedAt/);
+});
