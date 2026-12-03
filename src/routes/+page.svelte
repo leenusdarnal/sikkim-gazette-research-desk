@@ -839,7 +839,7 @@
       </div>
     {/if}
     {#if searched}
-      <section class="mt-12" aria-labelledby="results-title">
+      <section class="mt-12" aria-labelledby="results-title" aria-busy={loading}>
         {#if loading && records.length > 0}
           <p
             class="mb-4 rounded-lg bg-[var(--accent-soft)] px-3 py-2 text-xs text-[var(--ink-secondary)]"
@@ -895,7 +895,7 @@
             aria-label="Retrieving Gazette records"
           >
             <div class="flex items-center gap-3 border-b border-[var(--line)] px-5 py-4">
-              <span class="size-2 animate-pulse rounded-full bg-[var(--accent)]"></span>
+              <span class="size-2 motion-reduce:animate-none animate-pulse rounded-full bg-[var(--accent)]"></span>
               <p class="text-sm font-medium text-[var(--ink-secondary)]">
                 Retrieving records from the official portal…
               </p>
@@ -903,17 +903,17 @@
             <div class="divide-y divide-[var(--line)]" aria-hidden="true">
               {#each [1, 2, 3] as item}
                 <div class="grid gap-4 p-5 sm:grid-cols-[44px_minmax(0,1fr)_auto] sm:p-6">
-                  <div class="hidden h-3 w-6 animate-pulse rounded bg-[var(--surface-soft)] sm:block"></div>
+                  <div class="hidden h-3 w-6 motion-reduce:animate-none animate-pulse rounded bg-[var(--surface-soft)] sm:block"></div>
                   <div class="min-w-0 space-y-3">
-                    <div class="h-2.5 w-36 animate-pulse rounded bg-[var(--surface-soft)]"></div>
-                    <div class="h-5 max-w-xl animate-pulse rounded bg-[var(--surface-soft)]"></div>
-                    <div class="h-3 max-w-sm animate-pulse rounded bg-[var(--surface-soft)]"></div>
+                    <div class="h-2.5 w-36 motion-reduce:animate-none animate-pulse rounded bg-[var(--surface-soft)]"></div>
+                    <div class="h-5 max-w-xl motion-reduce:animate-none animate-pulse rounded bg-[var(--surface-soft)]"></div>
+                    <div class="h-3 max-w-sm motion-reduce:animate-none animate-pulse rounded bg-[var(--surface-soft)]"></div>
                     <div class="flex gap-2 pt-1">
-                      <div class="h-9 w-28 animate-pulse rounded-lg bg-[var(--surface-soft)]"></div>
-                      <div class="h-9 w-16 animate-pulse rounded-lg bg-[var(--surface-soft)]"></div>
+                      <div class="h-9 w-28 motion-reduce:animate-none animate-pulse rounded-lg bg-[var(--surface-soft)]"></div>
+                      <div class="h-9 w-16 motion-reduce:animate-none animate-pulse rounded-lg bg-[var(--surface-soft)]"></div>
                     </div>
                   </div>
-                  <div class="hidden h-6 w-14 animate-pulse rounded-full bg-[var(--surface-soft)] sm:block"></div>
+                  <div class="hidden h-6 w-14 motion-reduce:animate-none animate-pulse rounded-full bg-[var(--surface-soft)] sm:block"></div>
                 </div>
               {/each}
             </div>
