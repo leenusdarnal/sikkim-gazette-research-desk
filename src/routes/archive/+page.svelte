@@ -129,7 +129,7 @@
             Department, classification, date and order
           </span>
         </summary>
-        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">  
+        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label class="block">
             <span
               class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
@@ -186,37 +186,37 @@
               class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
             />
           </label>
-      </div>
-
-      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <label
-          class="flex items-center gap-2 text-xs text-[var(--ink-secondary)]"
-        >
-          <span>Sort by</span>
-          <select
-            name="sort"
-            value={data.search.sort}
-            class="min-h-10 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2 text-xs text-[var(--ink)]"
-          >
-            <option value="relevance">Relevance</option>
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="number">Gazette number</option>
-            <option value="title">Title A–Z</option>
-          </select>
-        </label>
-        <div class="flex items-center gap-2">
-          <a
-            href="/archive"
-            class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--ink-secondary)] no-underline hover:bg-[var(--surface-soft)]"
-            >Clear</a
-          >
-          <button
-            type="submit"
-            class="min-h-10 rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-white shadow-sm transition hover:brightness-110"
-            >Search archive</button
-          >
         </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <label
+            class="flex items-center gap-2 text-xs text-[var(--ink-secondary)]"
+          >
+            <span>Sort by</span>
+            <select
+              name="sort"
+              value={data.search.sort}
+              class="min-h-10 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2 text-xs text-[var(--ink)]"
+            >
+              <option value="relevance">Relevance</option>
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="number">Gazette number</option>
+              <option value="title">Title A–Z</option>
+            </select>
+          </label>
+          <div class="flex items-center gap-2">
+            <a
+              href="/archive"
+              class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--ink-secondary)] no-underline hover:bg-[var(--surface-soft)]"
+              >Clear</a
+            >
+            <button
+              type="submit"
+              class="min-h-10 rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-white shadow-sm transition hover:brightness-110"
+              >Search archive</button
+            >
+          </div>
         </div>
       </details>
     </form>
