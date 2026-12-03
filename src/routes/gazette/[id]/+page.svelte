@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { PageData } from "./$types";
   import { safeArchiveEvidenceUrl } from "#lib/archive-search.js";
+  import GazetteSectionHeader from "#lib/components/GazetteSectionHeader.svelte";
+  import GazetteSectionFooter from "#lib/components/GazetteSectionFooter.svelte";
 
   let { data }: { data: PageData } = $props();
   let citationStatus = $state("");
@@ -47,32 +49,13 @@
 </svelte:head>
 
 <div class="min-h-screen bg-[var(--page)] text-[var(--ink)]">
-  <header class="border-b border-[var(--line)] bg-[var(--surface)]">
-    <div
-      class="mx-auto flex min-h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6"
-    >
-      <a href="/" class="flex items-center gap-3 text-inherit no-underline">
-        <span
-          class="grid size-9 place-items-center rounded-xl bg-[var(--accent)] font-bold text-white"
-          >G</span
-        >
-        <span>
-          <strong class="block text-sm">Gazette Desk</strong>
-          <span
-            class="block text-[10px] tracking-[0.16em] text-[var(--ink-muted)]"
-            >GAZETTE RECORD</span
-          >
-        </span>
-      </a>
-      <a
-        href="/archive"
-        class="text-sm font-medium text-[var(--accent)] no-underline"
-        >Back to archive search</a
-      >
-    </div>
-  </header>
+  <a
+    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--surface)] focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[var(--ink)] focus:shadow-lg"
+    href="#main-content">Skip to main content</a
+  >
+  <GazetteSectionHeader sectionLabel="GAZETTE RECORD" active="record" />
 
-  <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+  <main id="main-content" tabindex="-1" class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
     {#if data.archiveUnavailable}
       <section
         class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-6"
@@ -343,4 +326,5 @@
       </p>
     {/if}
   </main>
+  <GazetteSectionFooter />
 </div>
