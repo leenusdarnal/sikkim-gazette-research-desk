@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { getIngestionPageProgress } from "../src/lib/ingestion-progress.js";
+
+test("retries the same page after persistence failures", () => {
+  assert.deepEqual(getIngestionPageProgress({ page: 4, nextPage: 5, results: [
+    { status: "persisted" }, { status: "failed", stage: "persistence" },
+  ] }), { status: "queued", cursorPage: 4, finished: false });
+});
+
+test("advances past permanent validation failures", () => {
+  assert.deepEqual(getIngestionPageProgress({ page: 4, nextPage: 5, results: [
+    { status: "failed", stage: "validation" },
+  ] }), { status: "queued", cursorPage: 5, finished: false });
+});
+
+test("marks a final page partial when validation failures remain", () => {
+  assert.deepEqual(getIngestionPageProgress({ page: 4, nextPage: null, results: [
+    { status: "failed", stage: "validation" },
+  ] }), { status: "partial", cursorPage: 4, finished: true });
+});
+
+test("completes a successful final page", () => {
+  assert.deepEqual(getIngestionPageProgress({ page: 4, nextPage: null, results: [
+    { status: "persisted" },
+  ] }), { status: "completed", cursorPage: 4, finished: true });
+});
