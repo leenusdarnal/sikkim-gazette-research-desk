@@ -79,7 +79,7 @@
       <div class="mb-7">
         <a
           href="/archive"
-          class="text-xs font-medium text-[var(--accent)] no-underline hover:underline"
+          class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:bg-[var(--accent-soft)]"
           >← Indexed archive</a
         >
         <p
@@ -226,18 +226,18 @@
                     href={page.sourcePdfUrl + "#page=" + page.pageNumber}
                     target="_blank"
                     rel="noreferrer"
-                    class="text-xs font-semibold text-[var(--accent)] no-underline hover:underline"
+                    class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:bg-[var(--accent-soft)] hover:underline"
                     >Open source page ↗</a
                   >
                   <button
                     type="button"
                     onclick={() => copyCitation(page.pageNumber)}
-                    class="text-xs font-semibold text-[var(--ink-muted)] underline underline-offset-4 hover:text-[var(--accent)]"
+                    class="inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--accent)]"
                     >Copy page citation</button
                   >
                 </div>
                 <p
-                  class="mt-3 whitespace-pre-wrap break-words text-xs leading-6 text-[var(--ink-secondary)]"
+                  class="mt-3 max-w-4xl whitespace-pre-wrap break-words text-xs leading-6 text-[var(--ink-secondary)]"
                 >
                   {pageText(page.extractedText)}
                 </p>
