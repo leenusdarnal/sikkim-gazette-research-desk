@@ -55,7 +55,11 @@
   >
   <GazetteSectionHeader sectionLabel="GAZETTE RECORD" active="record" />
 
-  <main id="main-content" tabindex="-1" class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+  <main
+    id="main-content"
+    tabindex="-1"
+    class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10"
+  >
     {#if data.archiveUnavailable}
       <section
         class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-6"
