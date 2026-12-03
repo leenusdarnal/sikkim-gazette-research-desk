@@ -675,7 +675,7 @@
           of {pageCount || "—"}</label
         >
         <button
-          class="min-h-9 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)] disabled:opacity-40"
+          class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:opacity-40"
           type="button"
           onclick={() => goToPage(pageNumber + 1)}
           disabled={pageNumber >= pageCount}>Next</button
