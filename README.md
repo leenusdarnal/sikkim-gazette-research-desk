@@ -14,7 +14,7 @@ The application is built and deployed on Vercel:
 
 ## Archive architecture
 
-The persistent Gazette archive is planned around PostgreSQL. See [the database architecture and provider evaluation](docs/DATABASE_ARCHITECTURE.md) and the initial schema migration at `database/migrations/0001_initial.sql`. The typed Drizzle schema, initial SQL migration, lazy Neon adapter, validated archive-record mapper, bounded page-ingestion orchestrator, atomic listing upsert and verified PDF content-deduplication service are implemented. No database is provisioned or connected yet; the live application continues to use the official portal as its source.
+The persistent Gazette archive uses Neon PostgreSQL through the existing Drizzle serverless adapter. See [the database architecture and provider evaluation](docs/DATABASE_ARCHITECTURE.md), the initial schema migration at `database/migrations/0001_initial.sql`, and the additive extraction-state migration at `database/migrations/0002_document_text_extractions.sql`. The production database is connected and migration 0001 is applied. Gazette listing metadata, verified PDF identity records and source links are persisted; the official portal remains the source of record.
 
 ## Requirements
 
@@ -99,7 +99,7 @@ The application is an independent research interface and is not an official Gove
 
 The authenticated ingestion endpoint is `/api/cron/ingest`. It processes **one bounded portal page per invocation**, persists run progress and can resume from the saved page cursor. It requires a Vercel environment variable named `CRON_SECRET` containing at least 32 characters. The route rejects missing secrets and unauthorized requests, and returns a generic service error if `DATABASE_URL` or the archive tables are unavailable.
 
-The daily Vercel Cron entry is declared in `vercel.json`. Before enabling production ingestion, provision the approved PostgreSQL database, apply `database/migrations/0001_initial.sql`, and add `DATABASE_URL` and `CRON_SECRET` to the Vercel project. The endpoint intentionally fails closed until those settings exist.
+The daily Vercel Cron entry is declared in `vercel.json`. Production Neon and the `DATABASE_URL` / `CRON_SECRET` environment variables are configured. Migration 0001 is applied. The endpoint remains protected and processes one portal page (at most ten rows) per authenticated invocation; the scheduled Vercel Cron entry is declared in `vercel.json`. Manual verification has persisted 20 Gazette metadata rows. Do not treat this as a full historical backfill.
 
 ## Indexed Gazette archive
 
@@ -111,3 +111,8 @@ The archive is database-backed and intentionally displays an unavailable state u
 ## Readiness endpoint
 
 `GET /api/ready` executes a minimal database query and returns only `{"status":"ok"}` when the database is reachable or `{"status":"unavailable"}` with HTTP 503 when it is not. It does not disclose connection details. This checks database connectivity only; it does not prove that the Gazette archive has been populated or that scheduled ingestion is working.
+
+
+## Bounded PDF text extraction
+
+Migration `database/migrations/0002_document_text_extractions.sql` adds resumable per-document extraction state and seeds work for already archived PDFs. The authenticated `/api/cron/extract-text` endpoint processes one document at a time and no more than ten pages per request, with a 200-page and one-million-character per-document ceiling. Page text is upserted into `gazette_pages` using the existing `pdf_text` extraction method and PostgreSQL full-text index. A document with no selectable text is marked `needs_ocr`; the endpoint does not claim that scanned pages are searchable. Extraction is manual and bearer-authenticated; no extraction cron schedule is enabled.
