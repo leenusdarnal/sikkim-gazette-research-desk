@@ -81,7 +81,7 @@
       <p
         class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]"
       >
-        Research workspace
+        Search the indexed records
       </p>
       <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
         Indexed Gazette archive
