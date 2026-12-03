@@ -116,7 +116,7 @@
         </p>
         <button
           type="submit"
-          class="min-h-11 w-full rounded-lg bg-[var(--accent)] px-5 text-xs font-semibold text-white shadow-sm transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:w-auto"
+          class="min-h-11 w-full rounded-lg bg-[var(--accent)] px-5 text-xs font-semibold text-[var(--accent-contrast)] shadow-sm transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:w-auto"
           >Search archive</button
         >
       </div>
@@ -359,7 +359,7 @@
             >
             <a
               href="/"
-              class="inline-flex min-h-10 items-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-white no-underline transition hover:brightness-110"
+              class="inline-flex min-h-10 items-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] no-underline transition hover:brightness-110"
               >Search live Gazette portal</a
             >
           </div>
