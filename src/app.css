@@ -17,7 +17,7 @@
   --surface-soft: #f0f2f8;
   --ink: #172033;
   --ink-secondary: #536078;
-  --ink-muted: #748097;
+  --ink-muted: #667085;
   --line: #e1e6ef;
   --line-strong: #cfd7e5;
   --accent: #4f46e5;
@@ -34,7 +34,7 @@
   --surface-soft: #1d2a40;
   --ink: #f1f5fc;
   --ink-secondary: #b7c3d7;
-  --ink-muted: #8998b2;
+  --ink-muted: #9aa8bf;
   --line: #2a3951;
   --line-strong: #3b4c66;
   --accent: #a5a4ff;
@@ -75,7 +75,8 @@ select {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+textarea:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
