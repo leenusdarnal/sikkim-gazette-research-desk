@@ -516,7 +516,7 @@
           · RESEARCH INTERFACE
         </div>
         <h1
-          class="max-w-3xl text-5xl font-semibold leading-[0.98] tracking-[-0.065em] sm:text-6xl lg:text-[4.5rem]"
+          class="max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.06em] sm:text-6xl lg:text-[4.5rem]"
         >
           Find the record.<br /><span
             class="bg-gradient-to-r from-[var(--accent)] to-violet-400 bg-clip-text text-transparent"
@@ -757,7 +757,7 @@
           </button>
           <div class="flex items-center gap-2">
             <button
-              class="min-h-10 rounded-xl px-3 text-xs font-semibold text-[var(--ink-muted)] transition hover:text-[var(--ink)]"
+              class="min-h-10 rounded-xl px-3 text-xs font-semibold text-[var(--ink-muted)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]"
               type="button"
               onclick={clearFilters}>Reset</button
             >
@@ -945,7 +945,7 @@
           >
             {#each sortedRecords as record, index}
               <article
-                class="group grid gap-4 border-b border-[var(--line)] p-5 last:border-b-0 sm:grid-cols-[44px_minmax(0,1fr)_auto] sm:items-start sm:p-6"
+                class="group grid gap-4 border-b border-[var(--line)] p-5 transition-colors duration-150 last:border-b-0 hover:bg-[var(--page)]/70 focus-within:bg-[var(--page)]/70 sm:grid-cols-[44px_minmax(0,1fr)_auto] sm:items-start sm:p-6"
               >
                 <div
                   class="hidden pt-1 font-mono text-xs tabular-nums text-[var(--ink-muted)] sm:block"
@@ -962,7 +962,7 @@
                     ></span><span>{formatDate(record.date)}</span>
                   </div>
                   <h3
-                    class="mt-2 text-lg font-semibold leading-snug tracking-[-0.025em] text-[var(--ink)] sm:text-xl"
+                    class="mt-2 break-words text-lg font-semibold leading-snug tracking-[-0.025em] text-[var(--ink)] sm:text-xl"
                   >
                     {record.title}
                   </h3>
