@@ -1,7 +1,10 @@
-import { sql } from "drizzle-orm";
+import { desc, isNull, sql } from "drizzle-orm";
 
 import { getDatabase } from "./index.js";
-import { gazetteRecords } from "./schema.js";
+import {
+  gazetteRecordDocuments,
+  gazetteRecords,
+} from "./schema.js";
 import type { normalizeArchiveRecord } from "#lib/archive-record.js";
 
 type NormalizedArchiveRecord = ReturnType<typeof normalizeArchiveRecord>;
@@ -51,4 +54,28 @@ export async function persistGazetteRecord(
   }
 
   return saved;
+}
+
+/**
+ * Return the next listing without a primary PDF link. Each call returns at
+ * most one record so PDF fetching stays bounded within a serverless request.
+ */
+export async function findNextGazetteRecordNeedingPdf() {
+  const [record] = await getDatabase()
+    .select({
+      id: gazetteRecords.id,
+      title: gazetteRecords.title,
+      sourcePdfUrl: gazetteRecords.sourcePdfUrl,
+    })
+    .from(gazetteRecords)
+    .leftJoin(
+      gazetteRecordDocuments,
+      sql`${gazetteRecordDocuments.recordId} = ${gazetteRecords.id}
+        AND ${gazetteRecordDocuments.relationshipType} = 'primary_pdf'`,
+    )
+    .where(isNull(gazetteRecordDocuments.recordId))
+    .orderBy(desc(gazetteRecords.listedDate), desc(gazetteRecords.createdAt))
+    .limit(1);
+
+  return record ?? null;
 }
