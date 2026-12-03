@@ -87,9 +87,9 @@
         Indexed Gazette archive
       </h1>
       <p class="mt-3 text-sm leading-6 text-[var(--ink-secondary)]">
-        Search Gazette details and extracted PDF text. Text matches
-        include the source page where available; the official Gazette PDF
-        remains the authoritative document.
+        Search Gazette details and extracted PDF text. Text matches include the
+        source page where available; the official Gazette PDF remains the
+        authoritative document.
       </p>
     </div>
 
@@ -116,9 +116,9 @@
         class="mt-4 rounded-xl border border-[var(--line)] bg-[var(--page)]/60 p-3"
         open={Boolean(
           data.search.department ||
-            data.search.classification ||
-            data.search.dateFrom ||
-            data.search.dateTo,
+          data.search.classification ||
+          data.search.dateFrom ||
+          data.search.dateTo,
         )}
       >
         <summary
