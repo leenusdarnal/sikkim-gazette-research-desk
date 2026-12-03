@@ -271,3 +271,15 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - **OCR recovery — commit `af1540a`:** a scanned page that produces no readable text is now treated as a failed page rather than silently counted as a successful document OCR run. Successfully recognized pages remain available; failed pages are excluded from the completed set and can be retried.
 - **Theme and form accessibility — commit `11c7faa`:** improved muted text contrast tokens in light and dark themes and extended the global visible keyboard-focus treatment to textareas.
 - **Validation boundary:** these are implementation changes only. No QA, CI run, preview deployment or production deployment was initiated in this checkpoint. Browser/device, keyboard/screen-reader, contrast measurement and PDF/OCR behavior still require the separately planned QA pass.
+
+
+## UI phases 1–4 implementation checkpoint — 3 December 2026
+
+**Status: implementation pass complete; QA intentionally deferred.**
+
+- **Phase 1 — visual consistency:** refined homepage mobile hero typography and result-card hover/focus treatment; standardized archive/detail metadata presentation; improved detail-page title wrapping and primary/secondary action sizing. Existing shared design tokens remain the source for light/dark surfaces, borders, typography and accent colours.
+- **Phase 2 — interaction refinement:** added global disabled-button cursor feedback, touch-friendly interaction defaults, consistent anchor scroll offsets and a site-wide reduced-motion fallback. PDF zoom percentage is now announced as an output; zoom controls retain their bounds and reset action.
+- **Phase 3 — responsive refinement:** tightened the homepage title at narrow widths, allowed long Gazette titles to wrap safely, reduced PDF canvas-pane padding on small screens and added minimum-width safeguards to the reader's split panes. Existing archive filters and result cards continue to wrap on narrow viewports.
+- **Phase 4 — final polish:** corrected primary-action foreground colours to use the theme-aware `--accent-contrast` token rather than hard-coded white, including archive search, detail recovery and PDF/OCR actions. This prevents pale accent backgrounds in dark mode from retaining low-contrast white labels.
+- **Source commits:** `977ae03` (global interaction and motion defaults), `6448d84` (homepage), `2801e5c` (archive), `a938aff` (Gazette detail), `c60a845` (PDF reader), `31db2e6` (archive theme contrast), `c4cfc29` (PDF/OCR theme contrast).
+- **QA boundary:** no test suite, CI workflow, browser, assistive-technology or visual QA was run as part of this implementation pass. No preview/production deployment was triggered and GitHub Pages remains unused. Phase 5 QA remains open until the Vercel deployment limit resets.
