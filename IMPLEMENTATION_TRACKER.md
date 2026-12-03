@@ -7,6 +7,16 @@
 Use this file as the repository-visible status register. The downloadable workbook provides the fuller acceptance criteria, owner and estimate fields, dashboard formulas and editable dropdowns. Keep task IDs stable across this file, workbook, commits, PRs and future issues.
 
 
+## UI polish and deployment quota gate — 3 December 2026
+
+- **PR #82 (merged as `5d964c9a`):** added a consistent responsive navigation header and footer to the indexed archive and Gazette detail pages, plus skip-to-content links and focusable main landmarks. Existing archive queries, filters, sorting, snippets, page links and citations were retained.
+- **PR #83 (merged as `d88cf23f`):** kept primary homepage navigation visible on narrow screens in a horizontally scrollable row; adjusted PDF reader header actions to wrap at narrow widths; gave the mobile PDF preview and text-search workspace explicit, independently scrollable rows while retaining the desktop two-column layout. Added responsive UI regression tests.
+- **PR #83 automated validation:** GitHub Actions run [#47146855735](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47146855735) passed `npm run check`, `npm run lint`, `npm test` (207 tests: 202 passed, 0 failed, 5 skipped) and `npm run build`. This confirms automated source/build checks, not rendered browser or physical-device behavior.
+- **PR #81:** closed without merging at the owner's request. Its extraction-readiness test changes were not merged; the production migration/extraction operation remains a separately gated task.
+- **Deployment constraint:** Vercel rejected the PR preview with `api-deployments-free-per-day` (over 100 deployments; retry after the 24-hour quota window). Manual production deployment is also unavailable under this quota. No deployment was initiated from this workflow and no production data or settings were changed.
+- **Verification still open:** after the quota resets and a deployment is available, perform real-browser checks at narrow mobile, tablet and desktop widths (including 390, 768 and 1440 CSS pixels); verify live Gazette search, filters, pagination, indexed archive search, Gazette detail page links/citations, PDF page navigation, text search, OCR, keyboard focus, dark/light themes and touch targets. Include at least one physical Android device and screen-reader checks. Keep GD-006, GD-202, GD-503 and GD-504 in their current verification states until evidence is recorded.
+
+
 ## Live Neon migration verification — 3 December 2026
 
 - **GD-301 — provider selected and provisioned:** the Vercel Marketplace Neon project `neon-gazzete` (project `green-rain-40783204`) is connected to `gazette-desk`. Its default `main` branch is PostgreSQL 18.7 in `aws-us-east-1` (US East). The application uses the existing Neon serverless/Drizzle adapter; no provider switch was made.
