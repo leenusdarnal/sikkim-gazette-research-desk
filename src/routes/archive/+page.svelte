@@ -121,67 +121,71 @@
             data.search.dateTo,
         )}
       >
-        <summary class="min-h-10 cursor-pointer select-none py-2 text-sm font-semibold text-[var(--ink-secondary)] marker:text-[var(--accent)]">
+        <summary
+          class="min-h-10 cursor-pointer select-none py-2 text-sm font-semibold text-[var(--ink-secondary)] marker:text-[var(--accent)]"
+        >
           Filters and sorting
-          <span class="ml-2 text-xs font-normal text-[var(--ink-muted)]">Department, classification, date and order</span>
+          <span class="ml-2 text-xs font-normal text-[var(--ink-muted)]">
+            Department, classification, date and order
+          </span>
         </summary>
-        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <label class="block">
-          <span
-            class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
-            >Department</span
-          >
-          <select
-            name="department"
-            value={data.search.department}
-            class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
-          >
-            <option value="">All departments</option>
-            {#each departments.filter((item) => item.id !== "0") as item}
-              <option value={item.name}>{item.name}</option>
-            {/each}
-          </select>
-        </label>
-        <label class="block">
-          <span
-            class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
-            >Classification</span
-          >
-          <select
-            name="classification"
-            value={data.search.classification}
-            class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
-          >
-            <option value="">All classifications</option>
-            {#each classifications.filter((item) => item.id !== "0") as item}
-              <option value={item.name}>{item.name}</option>
-            {/each}
-          </select>
-        </label>
-        <label class="block">
-          <span
-            class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
-            >From date</span
-          >
-          <input
-            name="dateFrom"
-            type="date"
-            value={data.search.dateFrom}
-            class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
-          />
-        </label>
-        <label class="block">
-          <span
-            class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
-            >To date</span
-          >
-          <input
-            name="dateTo"
-            type="date"
-            value={data.search.dateTo}
-            class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
-          />
-        </label>
+        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">  
+          <label class="block">
+            <span
+              class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
+              >Department</span
+            >
+            <select
+              name="department"
+              value={data.search.department}
+              class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
+            >
+              <option value="">All departments</option>
+              {#each departments.filter((item) => item.id !== "0") as item}
+                <option value={item.name}>{item.name}</option>
+              {/each}
+            </select>
+          </label>
+          <label class="block">
+            <span
+              class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
+              >Classification</span
+            >
+            <select
+              name="classification"
+              value={data.search.classification}
+              class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
+            >
+              <option value="">All classifications</option>
+              {#each classifications.filter((item) => item.id !== "0") as item}
+                <option value={item.name}>{item.name}</option>
+              {/each}
+            </select>
+          </label>
+          <label class="block">
+            <span
+              class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
+              >From date</span
+            >
+            <input
+              name="dateFrom"
+              type="date"
+              value={data.search.dateFrom}
+              class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
+            />
+          </label>
+          <label class="block">
+            <span
+              class="mb-2 block text-xs font-semibold text-[var(--ink-secondary)]"
+              >To date</span
+            >
+            <input
+              name="dateTo"
+              type="date"
+              value={data.search.dateTo}
+              class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
+            />
+          </label>
       </div>
 
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -288,7 +292,9 @@
         class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5"
         role="status"
       >
-        <h2 class="text-sm font-semibold">Indexed archive is temporarily unavailable</h2>
+        <h2 class="text-sm font-semibold">
+          Indexed archive is temporarily unavailable
+        </h2>
         <p class="mt-2 max-w-2xl text-sm leading-6 text-[var(--ink-secondary)]">
           {data.error}
         </p>
