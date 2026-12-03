@@ -624,7 +624,9 @@
           {record.title}
         </h2>
       </div>
-      <div class="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+      <div
+        class="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto"
+      >
         <button
           class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-soft)]"
           type="button"
