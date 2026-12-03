@@ -678,9 +678,16 @@
               class="font-mono text-[9px] tracking-[0.15em] text-[var(--ink-muted)]"
               >ARCHIVE SEARCH</span
             >
-            <h2 class="mt-0.5 text-lg font-semibold tracking-tight">
-              Search the Gazette
-            </h2>
+            <div>
+              <h2 class="mt-0.5 text-lg font-semibold tracking-tight">
+                Search the Gazette
+              </h2>
+              <p class="mt-1 max-w-xl text-xs leading-5 text-[var(--ink-muted)]">
+                Search current listings from the official Sikkim Gazette portal.
+                For indexed full-text records and page-level references, open the
+                Indexed archive.
+              </p>
+            </div>
           </div>
         </div>
         <span
@@ -883,10 +890,33 @@
         </div>
         {#if loading && records.length === 0}
           <div
-            class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-sm text-[var(--ink-secondary)]"
+            class="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]"
             role="status"
+            aria-label="Retrieving Gazette records"
           >
-            Retrieving records from the official portal…
+            <div class="flex items-center gap-3 border-b border-[var(--line)] px-5 py-4">
+              <span class="size-2 animate-pulse rounded-full bg-[var(--accent)]"></span>
+              <p class="text-sm font-medium text-[var(--ink-secondary)]">
+                Retrieving records from the official portal…
+              </p>
+            </div>
+            <div class="divide-y divide-[var(--line)]" aria-hidden="true">
+              {#each [1, 2, 3] as item}
+                <div class="grid gap-4 p-5 sm:grid-cols-[44px_minmax(0,1fr)_auto] sm:p-6">
+                  <div class="hidden h-3 w-6 animate-pulse rounded bg-[var(--surface-soft)] sm:block"></div>
+                  <div class="min-w-0 space-y-3">
+                    <div class="h-2.5 w-36 animate-pulse rounded bg-[var(--surface-soft)]"></div>
+                    <div class="h-5 max-w-xl animate-pulse rounded bg-[var(--surface-soft)]"></div>
+                    <div class="h-3 max-w-sm animate-pulse rounded bg-[var(--surface-soft)]"></div>
+                    <div class="flex gap-2 pt-1">
+                      <div class="h-9 w-28 animate-pulse rounded-lg bg-[var(--surface-soft)]"></div>
+                      <div class="h-9 w-16 animate-pulse rounded-lg bg-[var(--surface-soft)]"></div>
+                    </div>
+                  </div>
+                  <div class="hidden h-6 w-14 animate-pulse rounded-full bg-[var(--surface-soft)] sm:block"></div>
+                </div>
+              {/each}
+            </div>
           </div>
         {:else if records.length === 0}
           <div
