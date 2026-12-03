@@ -31,7 +31,9 @@ type SaveExtractionBatchInput = {
  * The compare-and-set lease prevents concurrent cron invocations processing
  * the same document. A crashed request becomes reclaimable after ten minutes.
  */
-export async function claimNextGazetteDocumentTextExtraction(now = new Date()) {
+export async function claimNextGazetteDocumentTextExtraction(
+  now = new Date(),
+) {
   const database = getDatabase();
 
   await database.execute(sql`
@@ -171,7 +173,9 @@ export async function saveGazetteTextExtractionBatch({
     .returning({ documentId: documentTextExtractions.documentId });
 
   if (!updated) {
-    throw new Error("The text extraction lease changed before progress was saved.");
+    throw new Error(
+      "The text extraction lease changed before progress was saved.",
+    );
   }
 
   return updated;
