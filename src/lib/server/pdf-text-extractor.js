@@ -107,7 +107,9 @@ export async function extractGazettePdfTextPages(
       pageCount: pdf.numPages,
       pages,
       totalCharacters,
-      nextPage: pages.length\n        ? pages[pages.length - 1].pageNumber + 1\n        : startPage,
+      nextPage: pages.length
+        ? pages[pages.length - 1].pageNumber + 1
+        : startPage,
       characterLimitReached,
     };
   } finally {
