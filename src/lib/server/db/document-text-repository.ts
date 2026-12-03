@@ -9,6 +9,23 @@ import {
 
 const STALE_EXTRACTION_LEASE_MS = 10 * 60 * 1000;
 
+type ExtractionPage = {
+  pageNumber: number;
+  extractedText: string;
+  characterCount: number;
+};
+
+type SaveExtractionBatchInput = {
+  documentId: string;
+  leaseStartedAt: Date;
+  pages: ExtractionPage[];
+  pageCount: number;
+  nextPage: number;
+  pagesExtracted: number;
+  charactersExtracted: number;
+  status: "pending" | "completed" | "needs_ocr" | "truncated";
+};
+
 /**
  * Seed extraction work for all archived PDFs, then atomically claim one item.
  * The compare-and-set lease prevents concurrent cron invocations processing
@@ -100,7 +117,7 @@ export async function saveGazetteTextExtractionBatch({
   pagesExtracted,
   charactersExtracted,
   status,
-}) {
+}: SaveExtractionBatchInput) {
   const database = getDatabase();
 
   if (pages.length > 0) {
@@ -162,8 +179,8 @@ export async function saveGazetteTextExtractionBatch({
 
 /** Release only this invocation's lease after a retryable processing failure. */
 export async function releaseGazetteTextExtractionLease(
-  documentId,
-  leaseStartedAt,
+  documentId: string,
+  leaseStartedAt: Date,
 ) {
   const [updated] = await getDatabase()
     .update(documentTextExtractions)
