@@ -379,6 +379,3 @@ export const documentTextExtractions = pgTable(
     ),
   ],
 );
-
-export type DocumentTextExtraction =
-  typeof documentTextExtractions.$inferSelect;
