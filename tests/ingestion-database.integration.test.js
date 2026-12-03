@@ -94,7 +94,7 @@ test(
 );
 
 test(
-  "a partial ledger failure leaves the cursor unchanged and retry is idempotent",
+  "partial ledger failure keeps the cursor stable and retries safely",
   integrationOptions,
   async () => {
     let runId;
