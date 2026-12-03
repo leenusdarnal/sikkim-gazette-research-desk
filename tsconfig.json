@@ -12,5 +12,4 @@
     "moduleResolution": "bundler"
   },
   "exclude": ["tests/**"]
-  }
 }
