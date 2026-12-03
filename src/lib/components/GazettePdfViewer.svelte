@@ -729,7 +729,7 @@
           disabled={Math.abs(zoom - 1.15) < 0.001}>115%</button
         >
         <button
-          class="min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
+          class="min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-[var(--accent-contrast)] transition hover:brightness-110 disabled:opacity-50"
           type="button"
           onclick={extractText}
           disabled={!pdfDocument || extracting || extracted}
@@ -762,7 +762,7 @@
             <strong class="text-[var(--ink)]">PDF preview unavailable</strong>
             <p class="mt-2 text-[var(--ink-secondary)]">{error}</p>
             <a
-              class="mt-4 inline-flex min-h-10 items-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-white no-underline"
+              class="mt-4 inline-flex min-h-10 items-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] no-underline"
               href={record.pdfUrl}
               target="_blank"
               rel="noreferrer">Open original PDF ↗</a
@@ -839,7 +839,7 @@
               downloaded from public CDNs; the PDF itself is not uploaded.
             </p>
             <button
-              class="mt-3 min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white disabled:opacity-50"
+              class="mt-3 min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-[var(--accent-contrast)] disabled:opacity-50"
               type="button"
               onclick={runFirstPageOcr}
               disabled={ocring}
@@ -910,7 +910,7 @@
                 The PDF is not uploaded.
               </p>
               <button
-                class="mt-3 min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white disabled:opacity-50"
+                class="mt-3 min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-[var(--accent-contrast)] disabled:opacity-50"
                 type="button"
                 onclick={runDocumentOcr}
                 disabled={ocring}
