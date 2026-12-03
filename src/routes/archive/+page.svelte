@@ -59,9 +59,16 @@
     class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--surface)] focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[var(--ink)] focus:shadow-lg"
     href="#main-content">Skip to main content</a
   >
-  <GazetteSectionHeader sectionLabel="INDEXED RESEARCH ARCHIVE" active="archive" />
+  <GazetteSectionHeader
+    sectionLabel="INDEXED RESEARCH ARCHIVE"
+    active="archive"
+  />
 
-  <main id="main-content" tabindex="-1" class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+  <main
+    id="main-content"
+    tabindex="-1"
+    class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10"
+  >
     <div class="mb-7 max-w-3xl">
       <p
         class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]"
