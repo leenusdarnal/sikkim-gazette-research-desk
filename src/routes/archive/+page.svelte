@@ -104,6 +104,17 @@
         />
       </label>
 
+      <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-xs leading-5 text-[var(--ink-muted)]">
+          Search Gazette metadata and extracted PDF text, then narrow results with optional filters.
+        </p>
+        <button
+          type="submit"
+          class="min-h-11 w-full rounded-lg bg-[var(--accent)] px-5 text-xs font-semibold text-white shadow-sm transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:w-auto"
+          >Search archive</button
+        >
+      </div>
+
       <details
         class="mt-4 rounded-xl border border-[var(--line)] bg-[var(--page)]/60 p-3"
         open={Boolean(
@@ -118,7 +129,11 @@
         >
           Filters and sorting
           <span class="ml-2 text-xs font-normal text-[var(--ink-muted)]">
-            Department, classification, date and order
+            {#if data.search.department || data.search.classification || data.search.dateFrom || data.search.dateTo}
+              Active refinements applied
+            {:else}
+              Optional refinements
+            {/if}
           </span>
         </summary>
         <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -197,18 +212,11 @@
               <option value="title">Title A–Z</option>
             </select>
           </label>
-          <div class="flex items-center gap-2">
-            <a
-              href="/archive"
-              class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--ink-secondary)] no-underline hover:bg-[var(--surface-soft)]"
-              >Clear</a
-            >
-            <button
-              type="submit"
-              class="min-h-10 rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-white shadow-sm transition hover:brightness-110"
-              >Search archive</button
-            >
-          </div>
+          <a
+            href="/archive"
+            class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--ink-secondary)] no-underline hover:bg-[var(--surface-soft)]"
+            >Clear all</a
+          >
         </div>
       </details>
     </form>
