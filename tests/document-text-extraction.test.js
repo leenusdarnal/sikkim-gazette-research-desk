@@ -47,9 +47,7 @@ test("extraction claims one document with a stale-lease recovery window", () => 
   );
 });
 
-test(
-  "page writes are idempotent and progress is fenced to the active lease",
-  () => {
+test("page writes are idempotent and progress is fenced to the active lease", () => {
     assert.match(repository, /\\.onConflictDoUpdate\\(/);
     assert.match(
       repository,
@@ -67,9 +65,7 @@ test(
   },
 );
 
-test(
-  "cron extraction is authenticated, bounded and processes one PDF per call",
-  () => {
+test("cron extraction is authenticated, bounded and processes one PDF per call", () => {
     assert.match(route, /isAuthorizedCronRequest/);
     assert.match(route, /maxDuration: 60/);
     assert.match(route, /claimNextGazetteDocumentTextExtraction\\(\\)/);
