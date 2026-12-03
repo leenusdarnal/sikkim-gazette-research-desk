@@ -3,8 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const read = (path) =>
-  readFile(new URL(path, import.meta.url), "utf8");
+const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
 const [schema, migration, repository, route, search] = await Promise.all([
   read("../src/lib/server/db/schema.ts"),
@@ -15,11 +14,26 @@ const [schema, migration, repository, route, search] = await Promise.all([
 ]);
 
 test("migration 0002 creates and seeds resumable extraction state", () => {
-  assert.match(migration, /CREATE TABLE IF NOT EXISTS document_text_extractions/);
-  assert.match(migration, /REFERENCES source_documents\(id\) ON DELETE CASCADE/);
-  assert.match(migration, /status IN \('pending', 'processing', 'completed', 'needs_ocr', 'truncated'\)/);
-  assert.match(migration, /ON document_text_extractions \(status, updated_at\)/);
-  assert.match(migration, /INSERT INTO document_text_extractions \(document_id\)[\s\S]*FROM source_documents[\s\S]*ON CONFLICT \(document_id\) DO NOTHING/);
+  assert.match(
+    migration,
+    /CREATE TABLE IF NOT EXISTS document_text_extractions/,
+  );
+  assert.match(
+    migration,
+    /REFERENCES source_documents\(id\) ON DELETE CASCADE/,
+  );
+  assert.match(
+    migration,
+    /status IN \('pending', 'processing', 'completed', 'needs_ocr', 'truncated'\)/,
+  );
+  assert.match(
+    migration,
+    /ON document_text_extractions \(status, updated_at\)/,
+  );
+  assert.match(
+    migration,
+    /INSERT INTO document_text_extractions \(document_id\)[\s\S]*FROM source_documents[\s\S]*ON CONFLICT \(document_id\) DO NOTHING/,
+  );
   assert.match(schema, /pgTable\([\s\S]*?"document_text_extractions"/);
 });
 
@@ -27,14 +41,26 @@ test("extraction claims one document with a stale-lease recovery window", () => 
   assert.match(repository, /STALE_EXTRACTION_LEASE_MS = 10 \* 60 \* 1000/);
   assert.match(repository, /\.limit\(1\)/);
   assert.match(repository, /status: "processing"/);
-  assert.match(repository, /eq\(documentTextExtractions\.startedAt, candidate\.startedAt\)/);
+  assert.match(
+    repository,
+    /eq\(documentTextExtractions\.startedAt, candidate\.startedAt\)/,
+  );
 });
 
 test("page writes are idempotent and progress is fenced to the active lease", () => {
   assert.match(repository, /\.onConflictDoUpdate\(/);
-  assert.match(repository, /target: \[[\s\S]*?gazettePages\.documentId[\s\S]*?gazettePages\.pageNumber[\s\S]*?gazettePages\.extractionMethod/);
-  assert.match(repository, /eq\(documentTextExtractions\.startedAt, leaseStartedAt\)/);
-  assert.match(repository, /The text extraction lease changed before progress was saved/);
+  assert.match(
+    repository,
+    /target: \[[\s\S]*?gazettePages\.documentId[\s\S]*?gazettePages\.pageNumber[\s\S]*?gazettePages\.extractionMethod/,
+  );
+  assert.match(
+    repository,
+    /eq\(documentTextExtractions\.startedAt, leaseStartedAt\)/,
+  );
+  assert.match(
+    repository,
+    /The text extraction lease changed before progress was saved/,
+  );
   assert.match(repository, /releaseGazetteTextExtractionLease/);
 });
 
