@@ -26,7 +26,11 @@ test("contains PDF viewer keyboard focus and restores it on close", () => {
   assert.ok(viewer.includes("dialogElement ?? null"));
   assert.ok(viewer.includes('event.key === "Escape"'));
   assert.ok(viewer.includes('?.focus();'));
-  assert.ok(viewer.includes("previouslyFocusedElement.focus({ preventScroll: true })"));
+  assert.ok(
+    viewer.includes(
+      "previouslyFocusedElement.focus({ preventScroll: true })",
+    ),
+  );
 });
 
 test("provides accessible bounded page navigation and zoom controls", () => {
