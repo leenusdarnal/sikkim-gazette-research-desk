@@ -301,3 +301,6 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 
 
 - **Commit `6cd4182`:** shortened the homepage search guidance to make the primary task and the Indexed archive distinction quicker to understand. The Refine search disclosure remains collapsed by default; advanced department, classification and date filters are shown only when the visitor opens it.
+
+
+- **Commit `4b7638d`:** applied the same `/` focus shortcut to the Indexed Gazette archive search and added a visible shortcut hint beside its search guidance. Both search surfaces now use the same keyboard convention; typing inside an editable field is unaffected.
