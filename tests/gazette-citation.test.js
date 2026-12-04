@@ -46,8 +46,15 @@ test("uses clear placeholders for missing portal fields", () => {
 
 
 test("includes the Gazette title when it is available", () => {
-  const citation = buildGazetteCitation({ ...record, title: "Appointment of Officers" }, 3);
+  const citation = buildGazetteCitation(
+    { ...record, title: "Appointment of Officers" },
+    3,
+  );
 
-  assert.ok(citation.startsWith("Appointment of Officers. Sikkim Government Gazette No. 384"));
+  assert.ok(
+    citation.startsWith(
+      "Appointment of Officers. Sikkim Government Gazette No. 384",
+    ),
+  );
   assert.ok(citation.includes(", p. 3."));
 });
