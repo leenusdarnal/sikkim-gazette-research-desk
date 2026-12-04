@@ -713,8 +713,7 @@
         <output
           class="min-w-12 text-center font-mono text-[10px] text-[var(--ink-muted)]"
           aria-label="PDF zoom level"
-          aria-live="polite"
-          >{Math.round(zoom * 100)}%</output
+          aria-live="polite">{Math.round(zoom * 100)}%</output
         >
         <button
           class="grid size-9 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)]"
