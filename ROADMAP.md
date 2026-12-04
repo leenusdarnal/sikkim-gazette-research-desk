@@ -1,6 +1,6 @@
 # Gazette Desk — Implementation Roadmap
 
-**Baseline:** 3 December 2026  
+**Baseline:** 4 December 2026  
 **Repository:** https://github.com/leenusdarnal/sikkim-gazette-research-desk  
 **Production:** https://gazette-desk.vercel.app  
 **Platform decision:** SvelteKit 3 + Vercel. Cloudflare is not part of this project.
@@ -15,7 +15,7 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 ## Current implementation snapshot — 3 December 2026
 
-**Latest verified milestones:** PR #64 repaired the Prettier CI failure; PR #65 improved search resilience, current-page sorting and PDF text highlighting; PR #66 merged protected resumable one-page-per-invocation Gazette ingestion with daily Vercel Cron; PR #67 merged indexed archive search, Gazette detail pages, page-level PDF references, removable search filters and copyable citations; PR #68 added the operations runbook and database readiness foundation; PR #69 separated application liveness (`/api/health`) from PostgreSQL readiness (`/api/ready`). The latest implementation/documentation merge is PR #70 (`def6d194`). Neon is provisioned and connected; `database/migrations/0001_initial.sql` is applied to production; all seven archive tables, 23 public indexes and 84 constraints were verified. A rolled-back transactional write/read check passed. The production deployment for `def6d194` is READY at [gazette-desk.vercel.app](https://gazette-desk.vercel.app). Runtime checks returned HTTP 200 from `/api/health` and `/api/ready`; unauthenticated `/api/cron/ingest` returned HTTP 401, confirming the authentication gate is active. No authenticated ingestion has been run and the archive remains empty. Backup/restore exercises, alert ownership, independent browser/device/accessibility/security checks and operational sign-off remain open.
+**Latest verified milestones:** PR #64 repaired the Prettier CI failure; PR #65 improved search resilience, current-page sorting and PDF text highlighting; PR #66 merged protected resumable one-page-per-invocation Gazette ingestion with daily Vercel Cron; PR #67 merged indexed archive search, Gazette detail pages, page-level PDF references, removable search filters and copyable citations; PR #68 added the operations runbook and database readiness foundation; PR #69 separated application liveness (`/api/health`) from PostgreSQL readiness (`/api/ready`). The latest production implementation milestones include PR #70 (`def6d194`) and PR #79 (`a9aedbb0`), which adds resumable PDF text extraction. Neon is provisioned and connected; `database/migrations/0001_initial.sql` is applied to production; all seven archive tables, 23 public indexes and 84 constraints were verified. A rolled-back transactional write/read check passed. The production deployment for `def6d194` is READY at [gazette-desk.vercel.app](https://gazette-desk.vercel.app). Runtime checks returned HTTP 200 from `/api/health` and `/api/ready`; unauthenticated `/api/cron/ingest` returned HTTP 401, confirming the authentication gate is active. No authenticated ingestion has been run and the archive remains empty. Backup/restore exercises, alert ownership, independent browser/device/accessibility/security checks and operational sign-off remain open.
 
 The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#20 and release, reliability, accessibility and archive-foundation PRs #22–#50 are merged into `main`. The current code includes:
 - Search/filtering against the official Gazette portal with strict validation and a pure HTML parser.
@@ -174,9 +174,62 @@ Not in the initial critical path: generative summaries, embeddings/semantic sear
 - Status definitions and update rules are in the tracker workbook's **How to Use** sheet.
 
 
-## Gazette PDF archive and text indexing — 3 December 2026
+## Gazette PDF archive and text indexing — 4 December 2026
 
 - **PR #78 (merged as `f2d715f6`):** adds an authenticated one-PDF-per-request archive endpoint. Production archived the first PDF successfully and its SHA-256, byte size, `source_documents` row and `primary_pdf` relationship were verified directly in Neon.
-- **Text extraction implementation in progress:** introduce migration 0002 for per-document extraction leases/cursors; use the existing PDF.js dependency's Node legacy build; extract at most ten pages per authenticated invocation, up to 200 pages / one million characters per PDF; upsert page text idempotently into `gazette_pages`; and make existing PostgreSQL full-text search discover it. Image-only PDFs are marked `needs_ocr` rather than falsely marked complete.
-- **Release gates:** apply and verify migration 0002 in Neon before deploying the extraction route; pass check/lint/tests/build; verify extraction against the already archived document; confirm `gazette_pages` rows and a search hit; then continue one document at a time. Do not enable a scheduled extraction cron or broad PDF backfill as part of this change.
+- **PR #79 (merged as `a9aedbb0`):** adds migration 0002 for per-document extraction leases/cursors; reuses the existing PDF.js dependency's Node legacy build; extracts at most ten pages per authenticated invocation, up to 200 pages / one million characters per PDF; upserts page text idempotently into `gazette_pages`; and makes it available to existing PostgreSQL full-text search. Image-only PDFs are marked `needs_ocr`, not falsely marked complete. Its GitHub Actions CI run #47116226859 passed.
+- **Queue contention follow-up (feature branch):** claim races now retry the next queued document up to three times; an endpoint that cannot claim work checks the queue before returning, so it reports HTTP 202 / `pending` when work remains rather than a false `completed` state. The source-level regression check is committed on `feat/gazette-search-improvements`.
+- **Production boundary:** migration `database/migrations/0002_document_text_extractions.sql` is not yet applied to production Neon. No extraction cron is configured and no broad PDF backfill has started. After the migration is separately approved and applied, verify extraction only against the already archived first PDF.
+- **Acceptance:** confirm extracted `gazette_pages` rows and accurate page numbers; verify image-only pages remain empty with status `needs_ocr`; find the expected page through archive full-text search; replay a batch without duplicate page rows; and confirm concurrent claims remain lease-fenced.
+
+
+## Gazette detail source-document grouping — 4 December 2026
+
+- The Gazette detail page now groups extracted text by linked source PDF, shows the recorded relationship type, and preserves source documents even when no page text has been extracted yet.
+- Page-level source links and citations use the exact PDF associated with that extracted page. This avoids ambiguous page references when a Gazette record has multiple linked PDFs.
+- Implementation is committed on `feat/gazette-search-improvements` and passes GitHub Actions CI. Manual browser and screen-reader verification remains pending until Vercel preview capacity is available.
+
+
+## Gazette detail unavailable-state compatibility — 4 December 2026
+
+- The Gazette detail loader now returns an empty `documents` collection in its database-unavailable fallback, matching the source-PDF grouping contract used by the page.
+- A regression test covers the fallback data shape. GitHub Actions run #47287303258 passed with 210 tests passed, 0 failed and 5 skipped; Svelte diagnostics, formatting and production build also passed.
+- Manual browser and assistive-technology verification remains part of Phase 5 QA. No Vercel or GitHub Pages deployment was triggered.
+
+## Archive matched-page source provenance — 4 December 2026
+
+- Full-text search now returns the exact source PDF URL and recorded relationship type for the page that produced the best match. Archive result page links therefore open the matched document at its page number, including when the match is in an amendment, corrigendum, attachment or other linked PDF.
+- The original Gazette PDF remains a separate primary-source action. Search excerpt, matched page, PDF URL and relationship label use identical deterministic tie-breaking, including document ID and extraction method.
+- Regression tests cover selected provenance fields, shared SQL ordering and the archive page-link helper.
+- GitHub Actions run [#47296628638](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47296628638) passed: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 217 tests (212 passed, 0 failed, 5 skipped) and production build passed.
+- This is code and automated-test evidence only. The production archive remains subject to its ingestion gate; live indexed data behavior, browser/device rendering and assistive-technology verification have not been asserted. No deployment or production data operation was performed.
+
+## Linked source-document deduplication — 4 December 2026
+
+- Gazette detail pages now show one entry per unique linked source PDF. When a PDF has multiple relationship rows for the same Gazette record, the primary relationship wins; otherwise a stable lexical tie-break selects the relationship and its matching evidence note.
+- Full-text archive result selection now uses the same relationship-type tie-break for matched page, source URL, relationship label and excerpt, avoiding row-order-dependent provenance.
+- Regression coverage includes duplicate document links, primary relationship preference, stable secondary relationship selection and search query ordering.
+- GitHub Actions run [#47356026467](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47356026467) passed: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 219 tests (214 passed, 0 failed, 5 skipped), production build passed.
+- This is automated code validation only; production data behavior and browser/device/assistive-technology rendering have not been verified. No deployment or production data operation was made.
+
+## PDF viewer keyboard focus fallback — 4 December 2026
+
+- The PDF viewer now keeps focus on the dialog container if no tabbable controls are available, including when Tab or Shift+Tab is pressed. Existing first/last-control wrapping and normal in-dialog keyboard navigation are preserved.
+- Regression tests cover the empty-dialog fallback in both directions.
+- GitHub Actions run [#47358091746](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47358091746) passed: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 219 tests (214 passed, 0 failed, 5 skipped), and production build passed.
+- **Remaining QA gate:** actual keyboard operation, screen-reader announcements, browser compatibility, responsive layout and physical Android/iOS testing remain unverified until a Vercel preview can be inspected. No deployment or production data operation was performed.
+
+## Multi-document Gazette detail completeness — 4 December 2026
+
+- Gazette detail extraction queries now cap the number of distinct pages independently per linked source PDF, instead of applying a single 200-row limit to all linked PDFs together. This prevents a large primary document from silently hiding extracted pages belonging to amendments, corrigenda or attachments.
+- Source-document page rows and recorded Gazette relationships now have explicit deterministic ordering. Regression tests cover the per-document page bound and relationship ordering.
+- GitHub Actions run [#47358564154](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47358564154) passed: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 221 tests (216 passed, 0 failed, 5 skipped), and production build passed.
+- No production data operation or deployment was performed. Live database query-plan/data validation and browser/device/assistive-technology QA remain outstanding.
+
+## Archive sort stability and PostgreSQL null ordering — 4 December 2026
+
+- Archive search sort modes now use explicit PostgreSQL `NULLS LAST` expressions supported by the installed Drizzle version. Stable record-ID tie-breakers remain in every sort mode.
+- Regression coverage verifies all five sort modes keep undated records last and use stable record-ID ordering.
+- GitHub Actions run [#47391192911](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47391192911) passed: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 222 tests (217 passed, 0 failed, 5 skipped), and production build passed.
+- Live database data behavior and rendered visual/accessibility QA remain unverified. No deployment or production data operation was performed.
 

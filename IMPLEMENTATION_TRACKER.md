@@ -1,11 +1,30 @@
 # Gazette Desk — Implementation Tracker
 
-**Snapshot:** 3 December 2026  
+**Snapshot:** 4 December 2026  
 **Task count:** 46  
 **Completed:** 18 · **In progress:** 14 · **Needs verification:** 7 · **Decision needed:** 3 · **Not started:** 4 · **Blocked:** 0
 
 Use this file as the repository-visible status register. The downloadable workbook provides the fuller acceptance criteria, owner and estimate fields, dashboard formulas and editable dropdowns. Keep task IDs stable across this file, workbook, commits, PRs and future issues.
 
+
+## Continued UI polish — 3 December 2026
+
+- **Feature branch:** `feat/gazette-search-improvements`; changes are intentionally kept off `main`.
+- **Commit `61fc87f`:** added a persistent System / Light / Dark appearance control to the shared archive and Gazette-detail header. The preference is stored locally and follows system theme changes when System is selected.
+- **Commit `993d151`:** clarified that the homepage search queries current official-portal listings, while the Indexed archive provides extracted full-text search and page-level references. Replaced the plain initial loading message with responsive result skeletons.
+- **Commit `8130b13`:** made the skeleton animation respect `prefers-reduced-motion` and exposed the results region's loading state with `aria-busy`.
+- **Commit `78d9a42`:** moved the primary **Search archive** action outside the collapsible filter panel so it remains visible on narrow screens; clarified that filters are optional refinements and renamed the reset action to **Clear all**.
+- **Commit `f6cc84a`:** enlarged the Gazette detail breadcrumb and page-level source/citation controls to consistent touch targets and constrained extracted text to a more readable line width.
+- **Commit `a758da8`:** reorganised the PDF viewer’s page/zoom toolbar groups so they can wrap independently on narrow screens, added accessible group labels, and increased the size of zoom and extraction controls.
+- **Commit `b1d8f6b`:** aligned the Next-page control with the enlarged Previous-page touch target.
+- **Commit `d1bf2ef`:** added clear next steps to the archive's empty and unavailable states, linking users to reset the indexed search or open live official-portal search.
+- **Commit `295db4e`:** improved archive result cards with clearer Gazette number/date metadata, department/classification chips, more prominent matched-page indicators, a more readable excerpt panel, and stronger primary/secondary actions.
+- **Commit `43e16ab`:** improved the PDF extracted-text search workspace with an accessible live match count, a clear-search action, an explicit no-match explanation, and more visible keyboard focus on page-result controls.
+- **Latest branch validation:** Vercel still reports `failure` with the build-rate-limit upgrade URL; no preview is available. GitHub reports no push-triggered Actions run for the latest PDF text-search workspace commit, so automated validation remains unverified.
+- **Current validation:** GitHub reports no push-triggered Actions run for commit `f6cc84a`; the Vercel status is `failure` with the build-rate-limit upgrade URL. No successful preview is available, and no manual deployment was requested or initiated. Do not mark CI or visual QA complete.
+- **Deployment gate (owner instruction):** do not deploy to GitHub Pages. Do not request or trigger Vercel preview/production deployments while the usage limit is exhausted. Perform visual QA only after the Vercel limit resets and the owner is ready to inspect the UI.
+- **Validation status:** the GitHub Actions connector has not reported a workflow run for these three latest feature-branch commits. No green CI claim is made. The Vercel preview attempt reported on the earlier theme commit failed; no successful preview is available. Run source checks and browser/device QA when the deployment gate is lifted.
+- **Next UI tasks:** refine Gazette result-card hierarchy and empty/loading states, review PDF reader toolbar and keyboard focus at narrow widths, harmonise remaining archive/detail spacing, and complete contrast/reduced-motion checks without changing search, archive, PDF, or database behavior.
 
 ## UI polish and deployment quota gate — 3 December 2026
 
@@ -225,10 +244,167 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - The approved one-page ingestion test remains pending a trusted authenticated execution path; no secret was accessed and no archive rows were written.
 
 
+## Mobile reader and archive accessibility checkpoint — 3 December 2026
+
+- **Commit `a0fe159`:** mobile PDF viewer now uses the dynamic viewport height and gives both the page canvas and text-search pane usable minimum vertical space on narrow screens. Changing the page number now routes through the bounded page-navigation helper so out-of-range entries are clamped consistently.
+- **Commit `5573279`:** archive pagination links now have explicit accessible names, visible keyboard focus, and are removed from keyboard navigation when disabled. The current page is announced, active filters are exposed as a named group, and the archive search field has a visible focus ring.
+- **Validation:** source-level changes only; no deployment was triggered. CI and real mobile/keyboard/screen-reader behavior have not yet been verified.
+
+## UI refinement checkpoint — 3 December 2026
+
+- **Commit `11e2380`:** archive result summary now reports the visible record range (for example, “Showing 21–40 of 86”) instead of only the overall count, making pagination context clearer.
+- **Commit `b0d8886`:** multi-page OCR now displays a visible progress track, percentage, live stage announcement and a short explanation that recognized pages become searchable as they finish. Reduced-motion preferences disable the progress animation transition.
+- **Validation:** source changes committed to `feat/gazette-search-improvements`. No deployment was triggered. Automated checks and real-device/assistive-technology behavior remain unverified pending the available CI/preview path.
+
 ## First PDF archive and bounded text extraction — 3 December 2026
 
 - **GD-701 — bounded PDF archiving:** PR #78 merged as `f2d715f6`, production deployment READY. The first authenticated archive invocation returned `status=processed`. Neon independently verified record `9916702c-060c-4195-ba42-f4ea542f0430` linked to document `a539a13a-dff6-4bda-9af9-c1f3cd6481f8`, SHA-256 `71d602608b1866ffd4b1eb6f53a7f9944241db69c2ac946cca49d3356058bd13`, 61,250 bytes and content type `application/pdf`.
-- **GD-702 — text extraction:** implementing additive migration 0002, an extraction queue/lease table, ten-page request batches, a 200-page / one-million-character per-document cap, idempotent page upserts and the authenticated `/api/cron/extract-text` route. The current PR remains subject to CI and runtime verification.
-- **Safety boundary:** no extraction cron is configured and no bulk PDF archive has been started. The first PDF was downloaded only by the user's explicit authenticated archive request. After migration and deployment, test only the already archived PDF first.
+- **GD-702 — text extraction (PR #79 merged as `a9aedbb0`):** added additive migration 0002, a per-document extraction queue and lease, ten-page request batches, a 200-page / one-million-character per-document cap, idempotent page upserts and the authenticated `/api/cron/extract-text` route. Extracted page text feeds the existing PostgreSQL full-text search; image-only documents are marked `needs_ocr`.
+- **PR #79 CI:** GitHub Actions run [#47116226859](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47116226859) completed successfully. This validates the code pipeline, not the production migration or a live extraction run.
+- **Safety boundary:** migration `0002_document_text_extractions.sql` has not been applied to production Neon. No extraction cron is configured and no bulk PDF archive or extraction has been started. After the migration is separately approved and applied, test only the already archived first PDF before expanding.
 - **Acceptance:** page rows in Neon match actual extracted pages; image-only pages remain represented with empty `pdf_text` rows and document status `needs_ocr`; full-text search returns a result with the expected page reference; retrying a batch creates no duplicate page rows; concurrent requests cannot hold the same active lease.
 
+## Text extraction queue contention hardening — 4 December 2026
+
+- **Commit `03f31f3`:** extraction claim selection now retries the compare-and-set claim up to three times when another request wins the same candidate, then proceeds to the next queued document.
+- **Commit `c29178b`:** when no claim is acquired, the endpoint checks for remaining queued or leased work and returns HTTP 202 with `status=pending` rather than incorrectly claiming the extraction queue is complete.
+- **Commit `3aff838`:** added a source-level regression check for claim retries, stable candidate ordering and truthful pending/completed responses.
+- **Commit `0756b99`:** removed a temporary CI debug step that ran `prettier --write` before `npm run lint`; formatting validation is now non-mutating and the existing lint command remains the formatting gate.
+- **Commit `6e0960e`:** corrected the README's stale claim that no persistent Gazette index exists; it now distinguishes the provisioned limited archive from the historical backfill and extraction work that remain gated.
+- **Validation boundary:** changes are on `feat/gazette-search-improvements`. The CI workflow does not trigger on feature-branch pushes; no pull request was opened because Vercel automatically deploys pull-request previews and the build-rate limit remains the deployment gate. The container could not reach GitHub to clone the branch, so local commands could not be run. No live Neon migration, extraction request, Vercel deployment or production data change has been performed for this follow-up.
+
+## Final implementation checkpoint before QA — 3 December 2026
+
+- **PDF zoom controls — commits `af1540a`, `6a29418`, `2d6a8f5`:** centralized zoom updates with bounded 60%–240% scaling, disabled controls at the limits, and a one-action reset to the reader's 115% default. Existing page rendering and scroll-to-inspect behavior are retained.
+- **OCR recovery — commit `af1540a`:** a scanned page that produces no readable text is now treated as a failed page rather than silently counted as a successful document OCR run. Successfully recognized pages remain available; failed pages are excluded from the completed set and can be retried.
+- **Theme and form accessibility — commit `11c7faa`:** improved muted text contrast tokens in light and dark themes and extended the global visible keyboard-focus treatment to textareas.
+- **Validation boundary:** these are implementation changes only. No QA, CI run, preview deployment or production deployment was initiated in this checkpoint. Browser/device, keyboard/screen-reader, contrast measurement and PDF/OCR behavior still require the separately planned QA pass.
+
+
+## UI phases 1–4 implementation checkpoint — 3 December 2026
+
+**Status: implementation pass complete; QA intentionally deferred.**
+
+- **Phase 1 — visual consistency:** refined homepage mobile hero typography and result-card hover/focus treatment; standardized archive/detail metadata presentation; improved detail-page title wrapping and primary/secondary action sizing. Existing shared design tokens remain the source for light/dark surfaces, borders, typography and accent colours.
+- **Phase 2 — interaction refinement:** added global disabled-button cursor feedback, touch-friendly interaction defaults, consistent anchor scroll offsets and a site-wide reduced-motion fallback. PDF zoom percentage is now announced as an output; zoom controls retain their bounds and reset action.
+- **Phase 3 — responsive refinement:** tightened the homepage title at narrow widths, allowed long Gazette titles to wrap safely, reduced PDF canvas-pane padding on small screens and added minimum-width safeguards to the reader's split panes. Existing archive filters and result cards continue to wrap on narrow viewports.
+- **Phase 4 — final polish:** corrected primary-action foreground colours to use the theme-aware `--accent-contrast` token rather than hard-coded white, including archive search, detail recovery and PDF/OCR actions. This prevents pale accent backgrounds in dark mode from retaining low-contrast white labels.
+- **Source commits:** `977ae03` (global interaction and motion defaults), `6448d84` (homepage), `2801e5c` (archive), `a938aff` and `7eb49c1` (Gazette detail), `c60a845` (PDF reader), `31db2e6` (archive theme contrast), `c4cfc29` (PDF/OCR theme contrast).
+- **QA boundary:** no test suite, CI workflow, browser, assistive-technology or visual QA was run as part of this implementation pass. No preview/production deployment was triggered and GitHub Pages remains unused. Phase 5 QA remains open until the Vercel deployment limit resets.
+
+
+## Keyboard-first archive search refinement — 4 December 2026
+
+- **Commit `73541b4`:** added the `/` keyboard shortcut to focus the homepage Gazette search field from anywhere on the page, while leaving normal typing in inputs, textareas, selects and editable content untouched.
+- Added a visible slash-key hint, an explicit accessible clear-query button and focus restoration to the search field after clearing. The search remains submit-based; this does not introduce extra API requests or change filter state.
+- **Validation boundary:** source-level implementation only. Vercel preview deployments are disabled and non-main branch builds are configured to be skipped while deployment capacity is constrained. No browser, device, CI or visual verification has been run; keep Phase 5 QA open.
+
+
+- **Commit `6cd4182`:** shortened the homepage search guidance to make the primary task and the Indexed archive distinction quicker to understand. The Refine search disclosure remains collapsed by default; advanced department, classification and date filters are shown only when the visitor opens it.
+
+
+- **Commit `4b7638d`:** applied the same `/` focus shortcut to the Indexed Gazette archive search and added a visible shortcut hint beside its search guidance. Both search surfaces now use the same keyboard convention; typing inside an editable field is unaffected.
+
+## Indexed archive result-card hierarchy — 4 December 2026
+
+- **Commit `e1c6803`:** reorganized archive result metadata into a compact, labelled Gazette-number/listed-date row; improved title prominence and department/classification chip wrapping; clarified page-level full-text matches with an accessible “Text match · PDF page N” indicator; and labelled highlighted snippets as matched excerpts.
+- The result continues to distinguish indexed text from the authoritative source PDF. No search query, ranking, record fields, route destinations or database behavior were changed.
+- **Validation boundary:** source-level implementation only. No CI run, browser/device/assistive-technology test or Vercel deployment was performed. Keep visual and interaction QA open until the preview capacity is available.
+- **Commit `49c54d5`:** made the page-match indicator a direct link to the original Gazette PDF with the matched page fragment (`#page=N`). The link has an explicit accessible name and opens separately, while the Gazette detail action remains available.
+
+## Gazette detail and PDF reader refinement — 4 December 2026
+
+- **Commit `ad825c3`:** improved page-linked extraction cards with clearer page/method metadata, responsive source/citation actions and more readable text sizing. Extracted pages longer than the initial 2,400-character preview now expose the remaining extracted text in an accessible disclosure instead of hiding it permanently.
+- **Citation consistency — commits `8edc2dc`, `6370ee9`, `f177be2`, `711b510`:** both the detail page and PDF viewer use the shared citation builder. Citations now include the Gazette title when available while preserving the existing number/date/department/page/source fields. Added a regression test for title inclusion; older citations without a title retain their existing format.
+- **PDF reader controls — commit `fb2d592`:** page navigation now rounds finite input to an integer and clamps it to the valid page range; the numeric page field has an explicit accessible name, integer step and disabled state before the document loads. Current page changes are announced, the PDF canvas label includes the total page count, copied-citation feedback has a live status, and text-search clear/result controls have explicit accessible names. Zoom-in now has the same disabled-state styling as zoom-out at its limit.
+- **Regression coverage — commit `20cf461` (PDF reader controls) and `711b510` (citation title):** updated source-level tests for accessible page controls, search-result navigation and title-bearing citations.
+- **Validation:** GitHub Actions CI run [#499](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47263756036) passed on commit `c7fb02c`: `npm ci`, `npm run check` (0 Svelte errors/warnings), `npm run lint` (all matched files pass Prettier), `npm test` (206 passed, 0 failed, 5 skipped) and `npm run build`. The one-time formatter workflow was removed after normalizing the branch; the standard CI workflow remains non-mutating and now runs on feature-branch pushes. Browser rendering, keyboard/screen-reader and physical-device QA remain pending until Vercel preview capacity is available. No Vercel deployment or production data change was made.
+
+## Mobile PDF viewport refinement — 4 December 2026
+
+- **Commit `2aa2240`:** changed the two-row mobile PDF workspace to use zero-minimum fractional tracks. This lets the preview and extracted-text pane divide the actual remaining dialog height on short screens instead of imposing a combined 480px minimum that could force content beyond the available viewport.
+- The PDF canvas now uses a fluid-width container and a responsive maximum width. Its CSS height follows its aspect ratio while the backing canvas retains the render resolution, allowing narrow screens to see the page without mandatory horizontal scrolling at the default zoom. User zoom controls remain available.
+- **Commit `eec0ede`:** added a responsive-layout regression test for the shrinkable mobile rows and constrained canvas.
+- **Validation boundary:** implementation and source-level regression coverage committed on the feature branch. Run full CI; actual device/browser testing remains pending until preview capacity is available.
+
+
+## Gazette detail navigation and relationship provenance — 4 December 2026
+
+- **Commit `946bf6d`:** replaced the standalone archive back-link with an accessible breadcrumb, including a labelled navigation landmark and current-page indication.
+- **Commit `a7eedac`:** added regression coverage for the breadcrumb and related-record evidence presentation.
+- Related Gazette records now explicitly explain that displayed links come from recorded relationship evidence, not inferred title similarity or search terms. Each relationship has a clear heading and a visible verified/unverified status; missing indexed records remain non-clickable and are described as unavailable in the current index.
+- The original Gazette PDF remains identified as the authoritative source. No adjacent/previous/next record links have been fabricated because the current detail query does not provide a verified chronological ordering context.
+- **Validation:** GitHub Actions run [#47273478119](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47273478119) passed on commit `fae79cc0`: Svelte diagnostics reported 0 errors / 0 warnings, Prettier passed, 212 tests completed (207 passed, 0 failed, 5 skipped), and the production build passed. Manual responsive, keyboard and screen-reader verification remains pending until browser preview capacity is available.
+
+- **Test hardening:** the relationship-status regression assertions verify both visible status labels independently of Prettier's multiline formatting. The final full CI run is recorded above.
+
+
+## Gazette source-document grouping and page citation provenance — 4 December 2026
+
+- **Repository and detail page — commits `89b4933` and `865b346`:** the detail loader now returns linked source-document metadata separately and groups each extracted page beneath its actual source PDF. The primary Gazette PDF is presented first; linked amendments, corrigenda, attachments and related PDFs remain separately identified using the recorded relationship type.
+- Source PDFs with no extracted pages remain visible with an explicit no-text-yet message. This avoids implying that an empty extraction means the source document is absent.
+- **Page-level provenance:** every extracted page opens its own source PDF at the matching `#page=N` fragment. Page citations now use that page's source PDF URL rather than always citing the Gazette's primary PDF. Page heading IDs include the source document ID so repeated page numbers across separate PDFs remain unique.
+- **Regression coverage — commits `331019c`, `d1d8ab7`, `9d44696`, `77d7358`, `3f6ad6f`:** covers source grouping, document-specific page IDs, page-fragment links and source-specific citations.
+- **Validation:** GitHub Actions run [#47274587630](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47274587630) passed: Svelte diagnostics, Prettier, automated tests and production build all succeeded. Final test totals are recorded in the run logs. Browser/device and assistive-technology QA remain pending; no Vercel deployment or production database change was made.
+
+
+## Gazette unavailable-state fallback hardening — 4 December 2026
+
+- **Commits `e508133` and `7464854`:** the Gazette detail server fallback now returns `documents: []` alongside empty page and relationship collections when the archive database is unavailable. This keeps the newly grouped source-PDF section renderable in the unavailable state instead of attempting to read an undefined collection.
+- Added a regression test covering the fallback shape and its unavailable-state flag.
+- **Validation:** GitHub Actions run [#47287303258](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47287303258) passed on commit `7025d45`: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 215 tests (210 passed, 0 failed, 5 skipped), and production build passed.
+- No production database change, Vercel deployment or GitHub Pages deployment was made. Browser/device and assistive-technology QA remain pending.
+
+## Archive matched-page source provenance — 4 December 2026
+
+- **Commits `924bd4e`–`786d4a2`:** full-text archive search now returns the canonical PDF URL and recorded relationship type for the same page that produced the selected match. The result action opens that exact PDF at the matching `#page=N` fragment; the separate **Original PDF** action continues to point to the primary Gazette source.
+- The matched page, source URL, relationship type and excerpt use the same deterministic ordering (match rank, page number, document ID and extraction method), preventing a snippet from one linked PDF being paired with another document's page link.
+- Added regression coverage for the returned provenance fields, deterministic tie-breaking and archive link behavior.
+- **Validation:** GitHub Actions run [#47296628638](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47296628638) passed: Svelte diagnostics reported 0 errors / 0 warnings; Prettier passed; 217 tests completed (212 passed, 0 failed, 5 skipped); production build passed.
+- No Vercel or GitHub Pages deployment, production migration or production data change was made. Manual browser, responsive-device and assistive-technology QA remains pending until Vercel preview capacity is available.
+
+## Linked source-document deduplication — 4 December 2026
+
+- **Commits `df85b99` and `f6dc60d`:** archive detail data now collapses repeated links to the same source PDF into one document entry. If the same document has multiple recorded relationship labels, `primary_pdf` takes precedence; otherwise the relationship is selected deterministically by type, URL and document ID. Evidence notes remain attached to the selected relationship row.
+- Archive full-text result selection now also includes `relationship_type` in the shared tie-break order for the matched page, source URL, relationship label and excerpt. This removes ambiguity where the same document-page row is joined through multiple relationship types.
+- Added unit tests for duplicate-PDF collapse, primary relationship precedence and stable secondary selection independent of input order, plus regression coverage for all four search-selection order clauses.
+- **Validation:** GitHub Actions run [#47356026467](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47356026467) passed: Svelte diagnostics 0 errors / 0 warnings; Prettier passed; 219 tests (214 passed, 0 failed, 5 skipped); production build passed.
+- No production migration, ingestion, Vercel deployment or GitHub Pages deployment was performed. Browser/device and assistive-technology QA remain pending.
+
+## PDF viewer keyboard focus fallback — 4 December 2026
+
+- **Commits `3bd77cc` and `f0e0898`:** the PDF viewer focus trap now accepts a fallback target. If a dialog temporarily has no tabbable controls, Tab and Shift+Tab keep focus on the dialog container instead of allowing focus to escape the modal. Normal first/last-control wrapping and in-dialog tab movement remain unchanged.
+- **Regression coverage:** `tests/viewer-keyboard.test.js` verifies both Tab directions use the dialog fallback when the focusable list is empty, while preserving the existing wrap and normal-navigation cases.
+- **Validation:** GitHub Actions run [#47358091746](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47358091746) passed on commit `487d665`: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 219 tests (214 passed, 0 failed, 5 skipped), and production build passed.
+- **QA boundary:** this completes automated regression validation only. Manual keyboard, screen-reader, browser and physical-device checks still require a live preview; no Vercel deployment, GitHub Pages deployment, production migration or ingestion was triggered.
+
+## Multi-document Gazette detail completeness — 4 December 2026
+
+- **Commit `3965ac7`:** removed the global 200-row cap from the Gazette detail page extraction query. The old cap could truncate extracted pages across all linked PDFs combined, even though extraction is bounded per PDF. The query now applies the 200-distinct-page bound independently to each linked source document and orders rows by document, page and extraction method before the existing longest-text deduplication.
+- Gazette relationship rows are now ordered deterministically by relationship type and record IDs, avoiding database-dependent ordering in the detail view.
+- Added regression coverage for the per-document page bound and deterministic relationship ordering.
+- **Validation:** GitHub Actions run [#47358564154](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47358564154) passed on commit `598ce42`: Svelte diagnostics 0 errors / 0 warnings; Prettier passed; 221 tests (216 passed, 0 failed, 5 skipped); production build passed.
+- No production migration, ingestion, Vercel deployment or GitHub Pages deployment was performed. Live Neon query behavior and visual/accessibility QA remain pending.
+
+## Archive sort stability and PostgreSQL null ordering — 4 December 2026
+
+- **Commit `138869f`:** archive search sort modes now use explicit PostgreSQL `NULLS LAST` expressions for listed dates. This preserves the intended order for undated Gazette records while remaining compatible with the repository's installed Drizzle ORM version.
+- **Regression coverage:** the archive provenance/search test verifies all five sort modes include stable record-ID tie-breakers and explicit nulls-last date ordering.
+- **Validation:** GitHub Actions run [#47391192911](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47391192911) passed on commit `e27b599`: Svelte diagnostics 0 errors / 0 warnings; Prettier passed; 222 tests (217 passed, 0 failed, 5 skipped); production build passed.
+- Earlier intermediate commits in this change sequence failed type-check or formatting; the latest run above is the corrected, green result.
+- No Vercel/GitHub Pages deployment or production data operation was performed. Visual and assistive-technology QA remains gated on an available preview.
+
+
+## Search branch reconciliation — 4 December 2026
+
+- Opened draft PR #87 to consolidate the existing Gazette search improvements without merging into production.
+- Latest branch commit `e651699` passed GitHub Actions run [#47391372696](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47391372696): 222 tests (217 passed, 5 skipped), Svelte diagnostics, formatting and production build passed.
+- Reconciled the latest `main` changes from PRs #85 and #86 into this branch. The shared `ThemeToggle` is retained across the live search, archive and Gazette detail pages; PDF page-number accessibility guidance and Enter-key commit behavior are retained alongside the branch's responsive PDF toolbar.
+- This merge is branch-only. No production deployment, database migration or Gazette ingestion was initiated. Visual browser/device QA remains pending.
+
+## Reconciled branch validation and preview — 4 December 2026
+
+- **Reconciled head:** `6f2f60f` includes the current `main` history (PRs #85 and #86), retains the Gazette search implementation, and is 153 commits ahead / 0 behind `main`.
+- **Validation:** GitHub Actions run [#47396913846](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47396913846) passed: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 222 tests (217 passed, 0 failed, 5 skipped), and production build passed. Pull-request run [#47396921890](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47396921890) also passed.
+- **Preview:** a Vercel preview was requested for this branch and commit, but Vercel returned `BUILD_FAILED` / `Resource provisioning failed`. No working preview URL is available, so browser/device and assistive-technology QA remain pending.
+- No production deployment, production database migration or Gazette ingestion was initiated. Keep PR #87 in draft until preview QA is completed.

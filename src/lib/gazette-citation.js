@@ -4,6 +4,7 @@
  * original PDF URL is retained as the source link.
  *
  * @param {{
+ *   title?: string | null;
  *   gazetteNumber?: string | null;
  *   date?: string | null;
  *   department?: string | null;
@@ -18,7 +19,10 @@ export function buildGazetteCitation(record, page) {
       ? ", p. " + page
       : "";
 
+  const title = typeof record.title === "string" ? record.title.trim() : "";
+
   return (
+    (title ? title + ". " : "") +
     "Sikkim Government Gazette No. " +
     (record.gazetteNumber || "—") +
     ", " +

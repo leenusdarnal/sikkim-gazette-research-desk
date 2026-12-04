@@ -49,6 +49,7 @@
   let selectedRecord = $state<Gazette | null>(null);
   let showSaved = $state(false);
   let savedToggleButton: HTMLButtonElement | undefined = $state(undefined);
+  let searchInput: HTMLInputElement | undefined = $state(undefined);
   let recentSearches = $state<RecentSearch[]>([]);
   let showRecent = $state(false);
   let recentToggleButton: HTMLButtonElement | undefined = $state(undefined);
@@ -295,6 +296,27 @@
     }
   }
 
+  function handleSearchShortcut(event: KeyboardEvent) {
+    const target = event.target;
+    const isTypingTarget =
+      target instanceof HTMLElement &&
+      (target.isContentEditable ||
+        ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+
+    if (
+      event.key !== "/" ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      isTypingTarget
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    searchInput?.focus();
+  }
+
   onMount(() => {
     try {
       const recent = JSON.parse(
@@ -313,10 +335,13 @@
     } catch {
       /* Ignore malformed local bookmarks. */
     }
+
     window.addEventListener("popstate", restoreFromUrl);
+    window.addEventListener("keydown", handleSearchShortcut);
     restoreFromUrl();
     return () => {
       window.removeEventListener("popstate", restoreFromUrl);
+      window.removeEventListener("keydown", handleSearchShortcut);
     };
   });
 </script>
@@ -430,7 +455,7 @@
           · RESEARCH INTERFACE
         </div>
         <h1
-          class="max-w-3xl text-5xl font-semibold leading-[0.98] tracking-[-0.065em] sm:text-6xl lg:text-[4.5rem]"
+          class="max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.06em] sm:text-6xl lg:text-[4.5rem]"
         >
           Find the record.<br /><span
             class="bg-gradient-to-r from-[var(--accent)] to-violet-400 bg-clip-text text-transparent"
@@ -592,9 +617,17 @@
               class="font-mono text-[9px] tracking-[0.15em] text-[var(--ink-muted)]"
               >ARCHIVE SEARCH</span
             >
-            <h2 class="mt-0.5 text-lg font-semibold tracking-tight">
-              Search the Gazette
-            </h2>
+            <div>
+              <h2 class="mt-0.5 text-lg font-semibold tracking-tight">
+                Search the Gazette
+              </h2>
+              <p
+                class="mt-1 max-w-xl text-xs leading-5 text-[var(--ink-muted)]"
+              >
+                Search official Gazette listings. For full-text and page-level
+                search, open the Indexed archive.
+              </p>
+            </div>
           </div>
         </div>
         <span
@@ -630,14 +663,43 @@
               /></svg
             >
             <input
-              class="min-w-0 flex-1 bg-transparent text-base text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]"
+              class="min-w-0 flex-1 bg-transparent text-base text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)] [&::-webkit-search-cancel-button]:hidden"
               type="search"
+              bind:this={searchInput}
               bind:value={searchTerm}
               name="query"
               autocomplete="off"
               aria-label="Search Gazette records"
+              aria-keyshortcuts="/"
               placeholder="Search by title, Gazette number, notification or rule…"
             />
+            {#if searchTerm}
+              <button
+                class="grid size-11 shrink-0 place-items-center rounded-xl text-[var(--ink-muted)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                type="button"
+                aria-label="Clear search query"
+                title="Clear search query"
+                onclick={() => {
+                  searchTerm = "";
+                  searchInput?.focus();
+                }}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  class="size-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <path d="m6 6 12 12M18 6 6 18" />
+                </svg>
+              </button>
+            {/if}
+            <kbd
+              class="hidden shrink-0 rounded-md border border-[var(--line)] bg-[var(--surface)] px-2 py-1 font-mono text-[10px] text-[var(--ink-muted)] sm:inline-flex"
+              >/</kbd
+            >
           </span>
         </label>
 
@@ -664,7 +726,7 @@
           </button>
           <div class="flex items-center gap-2">
             <button
-              class="min-h-10 rounded-xl px-3 text-xs font-semibold text-[var(--ink-muted)] transition hover:text-[var(--ink)]"
+              class="min-h-10 rounded-xl px-3 text-xs font-semibold text-[var(--ink-muted)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]"
               type="button"
               onclick={clearFilters}>Reset</button
             >
@@ -746,7 +808,11 @@
       </div>
     {/if}
     {#if searched}
-      <section class="mt-12" aria-labelledby="results-title">
+      <section
+        class="mt-12"
+        aria-labelledby="results-title"
+        aria-busy={loading}
+      >
         {#if loading && records.length > 0}
           <p
             class="mb-4 rounded-lg bg-[var(--accent-soft)] px-3 py-2 text-xs text-[var(--ink-secondary)]"
@@ -797,10 +863,53 @@
         </div>
         {#if loading && records.length === 0}
           <div
-            class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-sm text-[var(--ink-secondary)]"
+            class="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]"
             role="status"
+            aria-label="Retrieving Gazette records"
           >
-            Retrieving records from the official portal…
+            <div
+              class="flex items-center gap-3 border-b border-[var(--line)] px-5 py-4"
+            >
+              <span
+                class="size-2 motion-reduce:animate-none animate-pulse rounded-full bg-[var(--accent)]"
+              ></span>
+              <p class="text-sm font-medium text-[var(--ink-secondary)]">
+                Retrieving records from the official portal…
+              </p>
+            </div>
+            <div class="divide-y divide-[var(--line)]" aria-hidden="true">
+              {#each [1, 2, 3] as item}
+                <div
+                  class="grid gap-4 p-5 sm:grid-cols-[44px_minmax(0,1fr)_auto] sm:p-6"
+                >
+                  <div
+                    class="hidden h-3 w-6 motion-reduce:animate-none animate-pulse rounded bg-[var(--surface-soft)] sm:block"
+                  ></div>
+                  <div class="min-w-0 space-y-3">
+                    <div
+                      class="h-2.5 w-36 motion-reduce:animate-none animate-pulse rounded bg-[var(--surface-soft)]"
+                    ></div>
+                    <div
+                      class="h-5 max-w-xl motion-reduce:animate-none animate-pulse rounded bg-[var(--surface-soft)]"
+                    ></div>
+                    <div
+                      class="h-3 max-w-sm motion-reduce:animate-none animate-pulse rounded bg-[var(--surface-soft)]"
+                    ></div>
+                    <div class="flex gap-2 pt-1">
+                      <div
+                        class="h-9 w-28 motion-reduce:animate-none animate-pulse rounded-lg bg-[var(--surface-soft)]"
+                      ></div>
+                      <div
+                        class="h-9 w-16 motion-reduce:animate-none animate-pulse rounded-lg bg-[var(--surface-soft)]"
+                      ></div>
+                    </div>
+                  </div>
+                  <div
+                    class="hidden h-6 w-14 motion-reduce:animate-none animate-pulse rounded-full bg-[var(--surface-soft)] sm:block"
+                  ></div>
+                </div>
+              {/each}
+            </div>
           </div>
         {:else if records.length === 0}
           <div
@@ -829,7 +938,7 @@
           >
             {#each sortedRecords as record, index}
               <article
-                class="group grid gap-4 border-b border-[var(--line)] p-5 last:border-b-0 sm:grid-cols-[44px_minmax(0,1fr)_auto] sm:items-start sm:p-6"
+                class="group grid gap-4 border-b border-[var(--line)] p-5 transition-colors duration-150 last:border-b-0 hover:bg-[var(--page)]/70 focus-within:bg-[var(--page)]/70 sm:grid-cols-[44px_minmax(0,1fr)_auto] sm:items-start sm:p-6"
               >
                 <div
                   class="hidden pt-1 font-mono text-xs tabular-nums text-[var(--ink-muted)] sm:block"
@@ -846,7 +955,7 @@
                     ></span><span>{formatDate(record.date)}</span>
                   </div>
                   <h3
-                    class="mt-2 text-lg font-semibold leading-snug tracking-[-0.025em] text-[var(--ink)] sm:text-xl"
+                    class="mt-2 break-words text-lg font-semibold leading-snug tracking-[-0.025em] text-[var(--ink)] sm:text-xl"
                   >
                     {record.title}
                   </h3>

@@ -11,6 +11,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 
+import { uniqueArchiveSourceDocuments } from "./archive-source-documents.js";
 import { getDatabase } from "./index.js";
 import {
   gazettePages,
@@ -113,10 +114,53 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
           and archive_page.search_vector @@ ${parsed}
         order by
           ts_rank_cd(archive_page.search_vector, ${parsed}) desc,
-          archive_page.page_number asc
+          archive_page.page_number asc,
+          record_document.document_id asc,
+          record_document.relationship_type asc,
+          archive_page.extraction_method asc
         limit 1
       )`
     : sql<number | null>`null::integer`;
+
+  // Keep the page link and relationship label tied to the exact document
+  // that produced the selected full-text match, not always the primary PDF.
+  const matchedSourcePdfUrl = parsed
+    ? sql<string | null>`(
+        select matched_source_document.canonical_pdf_url
+        from ${gazetteRecordDocuments} as record_document
+        inner join ${gazettePages} as archive_page
+          on archive_page.document_id = record_document.document_id
+        inner join ${sourceDocuments} as matched_source_document
+          on matched_source_document.id = record_document.document_id
+        where record_document.record_id = ${gazetteRecords.id}
+          and archive_page.search_vector @@ ${parsed}
+        order by
+          ts_rank_cd(archive_page.search_vector, ${parsed}) desc,
+          archive_page.page_number asc,
+          record_document.document_id asc,
+          record_document.relationship_type asc,
+          archive_page.extraction_method asc
+        limit 1
+      )`
+    : sql<string | null>`null::text`;
+
+  const matchedRelationshipType = parsed
+    ? sql<string | null>`(
+        select record_document.relationship_type
+        from ${gazetteRecordDocuments} as record_document
+        inner join ${gazettePages} as archive_page
+          on archive_page.document_id = record_document.document_id
+        where record_document.record_id = ${gazetteRecords.id}
+          and archive_page.search_vector @@ ${parsed}
+        order by
+          ts_rank_cd(archive_page.search_vector, ${parsed}) desc,
+          archive_page.page_number asc,
+          record_document.document_id asc,
+          record_document.relationship_type asc,
+          archive_page.extraction_method asc
+        limit 1
+      )`
+    : sql<string | null>`null::text`;
 
   const snippet = parsed
     ? sql<string | null>`coalesce(
@@ -134,7 +178,10 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
             and archive_page.search_vector @@ ${parsed}
           order by
             ts_rank_cd(archive_page.search_vector, ${parsed}) desc,
-            archive_page.page_number asc
+            archive_page.page_number asc,
+            record_document.document_id asc,
+            record_document.relationship_type asc,
+            archive_page.extraction_method asc
           limit 1
         ),
         ts_headline(
@@ -154,17 +201,34 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
 
   const sortOrder =
     input.sort === "oldest"
-      ? [asc(gazetteRecords.listedDate), asc(gazetteRecords.gazetteNumber)]
+      ? [
+          sql`${gazetteRecords.listedDate} asc nulls last`,
+          asc(gazetteRecords.gazetteNumber),
+          asc(gazetteRecords.id),
+        ]
       : input.sort === "number"
-        ? [asc(gazetteRecords.gazetteNumber), desc(gazetteRecords.listedDate)]
+        ? [
+            asc(gazetteRecords.gazetteNumber),
+            sql`${gazetteRecords.listedDate} desc nulls last`,
+            asc(gazetteRecords.id),
+          ]
         : input.sort === "title"
-          ? [asc(gazetteRecords.title), desc(gazetteRecords.listedDate)]
+          ? [
+              asc(gazetteRecords.title),
+              sql`${gazetteRecords.listedDate} desc nulls last`,
+              asc(gazetteRecords.id),
+            ]
           : input.sort === "newest"
             ? [
-                desc(gazetteRecords.listedDate),
+                sql`${gazetteRecords.listedDate} desc nulls last`,
                 asc(gazetteRecords.gazetteNumber),
+                asc(gazetteRecords.id),
               ]
-            : [desc(score), desc(gazetteRecords.listedDate)];
+            : [
+                desc(score),
+                sql`${gazetteRecords.listedDate} desc nulls last`,
+                asc(gazetteRecords.id),
+              ];
 
   const rows = await database
     .select({
@@ -179,6 +243,8 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
       sourcePdfUrl: gazetteRecords.sourcePdfUrl,
       score,
       matchedPage,
+      matchedSourcePdfUrl,
+      matchedRelationshipType,
       snippet,
       totalCount: sql<number>`count(*) over()`,
     })
@@ -219,6 +285,20 @@ export async function getArchiveGazetteById(id: string) {
 
   if (!record) return null;
 
+  const documentRows = await database
+    .select({
+      documentId: sourceDocuments.id,
+      sourcePdfUrl: sourceDocuments.canonicalPdfUrl,
+      relationshipType: gazetteRecordDocuments.relationshipType,
+      evidenceNote: gazetteRecordDocuments.evidenceNote,
+    })
+    .from(gazetteRecordDocuments)
+    .innerJoin(
+      sourceDocuments,
+      eq(sourceDocuments.id, gazetteRecordDocuments.documentId),
+    )
+    .where(eq(gazetteRecordDocuments.recordId, id));
+
   const pageRows = await database
     .select({
       pageNumber: gazettePages.pageNumber,
@@ -238,9 +318,22 @@ export async function getArchiveGazetteById(id: string) {
       gazettePages,
       eq(gazettePages.documentId, gazetteRecordDocuments.documentId),
     )
-    .where(eq(gazetteRecordDocuments.recordId, id))
-    .orderBy(asc(gazettePages.pageNumber), asc(gazettePages.extractionMethod))
-    .limit(200);
+    .where(
+      and(
+        eq(gazetteRecordDocuments.recordId, id),
+        sql`(
+          select count(distinct page_limit.page_number)
+          from ${gazettePages} as page_limit
+          where page_limit.document_id = ${gazettePages.documentId}
+            and page_limit.page_number <= ${gazettePages.pageNumber}
+        ) <= 200`,
+      ),
+    )
+    .orderBy(
+      asc(gazettePages.documentId),
+      asc(gazettePages.pageNumber),
+      asc(gazettePages.extractionMethod),
+    );
 
   // Prefer the richest extracted text when the same source page has both
   // selectable text and OCR results. Preserve separate linked documents.
@@ -261,6 +354,13 @@ export async function getArchiveGazetteById(id: string) {
       left.pageNumber - right.pageNumber,
   );
 
+  const documents = uniqueArchiveSourceDocuments(documentRows).map(
+    (document) => ({
+      ...document,
+      pages: pages.filter((page) => page.documentId === document.documentId),
+    }),
+  );
+
   const relationRows = await database
     .select({
       id: gazetteRelations.id,
@@ -277,6 +377,11 @@ export async function getArchiveGazetteById(id: string) {
         eq(gazetteRelations.fromRecordId, id),
         eq(gazetteRelations.toRecordId, id),
       ),
+    )
+    .orderBy(
+      asc(gazetteRelations.relationshipType),
+      asc(gazetteRelations.fromRecordId),
+      asc(gazetteRelations.toRecordId),
     );
 
   const relatedIds = [
@@ -314,5 +419,5 @@ export async function getArchiveGazetteById(id: string) {
       ) ?? null,
   }));
 
-  return { record, pages, relationships };
+  return { record, pages, documents, relationships };
 }

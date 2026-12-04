@@ -5,6 +5,7 @@ import { isAuthorizedCronRequest } from "#lib/cron-auth.js";
 import { fetchVerifiedGazettePdf } from "#lib/server/archive-document.js";
 import {
   claimNextGazetteDocumentTextExtraction,
+  hasOutstandingGazetteTextExtractions,
   releaseGazetteTextExtractionLease,
   saveGazetteTextExtractionBatch,
 } from "#lib/server/db/document-text-repository.js";
@@ -41,9 +42,16 @@ export const GET: RequestHandler = async ({ fetch, request }) => {
 
   const claim = await claimNextGazetteDocumentTextExtraction();
   if (!claim) {
+    const hasOutstandingWork = await hasOutstandingGazetteTextExtractions();
     return json(
-      { status: "completed", documentsProcessed: 0 },
-      { headers: NO_STORE },
+      {
+        status: hasOutstandingWork ? "pending" : "completed",
+        documentsProcessed: 0,
+      },
+      {
+        status: hasOutstandingWork ? 202 : 200,
+        headers: NO_STORE,
+      },
     );
   }
 

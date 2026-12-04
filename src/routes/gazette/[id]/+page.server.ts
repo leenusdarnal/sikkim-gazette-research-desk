@@ -30,6 +30,7 @@ export const load: PageServerLoad = async ({ params }) => {
     return {
       record: null,
       pages: [],
+      documents: [],
       relationships: [],
       archiveUnavailable: true,
       error:

@@ -65,6 +65,9 @@
   let pageNumber = $state(1);
   let pageCount = $state(0);
   let zoom = $state(1.15);
+  const MIN_ZOOM = 0.6;
+  const MAX_ZOOM = 2.4;
+  const ZOOM_STEP = 0.15;
   let extracting = $state(false);
   let extracted = $state(false);
   let extractedPages = $state<ExtractedPage[]>([]);
@@ -118,7 +121,7 @@
       canvas.width = Math.ceil(viewport.width * outputScale);
       canvas.height = Math.ceil(viewport.height * outputScale);
       canvas.style.width = viewport.width + "px";
-      canvas.style.height = viewport.height + "px";
+      canvas.style.height = "auto";
       renderTask = page.render({
         canvasContext: context,
         viewport,
@@ -356,6 +359,11 @@
           const text = String(result.data.text ?? "")
             .replace(/\s+/g, " ")
             .trim();
+          if (!text) {
+            throw new Error(
+              "No readable text was recognized on this scanned page.",
+            );
+          }
           if (text) {
             completedOcrPages.add(number);
             extractedPages = mergeOcrPageText(
@@ -486,19 +494,16 @@
     }
   }
 
-  function goToPage(next: number) {
-    if (!pageCount) return;
-    pageNumber = Math.min(pageCount, Math.max(1, next));
-    renderPage();
+  function changeZoom(next: number) {
+    zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(next.toFixed(2))));
+    void renderPage();
   }
 
-  function commitPageInput() {
+  function goToPage(next: number) {
     if (!pageCount) return;
-    const requested = Number(pageNumber);
-    pageNumber = Number.isFinite(requested)
-      ? Math.min(pageCount, Math.max(1, Math.trunc(requested)))
-      : 1;
-    renderPage();
+    const requestedPage = Number.isFinite(next) ? Math.round(next) : 1;
+    pageNumber = Math.min(pageCount, Math.max(1, requestedPage));
+    void renderPage();
   }
 
   function handleDialogKeydown(event: KeyboardEvent) {
@@ -516,6 +521,7 @@
         Array.from(focusable ?? []),
         document.activeElement,
         event.shiftKey,
+        dialogElement ?? null,
       );
       if (destination) {
         event.preventDefault();
@@ -610,7 +616,7 @@
   <div
     bind:this={dialogElement}
     onkeydown={handleDialogKeydown}
-    class="flex h-full w-full max-w-[1500px] flex-col overflow-hidden border border-[var(--line)] bg-[var(--page)] shadow-2xl sm:rounded-2xl"
+    class="flex h-[100dvh] w-full max-w-[1500px] flex-col overflow-hidden border border-[var(--line)] bg-[var(--page)] shadow-2xl sm:h-full sm:rounded-2xl"
     role="dialog"
     aria-modal="true"
     aria-labelledby="pdf-title"
@@ -628,6 +634,7 @@
         </div>
         <h2
           id="pdf-title"
+          title={record.title}
           class="mt-1 truncate text-sm font-semibold text-[var(--ink)] sm:text-base"
         >
           {record.title}
@@ -641,6 +648,9 @@
           type="button"
           onclick={() => copyCitation(pageCount ? pageNumber : undefined)}
           disabled={loading}>{copyMessage || "Copy page citation"}</button
+        >
+        <span class="sr-only" role="status" aria-live="polite"
+          >{copyMessage}</span
         >
         <a
           class="inline-flex min-h-10 items-center rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline"
@@ -658,74 +668,99 @@
     </header>
 
     <div
-      class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-4 py-2 sm:px-6"
+      class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-4 py-2 sm:px-6"
     >
-      <div class="flex items-center gap-2">
+      <div
+        class="flex min-w-0 flex-wrap items-center gap-2"
+        role="group"
+        aria-label="PDF page navigation"
+      >
         <button
-          class="min-h-9 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)] disabled:opacity-40"
+          class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:opacity-40"
           type="button"
           onclick={() => goToPage(pageNumber - 1)}
           disabled={pageNumber <= 1}>Previous</button
         >
         <label
-          class="flex items-center gap-2 text-xs text-[var(--ink-secondary)]"
-          >Page <input
-            class="h-9 w-14 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2 text-center text-[var(--ink)]"
+          class="flex min-h-10 items-center gap-2 text-xs text-[var(--ink-secondary)]"
+        >
+          <span>Page</span>
+          <input
+            class="h-10 w-16 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2 text-center text-[var(--ink)]"
             type="number"
-            min="1"
-            max={pageCount}
-            step="1"
             inputmode="numeric"
-            aria-label="PDF page number"
+            step="1"
+            min="1"
+            max={pageCount || undefined}
+            aria-label="Current PDF page number"
             aria-describedby="pdf-page-help"
+            disabled={!pageCount}
             bind:value={pageNumber}
-            onchange={commitPageInput}
+            onchange={() => goToPage(Number(pageNumber))}
             onkeydown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                commitPageInput();
-              }
+              if (event.key === "Enter") goToPage(Number(pageNumber));
             }}
           />
-          <span id="pdf-page-help" class="sr-only">
-            Enter a whole page number from 1 to {pageCount ||
-              "the document's last page"}.
-          </span>
-          of {pageCount || "—"}</label
+          <span>of {pageCount || "—"}</span>
+          <span id="pdf-page-help" class="sr-only"
+            >Enter a whole page number between 1 and the document page count,
+            then press Enter.</span
+          >
+        </label>
+        <span
+          class="sr-only"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
         >
+          {pageCount
+            ? "Page " + pageNumber + " of " + pageCount
+            : "PDF page count unavailable"}
+        </span>
         <button
-          class="min-h-9 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)] disabled:opacity-40"
+          class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:opacity-40"
           type="button"
           onclick={() => goToPage(pageNumber + 1)}
           disabled={pageNumber >= pageCount}>Next</button
         >
       </div>
-      <div class="flex items-center gap-2">
+      <div
+        class="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end"
+        role="group"
+        aria-label="PDF zoom and text extraction controls"
+      >
         <button
-          class="grid size-9 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)]"
+          class="grid size-10 shrink-0 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:bg-[var(--surface-soft)] disabled:cursor-not-allowed disabled:opacity-40"
           type="button"
           onclick={() => {
-            zoom = Math.max(0.6, Number((zoom - 0.15).toFixed(2)));
-            renderPage();
+            changeZoom(zoom - ZOOM_STEP);
           }}
-          aria-label="Zoom out">−</button
+          aria-label="Zoom out"
+          disabled={zoom <= MIN_ZOOM}>−</button
         >
         <output
-          class="min-w-12 text-center font-mono text-[10px] text-[var(--ink-muted)]"
-          aria-label="PDF zoom level"
+          class="min-w-12 text-center font-mono text-[10px] tabular-nums text-[var(--ink-muted)]"
+          aria-label="Current PDF zoom"
           aria-live="polite">{Math.round(zoom * 100)}%</output
         >
         <button
-          class="grid size-9 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)]"
+          class="grid size-10 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:cursor-not-allowed disabled:opacity-40"
           type="button"
           onclick={() => {
-            zoom = Math.min(2.4, Number((zoom + 0.15).toFixed(2)));
-            renderPage();
+            changeZoom(zoom + ZOOM_STEP);
           }}
-          aria-label="Zoom in">+</button
+          aria-label="Zoom in"
+          disabled={zoom >= MAX_ZOOM}>+</button
         >
         <button
-          class="min-h-9 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white disabled:opacity-50"
+          class="min-h-10 rounded-lg border border-[var(--line)] px-2 text-[10px] font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:opacity-40"
+          type="button"
+          onclick={() => changeZoom(1.15)}
+          aria-label="Reset zoom to 115 percent"
+          disabled={Math.abs(zoom - 1.15) < 0.001}>115%</button
+        >
+        <button
+          class="min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-[var(--accent-contrast)] transition hover:brightness-110 disabled:opacity-50"
           type="button"
           onclick={extractText}
           disabled={!pdfDocument || extracting || extracted}
@@ -739,10 +774,10 @@
     </div>
 
     <div
-      class="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_minmax(0,0.85fr)] lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1"
+      class="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,0.9fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1"
     >
       <div
-        class="relative min-h-0 overflow-auto bg-[var(--surface-soft)] p-4 sm:p-6"
+        class="relative min-h-0 min-w-0 overflow-auto bg-[var(--surface-soft)] p-3 sm:p-6"
       >
         {#if loading}
           <div
@@ -758,7 +793,7 @@
             <strong class="text-[var(--ink)]">PDF preview unavailable</strong>
             <p class="mt-2 text-[var(--ink-secondary)]">{error}</p>
             <a
-              class="mt-4 inline-flex min-h-10 items-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-white no-underline"
+              class="mt-4 inline-flex min-h-10 items-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] no-underline"
               href={record.pdfUrl}
               target="_blank"
               rel="noreferrer">Open original PDF ↗</a
@@ -766,17 +801,21 @@
           </div>
         {:else}
           <div
-            class="mx-auto w-fit bg-white shadow-xl"
+            class="mx-auto w-full max-w-full bg-white shadow-xl"
             role="img"
-            aria-label={"Gazette PDF page " + pageNumber}
+            aria-label={"Gazette PDF page " + pageNumber + " of " + pageCount}
           >
-            <canvas bind:this={canvas} aria-hidden="true"></canvas>
+            <canvas
+              bind:this={canvas}
+              class="mx-auto block max-w-full"
+              aria-hidden="true"
+            ></canvas>
           </div>
         {/if}
       </div>
 
       <aside
-        class="min-h-0 overflow-auto border-t border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5 lg:border-l lg:border-t-0"
+        class="min-h-0 min-w-0 overflow-auto border-t border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5 lg:border-l lg:border-t-0"
       >
         <h3 class="text-sm font-semibold text-[var(--ink)]">
           Document text search
@@ -835,7 +874,7 @@
               downloaded from public CDNs; the PDF itself is not uploaded.
             </p>
             <button
-              class="mt-3 min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white disabled:opacity-50"
+              class="mt-3 min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-[var(--accent-contrast)] disabled:opacity-50"
               type="button"
               onclick={runFirstPageOcr}
               disabled={ocring}
@@ -906,7 +945,7 @@
                 The PDF is not uploaded.
               </p>
               <button
-                class="mt-3 min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white disabled:opacity-50"
+                class="mt-3 min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-[var(--accent-contrast)] disabled:opacity-50"
                 type="button"
                 onclick={runDocumentOcr}
                 disabled={ocring}
@@ -917,16 +956,39 @@
               </button>
               {#if ocring}
                 <div
-                  class="mt-2 text-xs text-[var(--ink-muted)]"
-                  role="progressbar"
-                  aria-label="Multi-page OCR progress"
-                  aria-valuemin="0"
-                  aria-valuemax="100"
-                  aria-valuenow={ocrProgress}
-                  aria-valuetext={ocrStage + ", " + ocrProgress + "%"}
+                  class="mt-3 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-3"
                 >
-                  <p role="status" aria-live="polite">
-                    {ocrStage} · {ocrProgress}%
+                  <div class="flex items-start justify-between gap-3 text-xs">
+                    <p
+                      class="min-w-0 font-medium text-[var(--ink-secondary)]"
+                      role="status"
+                      aria-live="polite"
+                      aria-atomic="true"
+                    >
+                      {ocrStage}
+                    </p>
+                    <span
+                      class="shrink-0 font-mono tabular-nums text-[var(--ink)]"
+                      >{ocrProgress}%</span
+                    >
+                  </div>
+                  <div
+                    class="mt-2 h-2 overflow-hidden rounded-full bg-[var(--surface-soft)]"
+                    role="progressbar"
+                    aria-label="Multi-page OCR progress"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow={ocrProgress}
+                    aria-valuetext={ocrStage + ", " + ocrProgress + "%"}
+                  >
+                    <div
+                      class="h-full rounded-full bg-[var(--accent)] transition-[width] duration-200 motion-reduce:transition-none"
+                      style={"width:" + ocrProgress + "%"}
+                    ></div>
+                  </div>
+                  <p class="mt-2 text-[10px] leading-4 text-[var(--ink-muted)]">
+                    Keep this document open while OCR runs. Recognized pages
+                    become searchable as they finish.
                   </p>
                 </div>
               {/if}
@@ -957,6 +1019,7 @@
               class="h-11 w-full rounded-lg border border-[var(--line)] bg-[var(--page)] px-3 text-sm text-[var(--ink)]"
               type="search"
               bind:value={findTerm}
+              aria-label="Find words in extracted Gazette text"
               placeholder="Search extracted text…"
             /></label
           >
@@ -971,13 +1034,33 @@
             <div
               class="mt-3 flex items-center justify-between text-xs text-[var(--ink-muted)]"
             >
-              <span>{matches.length} matches (up to 25 per page)</span>
+              <span aria-live="polite" aria-atomic="true"
+                >{matches.length}
+                {matches.length === 1 ? "match" : "matches"} (up to 25 per page)</span
+              >
+              <button
+                class="min-h-9 rounded-md px-3 py-1 font-semibold text-[var(--accent)] underline underline-offset-4 hover:bg-[var(--surface-soft)]"
+                type="button"
+                onclick={() => (findTerm = "")}
+                aria-label="Clear document text search">Clear</button
+              >
             </div>
+            {#if matches.length === 0}
+              <p
+                class="mt-2 rounded-xl border border-[var(--line)] bg-[var(--page)] p-3 text-xs leading-5 text-[var(--ink-secondary)]"
+              >
+                No matches found in the text extracted so far. Try a shorter
+                phrase or run OCR if this Gazette contains scanned pages.
+              </p>
+            {/if}
             {#each matches as match}
               <button
-                class="mt-2 block w-full rounded-lg border border-[var(--line)] p-3 text-left transition hover:bg-[var(--surface-soft)]"
+                class="mt-2 block min-h-16 w-full rounded-lg border border-[var(--line)] p-3 text-left transition hover:border-[var(--accent)] hover:bg-[var(--surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                 type="button"
                 onclick={() => goToPage(match.page)}
+                aria-label={"Go to PDF page " +
+                  match.page +
+                  " for this text match"}
               >
                 <span
                   class="font-mono text-[10px] font-semibold text-[var(--accent)]"
