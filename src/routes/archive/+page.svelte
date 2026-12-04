@@ -50,6 +50,13 @@
     return "/archive?" + params.toString();
   }
 
+  function matchedSourceLabel(relationshipType: string | null) {
+    if (!relationshipType || relationshipType === "primary_pdf") {
+      return "Gazette";
+    }
+    return relationshipType.replaceAll("_", " ");
+  }
+
   function withoutFilter(key: string) {
     const values: Record<string, string> = {
       q: data.search.query,
@@ -480,23 +487,16 @@
                     target="_blank"
                     rel="noreferrer"
                     class="inline-flex min-h-9 w-fit shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[10px] font-semibold text-[var(--accent)] no-underline transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                    aria-label={"Open " +
-                      (record.matchedRelationshipType === "primary_pdf"
-                        ? "primary Gazette PDF"
-                        : (record.matchedRelationshipType || "linked source").replaceAll(
-                            "_",
-                            " ",
-                          ) + " PDF") +
-                      " at matched page " +
-                      record.matchedPage}
+                    aria-label={
+                      "Open " +
+                      matchedSourceLabel(record.matchedRelationshipType) +
+                      " PDF at matched page " +
+                      record.matchedPage
+                    }
                   >
                     <span aria-hidden="true">⌕</span>
-                    Open {record.matchedRelationshipType === "primary_pdf"
-                      ? "Gazette PDF"
-                      : (record.matchedRelationshipType || "linked source").replaceAll(
-                          "_",
-                          " ",
-                        ) + " PDF"} · page {record.matchedPage}
+                    Open {matchedSourceLabel(record.matchedRelationshipType)}
+                    PDF · page {record.matchedPage}
                     <span aria-hidden="true">↗</span>
                   </a>
                 {:else if record.matchedPage}

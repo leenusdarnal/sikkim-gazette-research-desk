@@ -7,13 +7,16 @@ const repositoryPath = new URL(
   "../src/lib/server/db/search-repository.ts",
   import.meta.url,
 );
-const archivePath = new URL("../src/routes/archive/+page.svelte", import.meta.url);
+const archivePath = new URL(
+  "../src/routes/archive/+page.svelte",
+  import.meta.url,
+);
 const [repository, archivePage] = await Promise.all([
   readFile(repositoryPath, "utf8"),
   readFile(archivePath, "utf8"),
 ]);
 
-test("returns the exact source PDF and relationship for the best matching page", () => {
+test("returns matched page source provenance", () => {
   assert.ok(repository.includes("matchedSourcePdfUrl"));
   assert.ok(repository.includes("matchedRelationshipType"));
   assert.ok(repository.includes("matched_source_document.canonical_pdf_url"));
@@ -22,19 +25,18 @@ test("returns the exact source PDF and relationship for the best matching page",
   assert.ok(repository.includes("matchedRelationshipType,"));
 
   const stableDocumentOrdering = (
-    repository.match(/record_document\.document_id asc/g) ?? []
+    repository.match(/record_document\\.document_id asc/g) ?? []
   ).length;
   assert.ok(
     stableDocumentOrdering >= 4,
-    "page, source URL, relationship and excerpt must use the same document tie-breaker",
+    "page, source URL, relationship and excerpt use the same document tie-breaker",
   );
 });
 
-test("links a text match to its matched source PDF rather than the primary PDF", () => {
-  assert.ok(
-    archivePage.includes(
-      'href={record.matchedSourcePdfUrl +\n                      "#page=" +\n                      record.matchedPage}',
-    ),
+test("links a text match to its actual source PDF", () => {
+  assert.match(
+    archivePage,
+    /href=\\{record\\.matchedSourcePdfUrl\\s*\\+\\s*"#page="\\s*\\+\\s*record\\.matchedPage\\}/,
   );
   assert.ok(archivePage.includes("record.matchedRelationshipType"));
   assert.ok(
