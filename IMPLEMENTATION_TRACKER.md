@@ -335,3 +335,5 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - Related Gazette records now explicitly explain that displayed links come from recorded relationship evidence, not inferred title similarity or search terms. Each relationship has a clear heading and a visible verified/unverified status; missing indexed records remain non-clickable and are described as unavailable in the current index.
 - The original Gazette PDF remains identified as the authoritative source. No adjacent/previous/next record links have been fabricated because the current detail query does not provide a verified chronological ordering context.
 - **Validation:** run the feature-branch CI pipeline against the latest commit. Manual responsive, keyboard and screen-reader verification remains pending until browser preview capacity is available.
+
+- **Test hardening:** the relationship-status regression assertions now verify both visible status labels independently of Prettier's multiline formatting. The final full CI run is pending for the current branch head.
