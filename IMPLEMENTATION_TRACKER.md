@@ -363,3 +363,11 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - **Validation:** GitHub Actions run [#47296628638](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47296628638) passed: Svelte diagnostics reported 0 errors / 0 warnings; Prettier passed; 217 tests completed (212 passed, 0 failed, 5 skipped); production build passed.
 - No Vercel or GitHub Pages deployment, production migration or production data change was made. Manual browser, responsive-device and assistive-technology QA remains pending until Vercel preview capacity is available.
 
+## Linked source-document deduplication — 4 December 2026
+
+- **Commits `df85b99` and `f6dc60d`:** archive detail data now collapses repeated links to the same source PDF into one document entry. If the same document has multiple recorded relationship labels, `primary_pdf` takes precedence; otherwise the relationship is selected deterministically by type, URL and document ID. Evidence notes remain attached to the selected relationship row.
+- Archive full-text result selection now also includes `relationship_type` in the shared tie-break order for the matched page, source URL, relationship label and excerpt. This removes ambiguity where the same document-page row is joined through multiple relationship types.
+- Added unit tests for duplicate-PDF collapse, primary relationship precedence and stable secondary selection independent of input order, plus regression coverage for all four search-selection order clauses.
+- **Validation:** GitHub Actions run [#47356026467](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47356026467) passed: Svelte diagnostics 0 errors / 0 warnings; Prettier passed; 219 tests (214 passed, 0 failed, 5 skipped); production build passed.
+- No production migration, ingestion, Vercel deployment or GitHub Pages deployment was performed. Browser/device and assistive-technology QA remain pending.
+

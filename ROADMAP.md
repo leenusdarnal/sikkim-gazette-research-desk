@@ -204,3 +204,11 @@ Not in the initial critical path: generative summaries, embeddings/semantic sear
 - GitHub Actions run [#47296628638](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47296628638) passed: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 217 tests (212 passed, 0 failed, 5 skipped) and production build passed.
 - This is code and automated-test evidence only. The production archive remains subject to its ingestion gate; live indexed data behavior, browser/device rendering and assistive-technology verification have not been asserted. No deployment or production data operation was performed.
 
+## Linked source-document deduplication — 4 December 2026
+
+- Gazette detail pages now show one entry per unique linked source PDF. When a PDF has multiple relationship rows for the same Gazette record, the primary relationship wins; otherwise a stable lexical tie-break selects the relationship and its matching evidence note.
+- Full-text archive result selection now uses the same relationship-type tie-break for matched page, source URL, relationship label and excerpt, avoiding row-order-dependent provenance.
+- Regression coverage includes duplicate document links, primary relationship preference, stable secondary relationship selection and search query ordering.
+- GitHub Actions run [#47356026467](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47356026467) passed: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 219 tests (214 passed, 0 failed, 5 skipped), production build passed.
+- This is automated code validation only; production data behavior and browser/device/assistive-technology rendering have not been verified. No deployment or production data operation was made.
+
