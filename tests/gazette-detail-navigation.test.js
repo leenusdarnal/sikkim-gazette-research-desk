@@ -65,7 +65,8 @@ test("uses the page's own source PDF in page links and citations", () => {
 test(
   "provides an empty source-document list when archive data is unavailable",
   () => {
-  assert.ok(server.includes("documents: []"));
-  assert.ok(server.includes("pages: []"));
-  assert.ok(server.includes("archiveUnavailable: true"));
-});
+    assert.ok(server.includes("documents: []"));
+    assert.ok(server.includes("pages: []"));
+    assert.ok(server.includes("archiveUnavailable: true"));
+  },
+);
