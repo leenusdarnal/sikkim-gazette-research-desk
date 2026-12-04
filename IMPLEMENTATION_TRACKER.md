@@ -326,3 +326,12 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - The PDF canvas now uses a fluid-width container and a responsive maximum width. Its CSS height follows its aspect ratio while the backing canvas retains the render resolution, allowing narrow screens to see the page without mandatory horizontal scrolling at the default zoom. User zoom controls remain available.
 - **Commit `eec0ede`:** added a responsive-layout regression test for the shrinkable mobile rows and constrained canvas.
 - **Validation boundary:** implementation and source-level regression coverage committed on the feature branch. Run full CI; actual device/browser testing remains pending until preview capacity is available.
+
+
+## Gazette detail navigation and relationship provenance — 4 December 2026
+
+- **Commit `946bf6d`:** replaced the standalone archive back-link with an accessible breadcrumb, including a labelled navigation landmark and current-page indication.
+- **Commit `a7eedac`:** added regression coverage for the breadcrumb and related-record evidence presentation.
+- Related Gazette records now explicitly explain that displayed links come from recorded relationship evidence, not inferred title similarity or search terms. Each relationship has a clear heading and a visible verified/unverified status; missing indexed records remain non-clickable and are described as unavailable in the current index.
+- The original Gazette PDF remains identified as the authoritative source. No adjacent/previous/next record links have been fabricated because the current detail query does not provide a verified chronological ordering context.
+- **Validation:** run the feature-branch CI pipeline against the latest commit. Manual responsive, keyboard and screen-reader verification remains pending until browser preview capacity is available.
