@@ -219,3 +219,10 @@ Not in the initial critical path: generative summaries, embeddings/semantic sear
 - GitHub Actions run [#47358091746](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47358091746) passed: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 219 tests (214 passed, 0 failed, 5 skipped), and production build passed.
 - **Remaining QA gate:** actual keyboard operation, screen-reader announcements, browser compatibility, responsive layout and physical Android/iOS testing remain unverified until a Vercel preview can be inspected. No deployment or production data operation was performed.
 
+## Multi-document Gazette detail completeness — 4 December 2026
+
+- Gazette detail extraction queries now cap the number of distinct pages independently per linked source PDF, instead of applying a single 200-row limit to all linked PDFs together. This prevents a large primary document from silently hiding extracted pages belonging to amendments, corrigenda or attachments.
+- Source-document page rows and recorded Gazette relationships now have explicit deterministic ordering. Regression tests cover the per-document page bound and relationship ordering.
+- GitHub Actions run [#47358564154](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47358564154) passed: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 221 tests (216 passed, 0 failed, 5 skipped), and production build passed.
+- No production data operation or deployment was performed. Live database query-plan/data validation and browser/device/assistive-technology QA remain outstanding.
+
