@@ -201,17 +201,34 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
 
   const sortOrder =
     input.sort === "oldest"
-      ? [asc(gazetteRecords.listedDate), asc(gazetteRecords.gazetteNumber)]
+      ? [
+          asc(gazetteRecords.listedDate).nullsLast(),
+          asc(gazetteRecords.gazetteNumber),
+          asc(gazetteRecords.id),
+        ]
       : input.sort === "number"
-        ? [asc(gazetteRecords.gazetteNumber), desc(gazetteRecords.listedDate)]
+        ? [
+            asc(gazetteRecords.gazetteNumber),
+            desc(gazetteRecords.listedDate).nullsLast(),
+            asc(gazetteRecords.id),
+          ]
         : input.sort === "title"
-          ? [asc(gazetteRecords.title), desc(gazetteRecords.listedDate)]
+          ? [
+              asc(gazetteRecords.title),
+              desc(gazetteRecords.listedDate).nullsLast(),
+              asc(gazetteRecords.id),
+            ]
           : input.sort === "newest"
             ? [
-                desc(gazetteRecords.listedDate),
+                desc(gazetteRecords.listedDate).nullsLast(),
                 asc(gazetteRecords.gazetteNumber),
+                asc(gazetteRecords.id),
               ]
-            : [desc(score), desc(gazetteRecords.listedDate)];
+            : [
+                desc(score),
+                desc(gazetteRecords.listedDate).nullsLast(),
+                asc(gazetteRecords.id),
+              ];
 
   const rows = await database
     .select({
