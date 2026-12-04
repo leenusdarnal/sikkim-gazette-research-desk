@@ -178,6 +178,13 @@ Not in the initial critical path: generative summaries, embeddings/semantic sear
 
 - **PR #78 (merged as `f2d715f6`):** adds an authenticated one-PDF-per-request archive endpoint. Production archived the first PDF successfully and its SHA-256, byte size, `source_documents` row and `primary_pdf` relationship were verified directly in Neon.
 - **PR #79 (merged as `a9aedbb0`):** adds migration 0002 for per-document extraction leases/cursors; reuses the existing PDF.js dependency's Node legacy build; extracts at most ten pages per authenticated invocation, up to 200 pages / one million characters per PDF; upserts page text idempotently into `gazette_pages`; and makes it available to existing PostgreSQL full-text search. Image-only PDFs are marked `needs_ocr`, not falsely marked complete. Its GitHub Actions CI run #47116226859 passed.
-- **Queue contention follow-up (feature branch):** claim races now retry the next queued document up to three times; an endpoint that cannot claim work checks the queue before returning, so it reports HTTP 202 / `pending` when work remains rather than a false `completed` state. The source-level regression check is committed on `feat/github-pages-ui-preview`.
+- **Queue contention follow-up (feature branch):** claim races now retry the next queued document up to three times; an endpoint that cannot claim work checks the queue before returning, so it reports HTTP 202 / `pending` when work remains rather than a false `completed` state. The source-level regression check is committed on `feat/gazette-search-improvements`.
 - **Production boundary:** migration `database/migrations/0002_document_text_extractions.sql` is not yet applied to production Neon. No extraction cron is configured and no broad PDF backfill has started. After the migration is separately approved and applied, verify extraction only against the already archived first PDF.
 - **Acceptance:** confirm extracted `gazette_pages` rows and accurate page numbers; verify image-only pages remain empty with status `needs_ocr`; find the expected page through archive full-text search; replay a batch without duplicate page rows; and confirm concurrent claims remain lease-fenced.
+
+
+## Gazette detail source-document grouping — 4 December 2026
+
+- The Gazette detail page now groups extracted text by linked source PDF, shows the recorded relationship type, and preserves source documents even when no page text has been extracted yet.
+- Page-level source links and citations use the exact PDF associated with that extracted page. This avoids ambiguous page references when a Gazette record has multiple linked PDFs.
+- Implementation is committed on `feat/gazette-search-improvements` and passes GitHub Actions CI. Manual browser and screen-reader verification remains pending until Vercel preview capacity is available.
