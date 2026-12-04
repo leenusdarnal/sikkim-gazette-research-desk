@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const pagePath = new URL("../src/routes/gazette/[id]/+page.svelte", import.meta.url);
+const pagePath = new URL(
+  "../src/routes/gazette/[id]/+page.svelte",
+  import.meta.url,
+);
 const page = await readFile(pagePath, "utf8");
 
 test("provides an accessible breadcrumb back to the indexed archive", () => {
@@ -16,8 +19,16 @@ test("explains the provenance and verification state of related Gazette links", 
   assert.ok(page.includes('aria-labelledby="related-records-heading"'));
   assert.ok(page.includes("recorded Gazette relationship evidence"));
   assert.ok(page.includes("not inferred from similar titles or search terms"));
-  assert.ok(page.includes('aria-label={relation.relationshipType.replaceAll("_", " ")'));
-  assert.ok(page.includes('relation.verified ? "Verified relationship" : "Unverified suggestion"'));
-  assert.ok(page.includes("Related record is not present in the current index."));
+  assert.ok(
+    page.includes('aria-label={relation.relationshipType.replaceAll("_", " ")'),
+  );
+  assert.ok(
+    page.includes(
+      'relation.verified ? "Verified relationship" : "Unverified suggestion"',
+    ),
+  );
+  assert.ok(
+    page.includes("Related record is not present in the current index."),
+  );
   assert.ok(page.includes("Relationship evidence"));
 });

@@ -93,7 +93,10 @@
               >
             </li>
             <li aria-hidden="true" class="text-[var(--ink-muted)]">/</li>
-            <li aria-current="page" class="px-1 font-medium text-[var(--ink-muted)]">
+            <li
+              aria-current="page"
+              class="px-1 font-medium text-[var(--ink-muted)]"
+            >
               Gazette record
             </li>
           </ol>
@@ -307,9 +310,12 @@
       </section>
 
       <section class="mt-7" aria-labelledby="related-records-heading">
-        <h2 id="related-records-heading" class="text-lg font-semibold">Related Gazette records</h2>
+        <h2 id="related-records-heading" class="text-lg font-semibold">
+          Related Gazette records
+        </h2>
         <p class="mt-1 max-w-3xl text-xs leading-5 text-[var(--ink-muted)]">
-          These links come from recorded Gazette relationship evidence. They are not inferred from similar titles or search terms.
+          These links come from recorded Gazette relationship evidence. They are
+          not inferred from similar titles or search terms.
         </p>
         {#if data.relationships.length === 0}
           <p
@@ -324,16 +330,22 @@
               <article
                 class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4"
                 aria-label={relation.relationshipType.replaceAll("_", " ") +
-                  (relation.verified ? ", verified relationship" : ", unverified suggestion")}
+                  (relation.verified
+                    ? ", verified relationship"
+                    : ", unverified suggestion")}
               >
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h3 class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                  <h3
+                    class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]"
+                  >
                     {relation.relationshipType.replaceAll("_", " ")}
                   </h3>
                   <span
                     class="rounded-full border border-[var(--line)] px-2.5 py-1 text-[10px] font-medium text-[var(--ink-muted)]"
                   >
-                    {relation.verified ? "Verified relationship" : "Unverified suggestion"}
+                    {relation.verified
+                      ? "Verified relationship"
+                      : "Unverified suggestion"}
                   </span>
                 </div>
                 {#if relation.relatedRecord}
@@ -374,7 +386,6 @@
                     URL.
                   </p>
                 {/if}
-
               </article>
             {/each}
           </div>
