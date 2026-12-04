@@ -67,3 +67,38 @@ test("provides an empty source-document list when archive data is unavailable", 
   assert.ok(server.includes("pages: []"));
   assert.ok(server.includes("archiveUnavailable: true"));
 });
+
+test("loads the page cap independently for every linked source PDF", async () => {
+  const repositoryPath = new URL(
+    "../src/lib/server/db/search-repository.ts",
+    import.meta.url,
+  );
+  const repository = await readFile(repositoryPath, "utf8");
+  const pageQuery = repository.slice(
+    repository.indexOf("const pageRows ="),
+    repository.indexOf("// Prefer the richest extracted text"),
+  );
+
+  assert.ok(pageQuery.includes("count(distinct page_limit.page_number)"));
+  assert.ok(pageQuery.includes("page_limit.document_id ="));
+  assert.ok(pageQuery.includes("page_limit.page_number <="));
+  assert.ok(pageQuery.includes(") <= 200"));
+  assert.ok(!pageQuery.includes(".limit(200)"));
+  assert.ok(pageQuery.includes("asc(gazettePages.documentId)"));
+});
+
+test("orders recorded Gazette relationships deterministically", async () => {
+  const repositoryPath = new URL(
+    "../src/lib/server/db/search-repository.ts",
+    import.meta.url,
+  );
+  const repository = await readFile(repositoryPath, "utf8");
+  const relationQuery = repository.slice(
+    repository.indexOf("const relationRows ="),
+    repository.indexOf("const relatedIds ="),
+  );
+
+  assert.ok(relationQuery.includes("asc(gazetteRelations.relationshipType)"));
+  assert.ok(relationQuery.includes("asc(gazetteRelations.fromRecordId)"));
+  assert.ok(relationQuery.includes("asc(gazetteRelations.toRecordId)"));
+});
