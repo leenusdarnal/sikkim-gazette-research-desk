@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ThemeToggle from "#lib/components/ThemeToggle.svelte";
   let {
     sectionLabel,
     active = "archive",
@@ -56,5 +57,6 @@
         class={linkBase + " text-[var(--ink-secondary)]"}>Official portal ↗</a
       >
     </nav>
+    <ThemeToggle />
   </div>
 </header>
