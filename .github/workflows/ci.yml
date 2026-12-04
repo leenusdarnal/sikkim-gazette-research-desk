@@ -24,10 +24,6 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check
-      - name: Print exact Prettier formatting diff for extraction files
-        run: |
-          npx prettier --write src/lib/server/db/schema.ts tests/pdf-text-extractor.test.js
-          git diff --unified=3 -- src/lib/server/db/schema.ts tests/pdf-text-extractor.test.js
       - run: npm run lint
       - run: npm test
       - run: npm run build
