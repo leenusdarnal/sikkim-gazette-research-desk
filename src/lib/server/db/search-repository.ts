@@ -301,9 +301,22 @@ export async function getArchiveGazetteById(id: string) {
       gazettePages,
       eq(gazettePages.documentId, gazetteRecordDocuments.documentId),
     )
-    .where(eq(gazetteRecordDocuments.recordId, id))
-    .orderBy(asc(gazettePages.pageNumber), asc(gazettePages.extractionMethod))
-    .limit(200);
+    .where(
+      and(
+        eq(gazetteRecordDocuments.recordId, id),
+        sql`(
+          select count(distinct page_limit.page_number)
+          from ${gazettePages} as page_limit
+          where page_limit.document_id = ${gazettePages.documentId}
+            and page_limit.page_number <= ${gazettePages.pageNumber}
+        ) <= 200`,
+      ),
+    )
+    .orderBy(
+      asc(gazettePages.documentId),
+      asc(gazettePages.pageNumber),
+      asc(gazettePages.extractionMethod),
+    );
 
   // Prefer the richest extracted text when the same source page has both
   // selectable text and OCR results. Preserve separate linked documents.
@@ -347,6 +360,11 @@ export async function getArchiveGazetteById(id: string) {
         eq(gazetteRelations.fromRecordId, id),
         eq(gazetteRelations.toRecordId, id),
       ),
+    )
+    .orderBy(
+      asc(gazetteRelations.relationshipType),
+      asc(gazetteRelations.fromRecordId),
+      asc(gazetteRelations.toRecordId),
     );
 
   const relatedIds = [
