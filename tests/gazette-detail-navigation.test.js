@@ -8,6 +8,11 @@ const pagePath = new URL(
   import.meta.url,
 );
 const page = await readFile(pagePath, "utf8");
+const serverPath = new URL(
+  "../src/routes/gazette/[id]/+page.server.ts",
+  import.meta.url,
+);
+const server = await readFile(serverPath, "utf8");
 
 test("provides an accessible breadcrumb back to the indexed archive", () => {
   assert.ok(page.includes('<nav aria-label="Breadcrumb">'));
@@ -57,7 +62,9 @@ test("uses the page's own source PDF in page links and citations", () => {
   assert.ok(page.includes('"extracted-page-"'));
 });
 
-test("provides an empty source-document list when archive data is unavailable", () => {
+test(
+  "provides an empty source-document list when archive data is unavailable",
+  () => {
   assert.ok(server.includes("documents: []"));
   assert.ok(server.includes("pages: []"));
   assert.ok(server.includes("archiveUnavailable: true"));
