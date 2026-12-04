@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - feat/gazette-search-improvements
   pull_request:
 
 permissions:
