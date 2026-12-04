@@ -9,9 +9,10 @@
  */
 export function uniqueArchiveSourceDocuments(documents) {
   const ordered = [...documents].sort((left, right) => {
-    const rank = (type) => (type === "primary_pdf" ? 0 : 1);
+    const leftRank = left.relationshipType === "primary_pdf" ? 0 : 1;
+    const rightRank = right.relationshipType === "primary_pdf" ? 0 : 1;
     return (
-      rank(left.relationshipType) - rank(right.relationshipType) ||
+      leftRank - rightRank ||
       left.relationshipType.localeCompare(right.relationshipType) ||
       left.sourcePdfUrl.localeCompare(right.sourcePdfUrl) ||
       left.documentId.localeCompare(right.documentId)
