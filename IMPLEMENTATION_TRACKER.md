@@ -378,3 +378,11 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - **Validation:** GitHub Actions run [#47358091746](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47358091746) passed on commit `487d665`: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 219 tests (214 passed, 0 failed, 5 skipped), and production build passed.
 - **QA boundary:** this completes automated regression validation only. Manual keyboard, screen-reader, browser and physical-device checks still require a live preview; no Vercel deployment, GitHub Pages deployment, production migration or ingestion was triggered.
 
+## Multi-document Gazette detail completeness — 4 December 2026
+
+- **Commit `3965ac7`:** removed the global 200-row cap from the Gazette detail page extraction query. The old cap could truncate extracted pages across all linked PDFs combined, even though extraction is bounded per PDF. The query now applies the 200-distinct-page bound independently to each linked source document and orders rows by document, page and extraction method before the existing longest-text deduplication.
+- Gazette relationship rows are now ordered deterministically by relationship type and record IDs, avoiding database-dependent ordering in the detail view.
+- Added regression coverage for the per-document page bound and deterministic relationship ordering.
+- **Validation:** GitHub Actions run [#47358564154](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47358564154) passed on commit `598ce42`: Svelte diagnostics 0 errors / 0 warnings; Prettier passed; 221 tests (216 passed, 0 failed, 5 skipped); production build passed.
+- No production migration, ingestion, Vercel deployment or GitHub Pages deployment was performed. Live Neon query behavior and visual/accessibility QA remain pending.
+
