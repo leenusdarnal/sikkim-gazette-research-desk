@@ -65,7 +65,7 @@ test(
     );
 
     const stableIdOrderings = (
-      sortOrder.match(/asc\\(gazetteRecords[.]id\\)/g) ?? []
+      sortOrder.match(/asc\(gazetteRecords[.]id\)/g) ?? []
     ).length;
     assert.equal(stableIdOrderings, 5);
 
