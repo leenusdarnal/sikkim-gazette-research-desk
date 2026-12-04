@@ -9,7 +9,7 @@ Use this file as the repository-visible status register. The downloadable workbo
 
 ## Continued UI polish — 3 December 2026
 
-- **Feature branch:** `feat/github-pages-ui-preview`; changes are intentionally kept off `main`.
+- **Feature branch:** `feat/gazette-search-improvements`; changes are intentionally kept off `main`.
 - **Commit `61fc87f`:** added a persistent System / Light / Dark appearance control to the shared archive and Gazette-detail header. The preference is stored locally and follows system theme changes when System is selected.
 - **Commit `993d151`:** clarified that the homepage search queries current official-portal listings, while the Indexed archive provides extracted full-text search and page-level references. Replaced the plain initial loading message with responsive result skeletons.
 - **Commit `8130b13`:** made the skeleton animation respect `prefers-reduced-motion` and exposed the results region's loading state with `aria-busy`.
@@ -254,7 +254,7 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 
 - **Commit `11e2380`:** archive result summary now reports the visible record range (for example, “Showing 21–40 of 86”) instead of only the overall count, making pagination context clearer.
 - **Commit `b0d8886`:** multi-page OCR now displays a visible progress track, percentage, live stage announcement and a short explanation that recognized pages become searchable as they finish. Reduced-motion preferences disable the progress animation transition.
-- **Validation:** source changes committed to `feat/github-pages-ui-preview`. No deployment was triggered. Automated checks and real-device/assistive-technology behavior remain unverified pending the available CI/preview path.
+- **Validation:** source changes committed to `feat/gazette-search-improvements`. No deployment was triggered. Automated checks and real-device/assistive-technology behavior remain unverified pending the available CI/preview path.
 
 ## First PDF archive and bounded text extraction — 3 December 2026
 
@@ -271,7 +271,7 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - **Commit `3aff838`:** added a source-level regression check for claim retries, stable candidate ordering and truthful pending/completed responses.
 - **Commit `0756b99`:** removed a temporary CI debug step that ran `prettier --write` before `npm run lint`; formatting validation is now non-mutating and the existing lint command remains the formatting gate.
 - **Commit `6e0960e`:** corrected the README's stale claim that no persistent Gazette index exists; it now distinguishes the provisioned limited archive from the historical backfill and extraction work that remain gated.
-- **Validation boundary:** changes are on `feat/github-pages-ui-preview`. The CI workflow does not trigger on feature-branch pushes; no pull request was opened because Vercel automatically deploys pull-request previews and the build-rate limit remains the deployment gate. The container could not reach GitHub to clone the branch, so local commands could not be run. No live Neon migration, extraction request, Vercel deployment or production data change has been performed for this follow-up.
+- **Validation boundary:** changes are on `feat/gazette-search-improvements`. The CI workflow does not trigger on feature-branch pushes; no pull request was opened because Vercel automatically deploys pull-request previews and the build-rate limit remains the deployment gate. The container could not reach GitHub to clone the branch, so local commands could not be run. No live Neon migration, extraction request, Vercel deployment or production data change has been performed for this follow-up.
 
 ## Final implementation checkpoint before QA — 3 December 2026
 
@@ -291,3 +291,10 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - **Phase 4 — final polish:** corrected primary-action foreground colours to use the theme-aware `--accent-contrast` token rather than hard-coded white, including archive search, detail recovery and PDF/OCR actions. This prevents pale accent backgrounds in dark mode from retaining low-contrast white labels.
 - **Source commits:** `977ae03` (global interaction and motion defaults), `6448d84` (homepage), `2801e5c` (archive), `a938aff` and `7eb49c1` (Gazette detail), `c60a845` (PDF reader), `31db2e6` (archive theme contrast), `c4cfc29` (PDF/OCR theme contrast).
 - **QA boundary:** no test suite, CI workflow, browser, assistive-technology or visual QA was run as part of this implementation pass. No preview/production deployment was triggered and GitHub Pages remains unused. Phase 5 QA remains open until the Vercel deployment limit resets.
+
+
+## Keyboard-first archive search refinement — 4 December 2026
+
+- **Commit `73541b4`:** added the `/` keyboard shortcut to focus the homepage Gazette search field from anywhere on the page, while leaving normal typing in inputs, textareas, selects and editable content untouched.
+- Added a visible slash-key hint, an explicit accessible clear-query button and focus restoration to the search field after clearing. The search remains submit-based; this does not introduce extra API requests or change filter state.
+- **Validation boundary:** source-level implementation only. Vercel preview deployments are disabled and non-main branch builds are configured to be skipped while deployment capacity is constrained. No browser, device, CI or visual verification has been run; keep Phase 5 QA open.
