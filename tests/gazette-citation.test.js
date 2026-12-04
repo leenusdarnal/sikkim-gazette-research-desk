@@ -44,7 +44,6 @@ test("uses clear placeholders for missing portal fields", () => {
   );
 });
 
-
 test("includes the Gazette title when it is available", () => {
   const citation = buildGazetteCitation(
     { ...record, title: "Appointment of Officers" },

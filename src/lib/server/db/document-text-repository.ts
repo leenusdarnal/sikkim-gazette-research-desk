@@ -46,11 +46,7 @@ export async function claimNextGazetteDocumentTextExtraction(now = new Date()) {
 
   const staleBefore = new Date(now.getTime() - STALE_EXTRACTION_LEASE_MS);
 
-  for (
-    let attempt = 0;
-    attempt < MAX_EXTRACTION_CLAIM_ATTEMPTS;
-    attempt += 1
-  ) {
+  for (let attempt = 0; attempt < MAX_EXTRACTION_CLAIM_ATTEMPTS; attempt += 1) {
     const [candidate] = await database
       .select({
         documentId: documentTextExtractions.documentId,

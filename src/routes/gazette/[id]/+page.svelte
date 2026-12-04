@@ -93,7 +93,9 @@
         >
           Gazette detail record
         </p>
-        <h1 class="mt-2 break-words text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+        <h1
+          class="mt-2 break-words text-3xl font-semibold leading-tight tracking-tight sm:text-4xl"
+        >
           {data.record.title}
         </h1>
         <p class="mt-3 text-sm text-[var(--ink-secondary)]">
@@ -214,18 +216,30 @@
                 class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm sm:p-5"
                 aria-labelledby={"extracted-page-" + page.pageNumber}
               >
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div
+                  class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
+                >
                   <div class="min-w-0">
-                    <h3 id={"extracted-page-" + page.pageNumber} class="text-sm font-semibold text-[var(--ink)]">
+                    <h3
+                      id={"extracted-page-" + page.pageNumber}
+                      class="text-sm font-semibold text-[var(--ink)]"
+                    >
                       Page {page.pageNumber}
                     </h3>
                     <div class="mt-2 flex flex-wrap items-center gap-2">
-                      <span class="rounded-full bg-[var(--surface-soft)] px-2.5 py-1 text-[10px] font-medium text-[var(--ink-muted)]">
-                        {page.extractionMethod === "ocr" ? "OCR text" : "PDF text"}
+                      <span
+                        class="rounded-full bg-[var(--surface-soft)] px-2.5 py-1 text-[10px] font-medium text-[var(--ink-muted)]"
+                      >
+                        {page.extractionMethod === "ocr"
+                          ? "OCR text"
+                          : "PDF text"}
                       </span>
                       {#if page.ocrConfidence !== null && page.ocrConfidence !== undefined}
-                        <span class="text-[10px] tabular-nums text-[var(--ink-muted)]">
-                          {Math.round(Number(page.ocrConfidence))}% OCR confidence
+                        <span
+                          class="text-[10px] tabular-nums text-[var(--ink-muted)]"
+                        >
+                          {Math.round(Number(page.ocrConfidence))}% OCR
+                          confidence
                         </span>
                       {/if}
                     </div>
@@ -235,7 +249,8 @@
                       href={page.sourcePdfUrl + "#page=" + page.pageNumber}
                       target="_blank"
                       rel="noreferrer"
-                      aria-label={"Open original PDF at page " + page.pageNumber}
+                      aria-label={"Open original PDF at page " +
+                        page.pageNumber}
                       class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:bg-[var(--accent-soft)] hover:underline"
                       >Open source page ↗</a
                     >
@@ -247,19 +262,31 @@
                     >
                   </div>
                 </div>
-                <p class="mt-4 max-w-4xl whitespace-pre-wrap break-words text-sm leading-7 text-[var(--ink-secondary)]">
+                <p
+                  class="mt-4 max-w-4xl whitespace-pre-wrap break-words text-sm leading-7 text-[var(--ink-secondary)]"
+                >
                   {pageText(page.extractedText)}
                 </p>
                 {#if page.extractedText.length > 2400}
-                  <details class="mt-3 rounded-lg border border-[var(--line)] bg-[var(--page)] px-3 py-2">
-                    <summary class="min-h-9 cursor-pointer py-2 text-xs font-semibold text-[var(--accent)] marker:text-[var(--accent)]">
+                  <details
+                    class="mt-3 rounded-lg border border-[var(--line)] bg-[var(--page)] px-3 py-2"
+                  >
+                    <summary
+                      class="min-h-9 cursor-pointer py-2 text-xs font-semibold text-[var(--accent)] marker:text-[var(--accent)]"
+                    >
                       Continue reading extracted text
                     </summary>
-                    <p class="whitespace-pre-wrap break-words pb-2 text-sm leading-7 text-[var(--ink-secondary)]">
+                    <p
+                      class="whitespace-pre-wrap break-words pb-2 text-sm leading-7 text-[var(--ink-secondary)]"
+                    >
                       {pageTextRemainder(page.extractedText)}
                     </p>
-                    <p class="border-t border-[var(--line)] pt-2 text-[10px] leading-5 text-[var(--ink-muted)]">
-                      Extracted text is a search aid. Verify the wording, punctuation and page layout against the original Gazette PDF.
+                    <p
+                      class="border-t border-[var(--line)] pt-2 text-[10px] leading-5 text-[var(--ink-muted)]"
+                    >
+                      Extracted text is a search aid. Verify the wording,
+                      punctuation and page layout against the original Gazette
+                      PDF.
                     </p>
                   </details>
                 {/if}

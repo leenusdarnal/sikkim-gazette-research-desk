@@ -140,11 +140,21 @@
         />
       </label>
 
-      <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex flex-wrap items-center gap-2 text-xs leading-5 text-[var(--ink-muted)]">
-          <p>Search Gazette metadata and extracted PDF text, then narrow results with optional filters.</p>
+      <div
+        class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div
+          class="flex flex-wrap items-center gap-2 text-xs leading-5 text-[var(--ink-muted)]"
+        >
+          <p>
+            Search Gazette metadata and extracted PDF text, then narrow results
+            with optional filters.
+          </p>
           <span class="inline-flex items-center gap-1.5">
-            <kbd class="rounded border border-[var(--line)] bg-[var(--page)] px-1.5 py-0.5 font-mono text-[10px]">/</kbd>
+            <kbd
+              class="rounded border border-[var(--line)] bg-[var(--page)] px-1.5 py-0.5 font-mono text-[10px]"
+              >/</kbd
+            >
             <span>to focus search</span>
           </span>
         </div>
@@ -358,9 +368,20 @@
       </p>
     {:else}
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p class="text-sm text-[var(--ink-secondary)]" role="status" aria-live="polite">
-          Showing <strong class="tabular-nums text-[var(--ink)]">{firstResult.toLocaleString("en-IN")}–{lastResult.toLocaleString("en-IN")}</strong>
-          of <strong class="tabular-nums text-[var(--ink)]">{data.totalCount.toLocaleString("en-IN")}</strong> indexed Gazette records
+        <p
+          class="text-sm text-[var(--ink-secondary)]"
+          role="status"
+          aria-live="polite"
+        >
+          Showing <strong class="tabular-nums text-[var(--ink)]"
+            >{firstResult.toLocaleString("en-IN")}–{lastResult.toLocaleString(
+              "en-IN",
+            )}</strong
+          >
+          of
+          <strong class="tabular-nums text-[var(--ink)]"
+            >{data.totalCount.toLocaleString("en-IN")}</strong
+          > indexed Gazette records
         </p>
         <p class="text-xs text-[var(--ink-muted)]">
           Page {data.page} of {totalPages}
@@ -404,7 +425,9 @@
             <article
               class="group rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[var(--line-strong)] hover:shadow-md focus-within:border-[var(--accent)] sm:p-5"
             >
-              <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div
+                class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
+              >
                 <div class="min-w-0 flex-1">
                   <a
                     href={"/gazette/" + record.id}
@@ -412,26 +435,40 @@
                   >
                     {record.title}
                   </a>
-                  <dl class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--ink-muted)]">
+                  <dl
+                    class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--ink-muted)]"
+                  >
                     <div class="flex items-center gap-1.5">
                       <dt class="font-medium">Gazette</dt>
-                      <dd class="font-semibold text-[var(--ink-secondary)]">{record.gazetteNumber || "Number not listed"}</dd>
+                      <dd class="font-semibold text-[var(--ink-secondary)]">
+                        {record.gazetteNumber || "Number not listed"}
+                      </dd>
                     </div>
                     {#if record.listedDateDisplay}
                       <div class="flex items-center gap-1.5">
                         <dt class="font-medium">Listed</dt>
-                        <dd class="text-[var(--ink-secondary)]">{record.listedDateDisplay}</dd>
+                        <dd class="text-[var(--ink-secondary)]">
+                          {record.listedDateDisplay}
+                        </dd>
                       </div>
                     {/if}
                   </dl>
                   <div class="mt-3 flex flex-wrap items-center gap-2">
                     {#if record.department}
-                      <span class="inline-flex max-w-full items-center rounded-full border border-[var(--line)] bg-[var(--page)] px-2.5 py-1 text-[10px] font-medium text-[var(--ink-secondary)]">{record.department}</span>
+                      <span
+                        class="inline-flex max-w-full items-center rounded-full border border-[var(--line)] bg-[var(--page)] px-2.5 py-1 text-[10px] font-medium text-[var(--ink-secondary)]"
+                        >{record.department}</span
+                      >
                     {:else}
-                      <span class="text-[11px] text-[var(--ink-muted)]">Department not listed</span>
+                      <span class="text-[11px] text-[var(--ink-muted)]"
+                        >Department not listed</span
+                      >
                     {/if}
                     {#if record.classification}
-                      <span class="inline-flex items-center rounded-full border border-[var(--line)] px-2.5 py-1 text-[10px] font-medium text-[var(--ink-secondary)]">{record.classification}</span>
+                      <span
+                        class="inline-flex items-center rounded-full border border-[var(--line)] px-2.5 py-1 text-[10px] font-medium text-[var(--ink-secondary)]"
+                        >{record.classification}</span
+                      >
                     {/if}
                   </div>
                 </div>
@@ -441,16 +478,22 @@
                     target="_blank"
                     rel="noreferrer"
                     class="inline-flex min-h-9 w-fit shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[10px] font-semibold text-[var(--accent)] no-underline transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                    aria-label={"Open original PDF at matched page " + record.matchedPage}
+                    aria-label={"Open original PDF at matched page " +
+                      record.matchedPage}
                   >
                     <span aria-hidden="true">⌕</span>
-                    Open match · PDF page {record.matchedPage} <span aria-hidden="true">↗</span>
+                    Open match · PDF page {record.matchedPage}
+                    <span aria-hidden="true">↗</span>
                   </a>
                 {/if}
               </div>
               {#if record.snippet}
                 <div class="mt-4">
-                  <p class="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">Matched excerpt</p>
+                  <p
+                    class="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]"
+                  >
+                    Matched excerpt
+                  </p>
                   <p
                     class="rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-3 text-xs leading-6 text-[var(--ink-secondary)]"
                     aria-label="Search result excerpt"
@@ -468,11 +511,15 @@
                   </p>
                 </div>
               {/if}
-              <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-3">
+              <div
+                class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-3"
+              >
                 <a
                   href={"/gazette/" + record.id}
                   class="inline-flex min-h-10 items-center rounded-lg bg-[var(--accent-soft)] px-3.5 text-xs font-semibold text-[var(--accent)] no-underline transition group-hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                  >View Gazette record <span class="ml-2" aria-hidden="true">→</span></a
+                  >View Gazette record <span class="ml-2" aria-hidden="true"
+                    >→</span
+                  ></a
                 >
                 <a
                   href={record.sourcePdfUrl}
@@ -501,7 +548,11 @@
                 : "text-[var(--ink-secondary)] hover:bg-[var(--surface)]")}
             >Previous</a
           >
-          <span class="text-xs tabular-nums text-[var(--ink-muted)]" aria-current="page" aria-live="polite">
+          <span
+            class="text-xs tabular-nums text-[var(--ink-muted)]"
+            aria-current="page"
+            aria-live="polite"
+          >
             Page {data.page} of {totalPages}
           </span>
           <a

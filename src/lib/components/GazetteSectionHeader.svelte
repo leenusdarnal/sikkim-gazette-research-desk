@@ -53,9 +53,7 @@
       /* Fall back to the system preference. */
     }
 
-    applyTheme(
-      saved === "light" || saved === "dark" ? saved : "system",
-    );
+    applyTheme(saved === "light" || saved === "dark" ? saved : "system");
 
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const updateFromSystem = () => {
@@ -92,10 +90,7 @@
       </span>
     </a>
 
-    <nav
-      class="flex flex-wrap items-center gap-1"
-      aria-label="Main navigation"
-    >
+    <nav class="flex flex-wrap items-center gap-1" aria-label="Main navigation">
       <a href="/" aria-label="Live portal search" class={linkBase}
         >Live search</a
       >
@@ -118,7 +113,9 @@
         class={linkBase +
           " border border-[var(--line)] text-[var(--ink-secondary)]"}
         onclick={cycleTheme}
-        aria-label={"Appearance: " + themePreference + ". Activate to change theme."}
+        aria-label={"Appearance: " +
+          themePreference +
+          ". Activate to change theme."}
         title={"Appearance: " + themePreference}
       >
         <span aria-hidden="true"
@@ -129,7 +126,8 @@
               : "☾"}</span
         >
         <span>Theme</span>
-        <span class="text-[10px] font-normal capitalize">{themePreference}</span>
+        <span class="text-[10px] font-normal capitalize">{themePreference}</span
+        >
       </button>
     </nav>
   </div>
