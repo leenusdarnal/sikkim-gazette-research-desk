@@ -29,3 +29,21 @@ test("explains the provenance and verification state of related Gazette links", 
   );
   assert.ok(page.includes("Relationship evidence"));
 });
+
+test("groups extracted pages by their linked source PDF", () => {
+  assert.ok(c.includes('aria-labelledby="extracted-pages-heading"'));
+  assert.ok(c.includes("data.documents.length"));
+  assert.ok(c.includes("data.documents as document"));
+  assert.ok(c.includes("document.pages as page"));
+  assert.ok(c.includes("Primary Gazette PDF"));
+  assert.ok(c.includes("Open this source PDF"));
+  assert.ok(c.includes("No extracted page text is available for this source PDF yet."));
+});
+
+test("uses the page's own source PDF in page links and citations", () => {
+  assert.ok(c.includes('href={page.sourcePdfUrl + "#page=" + page.pageNumber}'));
+  assert.ok(c.includes("copyCitation(page.pageNumber, page.sourcePdfUrl)"));
+  assert.ok(c.includes("sourcePdfUrl = record.sourcePdfUrl"));
+  assert.ok(c.includes("pdfUrl: sourcePdfUrl"));
+  assert.ok(c.includes("document.documentId + \"-\" + page.pageNumber"));
+});
