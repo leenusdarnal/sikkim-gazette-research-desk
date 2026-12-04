@@ -298,3 +298,6 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - **Commit `73541b4`:** added the `/` keyboard shortcut to focus the homepage Gazette search field from anywhere on the page, while leaving normal typing in inputs, textareas, selects and editable content untouched.
 - Added a visible slash-key hint, an explicit accessible clear-query button and focus restoration to the search field after clearing. The search remains submit-based; this does not introduce extra API requests or change filter state.
 - **Validation boundary:** source-level implementation only. Vercel preview deployments are disabled and non-main branch builds are configured to be skipped while deployment capacity is constrained. No browser, device, CI or visual verification has been run; keep Phase 5 QA open.
+
+
+- **Commit `6cd4182`:** shortened the homepage search guidance to make the primary task and the Indexed archive distinction quicker to understand. The Refine search disclosure remains collapsed by default; advanced department, classification and date filters are shown only when the visitor opens it.
