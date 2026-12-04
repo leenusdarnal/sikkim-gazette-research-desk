@@ -216,7 +216,8 @@
               Page-linked extracted text
             </h2>
             <p class="mt-1 text-xs text-[var(--ink-muted)]">
-              {data.pages.length} indexed page entries across {data.documents.length}
+              {data.pages.length} indexed page entries across {data.documents
+                .length}
               linked source {data.documents.length === 1 ? "PDF" : "PDFs"}
             </p>
           </div>
@@ -225,8 +226,8 @@
           <p
             class="mt-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 text-sm text-[var(--ink-secondary)]"
           >
-            No linked source PDF text has been indexed for this Gazette yet. Open
-            the original PDF to inspect its contents.
+            No linked source PDF text has been indexed for this Gazette yet.
+            Open the original PDF to inspect its contents.
           </p>
         {:else}
           <div class="mt-4 space-y-4">
@@ -247,12 +248,17 @@
                         ? "Primary Gazette PDF"
                         : document.relationshipType.replaceAll("_", " ")}
                     </h3>
-                    <p class="mt-1 break-all text-[10px] leading-5 text-[var(--ink-muted)]">
-                      Source document {documentIndex + 1} · {document.pages.length}
+                    <p
+                      class="mt-1 break-all text-[10px] leading-5 text-[var(--ink-muted)]"
+                    >
+                      Source document {documentIndex + 1} · {document.pages
+                        .length}
                       indexed {document.pages.length === 1 ? "page" : "pages"}
                     </p>
                     {#if document.evidenceNote}
-                      <p class="mt-1 text-xs leading-5 text-[var(--ink-secondary)]">
+                      <p
+                        class="mt-1 text-xs leading-5 text-[var(--ink-secondary)]"
+                      >
                         {document.evidenceNote}
                       </p>
                     {/if}
@@ -275,14 +281,20 @@
                     {#each document.pages as page}
                       <article
                         class="rounded-xl border border-[var(--line)] p-4 sm:p-5"
-                        aria-labelledby={"extracted-page-" + document.documentId + "-" + page.pageNumber}
+                        aria-labelledby={"extracted-page-" +
+                          document.documentId +
+                          "-" +
+                          page.pageNumber}
                       >
                         <div
                           class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
                         >
                           <div class="min-w-0">
                             <h4
-                              id={"extracted-page-" + document.documentId + "-" + page.pageNumber}
+                              id={"extracted-page-" +
+                                document.documentId +
+                                "-" +
+                                page.pageNumber}
                               class="text-sm font-semibold text-[var(--ink)]"
                             >
                               Page {page.pageNumber}
@@ -307,7 +319,9 @@
                           </div>
                           <div class="flex flex-wrap gap-2">
                             <a
-                              href={page.sourcePdfUrl + "#page=" + page.pageNumber}
+                              href={page.sourcePdfUrl +
+                                "#page=" +
+                                page.pageNumber}
                               target="_blank"
                               rel="noreferrer"
                               aria-label={"Open source document " +
@@ -319,7 +333,11 @@
                             >
                             <button
                               type="button"
-                              onclick={() => copyCitation(page.pageNumber, page.sourcePdfUrl)}
+                              onclick={() =>
+                                copyCitation(
+                                  page.pageNumber,
+                                  page.sourcePdfUrl,
+                                )}
                               class="inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--accent)]"
                               >Copy page citation</button
                             >
@@ -347,9 +365,9 @@
                             <p
                               class="border-t border-[var(--line)] pt-2 text-[10px] leading-5 text-[var(--ink-muted)]"
                             >
-                              Extracted text is a search aid. Verify the wording,
-                              punctuation and page layout against the original Gazette
-                              PDF.
+                              Extracted text is a search aid. Verify the
+                              wording, punctuation and page layout against the
+                              original Gazette PDF.
                             </p>
                           </details>
                         {/if}

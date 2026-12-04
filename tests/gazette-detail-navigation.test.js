@@ -15,9 +15,7 @@ test("provides an accessible breadcrumb back to the indexed archive", () => {
   assert.ok(page.includes('aria-current="page"'));
 });
 
-test(
-  "explains the provenance and verification state of related Gazette links",
-  () => {
+test("explains the provenance and verification state of related Gazette links", () => {
   assert.ok(page.includes('aria-labelledby="related-records-heading"'));
   assert.ok(page.includes("recorded Gazette relationship evidence"));
   assert.ok(page.includes("not inferred from similar titles or search terms"));
@@ -53,7 +51,5 @@ test("uses the page's own source PDF in page links and citations", () => {
   assert.ok(page.includes("copyCitation(page.pageNumber, page.sourcePdfUrl)"));
   assert.ok(page.includes("sourcePdfUrl = record.sourcePdfUrl"));
   assert.ok(page.includes("pdfUrl: sourcePdfUrl"));
-  assert.ok(
-    page.includes('document.documentId + "-" + page.pageNumber'),
-  );
+  assert.ok(page.includes('document.documentId + "-" + page.pageNumber'));
 });
