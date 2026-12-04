@@ -32,11 +32,11 @@ test("keeps primary Gazette navigation available on narrow screens", () => {
 test("gives the mobile PDF preview and text workspace separate scrollable rows", () => {
   assert.ok(
     viewer.includes(
-      "grid-rows-[minmax(0,1fr)_minmax(0,0.85fr)] lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1",
+      "grid-rows-[minmax(240px,0.9fr)_minmax(240px,1fr)] lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1",
     ),
   );
-  assert.ok(viewer.includes("relative min-h-0 overflow-auto"));
-  assert.ok(viewer.includes("min-h-0 overflow-auto border-t"));
+  assert.ok(viewer.includes("relative min-h-0 min-w-0 overflow-auto"));
+  assert.ok(viewer.includes("min-h-0 min-w-0 overflow-auto border-t"));
 });
 
 test("preserves the PDF dialog and its core navigation and search controls", () => {
