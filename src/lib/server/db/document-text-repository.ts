@@ -27,10 +27,14 @@ type SaveExtractionBatchInput = {
 };
 
 /**
- * Seed extraction work for all archived PDFs, then atomically claim one item.
- * The compare-and-set lease prevents concurrent cron invocations processing
- * the same document. A crashed request becomes reclaimable after ten minutes.
+ * Seed extraction work for all archived PDFs, then claim one item using a
+ * compare-and-set lease. If another request wins the same candidate, retry
+ * the selection so this request can claim the next queued document instead
+ * of incorrectly reporting an empty queue. A crashed request is reclaimable
+ * after ten minutes.
  */
+const MAX_EXTRACTION_CLAIM_ATTEMPTS = 3;
+
 export async function claimNextGazetteDocumentTextExtraction(now = new Date()) {
   const database = getDatabase();
 
@@ -41,67 +45,98 @@ export async function claimNextGazetteDocumentTextExtraction(now = new Date()) {
   `);
 
   const staleBefore = new Date(now.getTime() - STALE_EXTRACTION_LEASE_MS);
-  const [candidate] = await database
-    .select({
-      documentId: documentTextExtractions.documentId,
-      canonicalPdfUrl: sourceDocuments.canonicalPdfUrl,
-      status: documentTextExtractions.status,
-      pageCount: documentTextExtractions.pageCount,
-      nextPage: documentTextExtractions.nextPage,
-      pagesExtracted: documentTextExtractions.pagesExtracted,
-      charactersExtracted: documentTextExtractions.charactersExtracted,
-      startedAt: documentTextExtractions.startedAt,
-    })
+
+  for (
+    let attempt = 0;
+    attempt < MAX_EXTRACTION_CLAIM_ATTEMPTS;
+    attempt += 1
+  ) {
+    const [candidate] = await database
+      .select({
+        documentId: documentTextExtractions.documentId,
+        canonicalPdfUrl: sourceDocuments.canonicalPdfUrl,
+        status: documentTextExtractions.status,
+        pageCount: documentTextExtractions.pageCount,
+        nextPage: documentTextExtractions.nextPage,
+        pagesExtracted: documentTextExtractions.pagesExtracted,
+        charactersExtracted: documentTextExtractions.charactersExtracted,
+        startedAt: documentTextExtractions.startedAt,
+      })
+      .from(documentTextExtractions)
+      .innerJoin(
+        sourceDocuments,
+        eq(sourceDocuments.id, documentTextExtractions.documentId),
+      )
+      .where(
+        or(
+          eq(documentTextExtractions.status, "pending"),
+          and(
+            eq(documentTextExtractions.status, "processing"),
+            or(
+              lt(documentTextExtractions.startedAt, staleBefore),
+              isNull(documentTextExtractions.startedAt),
+            ),
+          ),
+        ),
+      )
+      .orderBy(
+        asc(documentTextExtractions.updatedAt),
+        asc(documentTextExtractions.documentId),
+      )
+      .limit(1);
+
+    if (!candidate) return null;
+
+    const observedLease =
+      candidate.status === "pending"
+        ? eq(documentTextExtractions.status, "pending")
+        : and(
+            eq(documentTextExtractions.status, "processing"),
+            candidate.startedAt
+              ? eq(documentTextExtractions.startedAt, candidate.startedAt)
+              : isNull(documentTextExtractions.startedAt),
+          );
+
+    const [claimed] = await database
+      .update(documentTextExtractions)
+      .set({
+        status: "processing",
+        startedAt: now,
+        updatedAt: now,
+      })
+      .where(
+        and(
+          eq(documentTextExtractions.documentId, candidate.documentId),
+          observedLease,
+        ),
+      )
+      .returning({ documentId: documentTextExtractions.documentId });
+
+    if (!claimed) continue;
+
+    return { ...candidate, leaseStartedAt: now };
+  }
+
+  return null;
+}
+
+/**
+ * Distinguish a genuinely empty queue from work that is pending or currently
+ * leased by another request after a bounded number of claim retries.
+ */
+export async function hasOutstandingGazetteTextExtractions() {
+  const [remaining] = await getDatabase()
+    .select({ documentId: documentTextExtractions.documentId })
     .from(documentTextExtractions)
-    .innerJoin(
-      sourceDocuments,
-      eq(sourceDocuments.id, documentTextExtractions.documentId),
-    )
     .where(
       or(
         eq(documentTextExtractions.status, "pending"),
-        and(
-          eq(documentTextExtractions.status, "processing"),
-          or(
-            lt(documentTextExtractions.startedAt, staleBefore),
-            isNull(documentTextExtractions.startedAt),
-          ),
-        ),
+        eq(documentTextExtractions.status, "processing"),
       ),
     )
-    .orderBy(asc(documentTextExtractions.updatedAt))
     .limit(1);
 
-  if (!candidate) return null;
-
-  const observedLease =
-    candidate.status === "pending"
-      ? eq(documentTextExtractions.status, "pending")
-      : and(
-          eq(documentTextExtractions.status, "processing"),
-          candidate.startedAt
-            ? eq(documentTextExtractions.startedAt, candidate.startedAt)
-            : isNull(documentTextExtractions.startedAt),
-        );
-
-  const [claimed] = await database
-    .update(documentTextExtractions)
-    .set({
-      status: "processing",
-      startedAt: now,
-      updatedAt: now,
-    })
-    .where(
-      and(
-        eq(documentTextExtractions.documentId, candidate.documentId),
-        observedLease,
-      ),
-    )
-    .returning({ documentId: documentTextExtractions.documentId });
-
-  if (!claimed) return null;
-
-  return { ...candidate, leaseStartedAt: now };
+  return Boolean(remaining);
 }
 
 /**
