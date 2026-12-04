@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { PageData } from "./$types";
   import { safeArchiveEvidenceUrl } from "#lib/archive-search.js";
+  import { buildGazetteCitation } from "#lib/gazette-citation.js";
   import GazetteSectionHeader from "#lib/components/GazetteSectionHeader.svelte";
   import GazetteSectionFooter from "#lib/components/GazetteSectionFooter.svelte";
 
@@ -11,19 +12,23 @@
     return value.length > 2400 ? value.slice(0, 2400).trimEnd() + " …" : value;
   }
 
+  function pageTextRemainder(value: string) {
+    return value.length > 2400 ? value.slice(2400).trimStart() : "";
+  }
+
   function citation(
     record: NonNullable<PageData["record"]>,
     pageNumber?: number,
   ) {
-    const parts = [
-      record.title,
-      record.gazetteNumber ? "Gazette No. " + record.gazetteNumber : "",
-      record.listedDateDisplay ?? "",
-      record.department ?? "",
-      pageNumber ? "PDF p. " + pageNumber : "",
-      record.sourcePdfUrl,
-    ].filter(Boolean);
-    return parts.join(", ");
+    return buildGazetteCitation(
+      {
+        gazetteNumber: record.gazetteNumber,
+        date: record.listedDateDisplay,
+        department: record.department,
+        pdfUrl: record.sourcePdfUrl,
+      },
+      pageNumber,
+    );
   }
 
   async function copyCitation(pageNumber?: number) {
@@ -205,47 +210,57 @@
           <div class="mt-4 space-y-3">
             {#each data.pages as page}
               <article
-                class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4"
+                class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm sm:p-5"
+                aria-labelledby={"extracted-page-" + page.pageNumber}
               >
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="text-xs font-semibold text-[var(--ink)]">
-                    Page {page.pageNumber}
-                    <span
-                      class="ml-2 rounded-full bg-[var(--surface-soft)] px-2 py-1 text-[10px] font-medium text-[var(--ink-muted)]"
-                      >{page.extractionMethod === "ocr"
-                        ? "OCR"
-                        : "PDF text"}</span
-                    >
-                    {#if page.ocrConfidence !== null && page.ocrConfidence !== undefined}
-                      <span class="ml-1 text-[10px] text-[var(--ink-muted)]"
-                        >{Math.round(Number(page.ocrConfidence))}% confidence</span
-                      >
-                    {/if}
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div class="min-w-0">
+                    <h3 id={"extracted-page-" + page.pageNumber} class="text-sm font-semibold text-[var(--ink)]">
+                      Page {page.pageNumber}
+                    </h3>
+                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                      <span class="rounded-full bg-[var(--surface-soft)] px-2.5 py-1 text-[10px] font-medium text-[var(--ink-muted)]">
+                        {page.extractionMethod === "ocr" ? "OCR text" : "PDF text"}
+                      </span>
+                      {#if page.ocrConfidence !== null && page.ocrConfidence !== undefined}
+                        <span class="text-[10px] tabular-nums text-[var(--ink-muted)]">
+                          {Math.round(Number(page.ocrConfidence))}% OCR confidence
+                        </span>
+                      {/if}
+                    </div>
                   </div>
-                  <a
-                    href={page.sourcePdfUrl + "#page=" + page.pageNumber}
-                    target="_blank"
-                    rel="noreferrer"
-                    class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:bg-[var(--accent-soft)] hover:underline"
-                    >Open source page ↗</a
-                  >
-                  <button
-                    type="button"
-                    onclick={() => copyCitation(page.pageNumber)}
-                    class="inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--accent)]"
-                    >Copy page citation</button
-                  >
+                  <div class="flex flex-wrap gap-2">
+                    <a
+                      href={page.sourcePdfUrl + "#page=" + page.pageNumber}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={"Open original PDF at page " + page.pageNumber}
+                      class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:bg-[var(--accent-soft)] hover:underline"
+                      >Open source page ↗</a
+                    >
+                    <button
+                      type="button"
+                      onclick={() => copyCitation(page.pageNumber)}
+                      class="inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--accent)]"
+                      >Copy page citation</button
+                    >
+                  </div>
                 </div>
-                <p
-                  class="mt-3 max-w-4xl whitespace-pre-wrap break-words text-xs leading-6 text-[var(--ink-secondary)]"
-                >
+                <p class="mt-4 max-w-4xl whitespace-pre-wrap break-words text-sm leading-7 text-[var(--ink-secondary)]">
                   {pageText(page.extractedText)}
                 </p>
                 {#if page.extractedText.length > 2400}
-                  <p class="mt-2 text-[10px] text-[var(--ink-muted)]">
-                    Excerpt truncated on this page; open the original PDF for
-                    the complete text.
-                  </p>
+                  <details class="mt-3 rounded-lg border border-[var(--line)] bg-[var(--page)] px-3 py-2">
+                    <summary class="min-h-9 cursor-pointer py-2 text-xs font-semibold text-[var(--accent)] marker:text-[var(--accent)]">
+                      Continue reading extracted text
+                    </summary>
+                    <p class="whitespace-pre-wrap break-words pb-2 text-sm leading-7 text-[var(--ink-secondary)]">
+                      {pageTextRemainder(page.extractedText)}
+                    </p>
+                    <p class="border-t border-[var(--line)] pt-2 text-[10px] leading-5 text-[var(--ink-muted)]">
+                      Extracted text is a search aid. Verify the wording, punctuation and page layout against the original Gazette PDF.
+                    </p>
+                  </details>
                 {/if}
               </article>
             {/each}
