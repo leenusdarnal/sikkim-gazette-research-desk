@@ -55,3 +55,13 @@ test("links a text match to its actual source PDF", () => {
     ),
   );
 });
+
+test("uses stable archive sort tie-breakers and puts undated records last", () => {
+  const sortOrder = repository.slice(
+    repository.indexOf("const sortOrder ="),
+    repository.indexOf("const rows ="),
+  );
+
+  assert.equal((sortOrder.match(/asc\(gazetteRecords[.]id\)/g) ?? []).length, 5);
+  assert.equal((sortOrder.match(/nullsLast\(\)/g) ?? []).length, 5);
+});
