@@ -11,6 +11,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 
+import { uniqueArchiveSourceDocuments } from "./archive-source-documents.js";
 import { getDatabase } from "./index.js";
 import {
   gazettePages,
@@ -115,6 +116,7 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
           ts_rank_cd(archive_page.search_vector, ${parsed}) desc,
           archive_page.page_number asc,
           record_document.document_id asc,
+          record_document.relationship_type asc,
           archive_page.extraction_method asc
         limit 1
       )`
@@ -136,6 +138,7 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
           ts_rank_cd(archive_page.search_vector, ${parsed}) desc,
           archive_page.page_number asc,
           record_document.document_id asc,
+          record_document.relationship_type asc,
           archive_page.extraction_method asc
         limit 1
       )`
@@ -153,6 +156,7 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
           ts_rank_cd(archive_page.search_vector, ${parsed}) desc,
           archive_page.page_number asc,
           record_document.document_id asc,
+          record_document.relationship_type asc,
           archive_page.extraction_method asc
         limit 1
       )`
@@ -176,6 +180,7 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
             ts_rank_cd(archive_page.search_vector, ${parsed}) desc,
             archive_page.page_number asc,
             record_document.document_id asc,
+            record_document.relationship_type asc,
             archive_page.extraction_method asc
           limit 1
         ),
@@ -319,18 +324,12 @@ export async function getArchiveGazetteById(id: string) {
       left.pageNumber - right.pageNumber,
   );
 
-  const documents = documentRows
-    .map((document) => ({
+  const documents = uniqueArchiveSourceDocuments(documentRows).map(
+    (document) => ({
       ...document,
       pages: pages.filter((page) => page.documentId === document.documentId),
-    }))
-    .sort((left, right) => {
-      const rank = (type: string) => (type === "primary_pdf" ? 0 : 1);
-      return (
-        rank(left.relationshipType) - rank(right.relationshipType) ||
-        left.sourcePdfUrl.localeCompare(right.sourcePdfUrl)
-      );
-    });
+    }),
+  );
 
   const relationRows = await database
     .select({

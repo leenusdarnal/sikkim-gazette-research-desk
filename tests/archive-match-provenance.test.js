@@ -31,6 +31,11 @@ test("returns matched page source provenance", () => {
     stableDocumentOrdering >= 4,
     "page, source URL, relationship and excerpt use the same document tie-breaker",
   );
+  assert.equal(
+    (repository.match(/record_document[.]relationship_type asc/g) ?? []).length,
+    4,
+    "all selected page fields use the same relationship-type tie-breaker",
+  );
 });
 
 test("links a text match to its actual source PDF", () => {
