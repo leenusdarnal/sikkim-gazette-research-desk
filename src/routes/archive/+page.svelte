@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import type { PageData } from "./$types";
   import { classifications, departments } from "#lib/gazette-options.ts";
   import { splitArchiveSearchSnippet } from "#lib/archive-search.js";
@@ -6,6 +7,33 @@
   import GazetteSectionFooter from "#lib/components/GazetteSectionFooter.svelte";
 
   let { data }: { data: PageData } = $props();
+  let archiveSearchInput: HTMLInputElement | undefined = $state(undefined);
+
+  function handleSearchShortcut(event: KeyboardEvent) {
+    const target = event.target;
+    const isTypingTarget =
+      target instanceof HTMLElement &&
+      (target.isContentEditable ||
+        ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+
+    if (
+      event.key !== "/" ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      isTypingTarget
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    archiveSearchInput?.focus();
+  }
+
+  onMount(() => {
+    window.addEventListener("keydown", handleSearchShortcut);
+    return () => window.removeEventListener("keydown", handleSearchShortcut);
+  });
 
   function pageHref(nextPage: number) {
     const params = new URLSearchParams();
@@ -102,7 +130,9 @@
         >
         <input
           name="q"
+          bind:this={archiveSearchInput}
           type="search"
+          aria-keyshortcuts="/"
           maxlength="120"
           value={data.search.query}
           placeholder="Gazette number, order title, department or phrase…"
@@ -111,9 +141,13 @@
       </label>
 
       <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-xs leading-5 text-[var(--ink-muted)]">
-          Search Gazette metadata and extracted PDF text, then narrow results with optional filters.
-        </p>
+        <div class="flex flex-wrap items-center gap-2 text-xs leading-5 text-[var(--ink-muted)]">
+          <p>Search Gazette metadata and extracted PDF text, then narrow results with optional filters.</p>
+          <span class="inline-flex items-center gap-1.5">
+            <kbd class="rounded border border-[var(--line)] bg-[var(--page)] px-1.5 py-0.5 font-mono text-[10px]">/</kbd>
+            <span>to focus search</span>
+          </span>
+        </div>
         <button
           type="submit"
           class="min-h-11 w-full rounded-lg bg-[var(--accent)] px-5 text-xs font-semibold text-[var(--accent-contrast)] shadow-sm transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:w-auto"
