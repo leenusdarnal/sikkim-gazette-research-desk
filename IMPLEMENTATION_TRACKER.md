@@ -371,3 +371,10 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - **Validation:** GitHub Actions run [#47356026467](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47356026467) passed: Svelte diagnostics 0 errors / 0 warnings; Prettier passed; 219 tests (214 passed, 0 failed, 5 skipped); production build passed.
 - No production migration, ingestion, Vercel deployment or GitHub Pages deployment was performed. Browser/device and assistive-technology QA remain pending.
 
+## PDF viewer keyboard focus fallback — 4 December 2026
+
+- **Commits `3bd77cc` and `f0e0898`:** the PDF viewer focus trap now accepts a fallback target. If a dialog temporarily has no tabbable controls, Tab and Shift+Tab keep focus on the dialog container instead of allowing focus to escape the modal. Normal first/last-control wrapping and in-dialog tab movement remain unchanged.
+- **Regression coverage:** `tests/viewer-keyboard.test.js` verifies both Tab directions use the dialog fallback when the focusable list is empty, while preserving the existing wrap and normal-navigation cases.
+- **Validation:** GitHub Actions run [#47358091746](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47358091746) passed on commit `487d665`: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 219 tests (214 passed, 0 failed, 5 skipped), and production build passed.
+- **QA boundary:** this completes automated regression validation only. Manual keyboard, screen-reader, browser and physical-device checks still require a live preview; no Vercel deployment, GitHub Pages deployment, production migration or ingestion was triggered.
+
