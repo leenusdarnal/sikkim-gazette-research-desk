@@ -25,7 +25,7 @@ test("returns matched page source provenance", () => {
   assert.ok(repository.includes("matchedRelationshipType,"));
 
   const stableDocumentOrdering = (
-    repository.match(/record[.]document_id asc/g) ?? []
+    repository.match(/record_document[.]document_id asc/g) ?? []
   ).length;
   assert.ok(
     stableDocumentOrdering >= 4,
