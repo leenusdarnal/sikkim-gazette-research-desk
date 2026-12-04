@@ -342,7 +342,6 @@
     window.addEventListener("keydown", handleSearchShortcut);
     restoreFromUrl();
     return () => {
-
       window.removeEventListener("popstate", restoreFromUrl);
       window.removeEventListener("keydown", handleSearchShortcut);
     };
