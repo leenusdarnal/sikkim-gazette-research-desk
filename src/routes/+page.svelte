@@ -707,9 +707,8 @@
                 Search the Gazette
               </h2>
               <p class="mt-1 max-w-xl text-xs leading-5 text-[var(--ink-muted)]">
-                Search current listings from the official Sikkim Gazette portal.
-                For indexed full-text records and page-level references, open the
-                Indexed archive.
+                Search official Gazette listings. For full-text and page-level
+                search, open the Indexed archive.
               </p>
             </div>
           </div>
