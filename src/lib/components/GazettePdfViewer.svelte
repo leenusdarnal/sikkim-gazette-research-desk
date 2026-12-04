@@ -702,7 +702,10 @@
             }}
           />
           <span>of {pageCount || "—"}</span>
-          <span id="pdf-page-help" class="sr-only">Enter a whole page number between 1 and the document page count, then press Enter.</span>
+          <span id="pdf-page-help" class="sr-only"
+            >Enter a whole page number between 1 and the document page count, then
+            press Enter.</span
+          >
         </label>
         <span
           class="sr-only"
