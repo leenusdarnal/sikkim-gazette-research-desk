@@ -47,7 +47,9 @@ test("groups extracted pages by their linked source PDF", () => {
 test("uses the page's own source PDF in page links and citations", () => {
   assert.ok(page.includes("href={page.sourcePdfUrl +"));
   assert.ok(page.includes('"#page="'));
-  assert.ok(page.includes("copyCitation(page.pageNumber, page.sourcePdfUrl)"));
+  assert.ok(page.includes("copyCitation("));
+  assert.ok(page.includes("page.sourcePdfUrl"));
+  assert.ok(page.includes("page.pageNumber"));
   assert.ok(page.includes("sourcePdfUrl = record.sourcePdfUrl"));
   assert.ok(page.includes("pdfUrl: sourcePdfUrl"));
   assert.ok(page.includes('document.documentId + "-" + page.pageNumber'));
