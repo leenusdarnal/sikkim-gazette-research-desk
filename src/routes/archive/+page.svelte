@@ -54,6 +54,15 @@
     return record.matchedSourcePdfUrl + "#page=" + record.matchedPage;
   }
 
+  function matchLabel(record: PageData["results"][number]) {
+    return (
+      "Open " +
+      matchedSourceLabel(record.matchedRelationshipType) +
+      " PDF at matched page " +
+      record.matchedPage
+    );
+  }
+
   function matchedSourceLabel(relationshipType: string | null) {
     if (!relationshipType || relationshipType === "primary_pdf") {
       return "Gazette";
@@ -489,16 +498,14 @@
                     target="_blank"
                     rel="noreferrer"
                     class="inline-flex min-h-9 w-fit shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[10px] font-semibold text-[var(--accent)] no-underline transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                    aria-label={
-                      "Open " +
-                      matchedSourceLabel(record.matchedRelationshipType) +
-                      " PDF at matched page " +
-                      record.matchedPage
-                    }
+                    aria-label={matchLabel(record)}
                   >
                     <span aria-hidden="true">⌕</span>
-                    Open {matchedSourceLabel(record.matchedRelationshipType)}
-                    · page {record.matchedPage}
+                    <span>
+                      {matchedSourceLabel(record.matchedRelationshipType)}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>Page {record.matchedPage}</span>
                     <span aria-hidden="true">↗</span>
                   </a>
                 {:else if record.matchedPage}
