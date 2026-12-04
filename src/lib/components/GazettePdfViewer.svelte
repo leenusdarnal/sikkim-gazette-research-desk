@@ -492,6 +492,15 @@
     renderPage();
   }
 
+  function commitPageInput() {
+    if (!pageCount) return;
+    const requested = Number(pageNumber);
+    pageNumber = Number.isFinite(requested)
+      ? Math.min(pageCount, Math.max(1, Math.trunc(requested)))
+      : 1;
+    renderPage();
+  }
+
   function handleDialogKeydown(event: KeyboardEvent) {
     if (event.key === "Escape") {
       event.preventDefault();
@@ -665,9 +674,23 @@
             type="number"
             min="1"
             max={pageCount}
+            step="1"
+            inputmode="numeric"
+            aria-label="PDF page number"
+            aria-describedby="pdf-page-help"
             bind:value={pageNumber}
-            onchange={() => renderPage()}
+            onchange={commitPageInput}
+            onkeydown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                commitPageInput();
+              }
+            }}
           />
+          <span id="pdf-page-help" class="sr-only">
+            Enter a whole page number from 1 to {pageCount ||
+              "the document's last page"}.
+          </span>
           of {pageCount || "—"}</label
         >
         <button
@@ -687,9 +710,10 @@
           }}
           aria-label="Zoom out">−</button
         >
-        <span
+        <output
           class="min-w-12 text-center font-mono text-[10px] text-[var(--ink-muted)]"
-          >{Math.round(zoom * 100)}%</span
+          aria-label="PDF zoom level"
+          aria-live="polite">{Math.round(zoom * 100)}%</output
         >
         <button
           class="grid size-9 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)]"
