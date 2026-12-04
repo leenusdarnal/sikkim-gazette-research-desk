@@ -25,10 +25,6 @@ jobs:
           node-version: 22.17.0
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - name: Diagnose formatting for merged UI files
-        run: |
-          npx prettier --write src/lib/components/GazettePdfViewer.svelte src/routes/+page.svelte
-          git diff --unified=3 -- src/lib/components/GazettePdfViewer.svelte src/routes/+page.svelte
       - run: npm run check
       - run: npm run lint
       - run: npm test
