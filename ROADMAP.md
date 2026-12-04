@@ -188,3 +188,10 @@ Not in the initial critical path: generative summaries, embeddings/semantic sear
 - The Gazette detail page now groups extracted text by linked source PDF, shows the recorded relationship type, and preserves source documents even when no page text has been extracted yet.
 - Page-level source links and citations use the exact PDF associated with that extracted page. This avoids ambiguous page references when a Gazette record has multiple linked PDFs.
 - Implementation is committed on `feat/gazette-search-improvements` and passes GitHub Actions CI. Manual browser and screen-reader verification remains pending until Vercel preview capacity is available.
+
+
+## Gazette detail unavailable-state compatibility — 4 December 2026
+
+- The Gazette detail loader now returns an empty `documents` collection in its database-unavailable fallback, matching the source-PDF grouping contract used by the page.
+- A regression test covers the fallback data shape. GitHub Actions run #47287303258 passed with 210 tests passed, 0 failed and 5 skipped; Svelte diagnostics, formatting and production build also passed.
+- Manual browser and assistive-technology verification remains part of Phase 5 QA. No Vercel or GitHub Pages deployment was triggered.
