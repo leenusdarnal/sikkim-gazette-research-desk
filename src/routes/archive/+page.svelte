@@ -472,19 +472,41 @@
                     {/if}
                   </div>
                 </div>
-                {#if record.matchedPage}
+                {#if record.matchedPage && record.matchedSourcePdfUrl}
                   <a
-                    href={record.sourcePdfUrl + "#page=" + record.matchedPage}
+                    href={record.matchedSourcePdfUrl +
+                      "#page=" +
+                      record.matchedPage}
                     target="_blank"
                     rel="noreferrer"
                     class="inline-flex min-h-9 w-fit shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[10px] font-semibold text-[var(--accent)] no-underline transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                    aria-label={"Open original PDF at matched page " +
+                    aria-label={"Open " +
+                      (record.matchedRelationshipType === "primary_pdf"
+                        ? "primary Gazette PDF"
+                        : (record.matchedRelationshipType || "linked source").replaceAll(
+                            "_",
+                            " ",
+                          ) + " PDF") +
+                      " at matched page " +
                       record.matchedPage}
                   >
                     <span aria-hidden="true">⌕</span>
-                    Open match · PDF page {record.matchedPage}
+                    Open {record.matchedRelationshipType === "primary_pdf"
+                      ? "Gazette PDF"
+                      : (record.matchedRelationshipType || "linked source").replaceAll(
+                          "_",
+                          " ",
+                        ) + " PDF"} · page {record.matchedPage}
                     <span aria-hidden="true">↗</span>
                   </a>
+                {:else if record.matchedPage}
+                  <p
+                    class="max-w-xs text-[10px] leading-5 text-[var(--ink-muted)]"
+                    role="status"
+                  >
+                    The matched page's source link is unavailable. Open the
+                    Gazette record to inspect its linked source documents.
+                  </p>
                 {/if}
               </div>
               {#if record.snippet}

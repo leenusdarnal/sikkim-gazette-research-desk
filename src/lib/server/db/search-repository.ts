@@ -113,10 +113,50 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
           and archive_page.search_vector @@ ${parsed}
         order by
           ts_rank_cd(archive_page.search_vector, ${parsed}) desc,
-          archive_page.page_number asc
+          archive_page.page_number asc,
+          record_document.document_id asc,
+          archive_page.extraction_method asc
         limit 1
       )`
     : sql<number | null>`null::integer`;
+
+  // Keep the page link and relationship label tied to the exact document
+  // that produced the selected full-text match, not always the primary PDF.
+  const matchedSourcePdfUrl = parsed
+    ? sql<string | null>`(
+        select matched_source_document.canonical_pdf_url
+        from ${gazetteRecordDocuments} as record_document
+        inner join ${gazettePages} as archive_page
+          on archive_page.document_id = record_document.document_id
+        inner join ${sourceDocuments} as matched_source_document
+          on matched_source_document.id = record_document.document_id
+        where record_document.record_id = ${gazetteRecords.id}
+          and archive_page.search_vector @@ ${parsed}
+        order by
+          ts_rank_cd(archive_page.search_vector, ${parsed}) desc,
+          archive_page.page_number asc,
+          record_document.document_id asc,
+          archive_page.extraction_method asc
+        limit 1
+      )`
+    : sql<string | null>`null::text`;
+
+  const matchedRelationshipType = parsed
+    ? sql<string | null>`(
+        select record_document.relationship_type
+        from ${gazetteRecordDocuments} as record_document
+        inner join ${gazettePages} as archive_page
+          on archive_page.document_id = record_document.document_id
+        where record_document.record_id = ${gazetteRecords.id}
+          and archive_page.search_vector @@ ${parsed}
+        order by
+          ts_rank_cd(archive_page.search_vector, ${parsed}) desc,
+          archive_page.page_number asc,
+          record_document.document_id asc,
+          archive_page.extraction_method asc
+        limit 1
+      )`
+    : sql<string | null>`null::text`;
 
   const snippet = parsed
     ? sql<string | null>`coalesce(
@@ -134,7 +174,9 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
             and archive_page.search_vector @@ ${parsed}
           order by
             ts_rank_cd(archive_page.search_vector, ${parsed}) desc,
-            archive_page.page_number asc
+            archive_page.page_number asc,
+            record_document.document_id asc,
+            archive_page.extraction_method asc
           limit 1
         ),
         ts_headline(
@@ -179,6 +221,8 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
       sourcePdfUrl: gazetteRecords.sourcePdfUrl,
       score,
       matchedPage,
+      matchedSourcePdfUrl,
+      matchedRelationshipType,
       snippet,
       totalCount: sql<number>`count(*) over()`,
     })
