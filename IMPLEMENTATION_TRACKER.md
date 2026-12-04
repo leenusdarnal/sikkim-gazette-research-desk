@@ -386,3 +386,11 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - **Validation:** GitHub Actions run [#47358564154](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47358564154) passed on commit `598ce42`: Svelte diagnostics 0 errors / 0 warnings; Prettier passed; 221 tests (216 passed, 0 failed, 5 skipped); production build passed.
 - No production migration, ingestion, Vercel deployment or GitHub Pages deployment was performed. Live Neon query behavior and visual/accessibility QA remain pending.
 
+## Archive sort stability and PostgreSQL null ordering — 4 December 2026
+
+- **Commit `138869f`:** archive search sort modes now use explicit PostgreSQL `NULLS LAST` expressions for listed dates. This preserves the intended order for undated Gazette records while remaining compatible with the repository's installed Drizzle ORM version.
+- **Regression coverage:** the archive provenance/search test verifies all five sort modes include stable record-ID tie-breakers and explicit nulls-last date ordering.
+- **Validation:** GitHub Actions run [#47391192911](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47391192911) passed on commit `e27b599`: Svelte diagnostics 0 errors / 0 warnings; Prettier passed; 222 tests (217 passed, 0 failed, 5 skipped); production build passed.
+- Earlier intermediate commits in this change sequence failed type-check or formatting; the latest run above is the corrected, green result.
+- No Vercel/GitHub Pages deployment or production data operation was performed. Visual and assistive-technology QA remains gated on an available preview.
+
