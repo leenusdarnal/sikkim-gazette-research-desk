@@ -141,3 +141,44 @@ test("fences page progress and retry release to the exact active lease", async (
   assert.match(route, /recordCronIngestionPage\(\s*runId,\s*leaseStartedAt/);
   assert.match(route, /queueCronIngestionRetry\(\s*runId,\s*leaseStartedAt/);
 });
+
+test(
+  "retries contended extraction claims and reports outstanding queue work",
+  async () => {
+    const repository = await readFile(
+      new URL(
+        "../src/lib/server/db/document-text-repository.ts",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    const route = await readFile(
+      new URL("../src/routes/api/cron/extract-text/+server.ts", import.meta.url),
+      "utf8",
+    );
+
+    assert.match(repository, /MAX_EXTRACTION_CLAIM_ATTEMPTS = 3/);
+    assert.match(repository, /if \(!claimed\) continue/);
+    assert.match(
+      repository,
+      /orderBy\([\s\S]*?asc\(documentTextExtractions\.documentId\)/,
+    );
+    assert.match(
+      repository,
+      /export async function hasOutstandingGazetteTextExtractions\(\)/,
+    );
+    assert.match(
+      repository,
+      /eq\(documentTextExtractions\.status, "processing"\)/,
+    );
+    assert.match(route, /hasOutstandingGazetteTextExtractions/);
+    assert.match(
+      route,
+      /status: hasOutstandingWork \? "pending" : "completed"/,
+    );
+    assert.match(
+      route,
+      /status: hasOutstandingWork \? 202 : 200/,
+    );
+  },
+);
