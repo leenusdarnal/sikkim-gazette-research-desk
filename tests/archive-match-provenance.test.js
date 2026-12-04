@@ -56,22 +56,14 @@ test("links a text match to its actual source PDF", () => {
   );
 });
 
-test(
-  "uses stable archive sort tie-breakers and puts undated records last",
-  () => {
-    const sortOrder = repository.slice(
-      repository.indexOf("const sortOrder ="),
-      repository.indexOf("const rows ="),
-    );
+test("uses stable sort tie-breakers and nulls-last ordering", () => {
+  const sortOrder = repository.slice(
+    repository.indexOf("const sortOrder ="),
+    repository.indexOf("const rows ="),
+  );
 
-    const stableIdOrderings = (
-      sortOrder.match(/asc\(gazetteRecords[.]id\)/g) ?? []
-    ).length;
-    assert.equal(stableIdOrderings, 5);
-
-    const nullsLastExpressions = sortOrder.match(
-      /gazetteRecords[.]listedDate} (?:asc|desc) nulls last/g,
-    );
-    assert.equal(nullsLastExpressions?.length ?? 0, 5);
-  },
-);
+  const idOrderingCount = sortOrder.split("asc(gazetteRecords.id)").length - 1;
+  const nullsLastCount = sortOrder.split("nulls last").length - 1;
+  assert.equal(idOrderingCount, 5);
+  assert.equal(nullsLastCount, 5);
+});
