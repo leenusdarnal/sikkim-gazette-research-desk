@@ -394,3 +394,10 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - Earlier intermediate commits in this change sequence failed type-check or formatting; the latest run above is the corrected, green result.
 - No Vercel/GitHub Pages deployment or production data operation was performed. Visual and assistive-technology QA remains gated on an available preview.
 
+
+## Search branch reconciliation — 4 December 2026
+
+- Opened draft PR #87 to consolidate the existing Gazette search improvements without merging into production.
+- Latest branch commit `e651699` passed GitHub Actions run [#47391372696](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47391372696): 222 tests (217 passed, 5 skipped), Svelte diagnostics, formatting and production build passed.
+- Reconciled the latest `main` changes from PRs #85 and #86 into this branch. The shared `ThemeToggle` is retained across the live search, archive and Gazette detail pages; PDF page-number accessibility guidance and Enter-key commit behavior are retained alongside the branch's responsive PDF toolbar.
+- This merge is branch-only. No production deployment, database migration or Gazette ingestion was initiated. Visual browser/device QA remains pending.

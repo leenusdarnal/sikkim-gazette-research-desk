@@ -13,6 +13,7 @@
   } from "#lib/gazette-integrity.js";
   import GazettePdfViewer from "#lib/components/GazettePdfViewer.svelte";
   import { sortGazetteRecords } from "#lib/gazette-sort.js";
+  import ThemeToggle from "#lib/components/ThemeToggle.svelte";
 
   type GazetteSortMode = "newest" | "oldest" | "number" | "title";
 
@@ -295,70 +296,8 @@
     }
   }
 
-  type ThemePreference = "light" | "dark" | "system";
-  let themePreference = $state<ThemePreference>("system");
-  let resolvedTheme = $state<"light" | "dark">("light");
-
-  function applyTheme(preference: ThemePreference) {
-    themePreference = preference;
-    const dark =
-      preference === "dark" ||
-      (preference === "system" &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches);
-    resolvedTheme = dark ? "dark" : "light";
-    document.documentElement.classList.toggle("dark", dark);
-    document.documentElement.style.colorScheme = dark ? "dark" : "light";
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", dark ? "#0c1220" : "#f7f8fb");
-    try {
-      localStorage.setItem("gazette-desk-theme", preference);
-    } catch {
-      /* Storage may be disabled. */
-    }
-  }
-
-  function cycleTheme() {
-    const next: ThemePreference =
-      themePreference === "system"
-        ? "light"
-        : themePreference === "light"
-          ? "dark"
-          : "system";
-    applyTheme(next);
-  }
-
-  function handleSearchShortcut(event: KeyboardEvent) {
-    const target = event.target;
-    const isTypingTarget =
-      target instanceof HTMLElement &&
-      (target.isContentEditable ||
-        ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
-
-    if (
-      event.key !== "/" ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      isTypingTarget
-    ) {
-      return;
-    }
-
-    event.preventDefault();
-    searchInput?.focus();
-  }
 
   onMount(() => {
-    let saved: string | null = null;
-    try {
-      saved = localStorage.getItem("gazette-desk-theme");
-    } catch {
-      /* Storage may be disabled. */
-    }
-    const preference: ThemePreference =
-      saved === "light" || saved === "dark" ? saved : "system";
-    applyTheme(preference);
     try {
       const recent = JSON.parse(
         localStorage.getItem("gazette-desk-recent-searches") ?? "[]",
@@ -376,16 +315,11 @@
     } catch {
       /* Ignore malformed local bookmarks. */
     }
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const updateFromSystem = () => {
-      if (themePreference === "system") applyTheme("system");
-    };
-    media.addEventListener("change", updateFromSystem);
     window.addEventListener("popstate", restoreFromUrl);
     window.addEventListener("keydown", handleSearchShortcut);
     restoreFromUrl();
     return () => {
-      media.removeEventListener("change", updateFromSystem);
+
       window.removeEventListener("popstate", restoreFromUrl);
       window.removeEventListener("keydown", handleSearchShortcut);
     };
@@ -451,36 +385,7 @@
           rel="noreferrer">Official portal ↗</a
         >
       </nav>
-      <button
-        class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
-        type="button"
-        bind:this={savedToggleButton}
-        onclick={() => (showSaved = !showSaved)}
-        aria-expanded={showSaved}
-        aria-controls="saved-gazettes-panel"
-        aria-label={`Saved Gazettes (${savedRecords.length})`}
-        title="Saved Gazettes"
-        ><span class="hidden sm:inline">Saved</span><span
-          class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]"
-          >{savedRecords.length}</span
-        ></button
-      >
-      <button
-        class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
-        type="button"
-        bind:this={recentToggleButton}
-        onclick={() => (showRecent = !showRecent)}
-        aria-expanded={showRecent}
-        aria-controls="recent-searches-panel"
-        aria-label={`Recent searches (${recentSearches.length})`}
-        title="Recent searches"
-      >
-        <span class="hidden sm:inline">Recent</span>
-        <span
-          class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]"
-          >{recentSearches.length}</span
-        >
-      </button>
+      <ThemeToggle />
       <button
         class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
         type="button"
