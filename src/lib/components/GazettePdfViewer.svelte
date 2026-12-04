@@ -121,7 +121,7 @@
       canvas.width = Math.ceil(viewport.width * outputScale);
       canvas.height = Math.ceil(viewport.height * outputScale);
       canvas.style.width = viewport.width + "px";
-      canvas.style.height = viewport.height + "px";
+      canvas.style.height = "auto";
       renderTask = page.render({
         canvasContext: context,
         viewport,
@@ -765,7 +765,7 @@
     </div>
 
     <div
-      class="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(240px,0.9fr)_minmax(240px,1fr)] lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1"
+      class="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,0.9fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1"
     >
       <div
         class="relative min-h-0 min-w-0 overflow-auto bg-[var(--surface-soft)] p-3 sm:p-6"
@@ -792,11 +792,15 @@
           </div>
         {:else}
           <div
-            class="mx-auto w-fit bg-white shadow-xl"
+            class="mx-auto w-full max-w-full bg-white shadow-xl"
             role="img"
             aria-label={"Gazette PDF page " + pageNumber + " of " + pageCount}
           >
-            <canvas bind:this={canvas} aria-hidden="true"></canvas>
+            <canvas
+              bind:this={canvas}
+              class="mx-auto block max-w-full"
+              aria-hidden="true"
+            ></canvas>
           </div>
         {/if}
       </div>
