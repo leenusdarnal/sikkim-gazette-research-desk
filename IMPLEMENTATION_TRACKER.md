@@ -1,6 +1,6 @@
 # Gazette Desk — Implementation Tracker
 
-**Snapshot:** 3 December 2026  
+**Snapshot:** 4 December 2026  
 **Task count:** 46  
 **Completed:** 18 · **In progress:** 14 · **Needs verification:** 7 · **Decision needed:** 3 · **Not started:** 4 · **Blocked:** 0
 
@@ -259,11 +259,17 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 ## First PDF archive and bounded text extraction — 3 December 2026
 
 - **GD-701 — bounded PDF archiving:** PR #78 merged as `f2d715f6`, production deployment READY. The first authenticated archive invocation returned `status=processed`. Neon independently verified record `9916702c-060c-4195-ba42-f4ea542f0430` linked to document `a539a13a-dff6-4bda-9af9-c1f3cd6481f8`, SHA-256 `71d602608b1866ffd4b1eb6f53a7f9944241db69c2ac946cca49d3356058bd13`, 61,250 bytes and content type `application/pdf`.
-- **GD-702 — text extraction:** implementing additive migration 0002, an extraction queue/lease table, ten-page request batches, a 200-page / one-million-character per-document cap, idempotent page upserts and the authenticated `/api/cron/extract-text` route. The current PR remains subject to CI and runtime verification.
-- **Safety boundary:** no extraction cron is configured and no bulk PDF archive has been started. The first PDF was downloaded only by the user's explicit authenticated archive request. After migration and deployment, test only the already archived PDF first.
+- **GD-702 — text extraction (PR #79 merged as `a9aedbb0`):** added additive migration 0002, a per-document extraction queue and lease, ten-page request batches, a 200-page / one-million-character per-document cap, idempotent page upserts and the authenticated `/api/cron/extract-text` route. Extracted page text feeds the existing PostgreSQL full-text search; image-only documents are marked `needs_ocr`.
+- **PR #79 CI:** GitHub Actions run [#47116226859](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47116226859) completed successfully. This validates the code pipeline, not the production migration or a live extraction run.
+- **Safety boundary:** migration `0002_document_text_extractions.sql` has not been applied to production Neon. No extraction cron is configured and no bulk PDF archive or extraction has been started. After the migration is separately approved and applied, test only the already archived first PDF before expanding.
 - **Acceptance:** page rows in Neon match actual extracted pages; image-only pages remain represented with empty `pdf_text` rows and document status `needs_ocr`; full-text search returns a result with the expected page reference; retrying a batch creates no duplicate page rows; concurrent requests cannot hold the same active lease.
 
+## Text extraction queue contention hardening — 4 December 2026
 
+- **Commit `03f31f3`:** extraction claim selection now retries the compare-and-set claim up to three times when another request wins the same candidate, then proceeds to the next queued document.
+- **Commit `c29178b`:** when no claim is acquired, the endpoint checks for remaining queued or leased work and returns HTTP 202 with `status=pending` rather than incorrectly claiming the extraction queue is complete.
+- **Commit `3aff838`:** added a source-level regression check for claim retries, stable candidate ordering and truthful pending/completed responses.
+- **Validation boundary:** changes are on `feat/github-pages-ui-preview`. No GitHub Actions run, live Neon migration, extraction request, Vercel deployment or production data change has been performed for this follow-up.
 
 ## Final implementation checkpoint before QA — 3 December 2026
 
