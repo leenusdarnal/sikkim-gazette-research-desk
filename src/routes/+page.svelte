@@ -296,7 +296,6 @@
     }
   }
 
-
   function handleSearchShortcut(event: KeyboardEvent) {
     const target = event.target;
     const isTypingTarget =
@@ -319,7 +318,6 @@
   }
 
   onMount(() => {
-
     try {
       const recent = JSON.parse(
         localStorage.getItem("gazette-desk-recent-searches") ?? "[]",
