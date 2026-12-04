@@ -19,19 +19,22 @@ test("exposes the rendered PDF page as a labelled image", () => {
   assert.ok(viewer.includes('aria-hidden="true"'));
 });
 
-test("contains PDF viewer keyboard focus and restores it on close", () => {
+test(
+  "contains PDF viewer keyboard focus and restores it on close",
+  () => {
   assert.ok(viewer.includes('role="dialog"'));
   assert.ok(viewer.includes('aria-modal="true"'));
   assert.ok(viewer.includes("getFocusTrapDestination("));
   assert.ok(viewer.includes("dialogElement ?? null"));
   assert.ok(viewer.includes('event.key === "Escape"'));
   assert.ok(viewer.includes('?.focus();'));
-  assert.ok(
-    viewer.includes(
-      "previouslyFocusedElement.focus({ preventScroll: true })",
-    ),
-  );
-});
+    assert.ok(
+      viewer.includes(
+        "previouslyFocusedElement.focus({ preventScroll: true })",
+      ),
+    );
+  },
+);
 
 test("provides accessible bounded page navigation and zoom controls", () => {
   assert.ok(viewer.includes('aria-label="Current PDF page number"'));
