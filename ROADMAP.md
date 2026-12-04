@@ -226,3 +226,10 @@ Not in the initial critical path: generative summaries, embeddings/semantic sear
 - GitHub Actions run [#47358564154](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47358564154) passed: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 221 tests (216 passed, 0 failed, 5 skipped), and production build passed.
 - No production data operation or deployment was performed. Live database query-plan/data validation and browser/device/assistive-technology QA remain outstanding.
 
+## Archive sort stability and PostgreSQL null ordering — 4 December 2026
+
+- Archive search sort modes now use explicit PostgreSQL `NULLS LAST` expressions supported by the installed Drizzle version. Stable record-ID tie-breakers remain in every sort mode.
+- Regression coverage verifies all five sort modes keep undated records last and use stable record-ID ordering.
+- GitHub Actions run [#47391192911](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47391192911) passed: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 222 tests (217 passed, 0 failed, 5 skipped), and production build passed.
+- Live database data behavior and rendered visual/accessibility QA remain unverified. No deployment or production data operation was performed.
+
