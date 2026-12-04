@@ -29,7 +29,9 @@ test("keeps primary Gazette navigation available on narrow screens", () => {
   );
 });
 
-test("gives the mobile PDF preview and text workspace separate scrollable rows", () => {
+test(
+  "gives the mobile PDF preview and text workspace separate scrollable rows",
+  () => {
   assert.ok(
     viewer.includes(
       "grid-rows-[minmax(0,0.9fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1",
@@ -39,7 +41,9 @@ test("gives the mobile PDF preview and text workspace separate scrollable rows",
   assert.ok(viewer.includes("min-h-0 min-w-0 overflow-auto border-t"));
 });
 
-test("preserves the PDF dialog and its core navigation and search controls", () => {
+test(
+  "preserves the PDF dialog and its core navigation and search controls",
+  () => {
   assert.ok(viewer.includes('role="dialog"'));
   assert.ok(viewer.includes('aria-modal="true"'));
   assert.ok(viewer.includes('aria-label="Close document viewer"'));
@@ -50,13 +54,15 @@ test("preserves the PDF dialog and its core navigation and search controls", () 
   assert.ok(viewer.includes("href={record.pdfUrl}"));
 });
 
-test("lets the mobile PDF preview and canvas shrink to the available viewport", () => {
+test(
+  "lets the mobile PDF preview and canvas shrink to the available viewport",
+  () => {
   assert.ok(
-    viewer.includes(
-      "grid-rows-[minmax(0,0.9fr)_minmax(0,1fr)]",
-    ),
+    viewer.includes("grid-rows-[minmax(0,0.9fr)_minmax(0,1fr)]"),
   );
-  assert.ok(viewer.includes('class="mx-auto w-full max-w-full bg-white shadow-xl"'));
+  assert.ok(
+    viewer.includes('class="mx-auto w-full max-w-full bg-white shadow-xl"'),
+  );
   assert.ok(viewer.includes('class="mx-auto block max-w-full"'));
   assert.ok(viewer.includes('canvas.style.height = "auto"'));
 });
