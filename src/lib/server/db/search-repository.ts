@@ -219,6 +219,20 @@ export async function getArchiveGazetteById(id: string) {
 
   if (!record) return null;
 
+  const documentRows = await database
+    .select({
+      documentId: sourceDocuments.id,
+      sourcePdfUrl: sourceDocuments.canonicalPdfUrl,
+      relationshipType: gazetteRecordDocuments.relationshipType,
+      evidenceNote: gazetteRecordDocuments.evidenceNote,
+    })
+    .from(gazetteRecordDocuments)
+    .innerJoin(
+      sourceDocuments,
+      eq(sourceDocuments.id, gazetteRecordDocuments.documentId),
+    )
+    .where(eq(gazetteRecordDocuments.recordId, id));
+
   const pageRows = await database
     .select({
       pageNumber: gazettePages.pageNumber,
@@ -260,6 +274,19 @@ export async function getArchiveGazetteById(id: string) {
       left.documentId.localeCompare(right.documentId) ||
       left.pageNumber - right.pageNumber,
   );
+
+  const documents = documentRows
+    .map((document) => ({
+      ...document,
+      pages: pages.filter((page) => page.documentId === document.documentId),
+    }))
+    .sort((left, right) => {
+      const rank = (type: string) => (type === "primary_pdf" ? 0 : 1);
+      return (
+        rank(left.relationshipType) - rank(right.relationshipType) ||
+        left.sourcePdfUrl.localeCompare(right.sourcePdfUrl)
+      );
+    });
 
   const relationRows = await database
     .select({
@@ -314,5 +341,5 @@ export async function getArchiveGazetteById(id: string) {
       ) ?? null,
   }));
 
-  return { record, pages, relationships };
+  return { record, pages, documents, relationships };
 }
