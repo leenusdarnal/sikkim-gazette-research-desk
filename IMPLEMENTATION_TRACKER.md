@@ -269,7 +269,9 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - **Commit `03f31f3`:** extraction claim selection now retries the compare-and-set claim up to three times when another request wins the same candidate, then proceeds to the next queued document.
 - **Commit `c29178b`:** when no claim is acquired, the endpoint checks for remaining queued or leased work and returns HTTP 202 with `status=pending` rather than incorrectly claiming the extraction queue is complete.
 - **Commit `3aff838`:** added a source-level regression check for claim retries, stable candidate ordering and truthful pending/completed responses.
-- **Validation boundary:** changes are on `feat/github-pages-ui-preview`. No GitHub Actions run, live Neon migration, extraction request, Vercel deployment or production data change has been performed for this follow-up.
+- **Commit `0756b99`:** removed a temporary CI debug step that ran `prettier --write` before `npm run lint`; formatting validation is now non-mutating and the existing lint command remains the formatting gate.
+- **Commit `6e0960e`:** corrected the README's stale claim that no persistent Gazette index exists; it now distinguishes the provisioned limited archive from the historical backfill and extraction work that remain gated.
+- **Validation boundary:** changes are on `feat/github-pages-ui-preview`. The CI workflow does not trigger on feature-branch pushes; no pull request was opened because Vercel automatically deploys pull-request previews and the build-rate limit remains the deployment gate. The container could not reach GitHub to clone the branch, so local commands could not be run. No live Neon migration, extraction request, Vercel deployment or production data change has been performed for this follow-up.
 
 ## Final implementation checkpoint before QA — 3 December 2026
 
