@@ -401,3 +401,10 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - Latest branch commit `e651699` passed GitHub Actions run [#47391372696](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47391372696): 222 tests (217 passed, 5 skipped), Svelte diagnostics, formatting and production build passed.
 - Reconciled the latest `main` changes from PRs #85 and #86 into this branch. The shared `ThemeToggle` is retained across the live search, archive and Gazette detail pages; PDF page-number accessibility guidance and Enter-key commit behavior are retained alongside the branch's responsive PDF toolbar.
 - This merge is branch-only. No production deployment, database migration or Gazette ingestion was initiated. Visual browser/device QA remains pending.
+
+## Reconciled branch validation and preview — 4 December 2026
+
+- **Reconciled head:** `6f2f60f` includes the current `main` history (PRs #85 and #86), retains the Gazette search implementation, and is 153 commits ahead / 0 behind `main`.
+- **Validation:** GitHub Actions run [#47396913846](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47396913846) passed: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 222 tests (217 passed, 0 failed, 5 skipped), and production build passed. Pull-request run [#47396921890](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47396921890) also passed.
+- **Preview:** a Vercel preview was requested for this branch and commit, but Vercel returned `BUILD_FAILED` / `Resource provisioning failed`. No working preview URL is available, so browser/device and assistive-technology QA remain pending.
+- No production deployment, production database migration or Gazette ingestion was initiated. Keep PR #87 in draft until preview QA is completed.
