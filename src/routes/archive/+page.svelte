@@ -436,13 +436,16 @@
                   </div>
                 </div>
                 {#if record.matchedPage}
-                  <span
-                    class="inline-flex min-h-8 w-fit shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[10px] font-semibold text-[var(--accent)]"
-                    aria-label={"Full-text match on PDF page " + record.matchedPage}
+                  <a
+                    href={record.sourcePdfUrl + "#page=" + record.matchedPage}
+                    target="_blank"
+                    rel="noreferrer"
+                    class="inline-flex min-h-9 w-fit shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[10px] font-semibold text-[var(--accent)] no-underline transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                    aria-label={"Open original PDF at matched page " + record.matchedPage}
                   >
                     <span aria-hidden="true">⌕</span>
-                    Text match · PDF page {record.matchedPage}
-                  </span>
+                    Open match · PDF page {record.matchedPage} <span aria-hidden="true">↗</span>
+                  </a>
                 {/if}
               </div>
               {#if record.snippet}
