@@ -22,12 +22,12 @@ test("exposes the rendered PDF page as a labelled image", () => {
 test(
   "contains PDF viewer keyboard focus and restores it on close",
   () => {
-  assert.ok(viewer.includes('role="dialog"'));
-  assert.ok(viewer.includes('aria-modal="true"'));
-  assert.ok(viewer.includes("getFocusTrapDestination("));
-  assert.ok(viewer.includes("dialogElement ?? null"));
-  assert.ok(viewer.includes('event.key === "Escape"'));
-  assert.ok(viewer.includes('?.focus();'));
+    assert.ok(viewer.includes('role="dialog"'));
+    assert.ok(viewer.includes('aria-modal="true"'));
+    assert.ok(viewer.includes("getFocusTrapDestination("));
+    assert.ok(viewer.includes("dialogElement ?? null"));
+    assert.ok(viewer.includes('event.key === "Escape"'));
+    assert.ok(viewer.includes('?.focus();'));
     assert.ok(
       viewer.includes(
         "previouslyFocusedElement.focus({ preventScroll: true })",
