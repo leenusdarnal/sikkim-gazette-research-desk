@@ -688,7 +688,8 @@
             }}
           />
           <span id="pdf-page-help" class="sr-only">
-            Enter a whole page number from 1 to {pageCount || "the document's last page"}.
+            Enter a whole page number from 1 to {pageCount ||
+              "the document's last page"}.
           </span>
           of {pageCount || "—"}</label
         >
