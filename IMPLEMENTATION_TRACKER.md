@@ -304,3 +304,9 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 
 
 - **Commit `4b7638d`:** applied the same `/` focus shortcut to the Indexed Gazette archive search and added a visible shortcut hint beside its search guidance. Both search surfaces now use the same keyboard convention; typing inside an editable field is unaffected.
+
+## Indexed archive result-card hierarchy — 4 December 2026
+
+- **Commit `e1c6803`:** reorganized archive result metadata into a compact, labelled Gazette-number/listed-date row; improved title prominence and department/classification chip wrapping; clarified page-level full-text matches with an accessible “Text match · PDF page N” indicator; and labelled highlighted snippets as matched excerpts.
+- The result continues to distinguish indexed text from the authoritative source PDF. No search query, ranking, record fields, route destinations or database behavior were changed.
+- **Validation boundary:** source-level implementation only. No CI run, browser/device/assistive-technology test or Vercel deployment was performed. Keep visual and interaction QA open until the preview capacity is available.
