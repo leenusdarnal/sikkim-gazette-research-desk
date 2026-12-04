@@ -1,0 +1,52 @@
+name: One-time Prettier repair
+
+on:
+  push:
+    branches:
+      - feat/gazette-search-improvements
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prettier-repair-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format-and-verify:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.17.0
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Apply repository Prettier formatting
+        run: >-
+          npx prettier --write
+          "src/**/*.{js,ts,svelte,css,html}"
+          "tests/**/*.{js,html}"
+          "scripts/**/*.mjs"
+          "*.config.{js,ts,mjs}"
+          package.json
+          .github/workflows/*.yml
+      - name: Commit formatting changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u
+          if git diff --cached --quiet; then
+            echo "No formatting changes required."
+          else
+            git commit -m "style: apply repository Prettier formatting"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+      - run: npm run check
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
