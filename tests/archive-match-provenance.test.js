@@ -34,9 +34,12 @@ test("returns matched page source provenance", () => {
 });
 
 test("links a text match to its actual source PDF", () => {
-  assert.ok(archivePage.includes("href={record.matchedSourcePdfUrl +"));
-  assert.ok(archivePage.includes('"#page=" +'));
-  assert.ok(archivePage.includes("record.matchedPage}"));
+  assert.ok(archivePage.includes("href={matchHref(record)}"));
+  assert.ok(
+    archivePage.includes(
+      'return record.matchedSourcePdfUrl + "#page=" + record.matchedPage;',
+    ),
+  );
   assert.ok(archivePage.includes("record.matchedRelationshipType"));
   assert.ok(
     archivePage.includes("The matched page's source link is unavailable."),
