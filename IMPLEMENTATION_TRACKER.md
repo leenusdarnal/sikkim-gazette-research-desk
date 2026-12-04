@@ -337,3 +337,12 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - **Validation:** GitHub Actions run [#47273478119](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47273478119) passed on commit `fae79cc0`: Svelte diagnostics reported 0 errors / 0 warnings, Prettier passed, 212 tests completed (207 passed, 0 failed, 5 skipped), and the production build passed. Manual responsive, keyboard and screen-reader verification remains pending until browser preview capacity is available.
 
 - **Test hardening:** the relationship-status regression assertions verify both visible status labels independently of Prettier's multiline formatting. The final full CI run is recorded above.
+
+
+## Gazette source-document grouping and page citation provenance — 4 December 2026
+
+- **Repository and detail page — commits `89b4933` and `865b346`:** the detail loader now returns linked source-document metadata separately and groups each extracted page beneath its actual source PDF. The primary Gazette PDF is presented first; linked amendments, corrigenda, attachments and related PDFs remain separately identified using the recorded relationship type.
+- Source PDFs with no extracted pages remain visible with an explicit no-text-yet message. This avoids implying that an empty extraction means the source document is absent.
+- **Page-level provenance:** every extracted page opens its own source PDF at the matching `#page=N` fragment. Page citations now use that page's source PDF URL rather than always citing the Gazette's primary PDF. Page heading IDs include the source document ID so repeated page numbers across separate PDFs remain unique.
+- **Regression coverage — commits `331019c`, `d1d8ab7`, `9d44696`, `77d7358`, `3f6ad6f`:** covers source grouping, document-specific page IDs, page-fragment links and source-specific citations.
+- **Validation:** GitHub Actions run [#47274587630](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47274587630) passed: Svelte diagnostics, Prettier, automated tests and production build all succeeded. Final test totals are recorded in the run logs. Browser/device and assistive-technology QA remain pending; no Vercel deployment or production database change was made.
