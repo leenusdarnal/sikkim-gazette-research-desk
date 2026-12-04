@@ -346,3 +346,11 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - **Page-level provenance:** every extracted page opens its own source PDF at the matching `#page=N` fragment. Page citations now use that page's source PDF URL rather than always citing the Gazette's primary PDF. Page heading IDs include the source document ID so repeated page numbers across separate PDFs remain unique.
 - **Regression coverage — commits `331019c`, `d1d8ab7`, `9d44696`, `77d7358`, `3f6ad6f`:** covers source grouping, document-specific page IDs, page-fragment links and source-specific citations.
 - **Validation:** GitHub Actions run [#47274587630](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47274587630) passed: Svelte diagnostics, Prettier, automated tests and production build all succeeded. Final test totals are recorded in the run logs. Browser/device and assistive-technology QA remain pending; no Vercel deployment or production database change was made.
+
+
+## Gazette unavailable-state fallback hardening — 4 December 2026
+
+- **Commits `e508133` and `7464854`:** the Gazette detail server fallback now returns `documents: []` alongside empty page and relationship collections when the archive database is unavailable. This keeps the newly grouped source-PDF section renderable in the unavailable state instead of attempting to read an undefined collection.
+- Added a regression test covering the fallback shape and its unavailable-state flag.
+- **Validation:** GitHub Actions run [#47287303258](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47287303258) passed on commit `7025d45`: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 215 tests (210 passed, 0 failed, 5 skipped), and production build passed.
+- No production database change, Vercel deployment or GitHub Pages deployment was made. Browser/device and assistive-technology QA remain pending.
