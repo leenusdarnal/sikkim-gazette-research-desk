@@ -22,6 +22,7 @@
   ) {
     return buildGazetteCitation(
       {
+        title: record.title,
         gazetteNumber: record.gazetteNumber,
         date: record.listedDateDisplay,
         department: record.department,
