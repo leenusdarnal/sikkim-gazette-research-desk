@@ -45,7 +45,11 @@ test("focus moves normally between controls", () => {
   );
 });
 
-test("empty dialogs do not trap focus", () => {
+test("empty dialogs keep keyboard focus on the dialog container", () => {
+  const dialog = {};
+
+  assert.equal(getFocusTrapDestination([], null, false, dialog), dialog);
+  assert.equal(getFocusTrapDestination([], null, true, dialog), dialog);
   assert.equal(getFocusTrapDestination([], null, false), null);
 });
 
