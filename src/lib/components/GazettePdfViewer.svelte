@@ -692,7 +692,7 @@
             step="1"
             min="1"
             max={pageCount || undefined}
-            aria-label="PDF page number"
+            aria-label="Current PDF page number"
             aria-describedby="pdf-page-help"
             disabled={!pageCount}
             bind:value={pageNumber}
@@ -703,8 +703,8 @@
           />
           <span>of {pageCount || "—"}</span>
           <span id="pdf-page-help" class="sr-only"
-            >Enter a whole page number between 1 and the document page count, then
-            press Enter.</span
+            >Enter a whole page number between 1 and the document page count,
+            then press Enter.</span
           >
         </label>
         <span
