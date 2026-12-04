@@ -83,11 +83,21 @@
       </section>
     {:else if data.record}
       <div class="mb-7">
-        <a
-          href="/archive"
-          class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:bg-[var(--accent-soft)]"
-          >← Indexed archive</a
-        >
+        <nav aria-label="Breadcrumb">
+          <ol class="flex flex-wrap items-center gap-2 text-xs">
+            <li>
+              <a
+                href="/archive"
+                class="inline-flex min-h-10 items-center rounded-lg px-3 font-semibold text-[var(--accent)] no-underline transition hover:bg-[var(--accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                >Indexed archive</a
+              >
+            </li>
+            <li aria-hidden="true" class="text-[var(--ink-muted)]">/</li>
+            <li aria-current="page" class="px-1 font-medium text-[var(--ink-muted)]">
+              Gazette record
+            </li>
+          </ol>
+        </nav>
         <p
           class="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]"
         >
@@ -296,8 +306,11 @@
         {/if}
       </section>
 
-      <section class="mt-7">
-        <h2 class="text-lg font-semibold">Related Gazette records</h2>
+      <section class="mt-7" aria-labelledby="related-records-heading">
+        <h2 id="related-records-heading" class="text-lg font-semibold">Related Gazette records</h2>
+        <p class="mt-1 max-w-3xl text-xs leading-5 text-[var(--ink-muted)]">
+          These links come from recorded Gazette relationship evidence. They are not inferred from similar titles or search terms.
+        </p>
         {#if data.relationships.length === 0}
           <p
             class="mt-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 text-xs leading-5 text-[var(--ink-muted)]"
@@ -310,12 +323,19 @@
             {#each data.relationships as relation}
               <article
                 class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4"
+                aria-label={relation.relationshipType.replaceAll("_", " ") +
+                  (relation.verified ? ", verified relationship" : ", unverified suggestion")}
               >
-                <p
-                  class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]"
-                >
-                  {relation.relationshipType.replaceAll("_", " ")}
-                </p>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                    {relation.relationshipType.replaceAll("_", " ")}
+                  </h3>
+                  <span
+                    class="rounded-full border border-[var(--line)] px-2.5 py-1 text-[10px] font-medium text-[var(--ink-muted)]"
+                  >
+                    {relation.verified ? "Verified relationship" : "Unverified suggestion"}
+                  </span>
+                </div>
                 {#if relation.relatedRecord}
                   <a
                     href={"/gazette/" + relation.relatedRecord.id}
@@ -354,11 +374,7 @@
                     URL.
                   </p>
                 {/if}
-                <span class="ml-2 text-[10px] text-[var(--ink-muted)]"
-                  >{relation.verified
-                    ? "Verified relationship"
-                    : "Unverified suggestion"}</span
-                >
+
               </article>
             {/each}
           </div>
