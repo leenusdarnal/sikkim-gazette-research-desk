@@ -30,8 +30,8 @@ test("provides accessible bounded page navigation and zoom controls", () => {
 test("provides accessible controls for document text search results", () => {
   assert.ok(viewer.includes('aria-label="Clear document text search"'));
   assert.ok(
-    viewer.includes(
-      'aria-label={"Go to PDF page " + match.page + " for this text match"}',
+    /aria-label=\{"Go to PDF page "\s*\+\s*match\.page\s*\+\s*" for this text match"\}/.test(
+      viewer,
     ),
   );
 });
