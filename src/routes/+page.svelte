@@ -48,6 +48,7 @@
   let selectedRecord = $state<Gazette | null>(null);
   let showSaved = $state(false);
   let savedToggleButton: HTMLButtonElement | undefined = $state(undefined);
+  let searchInput: HTMLInputElement | undefined = $state(undefined);
   let recentSearches = $state<RecentSearch[]>([]);
   let showRecent = $state(false);
   let recentToggleButton: HTMLButtonElement | undefined = $state(undefined);
@@ -327,6 +328,27 @@
     applyTheme(next);
   }
 
+  function handleSearchShortcut(event: KeyboardEvent) {
+    const target = event.target;
+    const isTypingTarget =
+      target instanceof HTMLElement &&
+      (target.isContentEditable ||
+        ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+
+    if (
+      event.key !== "/" ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      isTypingTarget
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    searchInput?.focus();
+  }
+
   onMount(() => {
     let saved: string | null = null;
     try {
@@ -360,10 +382,12 @@
     };
     media.addEventListener("change", updateFromSystem);
     window.addEventListener("popstate", restoreFromUrl);
+    window.addEventListener("keydown", handleSearchShortcut);
     restoreFromUrl();
     return () => {
       media.removeEventListener("change", updateFromSystem);
       window.removeEventListener("popstate", restoreFromUrl);
+      window.removeEventListener("keydown", handleSearchShortcut);
     };
   });
 </script>
@@ -723,14 +747,33 @@
               /></svg
             >
             <input
-              class="min-w-0 flex-1 bg-transparent text-base text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]"
+              class="min-w-0 flex-1 bg-transparent text-base text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)] [&::-webkit-search-cancel-button]:hidden"
               type="search"
+              bind:this={searchInput}
               bind:value={searchTerm}
               name="query"
               autocomplete="off"
               aria-label="Search Gazette records"
+              aria-keyshortcuts="/"
               placeholder="Search by title, Gazette number, notification or rule…"
             />
+            {#if searchTerm}
+              <button
+                class="grid size-11 shrink-0 place-items-center rounded-xl text-[var(--ink-muted)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                type="button"
+                aria-label="Clear search query"
+                title="Clear search query"
+                onclick={() => {
+                  searchTerm = "";
+                  searchInput?.focus();
+                }}
+              >
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m6 6 12 12M18 6 6 18" />
+                </svg>
+              </button>
+            {/if}
+            <kbd class="hidden shrink-0 rounded-md border border-[var(--line)] bg-[var(--surface)] px-2 py-1 font-mono text-[10px] text-[var(--ink-muted)] sm:inline-flex">/</kbd>
           </span>
         </label>
 
