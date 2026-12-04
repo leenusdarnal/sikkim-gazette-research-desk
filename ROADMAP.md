@@ -195,3 +195,12 @@ Not in the initial critical path: generative summaries, embeddings/semantic sear
 - The Gazette detail loader now returns an empty `documents` collection in its database-unavailable fallback, matching the source-PDF grouping contract used by the page.
 - A regression test covers the fallback data shape. GitHub Actions run #47287303258 passed with 210 tests passed, 0 failed and 5 skipped; Svelte diagnostics, formatting and production build also passed.
 - Manual browser and assistive-technology verification remains part of Phase 5 QA. No Vercel or GitHub Pages deployment was triggered.
+
+## Archive matched-page source provenance — 4 December 2026
+
+- Full-text search now returns the exact source PDF URL and recorded relationship type for the page that produced the best match. Archive result page links therefore open the matched document at its page number, including when the match is in an amendment, corrigendum, attachment or other linked PDF.
+- The original Gazette PDF remains a separate primary-source action. Search excerpt, matched page, PDF URL and relationship label use identical deterministic tie-breaking, including document ID and extraction method.
+- Regression tests cover selected provenance fields, shared SQL ordering and the archive page-link helper.
+- GitHub Actions run [#47296628638](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47296628638) passed: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 217 tests (212 passed, 0 failed, 5 skipped) and production build passed.
+- This is code and automated-test evidence only. The production archive remains subject to its ingestion gate; live indexed data behavior, browser/device rendering and assistive-technology verification have not been asserted. No deployment or production data operation was performed.
+

@@ -354,3 +354,12 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - Added a regression test covering the fallback shape and its unavailable-state flag.
 - **Validation:** GitHub Actions run [#47287303258](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47287303258) passed on commit `7025d45`: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 215 tests (210 passed, 0 failed, 5 skipped), and production build passed.
 - No production database change, Vercel deployment or GitHub Pages deployment was made. Browser/device and assistive-technology QA remain pending.
+
+## Archive matched-page source provenance — 4 December 2026
+
+- **Commits `924bd4e`–`786d4a2`:** full-text archive search now returns the canonical PDF URL and recorded relationship type for the same page that produced the selected match. The result action opens that exact PDF at the matching `#page=N` fragment; the separate **Original PDF** action continues to point to the primary Gazette source.
+- The matched page, source URL, relationship type and excerpt use the same deterministic ordering (match rank, page number, document ID and extraction method), preventing a snippet from one linked PDF being paired with another document's page link.
+- Added regression coverage for the returned provenance fields, deterministic tie-breaking and archive link behavior.
+- **Validation:** GitHub Actions run [#47296628638](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47296628638) passed: Svelte diagnostics reported 0 errors / 0 warnings; Prettier passed; 217 tests completed (212 passed, 0 failed, 5 skipped); production build passed.
+- No Vercel or GitHub Pages deployment, production migration or production data change was made. Manual browser, responsive-device and assistive-technology QA remains pending until Vercel preview capacity is available.
+
