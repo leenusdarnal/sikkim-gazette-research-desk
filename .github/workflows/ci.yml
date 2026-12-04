@@ -27,8 +27,7 @@ jobs:
       - name: Print exact Prettier formatting diff for extraction files
         run: |
           npx prettier --write src/lib/server/db/schema.ts tests/pdf-text-extractor.test.js
-          npx prettier --write src/lib/components/GazettePdfViewer.svelte
-          git diff --unified=3 -- src/lib/server/db/schema.ts tests/pdf-text-extractor.test.js src/lib/components/GazettePdfViewer.svelte
+          git diff --unified=3 -- src/lib/server/db/schema.ts tests/pdf-text-extractor.test.js
       - run: npm run lint
       - run: npm test
       - run: npm run build
