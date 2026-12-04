@@ -521,6 +521,7 @@
         Array.from(focusable ?? []),
         document.activeElement,
         event.shiftKey,
+        dialogElement ?? null,
       );
       if (destination) {
         event.preventDefault();
