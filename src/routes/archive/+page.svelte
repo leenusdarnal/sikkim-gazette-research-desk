@@ -404,56 +404,66 @@
             <article
               class="group rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[var(--line-strong)] hover:shadow-md focus-within:border-[var(--accent)] sm:p-5"
             >
-              <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div class="min-w-0 flex-1">
                   <a
                     href={"/gazette/" + record.id}
-                    class="break-words text-base font-semibold leading-6 text-[var(--ink)] underline-offset-4 hover:text-[var(--accent)] hover:underline"
+                    class="block break-words text-base font-semibold leading-6 text-[var(--ink)] underline-offset-4 hover:text-[var(--accent)] hover:underline sm:text-[17px]"
                   >
                     {record.title}
                   </a>
-                  <div class="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-muted)]">
-                    <span class="rounded-md bg-[var(--surface-soft)] px-2 py-1 font-medium text-[var(--ink-secondary)]">
-                      Gazette {record.gazetteNumber || "number not listed"}
-                    </span>
+                  <dl class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--ink-muted)]">
+                    <div class="flex items-center gap-1.5">
+                      <dt class="font-medium">Gazette</dt>
+                      <dd class="font-semibold text-[var(--ink-secondary)]">{record.gazetteNumber || "Number not listed"}</dd>
+                    </div>
                     {#if record.listedDateDisplay}
-                      <span>{record.listedDateDisplay}</span>
+                      <div class="flex items-center gap-1.5">
+                        <dt class="font-medium">Listed</dt>
+                        <dd class="text-[var(--ink-secondary)]">{record.listedDateDisplay}</dd>
+                      </div>
                     {/if}
-                  </div>
-                  <div class="mt-2 flex flex-wrap gap-2">
+                  </dl>
+                  <div class="mt-3 flex flex-wrap items-center gap-2">
                     {#if record.department}
-                      <span class="rounded-full border border-[var(--line)] px-2.5 py-1 text-[10px] font-medium text-[var(--ink-secondary)]">{record.department}</span>
+                      <span class="inline-flex max-w-full items-center rounded-full border border-[var(--line)] bg-[var(--page)] px-2.5 py-1 text-[10px] font-medium text-[var(--ink-secondary)]">{record.department}</span>
                     {:else}
                       <span class="text-[11px] text-[var(--ink-muted)]">Department not listed</span>
                     {/if}
                     {#if record.classification}
-                      <span class="rounded-full border border-[var(--line)] px-2.5 py-1 text-[10px] font-medium text-[var(--ink-secondary)]">{record.classification}</span>
+                      <span class="inline-flex items-center rounded-full border border-[var(--line)] px-2.5 py-1 text-[10px] font-medium text-[var(--ink-secondary)]">{record.classification}</span>
                     {/if}
                   </div>
                 </div>
                 {#if record.matchedPage}
                   <span
-                    class="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[10px] font-semibold text-[var(--accent)]"
+                    class="inline-flex min-h-8 w-fit shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[10px] font-semibold text-[var(--accent)]"
+                    aria-label={"Full-text match on PDF page " + record.matchedPage}
                   >
-                    PDF page {record.matchedPage}
+                    <span aria-hidden="true">⌕</span>
+                    Text match · PDF page {record.matchedPage}
                   </span>
                 {/if}
               </div>
               {#if record.snippet}
-                <p
-                  class="mt-4 rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-3 text-xs leading-6 text-[var(--ink-secondary)]"
-                >
-                  {#each splitArchiveSearchSnippet(record.snippet) as segment}
-                    {#if segment.matched}
-                      <mark
-                        class="rounded-sm bg-amber-300/70 text-slate-950 dark:bg-amber-300/30 dark:text-inherit"
-                        >{segment.text}</mark
-                      >
-                    {:else}
-                      {segment.text}
-                    {/if}
-                  {/each}
-                </p>
+                <div class="mt-4">
+                  <p class="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">Matched excerpt</p>
+                  <p
+                    class="rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-3 text-xs leading-6 text-[var(--ink-secondary)]"
+                    aria-label="Search result excerpt"
+                  >
+                    {#each splitArchiveSearchSnippet(record.snippet) as segment}
+                      {#if segment.matched}
+                        <mark
+                          class="rounded-sm bg-amber-300/70 text-slate-950 dark:bg-amber-300/30 dark:text-inherit"
+                          >{segment.text}</mark
+                        >
+                      {:else}
+                        {segment.text}
+                      {/if}
+                    {/each}
+                  </p>
+                </div>
               {/if}
               <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-3">
                 <a
