@@ -297,7 +297,29 @@
   }
 
 
+  function handleSearchShortcut(event: KeyboardEvent) {
+    const target = event.target;
+    const isTypingTarget =
+      target instanceof HTMLElement &&
+      (target.isContentEditable ||
+        ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+
+    if (
+      event.key !== "/" ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      isTypingTarget
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    searchInput?.focus();
+  }
+
   onMount(() => {
+
     try {
       const recent = JSON.parse(
         localStorage.getItem("gazette-desk-recent-searches") ?? "[]",
@@ -315,6 +337,7 @@
     } catch {
       /* Ignore malformed local bookmarks. */
     }
+
     window.addEventListener("popstate", restoreFromUrl);
     window.addEventListener("keydown", handleSearchShortcut);
     restoreFromUrl();
@@ -385,47 +408,37 @@
           rel="noreferrer">Official portal ↗</a
         >
       </nav>
-      <ThemeToggle />
       <button
         class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
         type="button"
-        onclick={cycleTheme}
-        aria-label="Change colour theme"
-        title="Theme: {themePreference}. Click to cycle."
+        bind:this={savedToggleButton}
+        onclick={() => (showSaved = !showSaved)}
+        aria-expanded={showSaved}
+        aria-controls="saved-gazettes-panel"
+        aria-label={`Saved Gazettes (${savedRecords.length})`}
+        title="Saved Gazettes"
+        ><span class="hidden sm:inline">Saved</span><span
+          class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]"
+          >{savedRecords.length}</span
+        ></button
       >
-        {#if resolvedTheme === "dark"}
-          <svg
-            viewBox="0 0 24 24"
-            class="size-4"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            aria-hidden="true"
-            ><circle cx="12" cy="12" r="4" /><path
-              d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
-            /></svg
-          >
-        {:else}
-          <svg
-            viewBox="0 0 24 24"
-            class="size-4"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            aria-hidden="true"
-            ><path
-              d="M20.2 15.3A8.7 8.7 0 0 1 8.7 3.8 8.8 8.8 0 1 0 20.2 15.3Z"
-            /></svg
-          >
-        {/if}
-        <span class="hidden sm:inline"
-          >{themePreference === "system"
-            ? "System"
-            : themePreference === "dark"
-              ? "Dark"
-              : "Light"}</span
+      <button
+        class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+        type="button"
+        bind:this={recentToggleButton}
+        onclick={() => (showRecent = !showRecent)}
+        aria-expanded={showRecent}
+        aria-controls="recent-searches-panel"
+        aria-label={`Recent searches (${recentSearches.length})`}
+        title="Recent searches"
+      >
+        <span class="hidden sm:inline">Recent</span>
+        <span
+          class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]"
+          >{recentSearches.length}</span
         >
       </button>
+      <ThemeToggle />
     </div>
   </header>
 
