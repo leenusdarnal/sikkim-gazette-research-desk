@@ -52,5 +52,7 @@ test("uses the page's own source PDF in page links and citations", () => {
   assert.ok(page.includes("page.pageNumber"));
   assert.ok(page.includes("sourcePdfUrl = record.sourcePdfUrl"));
   assert.ok(page.includes("pdfUrl: sourcePdfUrl"));
-  assert.ok(page.includes('document.documentId + "-" + page.pageNumber'));
+  assert.ok(page.includes("document.documentId"));
+  assert.ok(page.includes("page.pageNumber"));
+  assert.ok(page.includes('"extracted-page-"'));
 });
