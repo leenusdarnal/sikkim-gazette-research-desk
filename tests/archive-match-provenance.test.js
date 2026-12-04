@@ -63,9 +63,8 @@ test("uses stable archive sort tie-breakers and puts undated records last", () =
   );
 
   assert.equal((sortOrder.match(/asc\(gazetteRecords[.]id\)/g) ?? []).length, 5);
-  assert.equal(
-    (sortOrder.match(/gazetteRecords[.]listedDate} (?:asc|desc) nulls last/g) ?? [])
-      .length,
-    5,
-  );
+  const nullsLastOrdering = (
+    sortOrder.match(/gazetteRecords[.]listedDate} (?:asc|desc) nulls last/g) ?? []
+  ).length;
+  assert.equal(nullsLastOrdering, 5);
 });
