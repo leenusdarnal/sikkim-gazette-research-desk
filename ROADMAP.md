@@ -212,3 +212,10 @@ Not in the initial critical path: generative summaries, embeddings/semantic sear
 - GitHub Actions run [#47356026467](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47356026467) passed: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 219 tests (214 passed, 0 failed, 5 skipped), production build passed.
 - This is automated code validation only; production data behavior and browser/device/assistive-technology rendering have not been verified. No deployment or production data operation was made.
 
+## PDF viewer keyboard focus fallback — 4 December 2026
+
+- The PDF viewer now keeps focus on the dialog container if no tabbable controls are available, including when Tab or Shift+Tab is pressed. Existing first/last-control wrapping and normal in-dialog keyboard navigation are preserved.
+- Regression tests cover the empty-dialog fallback in both directions.
+- GitHub Actions run [#47358091746](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47358091746) passed: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 219 tests (214 passed, 0 failed, 5 skipped), and production build passed.
+- **Remaining QA gate:** actual keyboard operation, screen-reader announcements, browser compatibility, responsive layout and physical Android/iOS testing remain unverified until a Vercel preview can be inspected. No deployment or production data operation was performed.
+
