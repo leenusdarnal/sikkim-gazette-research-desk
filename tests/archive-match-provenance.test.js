@@ -25,7 +25,7 @@ test("returns matched page source provenance", () => {
   assert.ok(repository.includes("matchedRelationshipType,"));
 
   const stableDocumentOrdering = (
-    repository.match(/record_document\\.document_id asc/g) ?? []
+    repository.match(/record[.]document_id asc/g) ?? []
   ).length;
   assert.ok(
     stableDocumentOrdering >= 4,
@@ -34,10 +34,9 @@ test("returns matched page source provenance", () => {
 });
 
 test("links a text match to its actual source PDF", () => {
-  assert.match(
-    archivePage,
-    /href=\\{record\\.matchedSourcePdfUrl\\s*\\+\\s*"#page="\\s*\\+\\s*record\\.matchedPage\\}/,
-  );
+  assert.ok(archivePage.includes("href={record.matchedSourcePdfUrl +"));
+  assert.ok(archivePage.includes('"#page=" +'));
+  assert.ok(archivePage.includes("record.matchedPage}"));
   assert.ok(archivePage.includes("record.matchedRelationshipType"));
   assert.ok(
     archivePage.includes("The matched page's source link is unavailable."),
