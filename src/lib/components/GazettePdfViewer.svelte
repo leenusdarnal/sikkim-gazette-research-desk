@@ -499,8 +499,9 @@
 
   function goToPage(next: number) {
     if (!pageCount) return;
-    pageNumber = Math.min(pageCount, Math.max(1, next));
-    renderPage();
+    const requestedPage = Number.isFinite(next) ? Math.round(next) : 1;
+    pageNumber = Math.min(pageCount, Math.max(1, requestedPage));
+    void renderPage();
   }
 
   function handleDialogKeydown(event: KeyboardEvent) {
@@ -630,6 +631,7 @@
         </div>
         <h2
           id="pdf-title"
+          title={record.title}
           class="mt-1 truncate text-sm font-semibold text-[var(--ink)] sm:text-base"
         >
           {record.title}
@@ -644,6 +646,7 @@
           onclick={() => copyCitation(pageCount ? pageNumber : undefined)}
           disabled={loading}>{copyMessage || "Copy page citation"}</button
         >
+        <span class="sr-only" role="status" aria-live="polite">{copyMessage}</span>
         <a
           class="inline-flex min-h-10 items-center rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline"
           href={record.pdfUrl}
@@ -675,16 +678,25 @@
         >
         <label
           class="flex min-h-10 items-center gap-2 text-xs text-[var(--ink-secondary)]"
-          >Page <input
-            class="h-10 w-14 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2 text-center text-[var(--ink)]"
-            type="number"
-            min="1"
-            max={pageCount}
-            bind:value={pageNumber}
-            onchange={() => goToPage(pageNumber)}
-          />
-          of {pageCount || "—"}</label
         >
+          <span>Page</span>
+          <input
+            class="h-10 w-16 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2 text-center text-[var(--ink)]"
+            type="number"
+            inputmode="numeric"
+            step="1"
+            min="1"
+            max={pageCount || undefined}
+            aria-label="Current PDF page number"
+            disabled={!pageCount}
+            bind:value={pageNumber}
+            onchange={() => goToPage(Number(pageNumber))}
+          />
+          <span>of {pageCount || "—"}</span>
+        </label>
+        <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {pageCount ? "Page " + pageNumber + " of " + pageCount : "PDF page count unavailable"}
+        </span>
         <button
           class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:opacity-40"
           type="button"
@@ -713,7 +725,7 @@
           >{Math.round(zoom * 100)}%</output
         >
         <button
-          class="grid size-10 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)]"
+          class="grid size-10 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:cursor-not-allowed disabled:opacity-40"
           type="button"
           onclick={() => {
             changeZoom(zoom + ZOOM_STEP);
@@ -772,7 +784,7 @@
           <div
             class="mx-auto w-fit bg-white shadow-xl"
             role="img"
-            aria-label={"Gazette PDF page " + pageNumber}
+            aria-label={"Gazette PDF page " + pageNumber + " of " + pageCount}
           >
             <canvas bind:this={canvas} aria-hidden="true"></canvas>
           </div>
@@ -986,9 +998,10 @@
             >
               <span aria-live="polite" aria-atomic="true">{matches.length} {matches.length === 1 ? "match" : "matches"} (up to 25 per page)</span>
               <button
-                class="rounded-md px-2 py-1 font-semibold text-[var(--accent)] underline underline-offset-4 hover:bg-[var(--surface-soft)]"
+                class="min-h-9 rounded-md px-3 py-1 font-semibold text-[var(--accent)] underline underline-offset-4 hover:bg-[var(--surface-soft)]"
                 type="button"
                 onclick={() => (findTerm = "")}
+                aria-label="Clear document text search"
                 >Clear</button
               >
             </div>
@@ -1002,6 +1015,7 @@
                 class="mt-2 block min-h-16 w-full rounded-lg border border-[var(--line)] p-3 text-left transition hover:border-[var(--accent)] hover:bg-[var(--surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                 type="button"
                 onclick={() => goToPage(match.page)}
+                aria-label={"Go to PDF page " + match.page + " for this text match"}
               >
                 <span
                   class="font-mono text-[10px] font-semibold text-[var(--accent)]"
