@@ -11,6 +11,27 @@ const viewer = await readFile(viewerPath, "utf8");
 
 test("exposes the rendered PDF page as a labelled image", () => {
   assert.ok(viewer.includes('role="img"'));
-  assert.ok(viewer.includes('aria-label={"Gazette PDF page " + pageNumber}'));
+  assert.ok(
+    viewer.includes(
+      'aria-label={"Gazette PDF page " + pageNumber + " of " + pageCount}',
+    ),
+  );
   assert.ok(viewer.includes('aria-hidden="true"'));
+});
+
+test("provides accessible bounded page navigation and zoom controls", () => {
+  assert.ok(viewer.includes('aria-label="Current PDF page number"'));
+  assert.ok(viewer.includes('step="1"'));
+  assert.ok(viewer.includes("Number.isFinite(next) ? Math.round(next) : 1"));
+  assert.ok(viewer.includes("disabled={zoom >= MAX_ZOOM}"));
+  assert.ok(viewer.includes('aria-live="polite" aria-atomic="true"'));
+});
+
+test("provides accessible controls for document text search results", () => {
+  assert.ok(viewer.includes('aria-label="Clear document text search"'));
+  assert.ok(
+    viewer.includes(
+      'aria-label={"Go to PDF page " + match.page + " for this text match"}',
+    ),
+  );
 });
