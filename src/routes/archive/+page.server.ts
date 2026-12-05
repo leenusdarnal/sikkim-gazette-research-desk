@@ -34,7 +34,10 @@ export const load: PageServerLoad = async ({ url }) => {
       archiveUnavailable: false,
       error: "",
     };
-  } catch {
+  } catch (cause) {
+    // Keep the page message safe for visitors while preserving the actual
+    // query failure in Vercel runtime logs for diagnosis.
+    console.error("[archive-search] Page load failed", cause);
     return {
       search: normalized.value,
       results: [],
