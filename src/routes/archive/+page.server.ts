@@ -46,7 +46,7 @@ export const load: PageServerLoad = async ({ url }) => {
       pageSize: normalized.value.pageSize,
       archiveUnavailable: true,
       error:
-        "The indexed archive is not connected yet. Database setup and migration are required before archived records can be searched.",
+        "The indexed archive could not complete this search. Please retry; live Gazette portal search remains available from the home page.",
     };
   }
 };
