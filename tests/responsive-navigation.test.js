@@ -57,7 +57,6 @@ test("keeps PDF controls and preview responsive", () => {
   assert.ok(viewer.includes('canvas.style.height = "auto"'));
 });
 
-
 test("keeps the shared theme control compact on narrow headers", () => {
   const themeButton = theme.match(/<button\s+class="([^"]+)"/);
   assert.ok(themeButton);
