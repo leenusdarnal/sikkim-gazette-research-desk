@@ -275,7 +275,11 @@
               value={data.search.sort}
               class="min-h-10 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2 text-xs text-[var(--ink)]"
             >
-              <option value="relevance">{data.searchMode === "metadata_only" ? "Metadata match · newest first" : "Relevance"}</option>
+              <option value="relevance">
+              {data.searchMode === "metadata_only"
+                ? "Metadata match · newest first"
+                : "Relevance"}
+            </option>
               <option value="newest">Newest first</option>
               <option value="oldest">Oldest first</option>
               <option value="number">Gazette number</option>
