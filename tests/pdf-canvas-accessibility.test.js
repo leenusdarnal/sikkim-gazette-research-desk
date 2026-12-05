@@ -36,7 +36,6 @@ test("provides accessible controls for document text search results", () => {
   );
 });
 
-
 test("waits for the PDF canvas to mount before the first render", () => {
   const pageCount = viewer.indexOf("pageCount = pdfDocument.numPages;");
   const loadingComplete = viewer.indexOf("loading = false;", pageCount);
