@@ -269,36 +269,23 @@ async function searchGazetteArchiveFullText(input: ArchiveSearchInput) {
     totalCount,
     page: input.page,
     pageSize: input.pageSize,
-    searchMode: "full_text" as const,
   };
 }
 
 /**
- * Search Gazette metadata without touching page-text tables. This is used
- * while the controlled PDF extraction/indexing stage has not populated pages,
- * and as a safe fallback if the full-text query is temporarily unavailable.
+ * Search Gazette metadata while PDF page text has not yet been indexed.
+ * This avoids querying page-text tables during the controlled ingestion stage.
  */
 async function searchGazetteMetadataOnly(input: ArchiveSearchInput) {
   const database = getDatabase();
   const conditions: SQL[] = [];
 
   if (input.query) {
-    const terms = input.query.split(/\\s+/).filter(Boolean);
+    const terms = input.query.split(/\s+/).filter(Boolean);
     conditions.push(
       and(
         ...terms.map((term) => {
-          const escaped = term.replace(/[\\\\%_]/g, "\\\\  return {
-    results: rows.map(({ totalCount: _totalCount, ...record }) => record),
-    totalCount,
-    page: input.page,
-    pageSize: input.pageSize,
-  };
-}
-
-/**
- * Fetch a stable Gazette record page with page-linked extracted text and
-");
-          const pattern = `%${escaped}%`;
+          const pattern = "%" + term + "%";
           return or(
             ilike(gazetteRecords.gazetteNumber, pattern),
             ilike(gazetteRecords.title, pattern),
@@ -396,13 +383,11 @@ async function searchGazetteMetadataOnly(input: ArchiveSearchInput) {
 }
 
 /**
- * Use metadata-only search until extracted PDF pages are available. If the
- * full-text query encounters a runtime problem, degrade safely to metadata
- * matching instead of making the entire archive unavailable.
+ * Prefer page-linked full-text search when extracted text exists. Until then,
+ * use a clearly identified metadata-only search so the archive remains usable.
  */
 export async function searchGazetteArchive(input: ArchiveSearchInput) {
   const database = getDatabase();
-
   try {
     const [pageCount] = await database
       .select({ count: sql<number>`count(*)::int` })
