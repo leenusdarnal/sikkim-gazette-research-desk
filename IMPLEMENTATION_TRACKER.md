@@ -422,3 +422,5 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - **Data-quality exception:** Gazette 384 is listed as 27 Nov 2026 while the linked PDF heading reads 10 Aug 2026. The UI warning is retained; source metadata must not be silently changed without verifying the official record.
 - **Preview blocker:** Vercel preview deployment `dpl_5yfLkg5Sp1qtnZrCBQ9TcJsdbWL1` failed with `Resource provisioning failed`. No preview is available for final browser verification.
 - No production database writes, migration, ingestion, or production deployment were performed during this QA remediation. PR #88 remains draft until preview QA is possible and the production-deployment gate is explicitly approved.
+
+- **Latest branch head:** `06edb04`. GitHub Actions run [#615](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47523892822) passed after the metadata-only sort label and formatting adjustment.
