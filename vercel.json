@@ -4,6 +4,10 @@
     {
       "path": "/api/cron/ingest",
       "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/cron/extract-text",
+      "schedule": "0 3 * * *"
     }
   ]
 }
