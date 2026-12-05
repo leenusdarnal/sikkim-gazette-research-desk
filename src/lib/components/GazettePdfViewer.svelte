@@ -193,9 +193,8 @@
         importedTesseract,
         importedTesseract.default,
         importedTesseract.default?.default,
-      ].find(
-        (candidate) => typeof candidate?.createWorker === "function",
-      ) as TesseractModule | undefined;
+      ].find((candidate) => typeof candidate?.createWorker === "function") as
+        TesseractModule | undefined;
       if (!tesseract) {
         throw new Error(
           "The OCR engine loaded but did not expose its worker API. Refresh the page and try again.",
@@ -310,9 +309,8 @@
         importedTesseract,
         importedTesseract.default,
         importedTesseract.default?.default,
-      ].find(
-        (candidate) => typeof candidate?.createWorker === "function",
-      ) as TesseractModule | undefined;
+      ].find((candidate) => typeof candidate?.createWorker === "function") as
+        TesseractModule | undefined;
       if (!tesseract) {
         throw new Error(
           "The OCR engine loaded but did not expose its worker API. Refresh the page and try again.",
