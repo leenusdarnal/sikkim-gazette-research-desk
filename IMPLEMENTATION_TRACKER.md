@@ -424,3 +424,13 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - No production database writes, migration, ingestion, or production deployment were performed during this QA remediation. PR #88 remains draft until preview QA is possible and the production-deployment gate is explicitly approved.
 
 - **Latest branch head:** `06edb04`. GitHub Actions run [#615](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47523892822) passed after the metadata-only sort label and formatting adjustment.
+
+
+## PR #88 final preview retry — 5 December 2026
+
+- **Current PR head:** `83908f8ec4aa2117e02d0382ea9bf63a030104d2` (`fix/production-ui-qa-issues`); PR #88 remains open, draft and mergeable.
+- **Latest CI:** GitHub Actions run [#616](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47523966904) passed all steps: `npm ci`, Svelte diagnostics, Prettier, automated tests and production build. The test suite reports 222 passed, 0 failed and 5 skipped.
+- **Preview retry:** forced a new Vercel preview for the exact current PR head. Deployment `dpl_9xkVDrv1N5DNkWarTAURRF1ZxuXi` failed with `BUILD_FAILED` / `Resource provisioning failed`, matching the earlier preview failure. No preview URL is usable; deployment event logs returned no further diagnostic events. Stop blind retries and resolve the Vercel project/team provisioning issue before attempting another preview.
+- **Production state:** production deployment `dpl_HHTERrSKBVkrxPBNjDKitKSbvu6h` remains READY on `main` commit `a06a4194b14438142d5e232e4ed840f9e3891dbc`. PR #88 has not been merged or deployed.
+- **QA boundary:** code and CI validation are complete for this branch, but visual/browser verification of the PDF canvas, OCR, mobile theme control and metadata-only archive search remains pending because no preview is available.
+- No Neon writes, migration, ingestion, production deployment or production configuration changes were performed. Keep PR #88 in draft; do not merge until preview QA is completed and the production-deployment gate is explicitly approved.
