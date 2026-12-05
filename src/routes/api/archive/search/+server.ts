@@ -25,7 +25,7 @@ export const GET: RequestHandler = async ({ url }) => {
     return json(
       {
         error:
-          "The indexed Gazette archive is not available. Database provisioning and migration may still be required.",
+          "The indexed Gazette archive could not complete this search. Please retry.",
       },
       { status: 503, headers: NO_STORE },
     );
