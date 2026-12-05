@@ -464,3 +464,11 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - PR #89 extraction lease atomicity is being rebased onto the updated main branch after PR #88's tracker/roadmap edits; retain its lease-lock, valid-progress gate and page/cursor integrity checks.
 - Production extraction will be started only after the atomicity implementation is deployed, with PDF identity verification and bounded page batches.
 - Vercel preview deployments remain disabled. Production deployment is authorized by the owner.
+
+
+## Scheduled extraction worker — 5 December 2026
+
+- Added a daily Vercel Cron for `/api/cron/extract-text` at 03:00 UTC, following the existing 02:00 UTC Gazette listing ingestion schedule.
+- Each extraction invocation is bounded to at most ten PDF pages and one document; repeated daily runs resume from the stored page cursor. The endpoint uses the production `CRON_SECRET` for authentication.
+- Production `CRON_SECRET` was previously empty. Replaced it with a cryptographically generated 256-bit secret scoped to the production environment. The secret is not stored in the repository or disclosed in the tracker.
+- Preview deployments remain disabled; this change is intended for the next production deployment only.
