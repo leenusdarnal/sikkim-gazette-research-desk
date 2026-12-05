@@ -233,3 +233,10 @@ Not in the initial critical path: generative summaries, embeddings/semantic sear
 - GitHub Actions run [#47391192911](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47391192911) passed: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 222 tests (217 passed, 0 failed, 5 skipped), and production build passed.
 - Live database data behavior and rendered visual/accessibility QA remain unverified. No deployment or production data operation was performed.
 
+
+
+## Production extraction rollout — 5 December 2026
+
+- Production Neon migration 0002 has been applied additively. The existing archived source PDF is queued for extraction; its canonical URL and SHA-256 identity were not changed.
+- PR #88 UI remediation is merged. PR #89 is being rebased onto the new main head so its atomic lease and batch-integrity fix can be merged without overwriting PR #88 documentation.
+- Controlled production extraction will follow the deployed atomicity fix. Preview deployments remain disabled; owner authorized production rollout.

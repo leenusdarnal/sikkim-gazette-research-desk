@@ -454,3 +454,13 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - **Release gate:** PR #88 remains draft and unmerged. Do not merge changes that trigger a production deployment without the owner's explicit approval.
 - **Data gate:** keep Neon ingestion disabled; do not perform production writes, migrations or ingestion as part of this work without explicit authorization and the required ingestion safeguards.
 - **Current boundary:** code-level CI is green, but real-browser verification of the PDF canvas/OCR/mobile layout and archive behavior remains outstanding. This is a known QA limitation, not a passing visual-QA claim.
+
+
+## Production extraction rollout — 5 December 2026
+
+- Owner authorized full completion of the production rollout.
+- Applied additive migration `0002_document_text_extractions.sql` on production Neon branch `br-still-firefly-bcnlwgae`. The migration created the extraction queue table/index and seeded the existing archived source PDF as `pending`; verified the canonical PDF URL and SHA-256 identity remained unchanged.
+- PR #88 UI remediation merged as `b5bd597b660c9a70c3d0ddcb09167b2db57ef47e`.
+- PR #89 extraction lease atomicity is being rebased onto the updated main branch after PR #88's tracker/roadmap edits; retain its lease-lock, valid-progress gate and page/cursor integrity checks.
+- Production extraction will be started only after the atomicity implementation is deployed, with PDF identity verification and bounded page batches.
+- Vercel preview deployments remain disabled. Production deployment is authorized by the owner.
