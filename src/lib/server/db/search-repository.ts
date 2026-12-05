@@ -269,6 +269,7 @@ async function searchGazetteArchiveFullText(input: ArchiveSearchInput) {
     totalCount,
     page: input.page,
     pageSize: input.pageSize,
+    searchMode: "full_text" as const,
   };
 }
 
