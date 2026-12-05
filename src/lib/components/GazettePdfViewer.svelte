@@ -188,9 +188,7 @@
     try {
       const moduleUrl =
         "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.esm.min.js";
-      const importedTesseract = await import(
-        /* @vite-ignore */ moduleUrl
-      );
+      const importedTesseract = await import(/* @vite-ignore */ moduleUrl);
       const tesseract = [
         importedTesseract,
         importedTesseract.default,
@@ -307,9 +305,7 @@
     try {
       const moduleUrl =
         "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.esm.min.js";
-      const importedTesseract = await import(
-        /* @vite-ignore */ moduleUrl
-      );
+      const importedTesseract = await import(/* @vite-ignore */ moduleUrl);
       const tesseract = [
         importedTesseract,
         importedTesseract.default,
