@@ -358,6 +358,22 @@
       </div>
     {/if}
 
+    {#if data.searchMode === "metadata_only"}
+      <div
+        class="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4"
+        role="status"
+      >
+        <p class="text-sm font-semibold text-[var(--ink)]">
+          Metadata-only search is active
+        </p>
+        <p class="mt-1 text-xs leading-5 text-[var(--ink-secondary)]">
+          Gazette numbers, titles, departments and classifications are searchable.
+          Extracted PDF page text has not been indexed yet, so page-level matches
+          and matched-page links are not available.
+        </p>
+      </div>
+    {/if}
+
     {#if data.archiveUnavailable}
       <div
         class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5"
