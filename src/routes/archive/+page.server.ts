@@ -22,6 +22,7 @@ export const load: PageServerLoad = async ({ url }) => {
       page: 1,
       pageSize: 20,
       archiveUnavailable: false,
+      searchMode: "unavailable" as const,
       error: normalized.message,
     };
   }
@@ -45,6 +46,7 @@ export const load: PageServerLoad = async ({ url }) => {
       page: normalized.value.page,
       pageSize: normalized.value.pageSize,
       archiveUnavailable: true,
+      searchMode: "unavailable" as const,
       error:
         "The indexed archive could not complete this search. Please retry; live Gazette portal search remains available from the home page.",
     };
