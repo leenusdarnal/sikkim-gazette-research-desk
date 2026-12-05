@@ -18,11 +18,14 @@ export const GET: RequestHandler = async ({ url }) => {
   try {
     const result = await searchGazetteArchive(normalized.value);
     return json(result, { headers: NO_STORE });
-  } catch {
+  } catch (cause) {
+    // Keep the public response generic, but retain the database error in
+    // Vercel runtime logs so production failures can be diagnosed safely.
+    console.error("[archive-search] API query failed", cause);
     return json(
       {
         error:
-          "The indexed Gazette archive is not available. Database provisioning and migration may still be required.",
+          "The indexed Gazette archive could not complete this search. Please retry.",
       },
       { status: 503, headers: NO_STORE },
     );

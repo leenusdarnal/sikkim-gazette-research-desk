@@ -275,7 +275,11 @@
               value={data.search.sort}
               class="min-h-10 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2 text-xs text-[var(--ink)]"
             >
-              <option value="relevance">Relevance</option>
+              <option value="relevance">
+                {data.searchMode === "metadata_only"
+                  ? "Metadata match · newest first"
+                  : "Relevance"}
+              </option>
               <option value="newest">Newest first</option>
               <option value="oldest">Oldest first</option>
               <option value="number">Gazette number</option>
@@ -355,6 +359,22 @@
           class="ml-1 text-xs font-semibold text-[var(--accent)] underline underline-offset-4"
           >Clear all</a
         >
+      </div>
+    {/if}
+
+    {#if data.searchMode === "metadata_only"}
+      <div
+        class="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4"
+        role="status"
+      >
+        <p class="text-sm font-semibold text-[var(--ink)]">
+          Metadata-only search is active
+        </p>
+        <p class="mt-1 text-xs leading-5 text-[var(--ink-secondary)]">
+          Gazette numbers, titles, departments and classifications are
+          searchable. Extracted PDF page text has not been indexed yet, so
+          page-level matches and matched-page links are not available.
+        </p>
       </div>
     {/if}
 

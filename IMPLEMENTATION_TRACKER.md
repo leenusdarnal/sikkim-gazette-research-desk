@@ -408,3 +408,49 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - **Validation:** GitHub Actions run [#47396913846](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47396913846) passed: Svelte diagnostics 0 errors / 0 warnings, Prettier passed, 222 tests (217 passed, 0 failed, 5 skipped), and production build passed. Pull-request run [#47396921890](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47396921890) also passed.
 - **Preview:** a Vercel preview was requested for this branch and commit, but Vercel returned `BUILD_FAILED` / `Resource provisioning failed`. No working preview URL is available, so browser/device and assistive-technology QA remain pending.
 - No production deployment, production database migration or Gazette ingestion was initiated. Keep PR #87 in draft until preview QA is completed.
+
+
+## Production UI QA and remediation — 5 December 2026
+
+- **PR #87:** merged to `main` at `a06a419`; production deployment `dpl_HHTERrSKBVkrxPBNjDKitKSbvu6h` is READY. Post-merge CI run [#597](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47397780388) passed.
+- **Production QA coverage:** homepage and live-portal search, saved/recent controls, theme cycling, archive filters/sorting/pagination, representative Gazette detail pages, direct source PDFs, and desktop/mobile layouts were exercised.
+- **Verified UI defects:** first PDF canvas render ran before Svelte mounted the canvas; OCR loaded a default-only Tesseract.js ESM bundle as if it had a named `createWorker` export; the mobile theme button could stretch; keyword archive search failed while page-text indexing was empty.
+- **PR #88 remediation:** waits for the canvas mount with `tick()`; normalizes Tesseract.js named/default export shapes; constrains the shared theme control; and uses an explicitly labelled metadata-only archive search until extracted PDF pages exist. Safe server-side logging was added for archive-search failures.
+- **Regression tests:** added checks for canvas lifecycle, OCR export resolution, metadata-only search messaging, and compact mobile theme sizing.
+- **Latest CI:** PR #88 run [#611](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47523625331) passed Svelte diagnostics, Prettier, tests and production build.
+- **Neon read-only audit:** 40 Gazette metadata records, 1 source document, 1 record-document link and 0 extracted page rows. Latest ingestion run `dcccbcfd-a297-4a90-95e1-b05fbc7c752b` remains `queued` at cursor page 5 with 40 inserted records and no finish timestamp. Do not treat this as completed PDF extraction or full-text indexing.
+- **Data-quality exception:** Gazette 384 is listed as 27 Nov 2026 while the linked PDF heading reads 10 Aug 2026. The UI warning is retained; source metadata must not be silently changed without verifying the official record.
+- **Preview blocker:** Vercel preview deployment `dpl_5yfLkg5Sp1qtnZrCBQ9TcJsdbWL1` failed with `Resource provisioning failed`. No preview is available for final browser verification.
+- No production database writes, migration, ingestion, or production deployment were performed during this QA remediation. PR #88 remains draft until preview QA is possible and the production-deployment gate is explicitly approved.
+
+- **Latest branch head:** `06edb04`. GitHub Actions run [#615](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47523892822) passed after the metadata-only sort label and formatting adjustment.
+
+
+## PR #88 final preview retry — 5 December 2026
+
+- **Current PR head:** `83908f8ec4aa2117e02d0382ea9bf63a030104d2` (`fix/production-ui-qa-issues`); PR #88 remains open, draft and mergeable.
+- **Latest CI:** GitHub Actions run [#616](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47523966904) passed all steps: `npm ci`, Svelte diagnostics, Prettier, automated tests and production build. The test suite reports 222 passed, 0 failed and 5 skipped.
+- **Preview retry:** forced a new Vercel preview for the exact current PR head. Deployment `dpl_9xkVDrv1N5DNkWarTAURRF1ZxuXi` failed with `BUILD_FAILED` / `Resource provisioning failed`, matching the earlier preview failure. No preview URL is usable; deployment event logs returned no further diagnostic events. Stop blind retries and resolve the Vercel project/team provisioning issue before attempting another preview.
+- **Production state:** production deployment `dpl_HHTERrSKBVkrxPBNjDKitKSbvu6h` remains READY on `main` commit `a06a4194b14438142d5e232e4ed840f9e3891dbc`. PR #88 has not been merged or deployed.
+- **QA boundary:** code and CI validation are complete for this branch, but visual/browser verification of the PDF canvas, OCR, mobile theme control and metadata-only archive search remains pending because no preview is available.
+- No Neon writes, migration, ingestion, production deployment or production configuration changes were performed. Keep PR #88 in draft; do not merge until preview QA is completed and the production-deployment gate is explicitly approved.
+
+
+## Vercel preview provisioning investigation — 5 December 2026
+
+- **Team plan and project link:** the project is linked to the expected GitHub repository under the `leenusdarnal's projects` Vercel team, which is on the Hobby plan. No duplicate project or repository-link mismatch was found.
+- **Latest failed deployment:** `dpl_9xkVDrv1N5DNkWarTAURRF1ZxuXi`, source commit `83908f8ec4aa2117e02d0382ea9bf63a030104d2`, state `ERROR`, error code `BUILD_FAILED`, message `Resource provisioning failed`. Vercel deployment events returned no build-event diagnostics.
+- **Production control:** the existing production deployment remains READY on `main` commit `a06a4194b14438142d5e232e4ed840f9e3891dbc`; custom production alias remains attached. Preview SSO protection is enabled for non-custom domains; this affects access protection, not the reported provisioning failure.
+- **Diagnosis:** the deployment is associated with the correct project and branch. The available Vercel API response does not expose a root cause beyond infrastructure resource provisioning. This cannot responsibly be fixed by changing application code or repeatedly submitting deployments.
+- **Next action:** inspect the failed deployment's detail/build diagnostics in the Vercel dashboard or raise the deployment ID with Vercel support. Once provisioning is healthy, create one preview and complete browser QA. Do not change the project plan, build settings, SSO protection, environment variables or production configuration without owner approval.
+- No production deployment, Neon write, migration or ingestion was performed.
+
+
+## Preview-deployment budget policy and latest CI — 5 December 2026
+
+- **Owner decision:** Vercel Preview Deployments have been disabled to preserve the Hobby/free deployment allowance. Do not create or retry preview deployments unless the owner explicitly requests it.
+- **QA workflow:** use GitHub Actions for type/Svelte checks, formatting, automated tests and production builds. Use local builds for visual checks where a local environment is available. Production browser QA is not a substitute for preview QA and must not be used to validate unmerged code.
+- **Latest PR #88 validation:** GitHub Actions run [#47525733199](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47525733199) completed successfully on head `bec5786`. All steps passed: dependency installation, `npm run check`, `npm run lint`, `npm test` and `npm run build`.
+- **Release gate:** PR #88 remains draft and unmerged. Do not merge changes that trigger a production deployment without the owner's explicit approval.
+- **Data gate:** keep Neon ingestion disabled; do not perform production writes, migrations or ingestion as part of this work without explicit authorization and the required ingestion safeguards.
+- **Current boundary:** code-level CI is green, but real-browser verification of the PDF canvas/OCR/mobile layout and archive behavior remains outstanding. This is a known QA limitation, not a passing visual-QA claim.

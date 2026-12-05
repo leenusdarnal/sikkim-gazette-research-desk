@@ -5,6 +5,7 @@ import {
   eq,
   gte,
   inArray,
+  ilike,
   lte,
   or,
   sql,
@@ -62,7 +63,7 @@ function pageMatchExists(query: string) {
  * PostgreSQL tsvector columns and GIN indexes. Each Gazette appears once,
  * with the best matching PDF page attached when the text search found one.
  */
-export async function searchGazetteArchive(input: ArchiveSearchInput) {
+async function searchGazetteArchiveFullText(input: ArchiveSearchInput) {
   const database = getDatabase();
   const conditions: SQL[] = [];
 
@@ -268,7 +269,151 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
     totalCount,
     page: input.page,
     pageSize: input.pageSize,
+    searchMode: "full_text" as const,
   };
+}
+
+/**
+ * Search Gazette metadata while PDF page text has not yet been indexed.
+ * This avoids querying page-text tables during the controlled ingestion stage.
+ */
+async function searchGazetteMetadataOnly(input: ArchiveSearchInput) {
+  const database = getDatabase();
+  const conditions: SQL[] = [];
+
+  if (input.query) {
+    const terms = input.query.split(/\s+/).filter(Boolean);
+    conditions.push(
+      and(
+        ...terms.map((term) => {
+          const pattern = "%" + term + "%";
+          return or(
+            ilike(gazetteRecords.gazetteNumber, pattern),
+            ilike(gazetteRecords.title, pattern),
+            ilike(gazetteRecords.department, pattern),
+            ilike(gazetteRecords.classification, pattern),
+          )!;
+        }),
+      )!,
+    );
+  }
+  if (input.department) {
+    conditions.push(eq(gazetteRecords.department, input.department));
+  }
+  if (input.classification) {
+    conditions.push(eq(gazetteRecords.classification, input.classification));
+  }
+  if (input.dateFrom) {
+    conditions.push(gte(gazetteRecords.listedDate, input.dateFrom));
+  }
+  if (input.dateTo) {
+    conditions.push(lte(gazetteRecords.listedDate, input.dateTo));
+  }
+
+  const sortOrder =
+    input.sort === "oldest"
+      ? [
+          sql`${gazetteRecords.listedDate} asc nulls last`,
+          asc(gazetteRecords.gazetteNumber),
+          asc(gazetteRecords.id),
+        ]
+      : input.sort === "number"
+        ? [
+            asc(gazetteRecords.gazetteNumber),
+            sql`${gazetteRecords.listedDate} desc nulls last`,
+            asc(gazetteRecords.id),
+          ]
+        : input.sort === "title"
+          ? [
+              asc(gazetteRecords.title),
+              sql`${gazetteRecords.listedDate} desc nulls last`,
+              asc(gazetteRecords.id),
+            ]
+          : [
+              sql`${gazetteRecords.listedDate} desc nulls last`,
+              asc(gazetteRecords.gazetteNumber),
+              asc(gazetteRecords.id),
+            ];
+
+  const rows = await database
+    .select({
+      id: gazetteRecords.id,
+      gazetteNumber: gazetteRecords.gazetteNumber,
+      title: gazetteRecords.title,
+      department: gazetteRecords.department,
+      classification: gazetteRecords.classification,
+      listedDate: gazetteRecords.listedDate,
+      listedDateDisplay: gazetteRecords.listedDateDisplay,
+      sourceUrl: gazetteRecords.sourceUrl,
+      sourcePdfUrl: gazetteRecords.sourcePdfUrl,
+      score: sql<number>`0::real`,
+      matchedPage: sql<number | null>`null::integer`,
+      matchedSourcePdfUrl: sql<string | null>`null::text`,
+      matchedRelationshipType: sql<string | null>`null::text`,
+      snippet: sql<string>`concat_ws(
+        ' ',
+        coalesce(${gazetteRecords.gazetteNumber}, ''),
+        ${gazetteRecords.title},
+        coalesce(${gazetteRecords.department}, ''),
+        coalesce(${gazetteRecords.classification}, '')
+      )`,
+      totalCount: sql<number>`count(*) over()`,
+    })
+    .from(gazetteRecords)
+    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .orderBy(...sortOrder)
+    .limit(input.pageSize)
+    .offset((input.page - 1) * input.pageSize);
+
+  let totalCount = Number(rows[0]?.totalCount ?? 0);
+  if (rows.length === 0) {
+    const [countRow] = await database
+      .select({ totalCount: sql<number>`count(*)::int` })
+      .from(gazetteRecords)
+      .where(conditions.length > 0 ? and(...conditions) : undefined);
+    totalCount = Number(countRow?.totalCount ?? 0);
+  }
+
+  return {
+    results: rows.map(({ totalCount: _totalCount, ...record }) => record),
+    totalCount,
+    page: input.page,
+    pageSize: input.pageSize,
+    searchMode: "metadata_only" as const,
+  };
+}
+
+/**
+ * Prefer page-linked full-text search when extracted text exists. Until then,
+ * use a clearly identified metadata-only search so the archive remains usable.
+ */
+export async function searchGazetteArchive(input: ArchiveSearchInput) {
+  const database = getDatabase();
+  try {
+    const [pageCount] = await database
+      .select({ count: sql<number>`count(*)::int` })
+      .from(gazettePages);
+    if (Number(pageCount?.count ?? 0) === 0) {
+      return searchGazetteMetadataOnly(input);
+    }
+  } catch (cause) {
+    console.error(
+      "[archive-search] Could not inspect extracted page index; using metadata search",
+      cause,
+    );
+    return searchGazetteMetadataOnly(input);
+  }
+
+  try {
+    return await searchGazetteArchiveFullText(input);
+  } catch (cause) {
+    if (!input.query) throw cause;
+    console.error(
+      "[archive-search] Full-text query failed; using metadata search",
+      cause,
+    );
+    return searchGazetteMetadataOnly(input);
+  }
 }
 
 /**

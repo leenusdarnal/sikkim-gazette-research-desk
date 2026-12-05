@@ -22,6 +22,7 @@ export const load: PageServerLoad = async ({ url }) => {
       page: 1,
       pageSize: 20,
       archiveUnavailable: false,
+      searchMode: "unavailable" as const,
       error: normalized.message,
     };
   }
@@ -34,7 +35,10 @@ export const load: PageServerLoad = async ({ url }) => {
       archiveUnavailable: false,
       error: "",
     };
-  } catch {
+  } catch (cause) {
+    // Keep the page message safe for visitors while preserving the actual
+    // query failure in Vercel runtime logs for diagnosis.
+    console.error("[archive-search] Page load failed", cause);
     return {
       search: normalized.value,
       results: [],
@@ -42,8 +46,9 @@ export const load: PageServerLoad = async ({ url }) => {
       page: normalized.value.page,
       pageSize: normalized.value.pageSize,
       archiveUnavailable: true,
+      searchMode: "unavailable" as const,
       error:
-        "The indexed archive is not connected yet. Database setup and migration are required before archived records can be searched.",
+        "The indexed archive could not complete this search. Please retry; live Gazette portal search remains available from the home page.",
     };
   }
 };

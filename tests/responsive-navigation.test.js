@@ -8,9 +8,14 @@ const viewerPath = new URL(
   "../src/lib/components/GazettePdfViewer.svelte",
   import.meta.url,
 );
-const [home, viewer] = await Promise.all([
+const themePath = new URL(
+  "../src/lib/components/ThemeToggle.svelte",
+  import.meta.url,
+);
+const [home, viewer, theme] = await Promise.all([
   readFile(homePath, "utf8"),
   readFile(viewerPath, "utf8"),
+  readFile(themePath, "utf8"),
 ]);
 
 test("keeps primary Gazette navigation available on narrow screens", () => {
@@ -50,4 +55,11 @@ test("keeps PDF controls and preview responsive", () => {
   );
   assert.ok(viewer.includes('class="mx-auto block max-w-full"'));
   assert.ok(viewer.includes('canvas.style.height = "auto"'));
+});
+
+test("keeps the shared theme control compact on narrow headers", () => {
+  const themeButton = theme.match(/<button\s+class="([^"]+)"/);
+  assert.ok(themeButton);
+  assert.ok(themeButton[1].split(/\s+/).includes("w-fit"));
+  assert.ok(themeButton[1].split(/\s+/).includes("shrink-0"));
 });

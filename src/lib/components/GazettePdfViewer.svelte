@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, onDestroy } from "svelte";
+  import { onMount, onDestroy, tick } from "svelte";
   import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
   import { compareGazetteMetadata } from "#lib/gazette-metadata.js";
   import {
@@ -188,9 +188,18 @@
     try {
       const moduleUrl =
         "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.esm.min.js";
-      const tesseract = (await import(
-        /* @vite-ignore */ moduleUrl
-      )) as TesseractModule;
+      const importedTesseract = await import(/* @vite-ignore */ moduleUrl);
+      const tesseract = [
+        importedTesseract,
+        importedTesseract.default,
+        importedTesseract.default?.default,
+      ].find((candidate) => typeof candidate?.createWorker === "function") as
+        TesseractModule | undefined;
+      if (!tesseract) {
+        throw new Error(
+          "The OCR engine loaded but did not expose its worker API. Refresh the page and try again.",
+        );
+      }
 
       const ocrWorker = await tesseract.createWorker("eng", 1, {
         workerPath:
@@ -295,9 +304,18 @@
     try {
       const moduleUrl =
         "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.esm.min.js";
-      const tesseract = (await import(
-        /* @vite-ignore */ moduleUrl
-      )) as TesseractModule;
+      const importedTesseract = await import(/* @vite-ignore */ moduleUrl);
+      const tesseract = [
+        importedTesseract,
+        importedTesseract.default,
+        importedTesseract.default?.default,
+      ].find((candidate) => typeof candidate?.createWorker === "function") as
+        TesseractModule | undefined;
+      if (!tesseract) {
+        throw new Error(
+          "The OCR engine loaded but did not expose its worker API. Refresh the page and try again.",
+        );
+      }
 
       const ocrWorker = await tesseract.createWorker("eng", 1, {
         workerPath:
@@ -578,6 +596,8 @@
       }
       pageCount = pdfDocument.numPages;
       loading = false;
+      // Wait for Svelte to mount the canvas in the non-loading branch.
+      await tick();
       await renderPage();
       void checkFirstPageMetadata();
     } catch (cause) {
