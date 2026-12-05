@@ -444,3 +444,13 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - **Diagnosis:** the deployment is associated with the correct project and branch. The available Vercel API response does not expose a root cause beyond infrastructure resource provisioning. This cannot responsibly be fixed by changing application code or repeatedly submitting deployments.
 - **Next action:** inspect the failed deployment's detail/build diagnostics in the Vercel dashboard or raise the deployment ID with Vercel support. Once provisioning is healthy, create one preview and complete browser QA. Do not change the project plan, build settings, SSO protection, environment variables or production configuration without owner approval.
 - No production deployment, Neon write, migration or ingestion was performed.
+
+
+## Preview-deployment budget policy and latest CI — 5 December 2026
+
+- **Owner decision:** Vercel Preview Deployments have been disabled to preserve the Hobby/free deployment allowance. Do not create or retry preview deployments unless the owner explicitly requests it.
+- **QA workflow:** use GitHub Actions for type/Svelte checks, formatting, automated tests and production builds. Use local builds for visual checks where a local environment is available. Production browser QA is not a substitute for preview QA and must not be used to validate unmerged code.
+- **Latest PR #88 validation:** GitHub Actions run [#47525733199](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/47525733199) completed successfully on head `bec5786`. All steps passed: dependency installation, `npm run check`, `npm run lint`, `npm test` and `npm run build`.
+- **Release gate:** PR #88 remains draft and unmerged. Do not merge changes that trigger a production deployment without the owner's explicit approval.
+- **Data gate:** keep Neon ingestion disabled; do not perform production writes, migrations or ingestion as part of this work without explicit authorization and the required ingestion safeguards.
+- **Current boundary:** code-level CI is green, but real-browser verification of the PDF canvas/OCR/mobile layout and archive behavior remains outstanding. This is a known QA limitation, not a passing visual-QA claim.
