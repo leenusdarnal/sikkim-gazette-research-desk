@@ -434,3 +434,13 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - **Production state:** production deployment `dpl_HHTERrSKBVkrxPBNjDKitKSbvu6h` remains READY on `main` commit `a06a4194b14438142d5e232e4ed840f9e3891dbc`. PR #88 has not been merged or deployed.
 - **QA boundary:** code and CI validation are complete for this branch, but visual/browser verification of the PDF canvas, OCR, mobile theme control and metadata-only archive search remains pending because no preview is available.
 - No Neon writes, migration, ingestion, production deployment or production configuration changes were performed. Keep PR #88 in draft; do not merge until preview QA is completed and the production-deployment gate is explicitly approved.
+
+
+## Vercel preview provisioning investigation — 5 December 2026
+
+- **Team plan and project link:** the project is linked to the expected GitHub repository under the `leenusdarnal's projects` Vercel team, which is on the Hobby plan. No duplicate project or repository-link mismatch was found.
+- **Latest failed deployment:** `dpl_9xkVDrv1N5DNkWarTAURRF1ZxuXi`, source commit `83908f8ec4aa2117e02d0382ea9bf63a030104d2`, state `ERROR`, error code `BUILD_FAILED`, message `Resource provisioning failed`. Vercel deployment events returned no build-event diagnostics.
+- **Production control:** the existing production deployment remains READY on `main` commit `a06a4194b14438142d5e232e4ed840f9e3891dbc`; custom production alias remains attached. Preview SSO protection is enabled for non-custom domains; this affects access protection, not the reported provisioning failure.
+- **Diagnosis:** the deployment is associated with the correct project and branch. The available Vercel API response does not expose a root cause beyond infrastructure resource provisioning. This cannot responsibly be fixed by changing application code or repeatedly submitting deployments.
+- **Next action:** inspect the failed deployment's detail/build diagnostics in the Vercel dashboard or raise the deployment ID with Vercel support. Once provisioning is healthy, create one preview and complete browser QA. Do not change the project plan, build settings, SSO protection, environment variables or production configuration without owner approval.
+- No production deployment, Neon write, migration or ingestion was performed.
