@@ -149,65 +149,162 @@ export async function saveGazetteTextExtractionBatch({
   charactersExtracted,
   status,
 }: SaveExtractionBatchInput) {
-  const database = getDatabase();
-
-  if (pages.length > 0) {
-    await database
-      .insert(gazettePages)
-      .values(
-        pages.map((page) => ({
-          documentId,
-          pageNumber: page.pageNumber,
-          extractionMethod: "pdf_text",
-          extractedText: page.extractedText,
-          characterCount: page.characterCount,
-        })),
-      )
-      .onConflictDoUpdate({
-        target: [
-          gazettePages.documentId,
-          gazettePages.pageNumber,
-          gazettePages.extractionMethod,
-        ],
-        set: {
-          extractedText: sql`excluded.extracted_text`,
-          characterCount: sql`excluded.character_count`,
-          extractedAt: new Date(),
-        },
-      });
+  if (
+    !Array.isArray(pages) ||
+    pages.length > 20 ||
+    pages.some(
+      (page) =>
+        !page ||
+        typeof page !== "object" ||
+        !Number.isSafeInteger(page.pageNumber) ||
+        page.pageNumber < 1 ||
+        typeof page.extractedText !== "string" ||
+        !Number.isSafeInteger(page.characterCount) ||
+        page.characterCount !== page.extractedText.length ||
+        page.characterCount < 0,
+    )
+  ) {
+    throw new Error("The Gazette extraction page batch is invalid.");
   }
 
-  const now = new Date();
-  const [updated] = await database
-    .update(documentTextExtractions)
-    .set({
-      status,
-      pageCount,
-      nextPage,
-      pagesExtracted,
-      charactersExtracted,
-      startedAt: null,
-      completedAt: ["completed", "needs_ocr", "truncated"].includes(status)
-        ? now
-        : null,
-      updatedAt: now,
-    })
-    .where(
-      and(
-        eq(documentTextExtractions.documentId, documentId),
-        eq(documentTextExtractions.status, "processing"),
-        eq(documentTextExtractions.startedAt, leaseStartedAt),
-      ),
-    )
-    .returning({ documentId: documentTextExtractions.documentId });
+  const pageNumbers = new Set(pages.map((page) => page.pageNumber));
+  const batchCharacters = pages.reduce(
+    (total, page) => total + page.characterCount,
+    0,
+  );
 
-  if (!updated) {
+  if (
+    !Number.isSafeInteger(pageCount) ||
+    pageCount < 1 ||
+    !Number.isSafeInteger(nextPage) ||
+    nextPage < 1 ||
+    nextPage > pageCount + 1 ||
+    !Number.isSafeInteger(pagesExtracted) ||
+    pagesExtracted < pages.length ||
+    !Number.isSafeInteger(charactersExtracted) ||
+    charactersExtracted < batchCharacters ||
+    pageNumbers.size !== pages.length ||
+    pages.some(
+      (page, index) =>
+        page.pageNumber > pageCount ||
+        page.pageNumber !== nextPage - pages.length + index,
+    )
+  ) {
+    throw new Error("The Gazette extraction progress values are invalid.");
+  }
+
+  const database = getDatabase();
+  const now = new Date();
+  const pageRows = JSON.stringify(
+    pages.map((page) => ({
+      page_number: page.pageNumber,
+      extracted_text: page.extractedText,
+      character_count: page.characterCount,
+    })),
+  );
+
+  // Neon HTTP does not provide interactive transactions. Keep lease
+  // validation, page upserts and cursor advancement in one PostgreSQL
+  // statement. The row lock prevents a stale worker from writing after a
+  // replacement worker has reclaimed the lease.
+  const result = await database.execute(sql`
+    WITH owned_lease AS MATERIALIZED (
+      SELECT document_id
+      FROM document_text_extractions
+      WHERE document_id = ${documentId}::uuid
+        AND status = 'processing'
+        AND started_at = ${leaseStartedAt}
+      FOR UPDATE
+    ),
+    page_input AS MATERIALIZED (
+      SELECT page_number, extracted_text, character_count
+      FROM jsonb_to_recordset(${pageRows}::jsonb) AS page(
+        page_number integer,
+        extracted_text text,
+        character_count integer
+      )
+    ),
+    valid_progress AS MATERIALIZED (
+      SELECT document_id
+      FROM document_text_extractions
+      WHERE document_id = ${documentId}::uuid
+        AND EXISTS (SELECT 1 FROM owned_lease)
+        AND next_page + (SELECT count(*) FROM page_input) = ${nextPage}
+        AND pages_extracted + (SELECT count(*) FROM page_input) =
+            ${pagesExtracted}
+        AND characters_extracted + COALESCE(
+          (SELECT sum(character_count) FROM page_input),
+          0
+        ) = ${charactersExtracted}
+        AND (page_count IS NULL OR page_count = ${pageCount})
+    ),
+    upserted_pages AS (
+      INSERT INTO gazette_pages (
+        document_id,
+        page_number,
+        extraction_method,
+        extracted_text,
+        character_count
+      )
+      SELECT
+        ${documentId}::uuid,
+        page_input.page_number,
+        'pdf_text',
+        page_input.extracted_text,
+        page_input.character_count
+      FROM page_input
+      WHERE EXISTS (SELECT 1 FROM valid_progress)
+      ON CONFLICT (document_id, page_number, extraction_method)
+      DO UPDATE SET
+        extracted_text = EXCLUDED.extracted_text,
+        character_count = EXCLUDED.character_count,
+        extracted_at = ${now}
+      RETURNING id
+    ),
+    saved_progress AS (
+      UPDATE document_text_extractions
+      SET
+        status = ${status},
+        page_count = ${pageCount},
+        next_page = ${nextPage},
+        pages_extracted = ${pagesExtracted},
+        characters_extracted = ${charactersExtracted},
+        started_at = NULL,
+        completed_at = ${["completed", "needs_ocr", "truncated"].includes(status) ? now : null},
+        updated_at = ${now}
+      WHERE document_id = ${documentId}::uuid
+        AND EXISTS (SELECT 1 FROM owned_lease)
+        AND EXISTS (SELECT 1 FROM valid_progress)
+        AND (SELECT count(*) FROM upserted_pages) =
+            (SELECT count(*) FROM page_input)
+        AND next_page + (SELECT count(*) FROM page_input) = ${nextPage}
+        AND pages_extracted + (SELECT count(*) FROM page_input) =
+            ${pagesExtracted}
+        AND characters_extracted + COALESCE(
+          (SELECT sum(character_count) FROM page_input),
+          0
+        ) = ${charactersExtracted}
+        AND (page_count IS NULL OR page_count = ${pageCount})
+      RETURNING document_id
+    )
+    SELECT
+      (SELECT count(*)::int FROM saved_progress) AS saved_count,
+      (SELECT count(*)::int FROM upserted_pages) AS pages_written
+  `);
+
+  const row = result.rows[0] as
+    | { saved_count: number | string; pages_written: number | string }
+    | undefined;
+  if (Number(row?.saved_count ?? 0) !== 1) {
     throw new Error(
       "The text extraction lease changed before progress was saved.",
     );
   }
 
-  return updated;
+  return {
+    documentId,
+    pagesWritten: Number(row?.pages_written ?? 0),
+  };
 }
 
 /** Release only this invocation's lease after a retryable processing failure. */
