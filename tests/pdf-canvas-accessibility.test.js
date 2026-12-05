@@ -35,3 +35,22 @@ test("provides accessible controls for document text search results", () => {
     ),
   );
 });
+
+
+test("waits for the PDF canvas to mount before the first render", () => {
+  const pageCount = viewer.indexOf("pageCount = pdfDocument.numPages;");
+  const loadingComplete = viewer.indexOf("loading = false;", pageCount);
+  const canvasTick = viewer.indexOf("await tick();", loadingComplete);
+  const firstRender = viewer.indexOf("await renderPage();", canvasTick);
+
+  assert.ok(pageCount >= 0);
+  assert.ok(loadingComplete > pageCount);
+  assert.ok(canvasTick > loadingComplete);
+  assert.ok(firstRender > canvasTick);
+});
+
+test("resolves named and default Tesseract module export shapes", () => {
+  assert.ok(viewer.includes("importedTesseract.default"));
+  assert.ok(viewer.includes("importedTesseract.default?.default"));
+  assert.ok(viewer.includes('typeof candidate?.createWorker === "function"'));
+});
