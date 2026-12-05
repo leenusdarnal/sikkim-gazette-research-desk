@@ -18,7 +18,10 @@ export const GET: RequestHandler = async ({ url }) => {
   try {
     const result = await searchGazetteArchive(normalized.value);
     return json(result, { headers: NO_STORE });
-  } catch {
+  } catch (cause) {
+    // Keep the public response generic, but retain the database error in
+    // Vercel runtime logs so production failures can be diagnosed safely.
+    console.error("[archive-search] API query failed", cause);
     return json(
       {
         error:
