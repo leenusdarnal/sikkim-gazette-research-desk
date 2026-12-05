@@ -367,9 +367,9 @@
           Metadata-only search is active
         </p>
         <p class="mt-1 text-xs leading-5 text-[var(--ink-secondary)]">
-          Gazette numbers, titles, departments and classifications are searchable.
-          Extracted PDF page text has not been indexed yet, so page-level matches
-          and matched-page links are not available.
+          Gazette numbers, titles, departments and classifications are
+          searchable. Extracted PDF page text has not been indexed yet, so
+          page-level matches and matched-page links are not available.
         </p>
       </div>
     {/if}
