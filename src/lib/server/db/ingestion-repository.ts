@@ -188,10 +188,11 @@ export async function recordCronIngestionPage(
     .from(ingestionRunRecords)
     .where(eq(ingestionRunRecords.runId, runId));
 
+  const recordsFailed = Number(counts?.recordsFailed ?? 0);
   const progress = getIngestionPageProgress(pageResult, {
     keepRunning,
+    priorPermanentFailures: recordsFailed > 0,
   });
-  const recordsFailed = Number(counts?.recordsFailed ?? 0);
 
   const [updated] = await database
     .update(ingestionRuns)
