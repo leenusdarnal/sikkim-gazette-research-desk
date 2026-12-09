@@ -100,9 +100,7 @@ test("detects overdue ingestion and missing official PDF URLs", () => {
 
   assert.equal(report.latestIngestionRun.state, "overdue-queued");
   assert.ok(
-    report.warnings.some(
-      (warning) => warning.code === "INGESTION_RUN_OVERDUE",
-    ),
+    report.warnings.some((warning) => warning.code === "INGESTION_RUN_OVERDUE"),
   );
   assert.ok(
     report.warnings.some(
