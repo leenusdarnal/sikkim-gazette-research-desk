@@ -96,21 +96,32 @@ export function safePdfUrl(href) {
       return null;
     }
 
-    let pathname;
+    let decodedPath;
     try {
-      pathname = decodeURIComponent(url.pathname);
+      decodedPath = decodeURIComponent(url.pathname);
     } catch {
       return null;
     }
 
+    const prefix = "/uploads/Gazette/";
+    if (!decodedPath.startsWith(prefix)) return null;
+
+    const filename = decodedPath.slice(prefix.length);
     if (
-      !/^\/uploads\/Gazette\/[A-Za-z0-9._-]+\.pdf$/i.test(pathname) ||
-      pathname.includes("..")
+      !filename ||
+      filename === "." ||
+      filename === ".." ||
+      filename.includes("/") ||
+      filename.includes("\\") ||
+      filename.includes("%") ||
+      /[\u0000-\u001F\u007F]/.test(filename) ||
+      !/\.pdf$/i.test(filename)
     ) {
       return null;
     }
 
-    return "https://" + url.hostname.toLowerCase() + pathname;
+    // Preserve URL encoding in the canonical path; strip query and fragment data.
+    return url.origin + url.pathname;
   } catch {
     return null;
   }
