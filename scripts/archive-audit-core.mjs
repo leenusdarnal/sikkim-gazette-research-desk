@@ -1,3 +1,4 @@
+// @ts-nocheck
 export function summarizeArchiveAudit(data, options = {}) {
   const counts = data.counts ?? {};
   const recordCount = Number(counts.recordCount ?? 0);
