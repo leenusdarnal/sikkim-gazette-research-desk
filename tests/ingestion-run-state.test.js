@@ -36,30 +36,27 @@ test("queued run becomes overdue only after the continuation window", () => {
 });
 
 test("running lease is active below ten minutes and stale at the threshold", () => {
-  assert.equal(
-    classifyIngestionRun(
-      {
-        status: "running",
-        startedAt: new Date(
-          now.getTime() - INGESTION_LEASE_TIMEOUT_MS + 1,
-        ),
-      },
-      now,
-    ).state,
-    "active-running",
+  const active = classifyIngestionRun(
+    {
+      status: "running",
+      startedAt: new Date(
+        now.getTime() - INGESTION_LEASE_TIMEOUT_MS + 1,
+      ),
+    },
+    now,
   );
-  assert.equal(
-    classifyIngestionRun(
-      {
-        status: "running",
-        startedAt: new Date(
-          now.getTime() - INGESTION_LEASE_TIMEOUT_MS,
-        ),
-      },
-      now,
-    ).state,
-    "stale-running",
+  const stale = classifyIngestionRun(
+    {
+      status: "running",
+      startedAt: new Date(
+        now.getTime() - INGESTION_LEASE_TIMEOUT_MS,
+      ),
+    },
+    now,
   );
+
+  assert.equal(active.state, "active-running");
+  assert.equal(stale.state, "stale-running");
 });
 
 test("terminal states remain terminal classifications", () => {
