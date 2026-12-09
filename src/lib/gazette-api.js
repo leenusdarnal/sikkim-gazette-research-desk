@@ -28,14 +28,22 @@ async function discardUpstreamBody(response) {
  * @param {string} url
  * @param {RequestInit} init
  * @param {(milliseconds: number) => Promise<void>} sleepImpl
- * @param {{ maxAttempts?: number; requestTimeoutMs?: number; deadlineAt?: number | null }} [options]
+ * @param {{
+ *   maxAttempts?: number;
+ *   requestTimeoutMs?: number;
+ *   deadlineAt?: number | null;
+ * }} [options]
  */
 async function fetchPortalWithRetry(
   fetchImpl,
   url,
   init,
   sleepImpl,
-  { maxAttempts = MAX_PORTAL_ATTEMPTS, requestTimeoutMs = 15000, deadlineAt = null } = {},
+  {
+    maxAttempts = MAX_PORTAL_ATTEMPTS,
+    requestTimeoutMs = 15000,
+    deadlineAt = null,
+  } = {},
 ) {
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
