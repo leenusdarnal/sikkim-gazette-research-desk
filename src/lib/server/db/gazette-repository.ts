@@ -57,7 +57,9 @@ export async function persistGazetteRecord(
  * Return the next listing without a primary PDF link. Each call returns at
  * most one record so PDF fetching stays bounded within a serverless request.
  */
-export async function findNextGazetteRecordNeedingPdf() {
+export async function findNextGazetteRecordNeedingPdf(excludedRecordIds: string[] = []) {
+  const conditions = [isNull(gazetteRecordDocuments.recordId)];
+  if (excludedRecordIds.length > 0) conditions.push(notInArray(gazetteRecords.id, excludedRecordIds));
   const [record] = await getDatabase()
     .select({
       id: gazetteRecords.id,
@@ -70,7 +72,7 @@ export async function findNextGazetteRecordNeedingPdf() {
       sql`${gazetteRecordDocuments.recordId} = ${gazetteRecords.id}
         AND ${gazetteRecordDocuments.relationshipType} = 'primary_pdf'`,
     )
-    .where(isNull(gazetteRecordDocuments.recordId))
+    .where(and(...conditions))
     .orderBy(desc(gazetteRecords.listedDate), desc(gazetteRecords.createdAt))
     .limit(1);
 
