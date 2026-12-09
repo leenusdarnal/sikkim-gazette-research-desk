@@ -108,6 +108,8 @@ export async function claimCronIngestionRun(now: Date = new Date()) {
     .set({
       status: "running",
       startedAt: now,
+      lastAttemptAt: now,
+      finishedAt: null,
       errorSummary: null,
     })
     .where(
@@ -207,6 +209,7 @@ export async function recordCronIngestionPage(
         recordsFailed > 0
           ? `${recordsFailed} Gazette row(s) failed validation or persistence.`
           : null,
+      startedAt: progress.status === "running" ? leaseStartedAt : null,
       finishedAt: progress.finished ? new Date() : null,
     })
     .where(leaseFilter)
