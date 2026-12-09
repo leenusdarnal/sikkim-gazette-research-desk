@@ -129,6 +129,7 @@ export async function recordCronIngestionPage(
   pageResult: Awaited<
     ReturnType<typeof import("#lib/archive-ingestion.js").ingestGazettePage>
   >,
+  keepRunning = false,
 ) {
   const database = getDatabase();
   const leaseFilter = and(
@@ -187,7 +188,9 @@ export async function recordCronIngestionPage(
     .from(ingestionRunRecords)
     .where(eq(ingestionRunRecords.runId, runId));
 
-  const progress = getIngestionPageProgress(pageResult);
+  const progress = getIngestionPageProgress(pageResult, {
+    keepRunning,
+  });
   const recordsFailed = Number(counts?.recordsFailed ?? 0);
 
   const [updated] = await database
