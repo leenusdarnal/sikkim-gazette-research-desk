@@ -35,8 +35,9 @@ test("presents metadata-only search as the normal archive experience", () => {
   assert.ok(!page.includes("matched-page links are not available"));
 });
 
-
 test("homepage explains the metadata-only indexed archive accurately", () => {
-  assert.ok(homepage.includes("Gazette metadata already collected in this database"));
+  assert.ok(
+    homepage.includes("Gazette metadata already collected in this database"),
+  );
   assert.ok(!homepage.includes("full-text and page-level search"));
 });

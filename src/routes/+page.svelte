@@ -625,7 +625,8 @@
                 class="mt-1 max-w-xl text-xs leading-5 text-[var(--ink-muted)]"
               >
                 Search the official Gazette portal live. Use the Indexed archive
-                to search the Gazette metadata already collected in this database.
+                to search the Gazette metadata already collected in this
+                database.
               </p>
             </div>
           </div>
