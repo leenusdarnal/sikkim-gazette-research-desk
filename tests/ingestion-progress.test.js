@@ -77,3 +77,17 @@ test("completes a successful final page", () => {
     { status: "completed", cursorPage: 4, finished: true },
   );
 });
+
+test("marks a final page partial when an earlier page had permanent failures", () => {
+  assert.deepEqual(
+    getIngestionPageProgress(
+      {
+        page: 9,
+        nextPage: null,
+        results: [{ status: "persisted" }],
+      },
+      { priorPermanentFailures: true },
+    ),
+    { status: "partial", cursorPage: 9, finished: true },
+  );
+});
