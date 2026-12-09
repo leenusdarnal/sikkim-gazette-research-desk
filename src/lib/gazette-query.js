@@ -9,6 +9,7 @@ const MAX_QUERY_LENGTH = 120;
  * @param {URLSearchParams} params
  * @param {string[]} allowedDepartments
  * @param {string[]} allowedClassifications
+ * @param {number} [maxPage]
  * @returns {{
  *   ok: true;
  *   deptId: string;
@@ -26,6 +27,7 @@ export function validateGazetteQuery(
   params,
   allowedDepartments,
   allowedClassifications,
+  maxPage = MAX_PAGE,
 ) {
   const deptId = params.get("deptId") ?? "0";
   const classificationId = params.get("ClassificationID") ?? "0";
@@ -56,10 +58,12 @@ export function validateGazetteQuery(
   }
 
   if (
-    !/^\d{1,3}$/.test(rawPage) ||
+    !/^\d{1,4}$/.test(rawPage) ||
     !Number.isInteger(page) ||
     page < 1 ||
-    page > MAX_PAGE
+    !Number.isInteger(maxPage) ||
+    maxPage < 1 ||
+    page > maxPage
   ) {
     return { ok: false, status: 400, message: "Invalid page number." };
   }

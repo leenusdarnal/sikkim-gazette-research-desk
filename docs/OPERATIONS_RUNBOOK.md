@@ -193,3 +193,16 @@ Run it only against a disposable Neon branch cloned from the application schema.
 5. The suite creates uniquely named `ingestion_runs` fixtures and deletes only those fixture runs in `finally` blocks. It never performs broad table cleanup.
 
 The ordinary `npm test` run safely skips this optional suite when `NEON_TEST_DATABASE_URL` is absent. The standard CI job therefore does not require a database credential. A live Neon integration pass must be recorded separately from the standard CI result.
+
+
+## Phase 9 — historical metadata backfill and bounded batch processing
+
+The official Gazette listing was checked directly on 9 December 2026. Its HTML reports 12,010 total records; page 1,201 returns the final ten records and page 1,202 returns no records. The ten rows on page 1,201 reconcile with the portal's reported total. The parser's ten-row continuation heuristic intentionally requests page 1,202 once more to establish the end of the listing.
+
+The previous page-500 request limit applied to the public search proxy and also blocked the trusted ingestion worker. Public search remains capped at page 500; the server-side ingestion path is allowed through page 2,000. Historic official PDF filenames may contain spaces, commas and parentheses; the shared URL validator now accepts those characters while continuing to reject non-official hosts, path separators, traversal, control characters and non-PDF paths.
+
+The scheduled ingestion endpoint now checkpoints up to 25 pages per invocation within a 50-second shared budget. It retains the same lease across pages, writes each page's metadata and run ledger before advancing, retries only the page with persistence failures, and leaves the next cursor queued when its page/time budget is reached. Each upstream page request is bounded to 10 seconds and does not retry within the same cron execution.
+
+The PDF fingerprint endpoint can process up to 100 records per invocation within its existing 50-second budget; individual upstream requests are bounded to 10 seconds. The actual number completed depends on PDF size and upstream latency.
+
+**Production data remains in backfill:** the last verified Neon snapshot was 80 Gazette records, one SHA-256 source document and one primary-PDF relationship. No authenticated production cron was manually invoked during this phase. The metadata cursor and fingerprint queue must continue through scheduled invocations. Do not declare the historical corpus complete until the ingestion run reaches completed, source-count differences are reconciled, and fingerprint coverage has been measured independently.

@@ -7,6 +7,8 @@ const allowedDepartments = departments.map((department) => department.id);
 const allowedClassifications = classifications.map(
   (classification) => classification.id,
 );
+const MAX_INGESTION_PAGE = 2000;
+const INGESTION_REQUEST_TIMEOUT_MS = 10_000;
 
 /**
  * Fetch and persist one bounded page from the official Gazette portal.
@@ -23,6 +25,7 @@ export type PortalIngestionResult =
 export async function ingestOfficialGazettePage(
   fetchImpl: typeof fetch,
   page: number,
+  options: { deadlineAt?: number } = {},
 ): Promise<PortalIngestionResult> {
   const url = new URL("https://gazette-desk.internal/api/gazettes");
   url.searchParams.set("deptId", "0");
@@ -36,6 +39,10 @@ export async function ingestOfficialGazettePage(
     fetchImpl,
     allowedDepartments,
     allowedClassifications,
+    maxPage: MAX_INGESTION_PAGE,
+    maxAttempts: 1,
+    requestTimeoutMs: INGESTION_REQUEST_TIMEOUT_MS,
+    deadlineAt: options.deadlineAt ?? null,
   });
   const body = await response.json();
 

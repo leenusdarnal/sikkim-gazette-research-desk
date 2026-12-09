@@ -1,6 +1,6 @@
 # Gazette Desk — Implementation Tracker
 
-**Snapshot:** 4 December 2026  
+**Snapshot:** 9 December 2026  
 **Task count:** 46  
 **Completed:** 18 · **In progress:** 14 · **Needs verification:** 7 · **Decision needed:** 3 · **Not started:** 4 · **Blocked:** 0
 
@@ -494,3 +494,14 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - **Pending release gate:** run CI and code review on PR #91, apply migration 0003 to production only after successful validation, verify the extraction tables are gone while all metadata/fingerprints/links remain, then continue the all-history Gazette metadata backfill. Vercel preview deployments remain disabled.
 
 - **Scheduled fingerprinting:** Vercel cron /api/cron/archive-documents is scheduled at 03:00 UTC daily, after metadata ingestion at 02:00 UTC. It processes one missing source-document fingerprint per run to keep each PDF download bounded. The Hobby cron allowance remains at two jobs: metadata ingestion and source fingerprinting.
+
+
+## Phase 9 — historical archive completion (9 December 2026)
+
+- **Source audit:** the official Gazette listing HTML reports 12,010 records. Direct checks found full ten-row pages at 500, 1,000 and 1,201, and no records at 1,202. Page 1,201 contains the final ten records, matching the reported total; the ingestion worker makes one additional empty-page request to confirm completion.
+- **Pagination:** preserve the public search limit of 500 pages, but allow the trusted ingestion worker through page 2,000.
+- **Historic URL compatibility:** official Gazette filenames containing spaces, commas and parentheses are accepted; non-official hosts, traversal, encoded path separators, control characters and non-PDF paths remain rejected.
+- **Batch ingestion:** one scheduled invocation now checkpoints up to 25 pages under a single lease, using a 50-second execution budget and 10-second per-request timeout. Persistence failures keep the current page as the retry cursor.
+- **Fingerprint throughput:** one scheduled invocation may process up to 100 PDFs, using the existing 50-second overall budget and a 10-second per-request timeout.
+- **Data status at implementation start:** 80 records; one fingerprint; one primary-PDF relationship; 79 records missing primary-PDF links. No production cron was manually invoked and no production records were changed during this implementation.
+- **Acceptance still pending:** scheduled metadata backfill completion, complete PDF-link coverage, fingerprint coverage, and independent live QA after the scheduled batches have run.
