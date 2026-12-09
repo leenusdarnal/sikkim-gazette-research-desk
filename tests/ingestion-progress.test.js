@@ -17,6 +17,34 @@ test("retries the same page after persistence failures", () => {
   );
 });
 
+test("keeps the lease running while a batch has another page to process", () => {
+  assert.deepEqual(
+    getIngestionPageProgress(
+      {
+        page: 4,
+        nextPage: 5,
+        results: [{ status: "persisted" }],
+      },
+      { keepRunning: true },
+    ),
+    { status: "running", cursorPage: 5, finished: false },
+  );
+});
+
+test("persistence failures release the lease and retry the same page", () => {
+  assert.deepEqual(
+    getIngestionPageProgress(
+      {
+        page: 4,
+        nextPage: 5,
+        results: [{ status: "failed", stage: "persistence" }],
+      },
+      { keepRunning: true },
+    ),
+    { status: "queued", cursorPage: 4, finished: false },
+  );
+});
+
 test("advances past permanent validation failures", () => {
   assert.deepEqual(
     getIngestionPageProgress({
