@@ -38,7 +38,7 @@ test("shows original official PDFs without rendering or persisting page text", (
   assert.ok(page.includes('aria-labelledby="source-documents-heading"'));
   assert.ok(page.includes("Official source documents"));
   assert.ok(page.includes("document.sourcePdfUrl"));
-  assert.match(page, /PDF contents are\\s+not copied/);
+  assert.match(page, /PDF contents are\s+not copied/);
   assert.ok(!page.includes("document.pages as page"));
   assert.ok(!page.includes("page.extractedText"));
   assert.ok(!page.includes("page.pageNumber"));

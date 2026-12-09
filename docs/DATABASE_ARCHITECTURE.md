@@ -33,7 +33,7 @@ The initial migration in `database/migrations/0001_initial.sql` and typed Drizzl
 - **gazette_records:** one row per distinct portal listing identity. Two portal rows must remain separate even if they share the same PDF URL.
 - **source_documents:** a fetched source PDF identified by its SHA-256 hash, with canonical official URL and retrieval metadata. Original PDF bytes are not copied into object storage by this migration.
 - **gazette_record_documents:** many-to-many provenance link between a listing row and its PDF, with a typed relationship. This preserves reused attachments without merging Gazette records.
-- **gazette_pages:** page-specific extracted text, extraction method and optional OCR confidence. Search indexing is page-preserving.
+- **metadata search:** generated PostgreSQL search vector and GIN index over Gazette number, title, classification and department. PDF page contents are deliberately excluded.
 - **ingestion_runs / ingestion_run_records:** resumable run metadata and per-record outcomes for retry, audit and operational reporting.
 - **gazette_relations:** explicitly evidenced amendment/corrigendum/related-record links; relationship type and evidence are stored, not inferred.
 
@@ -44,19 +44,19 @@ The SQL migration and Drizzle schema use UUID primary keys, foreign keys, check 
 1. The official portal listing and original PDF remain the source of truth.
 2. Record identity is separate from document identity. Repeated PDF URLs never cause portal records to be merged.
 3. Upserts use the same normalized listing identity fields as the current `getGazetteRecordKey` helper, stored as `identity_key`; document content is deduplicated by SHA-256, while the source URL is retained.
-4. Each extracted page is keyed by document, page number and extraction method. OCR never overwrites selectable-text evidence.
-5. Every derived page retains a link to its source document and original page number.
+4. PDF binaries and extracted/OCR text are never persisted in Neon. The source PDF remains hosted by the official Government portal.
+5. Each indexed Gazette listing retains its official PDF URL. Source-document fingerprints are optional metadata linked by document identity.
 6. Ingestion runs are resumable and record individual failures; one malformed Gazette must not abort a whole batch.
-7. Search results return the Gazette record, matched page number, extraction method and snippet.
+7. Search results return Gazette metadata and the official source PDF link; page-level text matches are intentionally not part of the archive index.
 8. No user accounts, private notes or access-controlled collections are introduced until access policy is approved.
 
 ## Provisioning and activation status
 
-Neon is provisioned and connected to Vercel project `gazette-desk`; the production `DATABASE_URL` integration variables are present. The initial migration is applied and the deployed `/api/ready` endpoint returns HTTP 200. The production archive is still empty. The `CRON_SECRET` Production variable exists and the deployed unauthenticated cron route returns HTTP 401, but its value was not decrypted or inspected. No authenticated ingestion has been performed. Before the first ingestion, approve a bounded one-page test, confirm the official source page to process, and review the resulting records, document hashes, cursor and run ledger. Before routine ingestion/public release, approve spend limits, backup target, restore rehearsal, data-retention policy and the actual US East region's latency implications. Never commit credentials or print secret values.
+Neon is provisioned and connected to Vercel project `gazette-desk`; the production `/api/ready` endpoint returns HTTP 200. The read-only production audit on 9 December 2026 found 80 Gazette records, 1 source-document fingerprint, 1 record/document link, 0 extracted page rows and 1 legacy pending extraction job. The latest ingestion run was queued at cursor page 9 with 80 records seen and 80 inserted. The unauthenticated cron route returns HTTP 401, confirming the authorization guard is active. The metadata backfill must continue until the official portal has no further listing pages. Never commit credentials or print secret values.
 
 ## Storage decision
 
-Do not mirror official PDFs into Vercel Blob at this stage. The existing same-origin proxy already retrieves official PDFs, while the archive needs normalized metadata, document hashes and page text for search. Store extracted text in Postgres first; add object storage only if reproducible extraction artifacts, long-term PDF preservation or source availability requirements justify the additional storage and transfer cost.
+Do not mirror official PDFs into Vercel Blob, Neon or another storage service. Open the canonical official PDF directly from the Sikkim Government portal. Neon stores Gazette metadata, official PDF URLs, SHA-256 fingerprints, byte sizes and source relationships only. The fingerprint job may temporarily fetch a PDF to calculate its hash and size, then discards the bytes. No PDF page text or OCR output is stored.
 
 
 ## Metadata-only indexing decision — 9 December 2026
