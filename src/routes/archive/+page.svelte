@@ -133,7 +133,8 @@
         Indexed Gazette archive
       </h1>
       <p class="mt-3 text-sm leading-6 text-[var(--ink-secondary)]">
-        Search Gazette metadata, filter historical records and open the original PDF directly from the official Sikkim Government portal.
+        Search Gazette metadata, filter historical records and open the original
+        PDF directly from the official Sikkim Government portal.
       </p>
     </div>
 
@@ -165,7 +166,8 @@
           class="flex flex-wrap items-center gap-2 text-xs leading-5 text-[var(--ink-muted)]"
         >
           <p>
-            Search Gazette number, title, department and classification, then narrow results with optional filters.
+            Search Gazette number, title, department and classification, then
+            narrow results with optional filters.
           </p>
           <span class="inline-flex items-center gap-1.5">
             <kbd

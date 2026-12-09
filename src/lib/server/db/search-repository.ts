@@ -52,19 +52,39 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
       )!,
     );
   }
-  if (input.department) conditions.push(eq(gazetteRecords.department, input.department));
-  if (input.classification) conditions.push(eq(gazetteRecords.classification, input.classification));
-  if (input.dateFrom) conditions.push(gte(gazetteRecords.listedDate, input.dateFrom));
-  if (input.dateTo) conditions.push(lte(gazetteRecords.listedDate, input.dateTo));
+  if (input.department)
+    conditions.push(eq(gazetteRecords.department, input.department));
+  if (input.classification)
+    conditions.push(eq(gazetteRecords.classification, input.classification));
+  if (input.dateFrom)
+    conditions.push(gte(gazetteRecords.listedDate, input.dateFrom));
+  if (input.dateTo)
+    conditions.push(lte(gazetteRecords.listedDate, input.dateTo));
 
   const sortOrder =
     input.sort === "oldest"
-      ? [sql`${gazetteRecords.listedDate} asc nulls last`, asc(gazetteRecords.gazetteNumber), asc(gazetteRecords.id)]
+      ? [
+          sql`${gazetteRecords.listedDate} asc nulls last`,
+          asc(gazetteRecords.gazetteNumber),
+          asc(gazetteRecords.id),
+        ]
       : input.sort === "number"
-        ? [asc(gazetteRecords.gazetteNumber), sql`${gazetteRecords.listedDate} desc nulls last`, asc(gazetteRecords.id)]
+        ? [
+            asc(gazetteRecords.gazetteNumber),
+            sql`${gazetteRecords.listedDate} desc nulls last`,
+            asc(gazetteRecords.id),
+          ]
         : input.sort === "title"
-          ? [asc(gazetteRecords.title), sql`${gazetteRecords.listedDate} desc nulls last`, asc(gazetteRecords.id)]
-          : [sql`${gazetteRecords.listedDate} desc nulls last`, asc(gazetteRecords.gazetteNumber), asc(gazetteRecords.id)];
+          ? [
+              asc(gazetteRecords.title),
+              sql`${gazetteRecords.listedDate} desc nulls last`,
+              asc(gazetteRecords.id),
+            ]
+          : [
+              sql`${gazetteRecords.listedDate} desc nulls last`,
+              asc(gazetteRecords.gazetteNumber),
+              asc(gazetteRecords.id),
+            ];
 
   const rows = await database
     .select({
@@ -132,13 +152,18 @@ export async function getArchiveGazetteById(id: string) {
       evidenceNote: gazetteRecordDocuments.evidenceNote,
     })
     .from(gazetteRecordDocuments)
-    .innerJoin(sourceDocuments, eq(sourceDocuments.id, gazetteRecordDocuments.documentId))
+    .innerJoin(
+      sourceDocuments,
+      eq(sourceDocuments.id, gazetteRecordDocuments.documentId),
+    )
     .where(eq(gazetteRecordDocuments.recordId, id));
 
-  const documents = uniqueArchiveSourceDocuments(documentRows).map((document) => ({
-    ...document,
-    pages: [],
-  }));
+  const documents = uniqueArchiveSourceDocuments(documentRows).map(
+    (document) => ({
+      ...document,
+      pages: [],
+    }),
+  );
 
   const relationRows = await database
     .select({
@@ -151,12 +176,27 @@ export async function getArchiveGazetteById(id: string) {
       verified: gazetteRelations.verified,
     })
     .from(gazetteRelations)
-    .where(or(eq(gazetteRelations.fromRecordId, id), eq(gazetteRelations.toRecordId, id)))
-    .orderBy(asc(gazetteRelations.relationshipType), asc(gazetteRelations.fromRecordId), asc(gazetteRelations.toRecordId));
+    .where(
+      or(
+        eq(gazetteRelations.fromRecordId, id),
+        eq(gazetteRelations.toRecordId, id),
+      ),
+    )
+    .orderBy(
+      asc(gazetteRelations.relationshipType),
+      asc(gazetteRelations.fromRecordId),
+      asc(gazetteRelations.toRecordId),
+    );
 
-  const relatedIds = [...new Set(relationRows.map((relation) =>
-    relation.fromRecordId === id ? relation.toRecordId : relation.fromRecordId,
-  ))];
+  const relatedIds = [
+    ...new Set(
+      relationRows.map((relation) =>
+        relation.fromRecordId === id
+          ? relation.toRecordId
+          : relation.fromRecordId,
+      ),
+    ),
+  ];
   const relatedRecords = relatedIds.length
     ? await database
         .select({
@@ -169,12 +209,17 @@ export async function getArchiveGazetteById(id: string) {
         .from(gazetteRecords)
         .where(inArray(gazetteRecords.id, relatedIds))
     : [];
-  const relatedById = new Map(relatedRecords.map((related) => [related.id, related]));
+  const relatedById = new Map(
+    relatedRecords.map((related) => [related.id, related]),
+  );
   const relationships = relationRows.map((relation) => ({
     ...relation,
-    relatedRecord: relatedById.get(
-      relation.fromRecordId === id ? relation.toRecordId : relation.fromRecordId,
-    ) ?? null,
+    relatedRecord:
+      relatedById.get(
+        relation.fromRecordId === id
+          ? relation.toRecordId
+          : relation.fromRecordId,
+      ) ?? null,
   }));
 
   return { record, pages: [], documents, relationships };

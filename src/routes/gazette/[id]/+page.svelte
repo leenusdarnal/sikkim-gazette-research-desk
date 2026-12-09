@@ -195,8 +195,9 @@
           </p>
         {/if}
         <p class="mt-4 text-[11px] leading-5 text-[var(--ink-muted)]">
-          The official Gazette PDF is the authoritative source. Portal metadata is an indexing aid; check the official document itself before
-          relying on a field or citation.
+          The official Gazette PDF is the authoritative source. Portal metadata
+          is an indexing aid; check the official document itself before relying
+          on a field or citation.
         </p>
       </section>
 
@@ -205,16 +206,17 @@
           Official source documents
         </h2>
         <p class="mt-1 max-w-3xl text-xs leading-5 text-[var(--ink-muted)]">
-          Original PDFs remain on the official Sikkim Government portal. Gazette Desk
-          indexes their metadata and fingerprints only; PDF contents are not copied
-          into the archive database.
+          Original PDFs remain on the official Sikkim Government portal. Gazette
+          Desk indexes their metadata and fingerprints only; PDF contents are
+          not copied into the archive database.
         </p>
         {#if data.documents.length === 0}
           <p
             class="mt-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 text-sm text-[var(--ink-secondary)]"
           >
-            No separate source-document fingerprint is recorded for this Gazette.
-            Use the original official PDF link above to inspect the document.
+            No separate source-document fingerprint is recorded for this
+            Gazette. Use the original official PDF link above to inspect the
+            document.
           </p>
         {:else}
           <div class="mt-4 space-y-3">
@@ -232,7 +234,9 @@
                     Source document {documentIndex + 1}
                   </p>
                   {#if document.evidenceNote}
-                    <p class="mt-1 text-xs leading-5 text-[var(--ink-secondary)]">
+                    <p
+                      class="mt-1 text-xs leading-5 text-[var(--ink-secondary)]"
+                    >
                       {document.evidenceNote}
                     </p>
                   {/if}

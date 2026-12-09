@@ -275,4 +275,3 @@ export type GazetteRecord = typeof gazetteRecords.$inferSelect;
 export type NewGazetteRecord = typeof gazetteRecords.$inferInsert;
 export type SourceDocument = typeof sourceDocuments.$inferSelect;
 export type IngestionRun = typeof ingestionRuns.$inferSelect;
-

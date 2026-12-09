@@ -132,4 +132,3 @@ test("fences page progress and retry release to the exact active lease", async (
   assert.match(route, /recordCronIngestionPage\(\s*runId,\s*leaseStartedAt/);
   assert.match(route, /queueCronIngestionRetry\(\s*runId,\s*leaseStartedAt/);
 });
-
