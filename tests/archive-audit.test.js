@@ -36,7 +36,7 @@ test("summarizes a clean metadata-only archive", () => {
 });
 
 test(
-  "reports missing links, duplicates, orphan docs and queued continuation separately",
+  "reports missing links, duplicates, orphan docs and queued state",
   () => {
     const report = summarizeArchiveAudit(
       {
@@ -150,10 +150,16 @@ test("invalid document metadata is an integrity error", () => {
 });
 
 test(
-  "an explicitly supplied count baseline warns without mutating or hard-failing",
+  "warns when the observed count differs from a supplied baseline",
   () => {
     const report = summarizeArchiveAudit(
-      { counts: { recordCount: 79, documentCount: 0, missingPrimaryCount: 79 } },
+      {
+        counts: {
+          recordCount: 79,
+          documentCount: 0,
+          missingPrimaryCount: 79,
+        },
+      },
       { expectedRecordCount: 12010 },
     );
 
