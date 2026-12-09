@@ -56,7 +56,8 @@ export function summarizeArchiveAudit(data, options = {}) {
       status: latestRun.status,
       cursorPage: Number(latestRun.cursorPage),
       createdAt: latestRun.createdAt,
-      message: "Review the active run; status alone does not prove a stuck lease.",
+      message:
+        "Review the active run; status alone does not prove a stuck lease.",
     });
   }
   if (
