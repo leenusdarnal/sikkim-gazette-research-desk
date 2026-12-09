@@ -6,6 +6,16 @@
 
 Use this file as the repository-visible status register. The downloadable workbook provides the fuller acceptance criteria, owner and estimate fields, dashboard formulas and editable dropdowns. Keep task IDs stable across this file, workbook, commits, PRs and future issues.
 
+## Metadata-only archive checkpoint — 9 December 2026
+
+- **Architecture decision:** the persistent Gazette archive indexes metadata only. Retain official listing/PDF URLs, SHA-256, file size and provenance links. Do not store PDF binaries, extracted page text or OCR output in Neon. Earlier tracker entries describing server-side extraction and page-text indexing are historical implementation notes and are superseded by this decision.
+- **PR #93:** merged at `54f940f62437d8d62627a706e7fbfa92642b83d3`; bounded fingerprint processing increased to up to three official PDFs per invocation with a shared 50-second budget.
+- **Validation:** post-merge GitHub Actions run #672 passed `npm ci`, `npm run check`, `npm run lint`, `npm test` and `npm run build`. Vercel production deployment `dpl_4pgaYdABGwYs2sno5apkheSetGe4` is READY.
+- **Production smoke:** homepage and `/archive` returned HTTP 200; `/api/health` and `/api/ready` returned HTTP 200; unauthenticated `/api/cron/archive-documents` returned HTTP 401. No authenticated cron was manually invoked.
+- **Neon read-only audit:** 80 Gazette records; 1 source-document fingerprint; 1 primary-PDF relationship; 79 records without a primary-PDF link. The latest ingestion ledger row has cursor page 9, 80 records seen/inserted, zero failures and no finish timestamp. Do not mark historical backfill or fingerprint coverage complete.
+- **Next verification:** inspect the scheduled 10 December 2026 metadata ingestion (07:30 IST) and fingerprint job (08:30 IST); verify cursor progression, final-page detection, SHA-256 coverage and idempotent links. Keep the production secret protected.
+- **Outstanding release evidence:** real browser and physical Android/iOS QA, screen-reader/WCAG review, CSP/worker checks, independent security review, backup/restore rehearsal, monitoring/alert ownership and public/restricted access decision.
+
 
 ## Continued UI polish — 3 December 2026
 

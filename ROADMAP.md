@@ -1,6 +1,6 @@
 # Gazette Desk — Implementation Roadmap
 
-**Baseline:** 4 December 2026  
+**Baseline:** 9 December 2026  
 **Repository:** https://github.com/leenusdarnal/sikkim-gazette-research-desk  
 **Production:** https://gazette-desk.vercel.app  
 **Platform decision:** SvelteKit 3 + Vercel. Cloudflare is not part of this project.
@@ -13,9 +13,9 @@ Build a dependable research interface for Sikkim Government Gazette records. Use
 
 **Source-of-truth rule:** the official Gazette PDF remains authoritative. Portal listing metadata and automated extraction are discovery aids. If listing data and PDF content disagree, show the discrepancy and retain both source values; never silently rewrite the record or infer legal effect.
 
-## Current implementation snapshot — 3 December 2026
+## Current implementation snapshot — 9 December 2026
 
-**Latest verified milestones:** PR #64 repaired the Prettier CI failure; PR #65 improved search resilience, current-page sorting and PDF text highlighting; PR #66 merged protected resumable one-page-per-invocation Gazette ingestion with daily Vercel Cron; PR #67 merged indexed archive search, Gazette detail pages, page-level PDF references, removable search filters and copyable citations; PR #68 added the operations runbook and database readiness foundation; PR #69 separated application liveness (`/api/health`) from PostgreSQL readiness (`/api/ready`). The latest production implementation milestones include PR #70 (`def6d194`) and PR #79 (`a9aedbb0`), which adds resumable PDF text extraction. Neon is provisioned and connected; `database/migrations/0001_initial.sql` is applied to production; all seven archive tables, 23 public indexes and 84 constraints were verified. A rolled-back transactional write/read check passed. The production deployment for `def6d194` is READY at [gazette-desk.vercel.app](https://gazette-desk.vercel.app). Runtime checks returned HTTP 200 from `/api/health` and `/api/ready`; unauthenticated `/api/cron/ingest` returned HTTP 401, confirming the authentication gate is active. No authenticated ingestion has been run and the archive remains empty. Backup/restore exercises, alert ownership, independent browser/device/accessibility/security checks and operational sign-off remain open.
+**Latest verified milestones:** the SvelteKit 3 + Svelte 5 + Tailwind CSS v4 application is deployed on Vercel. The persistent Neon archive is metadata-only by explicit product decision: Gazette metadata, official PDF URL, SHA-256, file size and provenance links are retained; PDF binaries and extracted page text are not stored. The obsolete server-side extraction tables, code and workflow were removed. PR #93 merged the bounded three-PDF fingerprint batch at `54f940f62437d8d62627a706e7fbfa92642b83d3`. Post-merge GitHub Actions run #672 passed dependency installation, Svelte checks, Prettier, tests and production build. Vercel production deployment `dpl_4pgaYdABGwYs2sno5apkheSetGe4` is READY. Production homepage and `/archive` returned HTTP 200; `/api/health` and `/api/ready` returned HTTP 200; the unauthenticated fingerprint route returned HTTP 401. The latest read-only Neon audit found 80 Gazette records, one fingerprinted PDF, one primary-PDF link and 79 records awaiting fingerprints. The ingestion ledger showed cursor page 9, 80 records seen/inserted and zero failures. The full historical metadata backfill and fingerprint coverage remain incomplete. Backup/restore evidence, alert ownership, independent browser/device/accessibility/security checks and public/restricted access sign-off remain open.
 
 The SvelteKit 3 + Tailwind CSS v4 + Vercel application and core research workflow are implemented. PRs #2–#20 and release, reliability, accessibility and archive-foundation PRs #22–#50 are merged into `main`. The current code includes:
 - Search/filtering against the official Gazette portal with strict validation and a pure HTML parser.
@@ -111,15 +111,17 @@ Work sequence:
 
 ## Phase 3 — Indexed Gazette archive
 
-1. **Provider recommendation:** Neon through the Vercel Marketplace for the initial $0 prototype; Supabase is the alternative if Mumbai-region data locality outweighs its smaller free database quota and inactivity pause. Neon provisioning and region selection remain subject to owner authorization and Vercel function-region alignment.
-2. Define the PostgreSQL archive schema for Gazette records, source documents, page text, relations and resumable ingestion runs. The SQL migration, typed Drizzle schema and lazy Neon adapter are merged. PR #41 adds validated record normalization; PR #42 adds bounded page processing and an atomic listing upsert. Live migration execution and database-backed ingestion remain pending an authorized database connection.
-3. Build resumable, idempotent backfill and incremental ingestion. Pure listing normalization is implemented in PR #41; bounded page processing and an atomic identity-key upsert are implemented in PR #42. PRs #43–#44 add canonical URL/SHA-256 identity, verified PDF retrieval and retry-safe source-document linking. Live database execution remains pending provisioning.
-4. Schedule bounded incremental sync with Vercel Cron and secure the scheduled route.
-5. Deduplicate by normalized source URL and content hash without merging distinct Gazette records. **Code implemented in PRs #43–#44:** canonical URL validation, bounded SHA-256, verified PDF retrieval and retry-safe source-document linking. Live database verification remains pending.
-6. **Storage decision (GD-306 complete):** do not mirror official PDFs to Vercel Blob in the initial release. Keep canonical official URLs and SHA-256 metadata, and store extracted page text in Postgres. Revisit object storage only if archival/reproducibility requirements justify the cost.
-7. Implement full-text search with ranked snippets, filters and page references.
+**Architecture decision (9 December 2026): metadata-only archive.** Index Gazette metadata only and link directly to the official Government PDF. Retain the official listing URL, PDF URL, SHA-256 fingerprint, file size, timestamps and source-document relationships. Do not store PDF binaries, extracted page text, OCR output or page-level extraction tables in Neon. PDF text extraction and optional OCR remain user-initiated browser features in the PDF reader.
 
-**Exit gate:** ingestion can be safely re-run, failures can resume, every indexed record has provenance, and a search result links to the exact source PDF/page evidence.
+1. Neon PostgreSQL is provisioned and connected through the Vercel Marketplace; migration `0001_initial.sql` is applied to production.
+2. The typed Drizzle schema, validated Gazette metadata normalization, bounded one-page ingestion, atomic identity-key upsert, resumable cursor and run ledger are implemented.
+3. Verified PDF fetching reuses the official URL allowlist, bounded redirects and 25 MB response cap. SHA-256 and byte size are persisted; PDF bytes are discarded after hashing. Duplicate content reuses a source-document identity while preserving distinct Gazette records.
+4. Daily Vercel Cron runs metadata ingestion at 02:00 UTC and PDF fingerprinting at 03:00 UTC. Each metadata invocation handles at most one page (ten records); each fingerprint invocation handles up to three PDFs within a shared 50-second budget.
+5. The production archive currently has 80 Gazette records, one fingerprint and one primary-PDF link. The ingestion cursor is page 9. Confirm the final portal page, completion status, and full record count before declaring historical backfill complete.
+6. Validate representative metadata queries, filters, pagination, stable detail routes, official PDF links and source provenance against production data.
+7. Maintain explicit warnings for portal/PDF discrepancies; never silently correct portal metadata or infer legal effect.
+
+**Exit gate:** every available portal listing is represented with stable identity and official source links; ingestion is replay-safe and complete; every fingerprinted PDF has verified SHA-256 and byte-size provenance; representative metadata search and detail routes pass production checks.
 
 ## Phase 4 — Research workspace
 
@@ -153,14 +155,14 @@ Work sequence:
 
 ## Immediate execution order
 
-The next implementation cycle should focus on the remaining activation and independent evidence gates, not repeat completed code work:
+The next cycle should close the remaining data-completion and independent release-evidence gaps:
 
-1. **Provisioning and migration are complete:** Neon is connected, migration `0001_initial.sql` is applied, and production readiness is verified (GD-301/GD-302). Obtain explicit approval for the first authenticated one-page ingestion, then verify persisted records, cursor recovery, counters and idempotency before enabling routine ingestion (GD-303/GD-304/GD-305).
-2. Verify indexed search with representative terms, filters, out-of-range pagination, page snippets and Gazette detail records against live data (GD-307/GD-401/GD-402/GD-403/GD-405).
-3. Validate PDF.js, bookmarks and page-linked search in Chromium, Firefox and Safari; test first-page/multi-page OCR against representative scanned Gazettes on desktop and physical Android/iOS (GD-202/GD-203/GD-204/GD-205/GD-404).
-4. Complete the configured CSP and worker checks in real browser responses, perform an independent SSRF/XSS/header audit, and complete WCAG 2.2 AA screen-reader and keyboard testing (GD-502/GD-503).
-5. Test Core Web Vitals, large PDFs, low-bandwidth/mobile memory behaviour, and define actionable ingestion/API monitoring plus backup/restore and retention evidence (GD-504/GD-505/GD-506).
-6. Resolve the Vercel build-rate limit, run production smoke tests against the newest deployment, and ask before production deployment. GitHub CI success is not proof that the newest source is live.
+1. Confirm that the scheduled metadata ingestion on 10 December advances beyond page 9 or completes cleanly; inspect the official portal's final-page signal before declaring the historical corpus complete.
+2. Confirm the scheduled fingerprint run processes up to three records and advances the outstanding count without duplicate links or partial database writes. Continue observing scheduled runs; do not manually invoke production cron or expose `CRON_SECRET`.
+3. Run representative production archive searches for Gazette number, title, department, classification and date; verify pagination, stable detail routes and official PDF destinations.
+4. Complete desktop browser and physical Android/iOS QA for the PDF reader, bookmarks, local text extraction and OCR, including keyboard and screen-reader flows.
+5. Complete CSP/worker runtime checks, independent SSRF/XSS/header review, WCAG 2.2 AA assessment, performance/memory tests, and backup/restore plus monitoring/alert ownership evidence.
+6. Decide whether archive/detail routes should remain `noindex,nofollow` or become public. Do not change access protection or deployment settings without explicit approval.
 
 ## Scope boundaries
 
@@ -240,3 +242,10 @@ Not in the initial critical path: generative summaries, embeddings/semantic sear
 - Production Neon migration 0002 has been applied additively. The existing archived source PDF is queued for extraction; its canonical URL and SHA-256 identity were not changed.
 - PR #88 UI remediation is merged. PR #89 is being rebased onto the new main head so its atomic lease and batch-integrity fix can be merged without overwriting PR #88 documentation.
 - Controlled production extraction will follow the deployed atomicity fix. Preview deployments remain disabled; owner authorized production rollout.
+
+
+## Metadata-only architecture and production checkpoint — 9 December 2026
+
+This decision supersedes earlier Phase 3 references to PostgreSQL page-text storage, extraction queues, migration 0002, server-side OCR indexing and page-snippet search. Those features are not part of the approved archive scope and were removed from the application. The browser PDF reader may still extract selectable text or run optional OCR locally after the user opens a PDF; this is not persistent archive indexing.
+
+PR #93 is merged and production deployment `dpl_4pgaYdABGwYs2sno5apkheSetGe4` is READY. GitHub Actions run #672 passed checks, lint, tests and build. Production health/readiness and homepage/archive smoke checks passed; unauthenticated cron access returned HTTP 401. No authenticated cron was manually invoked. At the latest Neon audit, counts were 80 Gazette records, one source-document fingerprint, one primary-PDF relationship and 79 records awaiting fingerprints. The ingestion ledger was at page 9 with 80 seen/inserted and zero failures. The next scheduled metadata and fingerprint jobs are 10 December 2026 at 07:30 IST and 08:30 IST respectively.
