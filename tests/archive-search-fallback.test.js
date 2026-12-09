@@ -7,9 +7,11 @@ const repositoryPath = new URL(
   import.meta.url,
 );
 const pagePath = new URL("../src/routes/archive/+page.svelte", import.meta.url);
-const [repository, page] = await Promise.all([
+const homepagePath = new URL("../src/routes/+page.svelte", import.meta.url);
+const [repository, page, homepage] = await Promise.all([
   readFile(repositoryPath, "utf8"),
   readFile(pagePath, "utf8"),
+  readFile(homepagePath, "utf8"),
 ]);
 
 test("searches Gazette metadata directly without PDF page-text tables", () => {
@@ -31,4 +33,10 @@ test("presents metadata-only search as the normal archive experience", () => {
   assert.ok(!page.includes("Metadata-only search is active"));
   assert.ok(!page.includes("Extracted PDF page text has not been indexed yet"));
   assert.ok(!page.includes("matched-page links are not available"));
+});
+
+test("homepage explains the metadata-only indexed archive accurately", () => {
+  assert.ok(homepage.includes("Gazette metadata already collected in this"));
+  assert.ok(homepage.includes("database."));
+  assert.ok(!homepage.includes("full-text and page-level search"));
 });
