@@ -35,89 +35,83 @@ test("summarizes a clean metadata-only archive", () => {
   assert.equal(report.warnings.length, 0);
 });
 
-test(
-  "reports missing links, duplicates, orphan docs and queued state",
-  () => {
-    const report = summarizeArchiveAudit(
-      {
-        counts: {
-          recordCount: 80,
-          officialPdfUrlCount: 80,
-          documentCount: 1,
-          primaryLinkCount: 1,
-          recordsWithPrimaryCount: 1,
-          missingPrimaryCount: 79,
-        },
-        orphanDocuments: [{ id: "orphan" }],
-        duplicateUrls: [
-          {
-            value: "https://www.sikkim.gov.in/uploads/Gazette/a.pdf",
-            occurrences: 2,
-          },
-        ],
-        duplicateHashes: [{ value: "a".repeat(64), occurrences: 2 }],
-        latestRun: {
-          status: "queued",
-          cursorPage: 9,
-          lastAttemptAt: "2026-12-09T02:52:12.846Z",
-          createdAt: "2026-12-03T12:48:02.825Z",
-        },
+test("reports missing links, duplicate and orphan documents", () => {
+  const report = summarizeArchiveAudit(
+    {
+      counts: {
+        recordCount: 80,
+        officialPdfUrlCount: 80,
+        documentCount: 1,
+        primaryLinkCount: 1,
+        recordsWithPrimaryCount: 1,
+        missingPrimaryCount: 79,
       },
-      { generatedAt: "2026-12-09T12:00:00.000Z" },
-    );
-
-    assert.equal(report.passed, true);
-    assert.equal(report.counts.primaryPdfCoveragePercent, 1.25);
-    assert.deepEqual(
-      report.warnings.map((warning) => warning.code),
-      [
-        "MISSING_PRIMARY_PDF",
-        "ORPHAN_DOCUMENT",
-        "DUPLICATE_CANONICAL_URL",
-        "DUPLICATE_SHA256",
-        "QUEUED_INGESTION_CONTINUATION",
+      orphanDocuments: [{ id: "orphan" }],
+      duplicateUrls: [
+        {
+          value: "https://www.sikkim.gov.in/uploads/Gazette/a.pdf",
+          occurrences: 2,
+        },
       ],
-    );
-    assert.equal(report.latestIngestionRun.state, "queued-continuation");
-  },
-);
-
-test(
-  "detects an overdue queued continuation and incomplete PDF URL coverage",
-  () => {
-    const report = summarizeArchiveAudit(
-      {
-        counts: {
-          recordCount: 10,
-          officialPdfUrlCount: 8,
-          documentCount: 0,
-          missingPrimaryCount: 10,
-        },
-        latestRun: {
-          status: "queued",
-          lastAttemptAt: "2026-12-07T00:00:00.000Z",
-          cursorPage: 5,
-          createdAt: "2026-12-01T00:00:00.000Z",
-        },
+      duplicateHashes: [{ value: "a".repeat(64), occurrences: 2 }],
+      latestRun: {
+        status: "queued",
+        cursorPage: 9,
+        lastAttemptAt: "2026-12-09T02:52:12.846Z",
+        createdAt: "2026-12-03T12:48:02.825Z",
       },
-      { generatedAt: "2026-12-09T12:00:00.000Z" },
-    );
+    },
+    { generatedAt: "2026-12-09T12:00:00.000Z" },
+  );
 
-    assert.equal(report.latestIngestionRun.state, "overdue-queued");
-    assert.ok(
-      report.warnings.some(
-        (warning) => warning.code === "INGESTION_RUN_OVERDUE",
-      ),
-    );
-    assert.ok(
-      report.warnings.some(
-        (warning) => warning.code === "MISSING_OFFICIAL_PDF_URL",
-      ),
-    );
-  },
-);
+  assert.equal(report.passed, true);
+  assert.equal(report.counts.primaryPdfCoveragePercent, 1.25);
+  assert.deepEqual(
+    report.warnings.map((warning) => warning.code),
+    [
+      "MISSING_PRIMARY_PDF",
+      "ORPHAN_DOCUMENT",
+      "DUPLICATE_CANONICAL_URL",
+      "DUPLICATE_SHA256",
+      "QUEUED_INGESTION_CONTINUATION",
+    ],
+  );
+  assert.equal(report.latestIngestionRun.state, "queued-continuation");
+});
 
-test("stale running leases are distinguished from recent active leases", () => {
+test("detects overdue ingestion and missing official PDF URLs", () => {
+  const report = summarizeArchiveAudit(
+    {
+      counts: {
+        recordCount: 10,
+        officialPdfUrlCount: 8,
+        documentCount: 0,
+        missingPrimaryCount: 10,
+      },
+      latestRun: {
+        status: "queued",
+        lastAttemptAt: "2026-12-07T00:00:00.000Z",
+        cursorPage: 5,
+        createdAt: "2026-12-01T00:00:00.000Z",
+      },
+    },
+    { generatedAt: "2026-12-09T12:00:00.000Z" },
+  );
+
+  assert.equal(report.latestIngestionRun.state, "overdue-queued");
+  assert.ok(
+    report.warnings.some(
+      (warning) => warning.code === "INGESTION_RUN_OVERDUE",
+    ),
+  );
+  assert.ok(
+    report.warnings.some(
+      (warning) => warning.code === "MISSING_OFFICIAL_PDF_URL",
+    ),
+  );
+});
+
+test("distinguishes stale from active ingestion leases", () => {
   const report = summarizeArchiveAudit(
     {
       counts: { recordCount: 0 },
@@ -134,7 +128,7 @@ test("stale running leases are distinguished from recent active leases", () => {
   assert.equal(report.warnings[0].code, "STALE_RUNNING_INGESTION_RUN");
 });
 
-test("invalid document metadata is an integrity error", () => {
+test("flags invalid document metadata", () => {
   const report = summarizeArchiveAudit({
     counts: {
       recordCount: 1,
@@ -149,27 +143,24 @@ test("invalid document metadata is an integrity error", () => {
   assert.equal(report.errors[0].code, "INVALID_DOCUMENT_METADATA");
 });
 
-test(
-  "warns when the observed count differs from a supplied baseline",
-  () => {
-    const report = summarizeArchiveAudit(
-      {
-        counts: {
-          recordCount: 79,
-          documentCount: 0,
-          missingPrimaryCount: 79,
-        },
+test("warns when record count differs from baseline", () => {
+  const report = summarizeArchiveAudit(
+    {
+      counts: {
+        recordCount: 79,
+        documentCount: 0,
+        missingPrimaryCount: 79,
       },
-      { expectedRecordCount: 12010 },
-    );
+    },
+    { expectedRecordCount: 12010 },
+  );
 
-    assert.equal(report.passed, true);
-    assert.equal(
-      report.warnings.at(-1).code,
-      "RECORD_COUNT_DIFFERS_FROM_BASELINE",
-    );
-  },
-);
+  assert.equal(report.passed, true);
+  assert.equal(
+    report.warnings.at(-1).code,
+    "RECORD_COUNT_DIFFERS_FROM_BASELINE",
+  );
+});
 
 test("formats coverage and run-state details", () => {
   const report = summarizeArchiveAudit(
