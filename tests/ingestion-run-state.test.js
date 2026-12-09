@@ -35,7 +35,7 @@ test("queued run becomes overdue only after the continuation window", () => {
   assert.equal(result.state, "overdue-queued");
 });
 
-test("running lease is active below ten minutes and stale at the threshold", () => {
+test("distinguishes active and stale ingestion leases", () => {
   const active = classifyIngestionRun(
     {
       status: "running",
