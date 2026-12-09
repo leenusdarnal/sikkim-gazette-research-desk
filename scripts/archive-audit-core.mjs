@@ -77,5 +77,5 @@ export function formatArchiveAudit(report) {
   for (const item of report.warnings) lines.push(`WARNING [${item.code}]: ${item.message}`);
   for (const item of report.errors) lines.push(`ERROR [${item.code}]: ${item.message}`);
   lines.push(report.passed ? "Result: PASS (no integrity errors)" : "Result: FAIL (integrity errors found)");
-  return lines.join("\\n");
+  return lines.join("\n");
 }
