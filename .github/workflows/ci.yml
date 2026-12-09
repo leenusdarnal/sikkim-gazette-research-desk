@@ -25,14 +25,6 @@ jobs:
           node-version: 22.17.0
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - name: Emit Prettier output for temporary patching
-        shell: bash
-        run: |
-          for file in src/lib/server/db/schema.ts src/lib/server/db/search-repository.ts src/routes/archive/+page.svelte 'src/routes/gazette/[id]/+page.svelte' tests/archive-match-provenance.test.js tests/database-schema.test.js; do
-            echo "FORMAT_FILE:$file"
-            npx prettier "$file" | base64 -w0
-            echo
-          done
       - run: npm run check
       - run: npm run lint
       - run: npm test
