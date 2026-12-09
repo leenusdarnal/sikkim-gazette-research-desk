@@ -8,8 +8,9 @@ import { findNextGazetteRecordNeedingPdf } from "#lib/server/db/gazette-reposito
 declare const process: { env: { CRON_SECRET?: string } };
 
 const NO_STORE = { "Cache-Control": "no-store" };
-const MAX_DOCUMENTS_PER_RUN = 3;
+const MAX_DOCUMENTS_PER_RUN = 100;
 const RUN_BUDGET_MS = 50_000;
+const REQUEST_TIMEOUT_MS = 10_000;
 
 export const config = { maxDuration: 60 };
 
@@ -41,7 +42,9 @@ export const GET: RequestHandler = async ({ fetch, request }) => {
       );
     }
 
-    const deadlineSignal = AbortSignal.timeout(remainingMs);
+    const deadlineSignal = AbortSignal.timeout(
+      Math.min(remainingMs, REQUEST_TIMEOUT_MS),
+    );
     const signal = init.signal
       ? AbortSignal.any([init.signal, deadlineSignal])
       : deadlineSignal;
