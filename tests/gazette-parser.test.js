@@ -68,9 +68,9 @@ test(
   "accepts historic official Gazette PDF filenames with punctuation and spaces",
   () => {
     const urls = [
-    "https://sikkim.gov.in/uploads/Gazette/1978_THE_SIKKIM_MINISTERS,_SPEAKER,_DEPUTY_SPEAKER.pdf",
-    "https://sikkim.gov.in/uploads/Gazette/1977_THE_SIKKIM_CULTIVATORS_PROTECTION_(TEMPORARY_PROVISIONS)_ACT.pdf",
-    "https://sikkim.gov.in/uploads/Gazette/The%20Sikkim%20Civil%20Courts%20Act%20(1978).pdf",
+      "https://sikkim.gov.in/uploads/Gazette/1978_THE_SIKKIM_MINISTERS,_SPEAKER,_DEPUTY_SPEAKER.pdf",
+      "https://sikkim.gov.in/uploads/Gazette/1977_THE_SIKKIM_CULTIVATORS_PROTECTION_(TEMPORARY_PROVISIONS)_ACT.pdf",
+      "https://sikkim.gov.in/uploads/Gazette/The%20Sikkim%20Civil%20Courts%20Act%20(1978).pdf",
     ];
 
     for (const url of urls) {
@@ -156,20 +156,20 @@ test(
   () => {
     const params = new URLSearchParams({ PageNo: "1201" });
 
-  assert.equal(
-    validateGazetteQuery(params, ["0"], ["0"]).ok,
-    false,
-    "public search remains capped at page 500",
-  );
-  assert.deepEqual(
-    validateGazetteQuery(params, ["0"], ["0"], 2000),
-    {
-      ok: true,
-      deptId: "0",
-      classificationId: "0",
-      searchTerm: "",
-      date: "",
-      page: 1201,
+    assert.equal(
+      validateGazetteQuery(params, ["0"], ["0"]).ok,
+      false,
+      "public search remains capped at page 500",
+    );
+    assert.deepEqual(
+      validateGazetteQuery(params, ["0"], ["0"], 2000),
+      {
+        ok: true,
+        deptId: "0",
+        classificationId: "0",
+        searchTerm: "",
+        date: "",
+        page: 1201,
       },
     );
   },
