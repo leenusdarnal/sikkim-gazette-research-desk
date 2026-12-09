@@ -197,7 +197,7 @@ The ordinary `npm test` run safely skips this optional suite when `NEON_TEST_DAT
 
 ## Phase 9 — historical metadata backfill and bounded batch processing
 
-The official Gazette listing was checked directly on 9 December 2026. Its HTML reports 12,010 total records; page 1,201 returned the terminal short page and page 1,202 returned no records. The portal's reported total and observed terminal-page row count differ by one, so the source count is a reconciliation target, not proof that exactly 12,010 persistable rows exist.
+The official Gazette listing was checked directly on 9 December 2026. Its HTML reports 12,010 total records; page 1,201 returns the final ten records and page 1,202 returns no records. The ten rows on page 1,201 reconcile with the portal's reported total. The parser's ten-row continuation heuristic intentionally requests page 1,202 once more to establish the end of the listing.
 
 The previous page-500 request limit applied to the public search proxy and also blocked the trusted ingestion worker. Public search remains capped at page 500; the server-side ingestion path is allowed through page 2,000. Historic official PDF filenames may contain spaces, commas and parentheses; the shared URL validator now accepts those characters while continuing to reject non-official hosts, path separators, traversal, control characters and non-PDF paths.
 
