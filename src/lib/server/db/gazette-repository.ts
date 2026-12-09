@@ -1,4 +1,4 @@
-import { desc, isNull, sql } from "drizzle-orm";
+import { and, desc, isNull, notInArray, sql } from "drizzle-orm";
 
 import { getDatabase } from "./index.js";
 import { gazetteRecordDocuments, gazetteRecords } from "./schema.js";
