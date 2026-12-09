@@ -35,7 +35,10 @@ export const GET: RequestHandler = async ({ fetch, request }) => {
   const boundedFetch: typeof fetch = (input, init = {}) => {
     const remainingMs = deadline - Date.now();
     if (remainingMs <= 0) {
-      throw new DOMException("Fingerprint run time budget exhausted.", "TimeoutError");
+      throw new DOMException(
+        "Fingerprint run time budget exhausted.",
+        "TimeoutError",
+      );
     }
 
     const deadlineSignal = AbortSignal.timeout(remainingMs);
