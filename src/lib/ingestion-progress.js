@@ -3,16 +3,21 @@
  * Validation failures are permanent for this source row; persistence failures
  * are retried by keeping the current page as the next cursor.
  * @param {{ page: number; nextPage: number | null; results: Array<{ status: string; stage?: string }> }} pageResult
- * @param {{ keepRunning?: boolean }} [options]
+ * @param {{ keepRunning?: boolean; priorPermanentFailures?: boolean }} [options]
  * @returns {{ status: "queued" | "running" | "partial" | "completed"; cursorPage: number; finished: boolean }}
  */
-export function getIngestionPageProgress(pageResult, { keepRunning = false } = {}) {
+export function getIngestionPageProgress(
+  pageResult,
+  { keepRunning = false, priorPermanentFailures = false } = {},
+) {
   const hasRetryableFailures = pageResult.results.some(
     (result) => result.status === "failed" && result.stage === "persistence",
   );
-  const hasPermanentFailures = pageResult.results.some(
-    (result) => result.status === "failed" && result.stage === "validation",
-  );
+  const hasPermanentFailures =
+    priorPermanentFailures ||
+    pageResult.results.some(
+      (result) => result.status === "failed" && result.stage === "validation",
+    );
 
   if (hasRetryableFailures) {
     return {
