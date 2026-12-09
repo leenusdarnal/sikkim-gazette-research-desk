@@ -18,7 +18,8 @@
     "lint": "prettier --check \"src/**/*.{js,ts,svelte,css,html}\" \"tests/**/*.{js,html}\" \"scripts/**/*.mjs\" \"*.config.{js,ts,mjs}\" package.json .github/workflows/*.yml",
     "format": "prettier --write .",
     "test": "node --test",
-    "smoke:live": "node scripts/live-smoke.mjs"
+    "smoke:live": "node scripts/live-smoke.mjs",
+    "audit:archive": "node scripts/audit-archive.mjs"
   },
   "dependencies": {
     "@sveltejs/kit": "^3.4.1",
