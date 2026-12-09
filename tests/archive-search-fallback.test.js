@@ -14,10 +14,14 @@ const [repository, page] = await Promise.all([
 
 test("searches Gazette metadata directly without PDF page-text tables", () => {
   assert.ok(repository.includes('searchMode: "metadata_only" as const'));
-  assert.ok(repository.includes("ilike(gazetteRecords.gazetteNumber, pattern)"));
+  assert.ok(
+    repository.includes("ilike(gazetteRecords.gazetteNumber, pattern)"),
+  );
   assert.ok(repository.includes("ilike(gazetteRecords.title, pattern)"));
   assert.ok(repository.includes("ilike(gazetteRecords.department, pattern)"));
-  assert.ok(repository.includes("ilike(gazetteRecords.classification, pattern)"));
+  assert.ok(
+    repository.includes("ilike(gazetteRecords.classification, pattern)"),
+  );
   assert.ok(!repository.includes("gazettePages"));
   assert.ok(!repository.includes("documentTextExtractions"));
 });

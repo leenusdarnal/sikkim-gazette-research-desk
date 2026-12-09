@@ -28,7 +28,9 @@ test("explains the provenance and verification state of related Gazette links", 
   );
   assert.ok(page.includes('"Verified relationship"'));
   assert.ok(page.includes('"Unverified suggestion"'));
-  assert.ok(page.includes("Related record is not present in the current index."));
+  assert.ok(
+    page.includes("Related record is not present in the current index."),
+  );
   assert.ok(page.includes("Relationship evidence"));
 });
 
