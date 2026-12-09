@@ -41,8 +41,13 @@ async function main() {
   ] = await Promise.all([
     sql`SELECT
       (SELECT count(*)::int FROM gazette_records) AS "recordCount",
+      (SELECT count(*)::int FROM gazette_records r WHERE r.source_pdf_url IS NOT NULL AND r.source_pdf_url <> '') AS "officialPdfUrlCount",
       (SELECT count(*)::int FROM source_documents) AS "documentCount",
       (SELECT count(*)::int FROM gazette_record_documents WHERE relationship_type = 'primary_pdf') AS "primaryLinkCount",
+      (SELECT count(*)::int FROM gazette_records r WHERE EXISTS (
+        SELECT 1 FROM gazette_record_documents rd
+        WHERE rd.record_id = r.id AND rd.relationship_type = 'primary_pdf'
+      )) AS "recordsWithPrimaryCount",
       (SELECT count(*)::int FROM gazette_records r WHERE NOT EXISTS (
         SELECT 1 FROM gazette_record_documents rd
         WHERE rd.record_id = r.id AND rd.relationship_type = 'primary_pdf'
@@ -79,7 +84,7 @@ async function main() {
       records_updated AS "recordsUpdated",
       records_failed AS "recordsFailed",
       created_at AS "createdAt", started_at AS "startedAt",
-      finished_at AS "finishedAt"
+      last_attempt_at AS "lastAttemptAt", finished_at AS "finishedAt"
       FROM ingestion_runs ORDER BY created_at DESC LIMIT 1`,
   ]);
 
@@ -95,6 +100,7 @@ async function main() {
         recordsFailed: Number(latest.recordsFailed),
         createdAt: latest.createdAt,
         startedAt: latest.startedAt,
+        lastAttemptAt: latest.lastAttemptAt,
         finishedAt: latest.finishedAt,
       }
     : null;
