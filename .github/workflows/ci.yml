@@ -26,6 +26,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check
+      - run: npx prettier scripts/archive-audit-core.mjs | diff -u scripts/archive-audit-core.mjs - || true
       - run: npm run lint
       - run: npm test
       - run: npm run build
