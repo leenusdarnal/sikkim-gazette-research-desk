@@ -116,3 +116,39 @@ For suspected data-integrity problems:
 ## 8. Known release gates
 
 The following remain open until new evidence is recorded: historical metadata backfill and PDF fingerprint coverage reconciliation; independent backup and restore rehearsal; monitoring/alert ownership; independent security review; real-browser and physical Android/iOS QA; screen-reader and WCAG 2.2 AA review; OCR accuracy and memory/performance checks; and the public/restricted access decision. Do not mark the service production-ready solely because the application is deployed or `/api/ready` returns HTTP 200.
+
+
+## Gazette PDF fingerprint reconciliation and ingestion run-state diagnostics
+
+### Production baseline — 9 December 2026
+
+The production review used read-only Neon SQL. It recorded 80 Gazette rows and 80 non-empty official PDF URLs, one `source_documents` row, one `primary_pdf` relationship, and 79 Gazette rows without a primary-PDF relationship. There were zero orphan source documents, duplicate canonical URL groups, duplicate SHA-256 groups or invalid stored hash/URL/file-size values. This is an audit snapshot, not proof that every official PDF is reachable.
+
+A sandbox HTTP sample of Gazette PDFs 363, 362 and 384 returned HTTP 200 with `application/pdf`. It verifies only those three URLs. The audit did not write any source-document or Gazette relationship rows.
+
+### Fingerprinting worker behaviour
+
+The fingerprint worker processes at most 100 records per invocation within a 50-second request budget. It fetches only allowlisted official Gazette PDF URLs, verifies the PDF response and size limits, calculates SHA-256 and byte size, and persists document identity plus a `primary_pdf` relationship. PDF bytes are discarded; no extracted text, OCR output or PDF binaries are stored in the archive database.
+
+A failed or unavailable PDF is recorded as a sanitized per-record failure and excluded only from the current invocation. The worker continues to later rows. Failed rows remain unlinked and eligible for retry on the next scheduled invocation. A partial result is expected while records remain or a source fails; verify a subsequent invocation and rerun the read-only audit rather than marking the archive complete from one partial batch.
+
+### Ingestion run-state semantics
+
+- `started_at` represents the current active worker lease only. It is set on a successful compare-and-set claim and cleared on queued handoff or terminal completion.
+- `last_attempt_at` records the most recent claim/attempt and survives queued handoffs and retry release.
+- A queued row with a saved cursor is a continuation awaiting another scheduled invocation, not an active lease.
+- A queued row becomes overdue after 26 hours from its last attempt. A running lease becomes stale after 10 minutes and may be reclaimed only after compare-and-set against the observed lease timestamp.
+- Page outcomes are idempotently upserted into the per-run ledger. Run counters are derived from that ledger, so retrying a page does not inflate seen/inserted/updated totals.
+
+The production run reviewed on 9 December 2026 was `dcccbcfd-a297-4a90-95e1-b05fbc7c752b`, status queued, cursor 9, 80 seen/inserted, zero failed and no finish timestamp. The old populated `started_at` value was preserved in `last_attempt_at`; after the additive migration, the queued row has `started_at=NULL`.
+
+### Verification sequence after release
+
+1. Confirm migration `0004_ingestion_last_attempt_at.sql` is applied and `last_attempt_at` is backfilled.
+2. Verify the production deployment is READY and the fingerprint/ingest cron routes remain protected. Do not expose or manually handle `CRON_SECRET`.
+3. Allow the scheduled fingerprinting worker to run. It should return per-record results, skip a failed record for that invocation and continue through other unlinked records.
+4. Run the read-only archive audit. Confirm primary-PDF coverage increases, missing links decrease, and duplicate/orphan/invalid counts remain zero.
+5. Allow the scheduled ingestion continuation to claim its queued cursor. Confirm `started_at` is set only while running, `last_attempt_at` advances on claim, and queued/terminal states clear the active lease.
+6. Do not mark GD-1002 complete until a fresh production audit shows zero missing links for available/reachable official PDFs. Report inaccessible upstream PDFs separately rather than fabricating fingerprint rows.
+
+The CLI audit is read-only and does not trigger cron or repair relationships. Keep the production report timestamped; the 9 December snapshot must not be treated as current after a worker run.

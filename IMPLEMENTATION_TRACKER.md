@@ -90,13 +90,13 @@ The following earlier descriptions are superseded and must not be used as curren
 
 | ID | Scope | Status |
 |---|---|---|
-| GD-1001 | Read-only archive audit CLI | Implemented in this change; CI pending |
-| GD-1002 | Missing primary-PDF relationship diagnostics | Implemented in this change; CI pending |
-| GD-1003 | SHA-256, official URL and file-size integrity checks | Implemented in this change; CI pending |
-| GD-1004 | Duplicate URL/hash and orphan-document diagnostics | Implemented in this change; CI pending |
-| GD-1005 | Ingestion cursor/status/counter diagnostics | Implemented in this change; CI pending |
-| GD-1006 | Credential-free audit summarizer regression tests | Implemented in this change; CI pending |
-| GD-1007 | README, roadmap and runbook reconciliation | Implemented in this change; CI pending |
+| GD-1001 | Read-only archive audit CLI | Implemented; local tests pass; GitHub CI pending |
+| GD-1002 | Fingerprinting worker backfills missing primary-PDF relationships, continues after per-record failures and retries failures on a later schedule | In Progress — worker and regression tests implemented; production backfill remains 79 records pending deployment and scheduled execution |
+| GD-1003 | SHA-256, official URL and file-size integrity checks | Implemented; production snapshot found no invalid document metadata; GitHub CI pending |
+| GD-1004 | Duplicate URL/hash and orphan-document diagnostics | Implemented; production snapshot found zero duplicate URL/hash groups and zero orphan documents; GitHub CI pending |
+| GD-1005 | Separate active lease from last-attempt time; compare-and-set run transitions and queued/stale diagnostics | In Progress — code and migration implemented; production additive migration applied; deployed verification pending |
+| GD-1006 | Regression tests for missing links, duplicate documents and incomplete ingestion | In Progress — local suite passes (239 discovered, 234 passed, 5 skipped); GitHub CI pending |
+| GD-1007 | Audit output, tracker and runbook reconciled to measured production state | Done for the 9 December 2026 read-only snapshot; refresh after deployment and fingerprinting run |
 
 ## Operational evidence and caveats
 
@@ -113,3 +113,28 @@ The audit tool is read-only and does not invoke cron, write to Neon, alter a cur
 - **Needs Verification:** code may exist, but the specified real-world or automated evidence is incomplete.
 - **Decision Needed:** requires an explicit product/owner decision.
 - **Not Started:** no accepted implementation/evidence recorded.
+
+
+## GD-1002 / GD-1005 / GD-1006 / GD-1007 — verified production baseline (9 December 2026)
+
+The production snapshot was obtained through read-only Neon SQL queries. This was a direct database audit, not execution of `npm run audit:archive` from the Vercel sandbox.
+
+| Measure | Verified value |
+|---|---:|
+| Gazette records | 80 |
+| Records with official PDF URL | 80 / 80 |
+| Source document fingerprints | 1 |
+| Primary-PDF relationship links | 1 |
+| Records missing a primary-PDF relationship | 79 |
+| Orphan source documents | 0 |
+| Duplicate canonical URL groups | 0 |
+| Duplicate SHA-256 groups | 0 |
+| Invalid SHA-256 / URL / file-size metadata | 0 |
+
+Three official PDF URLs were sampled from a Vercel sandbox: Gazette numbers 363, 362 and 384 each returned HTTP 200 with `application/pdf`. This sample does not prove that all 80 PDFs are reachable. No production document or relationship rows were written during that read-only audit.
+
+The latest ingestion row was `dcccbcfd-a297-4a90-95e1-b05fbc7c752b`: status `queued`, cursor page 9, 80 records seen and inserted, zero failed, and no finish timestamp. The progress helper intentionally returns `queued` when a bounded invocation hands off at its saved cursor. This state is consistent with a queued continuation, not proof by itself of a stuck worker. The previous schema retained a populated `started_at` after that handoff, conflating attempt history with an active lease. GD-1005 separates that history into `last_attempt_at` and clears the active lease for queued rows.
+
+The additive migration `0004_ingestion_last_attempt_at.sql` has been applied to the production Neon branch. Verification confirmed the new column and that the queued run now has `last_attempt_at=2026-12-09T02:52:12.846Z` with `started_at=NULL`.
+
+**Release condition:** GD-1002 is not complete at the data level until the deployed fingerprinting worker links all reachable official PDFs and a fresh read-only audit reports zero remaining missing links (with inaccessible upstream PDFs identified separately). GD-1005 still needs deployed run-state verification. GD-1006 still needs a passing GitHub Actions run; local tests alone do not complete CI acceptance.

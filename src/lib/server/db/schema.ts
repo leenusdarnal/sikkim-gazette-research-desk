@@ -166,6 +166,7 @@ export const ingestionRuns = pgTable(
     triggerType: text("trigger_type").default("manual").notNull(),
     status: text("status").default("queued").notNull(),
     startedAt: timestamp("started_at", { withTimezone: true }),
+    lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true }),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
     cursorPage: integer("cursor_page").default(1).notNull(),
     recordsSeen: integer("records_seen").default(0).notNull(),
