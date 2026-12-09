@@ -19,38 +19,35 @@ export function summarizeArchiveAudit(data, options = {}) {
     warnings.push({
       code: "MISSING_PRIMARY_PDF",
       count: missingPrimaryCount,
-      message:
-        "Gazette records do not yet have a primary PDF fingerprint relationship.",
+      message: "Records are missing primary PDF fingerprint links.",
     });
   }
   if (orphanDocumentCount > 0) {
     warnings.push({
       code: "ORPHAN_DOCUMENT",
       count: orphanDocumentCount,
-      message: "Fingerprint documents are not linked to any Gazette record.",
+      message: "Source documents are not linked to Gazette records.",
     });
   }
   if (duplicateUrls.length > 0) {
     warnings.push({
       code: "DUPLICATE_CANONICAL_URL",
       count: duplicateUrls.length,
-      message:
-        "Canonical PDF URLs occur in more than one source-document row.",
+      message: "Canonical PDF URLs appear in multiple document rows.",
     });
   }
   if (duplicateHashes.length > 0) {
     warnings.push({
       code: "DUPLICATE_SHA256",
       count: duplicateHashes.length,
-      message: "SHA-256 values occur in more than one source-document row.",
+      message: "SHA-256 values appear in multiple document rows.",
     });
   }
   if (invalidDocuments.length > 0) {
     errors.push({
       code: "INVALID_DOCUMENT_METADATA",
       count: invalidDocuments.length,
-      message:
-        "A source document has an invalid hash, non-official URL, or missing/invalid byte size.",
+      message: "A document has an invalid hash, URL or file size.",
     });
   }
   if (latestRun && ["queued", "running"].includes(latestRun.status)) {
@@ -59,8 +56,7 @@ export function summarizeArchiveAudit(data, options = {}) {
       status: latestRun.status,
       cursorPage: Number(latestRun.cursorPage),
       createdAt: latestRun.createdAt,
-      message:
-        "An ingestion run is still marked active; assess its age and worker/lease semantics before intervention.",
+      message: "Review the active run; status alone does not prove a stuck lease.",
     });
   }
   if (
@@ -71,8 +67,7 @@ export function summarizeArchiveAudit(data, options = {}) {
       code: "RECORD_COUNT_DIFFERS_FROM_BASELINE",
       expected: options.expectedRecordCount,
       actual: recordCount,
-      message:
-        "The live record count differs from the explicitly supplied comparison baseline.",
+      message: "Live count differs from the supplied comparison baseline.",
     });
   }
 
@@ -102,15 +97,53 @@ export function formatArchiveAudit(report) {
   const lines = [
     "Gazette Desk archive integrity audit (read-only)",
     `Generated: ${report.generatedAt}`,
-    `Records: ${report.counts.records} | Documents: ${report.counts.sourceDocuments} | Primary PDF links: ${report.counts.primaryPdfLinks}`,
-    `Missing primary PDF links: ${report.counts.recordsMissingPrimaryPdf} | Orphan documents: ${report.counts.orphanDocuments}`,
-    `Duplicate URLs: ${report.integrity.duplicateCanonicalUrls} | Duplicate SHA-256: ${report.integrity.duplicateSha256} | Invalid documents: ${report.integrity.invalidDocuments}`,
   ];
+  lines.push(
+    [
+      "Records:",
+      report.counts.records,
+      "| Documents:",
+      report.counts.sourceDocuments,
+      "| Primary PDF links:",
+      report.counts.primaryPdfLinks,
+    ].join(" "),
+  );
+  lines.push(
+    [
+      "Missing primary links:",
+      report.counts.recordsMissingPrimaryPdf,
+      "| Orphan documents:",
+      report.counts.orphanDocuments,
+    ].join(" "),
+  );
+  lines.push(
+    [
+      "Duplicate URLs:",
+      report.integrity.duplicateCanonicalUrls,
+      "| Duplicate SHA-256:",
+      report.integrity.duplicateSha256,
+      "| Invalid:",
+      report.integrity.invalidDocuments,
+    ].join(" "),
+  );
 
   if (report.latestIngestionRun) {
     const run = report.latestIngestionRun;
     lines.push(
-      `Latest ingestion: ${run.status} | cursor page ${run.cursorPage} | seen ${run.recordsSeen} | inserted ${run.recordsInserted} | updated ${run.recordsUpdated} | failed ${run.recordsFailed}`,
+      [
+        "Latest ingestion:",
+        run.status,
+        "| cursor:",
+        run.cursorPage,
+        "| seen:",
+        run.recordsSeen,
+        "| inserted:",
+        run.recordsInserted,
+        "| updated:",
+        run.recordsUpdated,
+        "| failed:",
+        run.recordsFailed,
+      ].join(" "),
     );
   } else {
     lines.push("Latest ingestion: no run ledger entry");
