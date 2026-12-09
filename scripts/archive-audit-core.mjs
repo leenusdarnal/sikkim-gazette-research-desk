@@ -1,5 +1,3 @@
-const OFFICIAL_PDF_PREFIX = "https://www.sikkim.gov.in/uploads/Gazette/";
-
 export function summarizeArchiveAudit(data, options = {}) {
   const counts = data.counts ?? {};
   const recordCount = Number(counts.recordCount ?? 0);
