@@ -29,17 +29,33 @@ async function discardUpstreamBody(response) {
  * @param {RequestInit} init
  * @param {(milliseconds: number) => Promise<void>} sleepImpl
  */
-async function fetchPortalWithRetry(fetchImpl, url, init, sleepImpl) {
-  for (let attempt = 1; attempt <= MAX_PORTAL_ATTEMPTS; attempt += 1) {
+async function fetchPortalWithRetry(
+  fetchImpl,
+  url,
+  init,
+  sleepImpl,
+  { maxAttempts = MAX_PORTAL_ATTEMPTS, requestTimeoutMs = 15000, deadlineAt = null } = {},
+) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
+      const remainingMs =
+        deadlineAt === null
+          ? requestTimeoutMs
+          : Math.min(requestTimeoutMs, deadlineAt - Date.now());
+      if (!Number.isFinite(remainingMs) || remainingMs <= 0) {
+        const timeout = new Error("The Gazette ingestion time budget expired.");
+        timeout.name = "TimeoutError";
+        throw timeout;
+      }
+
       const response = await fetchImpl(url, {
         ...init,
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(Math.max(1, Math.floor(remainingMs))),
       });
 
       if (
         !RETRYABLE_PORTAL_STATUSES.has(response.status) ||
-        attempt === MAX_PORTAL_ATTEMPTS
+        attempt === maxAttempts
       ) {
         return response;
       }
@@ -47,7 +63,7 @@ async function fetchPortalWithRetry(fetchImpl, url, init, sleepImpl) {
       await discardUpstreamBody(response);
     } catch (error) {
       const isTransientNetworkError = error instanceof TypeError;
-      if (!isTransientNetworkError || attempt === MAX_PORTAL_ATTEMPTS) {
+      if (!isTransientNetworkError || attempt === maxAttempts) {
         throw error;
       }
     }
@@ -81,6 +97,10 @@ function jsonResponse(body, status = 200, headers = {}) {
  *   allowedClassifications: string[];
  *   now?: () => Date;
  *   sleepImpl?: (milliseconds: number) => Promise<void>;
+ *   maxPage?: number;
+ *   maxAttempts?: number;
+ *   requestTimeoutMs?: number;
+ *   deadlineAt?: number | null;
  * }} input
  * @returns {Promise<Response>}
  */
@@ -92,11 +112,16 @@ export async function handleGazetteListRequest({
   now = () => new Date(),
   sleepImpl = (milliseconds) =>
     new Promise((resolve) => setTimeout(resolve, milliseconds)),
+  maxPage = 500,
+  maxAttempts = MAX_PORTAL_ATTEMPTS,
+  requestTimeoutMs = 15000,
+  deadlineAt = null,
 }) {
   const query = validateGazetteQuery(
     url.searchParams,
     allowedDepartments,
     allowedClassifications,
+    maxPage,
   );
 
   if (!query.ok) {
@@ -126,6 +151,7 @@ export async function handleGazetteListRequest({
         redirect: "error",
       },
       sleepImpl,
+      { maxAttempts, requestTimeoutMs, deadlineAt },
     );
 
     if (!upstream.ok) {
