@@ -21,14 +21,12 @@ test("queued continuation is not mistaken for a running lease", () => {
   assert.equal(result.state, "queued-continuation");
 });
 
-test("queued run becomes overdue only after the continuation window", () => {
+test("queued run becomes overdue after the continuation window", () => {
   const result = classifyIngestionRun(
     {
       status: "queued",
       startedAt: null,
-      lastAttemptAt: new Date(
-        now.getTime() - QUEUED_INGESTION_OVERDUE_MS,
-      ),
+      lastAttemptAt: new Date(now.getTime() - QUEUED_INGESTION_OVERDUE_MS),
     },
     now,
   );
@@ -39,18 +37,14 @@ test("distinguishes active and stale ingestion leases", () => {
   const active = classifyIngestionRun(
     {
       status: "running",
-      startedAt: new Date(
-        now.getTime() - INGESTION_LEASE_TIMEOUT_MS + 1,
-      ),
+      startedAt: new Date(now.getTime() - INGESTION_LEASE_TIMEOUT_MS + 1),
     },
     now,
   );
   const stale = classifyIngestionRun(
     {
       status: "running",
-      startedAt: new Date(
-        now.getTime() - INGESTION_LEASE_TIMEOUT_MS,
-      ),
+      startedAt: new Date(now.getTime() - INGESTION_LEASE_TIMEOUT_MS),
     },
     now,
   );
