@@ -1,4 +1,3 @@
-// @ts-nocheck
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -13,15 +12,19 @@ const [repository, page] = await Promise.all([
   readFile(pagePath, "utf8"),
 ]);
 
-test("uses metadata-only search when no extracted PDF pages are indexed", () => {
-  assert.ok(repository.includes(".from(gazettePages)"));
+test("searches Gazette metadata directly without PDF page-text tables", () => {
   assert.ok(repository.includes('searchMode: "metadata_only" as const'));
+  assert.ok(repository.includes("ilike(gazetteRecords.gazetteNumber, pattern)"));
   assert.ok(repository.includes("ilike(gazetteRecords.title, pattern)"));
-  assert.ok(repository.includes("return searchGazetteMetadataOnly(input)"));
+  assert.ok(repository.includes("ilike(gazetteRecords.department, pattern)"));
+  assert.ok(repository.includes("ilike(gazetteRecords.classification, pattern)"));
+  assert.ok(!repository.includes("gazettePages"));
+  assert.ok(!repository.includes("documentTextExtractions"));
 });
 
-test("explains that metadata-only results do not include page-text matches", () => {
-  assert.ok(page.includes("Metadata-only search is active"));
-  assert.ok(page.includes("Extracted PDF page text has not been indexed yet"));
-  assert.ok(page.includes("matched-page links are not available"));
+test("presents metadata-only search as the normal archive experience", () => {
+  assert.ok(page.includes("Search Gazette metadata"));
+  assert.ok(!page.includes("Metadata-only search is active"));
+  assert.ok(!page.includes("Extracted PDF page text has not been indexed yet"));
+  assert.ok(!page.includes("matched-page links are not available"));
 });
