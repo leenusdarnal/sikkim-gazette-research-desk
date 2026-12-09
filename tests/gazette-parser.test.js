@@ -64,6 +64,19 @@ test("does not expose non-official PDF links from a Gazette row", () => {
   );
 });
 
+test("accepts historic official Gazette PDF filenames with punctuation and spaces", () => {
+  const urls = [
+    "https://sikkim.gov.in/uploads/Gazette/1978_THE_SIKKIM_MINISTERS,_SPEAKER,_DEPUTY_SPEAKER.pdf",
+    "https://sikkim.gov.in/uploads/Gazette/1977_THE_SIKKIM_CULTIVATORS_PROTECTION_(TEMPORARY_PROVISIONS)_ACT.pdf",
+    "https://sikkim.gov.in/uploads/Gazette/The%20Sikkim%20Civil%20Courts%20Act%20(1978).pdf",
+  ];
+
+  for (const url of urls) {
+    const parsed = new URL(url);
+    assert.equal(safePdfUrl(url), parsed.origin + parsed.pathname);
+  }
+});
+
 test("normalizes ISO and portal dates without accepting impossible calendar dates", () => {
   assert.equal(normalizePortalDate("2026-11-27"), "27 Nov 2026");
   assert.equal(normalizePortalDate("27 Nov 2026"), "27 Nov 2026");
@@ -133,6 +146,27 @@ test("rejects invalid, out-of-range, fractional and excessive page numbers", () 
     );
     assert.equal(result.ok, false, "PageNo=" + page);
   }
+});
+
+test("allows the trusted ingestion worker to address the historical final page", () => {
+  const params = new URLSearchParams({ PageNo: "1201" });
+
+  assert.equal(
+    validateGazetteQuery(params, ["0"], ["0"]).ok,
+    false,
+    "public search remains capped at page 500",
+  );
+  assert.deepEqual(
+    validateGazetteQuery(params, ["0"], ["0"], 2000),
+    {
+      ok: true,
+      deptId: "0",
+      classificationId: "0",
+      searchTerm: "",
+      date: "",
+      page: 1201,
+    },
+  );
 });
 
 test("rejects oversized search terms and impossible dates", () => {
