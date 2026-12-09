@@ -76,11 +76,11 @@ async function main() {
   }, { expectedRecordCount });
 
   const output = process.argv.includes("--json") ? JSON.stringify(report, null, 2) : formatArchiveAudit(report);
-  process.stdout.write(output + "\\n");
+  process.stdout.write(output + "\n");
   if (!report.passed) process.exitCode = 1;
 }
 
 main().catch((error) => {
-  process.stderr.write(`Archive audit failed: ${error instanceof Error ? error.message : "unknown error"}\\n`);
+  process.stderr.write(`Archive audit failed: ${error instanceof Error ? error.message : "unknown error"}\n`);
   process.exitCode = 2;
 });
