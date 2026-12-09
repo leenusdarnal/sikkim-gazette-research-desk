@@ -624,8 +624,8 @@
               <p
                 class="mt-1 max-w-xl text-xs leading-5 text-[var(--ink-muted)]"
               >
-                Search official Gazette listings. For full-text and page-level
-                search, open the Indexed archive.
+                Search the official Gazette portal live. Use the Indexed archive
+                to search the Gazette metadata already collected in this database.
               </p>
             </div>
           </div>
