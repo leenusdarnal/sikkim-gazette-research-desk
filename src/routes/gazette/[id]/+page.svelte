@@ -213,12 +213,10 @@
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="extracted-pages-heading" class="text-lg font-semibold">
-              Page-linked extracted text
+              Official source documents
             </h2>
             <p class="mt-1 text-xs text-[var(--ink-muted)]">
-              {data.pages.length} indexed page entries across {data.documents
-                .length}
-              linked source {data.documents.length === 1 ? "PDF" : "PDFs"}
+              {data.documents.length} linked official source {data.documents.length === 1 ? "PDF" : "PDFs"}
             </p>
           </div>
         </div>
@@ -226,8 +224,7 @@
           <p
             class="mt-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 text-sm text-[var(--ink-secondary)]"
           >
-            No linked source PDF text has been indexed for this Gazette yet.
-            Open the original PDF to inspect its contents.
+            No separate source-document fingerprint is recorded for this Gazette yet. Open the original official PDF to inspect its contents.
           </p>
         {:else}
           <div class="mt-4 space-y-4">
@@ -273,8 +270,7 @@
                 </header>
                 {#if document.pages.length === 0}
                   <p class="p-4 text-xs leading-5 text-[var(--ink-muted)]">
-                    No extracted page text is available for this source PDF yet.
-                    Use the original document to verify its contents.
+                    PDF contents are intentionally not copied or indexed. Open the original official document to read the Gazette.
                   </p>
                 {:else}
                   <div class="space-y-3 p-3 sm:p-4">
