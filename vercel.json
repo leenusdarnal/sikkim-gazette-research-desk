@@ -6,7 +6,7 @@
       "schedule": "0 2 * * *"
     },
     {
-      "path": "/api/cron/extract-text",
+      "path": "/api/cron/archive-documents",
       "schedule": "0 3 * * *"
     }
   ]

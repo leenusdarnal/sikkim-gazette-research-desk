@@ -17,7 +17,6 @@ test("defines every table required for the Gazette archive", () => {
     "gazette_records",
     "source_documents",
     "gazette_record_documents",
-    "gazette_pages",
     "ingestion_runs",
     "ingestion_run_records",
     "gazette_relations",
@@ -32,13 +31,6 @@ test("keeps Gazette listing identity separate from source PDF identity", () => {
   assert.match(schema, /sha256: char\("sha256", \{ length: 64 \}\)/);
   assert.match(schema, /recordId: uuid\("record_id"\)/);
   assert.match(schema, /documentId: uuid\("document_id"\)/);
-});
-
-test("preserves page-level text, extraction method and OCR confidence", () => {
-  assert.match(schema, /pageNumber: integer\("page_number"\)/);
-  assert.match(schema, /extractionMethod: text\("extraction_method"\)/);
-  assert.match(schema, /extractedText: text\("extracted_text"\)/);
-  assert.match(schema, /ocrConfidence: numeric\("ocr_confidence"/);
 });
 
 test("uses an atomic identity-key upsert for replay-safe Gazette ingestion", async () => {
@@ -67,9 +59,8 @@ test("deduplicates source documents by SHA-256 and links records idempotently", 
   assert.match(repository, /gazetteRecordDocuments\.relationshipType/);
 });
 
-test("adds full-text GIN indexes to Gazette metadata and page text", () => {
+test("adds a full-text GIN index to Gazette metadata", () => {
   assert.match(schema, /gazette_records_search_idx/);
-  assert.match(schema, /gazette_pages_search_idx/);
   assert.match(migration, /USING gin/);
 });
 
@@ -140,36 +131,4 @@ test("fences page progress and retry release to the exact active lease", async (
   assert.match(route, /leaseStartedAt = claim\.run\.startedAt/);
   assert.match(route, /recordCronIngestionPage\(\s*runId,\s*leaseStartedAt/);
   assert.match(route, /queueCronIngestionRetry\(\s*runId,\s*leaseStartedAt/);
-});
-
-test("retries contended extraction claims and reports outstanding queue work", async () => {
-  const repository = await readFile(
-    new URL(
-      "../src/lib/server/db/document-text-repository.ts",
-      import.meta.url,
-    ),
-    "utf8",
-  );
-  const route = await readFile(
-    new URL("../src/routes/api/cron/extract-text/+server.ts", import.meta.url),
-    "utf8",
-  );
-
-  assert.match(repository, /MAX_EXTRACTION_CLAIM_ATTEMPTS = 3/);
-  assert.match(repository, /if \(!claimed\) continue/);
-  assert.match(
-    repository,
-    /orderBy\([\s\S]*?asc\(documentTextExtractions\.documentId\)/,
-  );
-  assert.match(
-    repository,
-    /export async function hasOutstandingGazetteTextExtractions\(\)/,
-  );
-  assert.match(
-    repository,
-    /eq\(documentTextExtractions\.status, "processing"\)/,
-  );
-  assert.match(route, /hasOutstandingGazetteTextExtractions/);
-  assert.match(route, /status: hasOutstandingWork \? "pending" : "completed"/);
-  assert.match(route, /status: hasOutstandingWork \? 202 : 200/);
 });

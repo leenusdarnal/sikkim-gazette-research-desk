@@ -9,7 +9,6 @@ import {
   date,
   index,
   integer,
-  numeric,
   pgTable,
   primaryKey,
   text,
@@ -160,61 +159,6 @@ export const gazetteRecordDocuments = pgTable(
   ],
 );
 
-export const gazettePages = pgTable(
-  "gazette_pages",
-  {
-    id: bigserial("id", { mode: "number" }).primaryKey(),
-    documentId: uuid("document_id")
-      .notNull()
-      .references(() => sourceDocuments.id, { onDelete: "cascade" }),
-    pageNumber: integer("page_number").notNull(),
-    extractionMethod: text("extraction_method").notNull(),
-    extractedText: text("extracted_text").default("").notNull(),
-    characterCount: integer("character_count").default(0).notNull(),
-    ocrConfidence: numeric("ocr_confidence", {
-      precision: 5,
-      scale: 2,
-    }),
-    extractedAt: timestamp("extracted_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
-    searchVector: tsvector("search_vector")
-      .notNull()
-      .generatedAlwaysAs(
-        (): SQL =>
-          sql`
-            to_tsvector('simple', coalesce(${gazettePages.extractedText}, ''))
-          `,
-      ),
-  },
-  (table) => [
-    check("gazette_pages_positive_page", sql`${table.pageNumber} > 0`),
-    check(
-      "gazette_pages_method",
-      sql`${table.extractionMethod} IN ('pdf_text', 'ocr')`,
-    ),
-    check("gazette_pages_character_count", sql`${table.characterCount} >= 0`),
-    check(
-      "gazette_pages_confidence",
-      sql`
-        ${table.ocrConfidence} IS NULL OR (
-          ${table.ocrConfidence} >= 0 AND ${table.ocrConfidence} <= 100
-        )
-      `,
-    ),
-    unique("gazette_pages_document_page_method").on(
-      table.documentId,
-      table.pageNumber,
-      table.extractionMethod,
-    ),
-    index("gazette_pages_search_idx").using("gin", table.searchVector),
-    index("gazette_pages_document_page_idx").on(
-      table.documentId,
-      table.pageNumber,
-    ),
-  ],
-);
-
 export const ingestionRuns = pgTable(
   "ingestion_runs",
   {
@@ -330,46 +274,4 @@ export const gazetteRelations = pgTable(
 export type GazetteRecord = typeof gazetteRecords.$inferSelect;
 export type NewGazetteRecord = typeof gazetteRecords.$inferInsert;
 export type SourceDocument = typeof sourceDocuments.$inferSelect;
-export type GazettePage = typeof gazettePages.$inferSelect;
 export type IngestionRun = typeof ingestionRuns.$inferSelect;
-
-export const documentTextExtractions = pgTable(
-  "document_text_extractions",
-  {
-    documentId: uuid("document_id")
-      .primaryKey()
-      .references(() => sourceDocuments.id, { onDelete: "cascade" }),
-    status: text("status").default("pending").notNull(),
-    pageCount: integer("page_count"),
-    nextPage: integer("next_page").default(1).notNull(),
-    pagesExtracted: integer("pages_extracted").default(0).notNull(),
-    charactersExtracted: integer("characters_extracted").default(0).notNull(),
-    startedAt: timestamp("started_at", { withTimezone: true }),
-    completedAt: timestamp("completed_at", { withTimezone: true }),
-    updatedAt: timestamp("updated_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
-  },
-  (table) => [
-    check(
-      "document_text_extractions_status",
-      sql`${table.status} IN (
-        'pending', 'processing', 'completed', 'needs_ocr', 'truncated'
-      )`,
-    ),
-    check(
-      "document_text_extractions_page_count",
-      sql`${table.pageCount} IS NULL OR ${table.pageCount} >= 1`,
-    ),
-    check("document_text_extractions_next_page", sql`${table.nextPage} >= 1`),
-    check("document_text_extractions_pages", sql`${table.pagesExtracted} >= 0`),
-    check(
-      "document_text_extractions_characters",
-      sql`${table.charactersExtracted} >= 0`,
-    ),
-    index("document_text_extractions_queue_idx").on(
-      table.status,
-      table.updatedAt,
-    ),
-  ],
-);

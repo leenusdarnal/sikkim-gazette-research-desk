@@ -103,7 +103,7 @@
   <title>Indexed Gazette Archive — Gazette Desk</title>
   <meta
     name="description"
-    content="Search indexed Sikkim Government Gazette metadata and page-linked extracted PDF text."
+    content="Search indexed Sikkim Government Gazette metadata and open original official PDF documents."
   />
   <meta name="robots" content="noindex,nofollow" />
 </svelte:head>
@@ -133,9 +133,8 @@
         Indexed Gazette archive
       </h1>
       <p class="mt-3 text-sm leading-6 text-[var(--ink-secondary)]">
-        Search Gazette details and extracted PDF text. Text matches include the
-        source page where available; the official Gazette PDF remains the
-        authoritative document.
+        Search Gazette metadata, filter historical records and open the original
+        PDF directly from the official Sikkim Government portal.
       </p>
     </div>
 
@@ -167,8 +166,8 @@
           class="flex flex-wrap items-center gap-2 text-xs leading-5 text-[var(--ink-muted)]"
         >
           <p>
-            Search Gazette metadata and extracted PDF text, then narrow results
-            with optional filters.
+            Search Gazette number, title, department and classification, then
+            narrow results with optional filters.
           </p>
           <span class="inline-flex items-center gap-1.5">
             <kbd
@@ -359,22 +358,6 @@
           class="ml-1 text-xs font-semibold text-[var(--accent)] underline underline-offset-4"
           >Clear all</a
         >
-      </div>
-    {/if}
-
-    {#if data.searchMode === "metadata_only"}
-      <div
-        class="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4"
-        role="status"
-      >
-        <p class="text-sm font-semibold text-[var(--ink)]">
-          Metadata-only search is active
-        </p>
-        <p class="mt-1 text-xs leading-5 text-[var(--ink-secondary)]">
-          Gazette numbers, titles, departments and classifications are
-          searchable. Extracted PDF page text has not been indexed yet, so
-          page-level matches and matched-page links are not available.
-        </p>
       </div>
     {/if}
 

@@ -8,14 +8,6 @@
   let { data }: { data: PageData } = $props();
   let citationStatus = $state("");
 
-  function pageText(value: string) {
-    return value.length > 2400 ? value.slice(0, 2400).trimEnd() + " …" : value;
-  }
-
-  function pageTextRemainder(value: string) {
-    return value.length > 2400 ? value.slice(2400).trimStart() : "";
-  }
-
   function citation(
     record: NonNullable<PageData["record"]>,
     pageNumber?: number,
@@ -204,178 +196,59 @@
         {/if}
         <p class="mt-4 text-[11px] leading-5 text-[var(--ink-muted)]">
           The official Gazette PDF is the authoritative source. Portal metadata
-          and extracted text are indexing aids; check the document itself before
-          relying on a field or citation.
+          is an indexing aid; check the official document itself before relying
+          on a field or citation.
         </p>
       </section>
 
-      <section class="mt-7" aria-labelledby="extracted-pages-heading">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 id="extracted-pages-heading" class="text-lg font-semibold">
-              Page-linked extracted text
-            </h2>
-            <p class="mt-1 text-xs text-[var(--ink-muted)]">
-              {data.pages.length} indexed page entries across {data.documents
-                .length}
-              linked source {data.documents.length === 1 ? "PDF" : "PDFs"}
-            </p>
-          </div>
-        </div>
+      <section class="mt-7" aria-labelledby="source-documents-heading">
+        <h2 id="source-documents-heading" class="text-lg font-semibold">
+          Official source documents
+        </h2>
+        <p class="mt-1 max-w-3xl text-xs leading-5 text-[var(--ink-muted)]">
+          Original PDFs remain on the official Sikkim Government portal. Gazette
+          Desk indexes their metadata and fingerprints only; PDF contents are
+          not copied into the archive database.
+        </p>
         {#if data.documents.length === 0}
           <p
             class="mt-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 text-sm text-[var(--ink-secondary)]"
           >
-            No linked source PDF text has been indexed for this Gazette yet.
-            Open the original PDF to inspect its contents.
+            No separate source-document fingerprint is recorded for this
+            Gazette. Use the original official PDF link above to inspect the
+            document.
           </p>
         {:else}
-          <div class="mt-4 space-y-4">
+          <div class="mt-4 space-y-3">
             {#each data.documents as document, documentIndex}
-              <section
-                class="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]"
-                aria-labelledby={"source-document-" + document.documentId}
+              <article
+                class="flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:flex-row sm:items-center sm:justify-between"
               >
-                <header
-                  class="flex flex-col gap-2 border-b border-[var(--line)] bg-[var(--page)] p-4 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div class="min-w-0">
-                    <h3
-                      id={"source-document-" + document.documentId}
-                      class="text-sm font-semibold text-[var(--ink)]"
-                    >
-                      {document.relationshipType === "primary_pdf"
-                        ? "Primary Gazette PDF"
-                        : document.relationshipType.replaceAll("_", " ")}
-                    </h3>
-                    <p
-                      class="mt-1 break-all text-[10px] leading-5 text-[var(--ink-muted)]"
-                    >
-                      Source document {documentIndex + 1} · {document.pages
-                        .length}
-                      indexed {document.pages.length === 1 ? "page" : "pages"}
-                    </p>
-                    {#if document.evidenceNote}
-                      <p
-                        class="mt-1 text-xs leading-5 text-[var(--ink-secondary)]"
-                      >
-                        {document.evidenceNote}
-                      </p>
-                    {/if}
-                  </div>
-                  <a
-                    href={document.sourcePdfUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--accent)] no-underline hover:bg-[var(--accent-soft)]"
-                    >Open this source PDF ↗</a
-                  >
-                </header>
-                {#if document.pages.length === 0}
-                  <p class="p-4 text-xs leading-5 text-[var(--ink-muted)]">
-                    No extracted page text is available for this source PDF yet.
-                    Use the original document to verify its contents.
+                <div class="min-w-0">
+                  <h3 class="text-sm font-semibold text-[var(--ink)]">
+                    {document.relationshipType === "primary_pdf"
+                      ? "Primary Gazette PDF"
+                      : document.relationshipType.replaceAll("_", " ")}
+                  </h3>
+                  <p class="mt-1 text-xs text-[var(--ink-muted)]">
+                    Source document {documentIndex + 1}
                   </p>
-                {:else}
-                  <div class="space-y-3 p-3 sm:p-4">
-                    {#each document.pages as page}
-                      <article
-                        class="rounded-xl border border-[var(--line)] p-4 sm:p-5"
-                        aria-labelledby={"extracted-page-" +
-                          document.documentId +
-                          "-" +
-                          page.pageNumber}
-                      >
-                        <div
-                          class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
-                        >
-                          <div class="min-w-0">
-                            <h4
-                              id={"extracted-page-" +
-                                document.documentId +
-                                "-" +
-                                page.pageNumber}
-                              class="text-sm font-semibold text-[var(--ink)]"
-                            >
-                              Page {page.pageNumber}
-                            </h4>
-                            <div class="mt-2 flex flex-wrap items-center gap-2">
-                              <span
-                                class="rounded-full bg-[var(--surface-soft)] px-2.5 py-1 text-[10px] font-medium text-[var(--ink-muted)]"
-                              >
-                                {page.extractionMethod === "ocr"
-                                  ? "OCR text"
-                                  : "PDF text"}
-                              </span>
-                              {#if page.ocrConfidence !== null && page.ocrConfidence !== undefined}
-                                <span
-                                  class="text-[10px] tabular-nums text-[var(--ink-muted)]"
-                                >
-                                  {Math.round(Number(page.ocrConfidence))}% OCR
-                                  confidence
-                                </span>
-                              {/if}
-                            </div>
-                          </div>
-                          <div class="flex flex-wrap gap-2">
-                            <a
-                              href={page.sourcePdfUrl +
-                                "#page=" +
-                                page.pageNumber}
-                              target="_blank"
-                              rel="noreferrer"
-                              aria-label={"Open source document " +
-                                (documentIndex + 1) +
-                                " at page " +
-                                page.pageNumber}
-                              class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:bg-[var(--accent-soft)] hover:underline"
-                              >Open source page ↗</a
-                            >
-                            <button
-                              type="button"
-                              onclick={() =>
-                                copyCitation(
-                                  page.pageNumber,
-                                  page.sourcePdfUrl,
-                                )}
-                              class="inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--accent)]"
-                              >Copy page citation</button
-                            >
-                          </div>
-                        </div>
-                        <p
-                          class="mt-4 max-w-4xl whitespace-pre-wrap break-words text-sm leading-7 text-[var(--ink-secondary)]"
-                        >
-                          {pageText(page.extractedText)}
-                        </p>
-                        {#if page.extractedText.length > 2400}
-                          <details
-                            class="mt-3 rounded-lg border border-[var(--line)] bg-[var(--page)] px-3 py-2"
-                          >
-                            <summary
-                              class="min-h-9 cursor-pointer py-2 text-xs font-semibold text-[var(--accent)] marker:text-[var(--accent)]"
-                            >
-                              Continue reading extracted text
-                            </summary>
-                            <p
-                              class="whitespace-pre-wrap break-words pb-2 text-sm leading-7 text-[var(--ink-secondary)]"
-                            >
-                              {pageTextRemainder(page.extractedText)}
-                            </p>
-                            <p
-                              class="border-t border-[var(--line)] pt-2 text-[10px] leading-5 text-[var(--ink-muted)]"
-                            >
-                              Extracted text is a search aid. Verify the
-                              wording, punctuation and page layout against the
-                              original Gazette PDF.
-                            </p>
-                          </details>
-                        {/if}
-                      </article>
-                    {/each}
-                  </div>
-                {/if}
-              </section>
+                  {#if document.evidenceNote}
+                    <p
+                      class="mt-1 text-xs leading-5 text-[var(--ink-secondary)]"
+                    >
+                      {document.evidenceNote}
+                    </p>
+                  {/if}
+                </div>
+                <a
+                  href={document.sourcePdfUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--accent)] no-underline hover:bg-[var(--accent-soft)]"
+                  >Open official source PDF ↗</a
+                >
+              </article>
             {/each}
           </div>
         {/if}
