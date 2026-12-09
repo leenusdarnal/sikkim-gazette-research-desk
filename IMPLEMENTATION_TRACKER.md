@@ -472,3 +472,13 @@ See [ROADMAP.md](ROADMAP.md) for phase outcomes, sequencing and release gates. S
 - Each extraction invocation is bounded to at most ten PDF pages and one document; repeated daily runs resume from the stored page cursor. The endpoint uses the production `CRON_SECRET` for authentication.
 - Production `CRON_SECRET` was previously empty. Replaced it with a cryptographically generated 256-bit secret scoped to the production environment. The secret is not stored in the repository or disclosed in the tracker.
 - Preview deployments remain disabled; this change is intended for the next production deployment only.
+
+
+## Metadata-only Gazette indexing — 9 December 2026
+
+- **Owner decision:** index Gazette metadata only; open PDFs directly from the official Sikkim Government portal; retain official PDF URL, SHA-256 and byte size; remove extraction tables and related server-side code; index all available historical Gazette listing pages.
+- **PR #91:** opened draft PR for metadata-only search, removal of the PDF extraction cron/worker/repository, removal of page-text schema models, archive UI copy and migration `0003_metadata_only_indexing.sql`.
+- **Preserved:** Gazette records, source-document fingerprint rows, Gazette/document links, ingestion run history and evidenced Gazette relationships. The fingerprint job may temporarily fetch a PDF to calculate its SHA-256 and byte size, then discards the bytes. No PDF binary is stored.
+- **Removed from runtime:** server-side PDF text extraction, extraction queue repository, extraction route, and the 03:00 UTC extraction cron. Local PDF viewer rendering/OCR remains browser-only and is not saved to Neon.
+- **Production read-only audit (9 December 2026):** 80 Gazette records, 1 source document, 1 record/document link, 0 extracted page rows and 1 legacy pending extraction job. Latest ingestion run remains queued at cursor page 9 with 80 records seen and 80 inserted.
+- **Pending release gate:** run CI and code review on PR #91, apply migration 0003 to production only after successful validation, verify the extraction tables are gone while all metadata/fingerprints/links remain, then continue the all-history Gazette metadata backfill. Vercel preview deployments remain disabled.

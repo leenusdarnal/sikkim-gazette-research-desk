@@ -57,3 +57,16 @@ Neon is provisioned and connected to Vercel project `gazette-desk`; the producti
 ## Storage decision
 
 Do not mirror official PDFs into Vercel Blob at this stage. The existing same-origin proxy already retrieves official PDFs, while the archive needs normalized metadata, document hashes and page text for search. Store extracted text in Postgres first; add object storage only if reproducible extraction artifacts, long-term PDF preservation or source availability requirements justify the additional storage and transfer cost.
+
+
+## Metadata-only indexing decision — 9 December 2026
+
+The approved archive design indexes Gazette metadata only. Neon stores Gazette listing identity, Gazette number, title, department, classification, listed date, official listing URL, canonical official PDF URL, SHA-256 fingerprint, file size, HTTP validators, source-document relationships and evidenced Gazette-to-Gazette relationships.
+
+**PDF binaries and PDF-derived text are not stored in the database.** The application does not run a server-side PDF text extraction or OCR indexing pipeline. Search covers Gazette metadata fields only. The detail page links directly to the original official Sikkim Government PDF; the browser PDF viewer may render the source document locally, but its contents are not persisted as an archive index.
+
+The source-document fingerprint workflow may temporarily fetch an official PDF to calculate SHA-256 and byte size, then discard the bytes. The database stores only the fingerprint and source metadata. This is not PDF archiving or PDF text extraction.
+
+Migration `0003_metadata_only_indexing.sql` removes the legacy `gazette_pages` and `document_text_extractions` tables. Gazette records, source-document fingerprints, document relationships, ingestion history and Gazette relationships are retained. The scheduled PDF extraction cron and server-side extraction worker are removed. The daily Gazette metadata ingestion schedule remains enabled.
+
+Production read-only audit on 9 December 2026 found 80 Gazette records, 1 source-document fingerprint, 1 source-document relationship, 0 extracted page rows and 1 legacy pending extraction job. The latest ingestion run was queued at cursor page 9 with 80 records seen and 80 inserted. Continue the resumable metadata ingestion until all available portal pages have been indexed; do not infer that historical coverage is complete from the current row count.
