@@ -3,6 +3,7 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 
 import { runGazettePdfFingerprintBatch } from "../src/lib/server/archive-document-worker.js";
+import { GazettePdfSourceError } from "../src/lib/server/archive-document-errors.js";
 import { createGazetteDocumentIdentity } from "../src/lib/server/document-identity.js";
 
 const records = [
@@ -30,7 +31,7 @@ test("a bad PDF does not block later records and remains retryable next invocati
     archiveRecord: async (record) => {
       attempted.push(record.id);
       if (record.id === "record-bad") {
-        throw new Error("private PDF error detail");
+        throw new GazettePdfSourceError("PDF_UNAVAILABLE_OR_INVALID");
       }
       return {
         documentId: "doc-" + record.id,
@@ -51,6 +52,24 @@ test("a bad PDF does not block later records and remains retryable next invocati
     JSON.stringify(result).includes("private PDF error detail"),
     false,
   );
+});
+
+test("unexpected persistence errors abort the batch without being mislabeled as PDF failures", async () => {
+  const attempted = [];
+  await assert.rejects(
+    runGazettePdfFingerprintBatch({
+      deadlineAt: 1000,
+      now: () => 1,
+      findNextRecord: async (excluded) =>
+        records.find((record) => !excluded.includes(record.id)) ?? null,
+      archiveRecord: async (record) => {
+        attempted.push(record.id);
+        throw new Error("database connection unavailable");
+      },
+    }),
+    /database connection unavailable/,
+  );
+  assert.deepEqual(attempted, ["record-bad"]);
 });
 
 test("returns partial when the execution budget expires with work remaining", async () => {
