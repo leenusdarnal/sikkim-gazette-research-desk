@@ -3,7 +3,20 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { MAX_PDF_BYTES } from "../src/lib/pdf-limits.js";
+import { GazettePdfSourceError } from "../src/lib/server/archive-document-errors.js";
 import { readVerifiedGazettePdf } from "../src/lib/server/pdf-response.js";
+
+test("classifies an unavailable official PDF response with a safe code", async () => {
+  await assert.rejects(
+    readVerifiedGazettePdf(
+      new Response("private upstream error detail", { status: 502 }),
+    ),
+    (error) =>
+      error instanceof GazettePdfSourceError &&
+      error.code === "PDF_SOURCE_UNAVAILABLE" &&
+      !error.message.includes("private upstream error detail"),
+  );
+});
 
 test("reads a complete PDF and preserves source response validators", async () => {
   const response = new Response("%PDF-1.7\nGazette fixture", {
@@ -42,7 +55,8 @@ test("rejects partial responses, non-PDF content and invalid signatures", async 
         headers: { "Content-Type": "application/pdf" },
       }),
     ),
-    /not complete/,
+    (error) =>
+      error instanceof GazettePdfSourceError && error.code === "PDF_INVALID",
   );
   await assert.rejects(
     readVerifiedGazettePdf(
@@ -51,7 +65,8 @@ test("rejects partial responses, non-PDF content and invalid signatures", async 
         headers: { "Content-Type": "text/html" },
       }),
     ),
-    /did not return a PDF/,
+    (error) =>
+      error instanceof GazettePdfSourceError && error.code === "PDF_INVALID",
   );
   await assert.rejects(
     readVerifiedGazettePdf(
@@ -60,7 +75,8 @@ test("rejects partial responses, non-PDF content and invalid signatures", async 
         headers: { "Content-Type": "application/pdf" },
       }),
     ),
-    /valid PDF signature/,
+    (error) =>
+      error instanceof GazettePdfSourceError && error.code === "PDF_INVALID",
   );
 });
 

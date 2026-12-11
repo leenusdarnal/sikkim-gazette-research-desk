@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 
+import { GazettePdfSourceError } from "../src/lib/server/archive-document-errors.js";
 import { runGazettePdfFingerprintBatch } from "../src/lib/server/archive-document-worker.js";
 import { createGazetteDocumentIdentity } from "../src/lib/server/document-identity.js";
 
@@ -30,7 +31,10 @@ test("a bad PDF does not block later records and remains retryable next invocati
     archiveRecord: async (record) => {
       attempted.push(record.id);
       if (record.id === "record-bad") {
-        throw new Error("private PDF error detail");
+        throw new GazettePdfSourceError(
+          "PDF_SOURCE_UNAVAILABLE",
+          "private upstream response detail",
+        );
       }
       return {
         documentId: "doc-" + record.id,
@@ -45,12 +49,41 @@ test("a bad PDF does not block later records and remains retryable next invocati
   assert.equal(result.recordsArchived, 2);
   assert.equal(result.recordsFailed, 1);
   assert.deepEqual(result.failures, [
-    { recordId: "record-bad", code: "PDF_UNAVAILABLE_OR_INVALID" },
+    { recordId: "record-bad", code: "PDF_SOURCE_UNAVAILABLE" },
   ]);
   assert.equal(
-    JSON.stringify(result).includes("private PDF error detail"),
+    JSON.stringify(result).includes("private upstream response detail"),
     false,
   );
+});
+
+test("a systemic persistence error aborts the batch before later records", async () => {
+  const attempted = [];
+  const persistenceError = new Error(
+    "private database connection string and query detail",
+  );
+
+  await assert.rejects(
+    runGazettePdfFingerprintBatch({
+      deadlineAt: 1000,
+      now: () => 1,
+      findNextRecord: async (excluded) =>
+        records.find((record) => !excluded.includes(record.id)) ?? null,
+      archiveRecord: async (record) => {
+        attempted.push(record.id);
+        if (record.id === "record-bad") throw persistenceError;
+        return {
+          documentId: "doc-" + record.id,
+          sha256: "a".repeat(64),
+          byteSize: 100,
+          alreadyLinked: false,
+        };
+      },
+    }),
+    (error) => error === persistenceError,
+  );
+
+  assert.deepEqual(attempted, ["record-bad"]);
 });
 
 test("returns partial when the execution budget expires with work remaining", async () => {

@@ -1,4 +1,5 @@
 import { handlePdfProxyRequest } from "../pdf-api.js";
+import { GazettePdfSourceError } from "./archive-document-errors.js";
 import {
   canonicalizeGazettePdfUrl,
   createGazetteDocumentIdentity,
@@ -22,6 +23,11 @@ export async function fetchVerifiedGazettePdf(rawPdfUrl, fetchImpl = fetch) {
     url: proxyUrl,
     request: new Request(proxyUrl),
     fetchImpl,
+    onSourceFailure: () =>
+      new GazettePdfSourceError(
+        "PDF_SOURCE_UNAVAILABLE",
+        "The official Gazette PDF could not be fetched.",
+      ),
   });
   const verified = await readVerifiedGazettePdf(response);
 
