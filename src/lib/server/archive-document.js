@@ -1,4 +1,5 @@
 import { handlePdfProxyRequest } from "../pdf-api.js";
+import { GazettePdfSourceError } from "./archive-document-errors.js";
 import {
   canonicalizeGazettePdfUrl,
   createGazetteDocumentIdentity,
@@ -14,18 +15,29 @@ import { readVerifiedGazettePdf } from "./pdf-response.js";
  * @param {typeof fetch} [fetchImpl]
  */
 export async function fetchVerifiedGazettePdf(rawPdfUrl, fetchImpl = fetch) {
-  const canonicalPdfUrl = canonicalizeGazettePdfUrl(rawPdfUrl);
-  const proxyUrl = new URL("https://gazette-desk.internal/api/pdf");
-  proxyUrl.searchParams.set("url", canonicalPdfUrl);
+  try {
+    const canonicalPdfUrl = canonicalizeGazettePdfUrl(rawPdfUrl);
+    const proxyUrl = new URL("https://gazette-desk.internal/api/pdf");
+    proxyUrl.searchParams.set("url", canonicalPdfUrl);
 
-  const response = await handlePdfProxyRequest({
-    url: proxyUrl,
-    request: new Request(proxyUrl),
-    fetchImpl,
-  });
-  const verified = await readVerifiedGazettePdf(response);
+    const response = await handlePdfProxyRequest({
+      url: proxyUrl,
+      request: new Request(proxyUrl),
+      fetchImpl,
+    });
+    const verified = await readVerifiedGazettePdf(response);
 
-  return { canonicalPdfUrl, ...verified };
+    return { canonicalPdfUrl, ...verified };
+  } catch (cause) {
+    const code =
+      cause instanceof Error &&
+      (cause.name === "TimeoutError" || cause.name === "AbortError")
+        ? "PDF_TIMEOUT"
+        : cause instanceof TypeError
+          ? "PDF_SOURCE_UNAVAILABLE"
+          : "PDF_UNAVAILABLE_OR_INVALID";
+    throw new GazettePdfSourceError(code);
+  }
 }
 
 /**
