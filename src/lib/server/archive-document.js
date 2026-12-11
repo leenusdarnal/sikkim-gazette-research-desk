@@ -1,5 +1,5 @@
 import { handlePdfProxyRequest } from "../pdf-api.js";
-import { GazettePdfSourceError } from "./archive-document-errors.js";
+import { toGazettePdfSourceError } from "./archive-document-errors.js";
 import {
   canonicalizeGazettePdfUrl,
   createGazetteDocumentIdentity,
@@ -29,14 +29,7 @@ export async function fetchVerifiedGazettePdf(rawPdfUrl, fetchImpl = fetch) {
 
     return { canonicalPdfUrl, ...verified };
   } catch (cause) {
-    const code =
-      cause instanceof Error &&
-      (cause.name === "TimeoutError" || cause.name === "AbortError")
-        ? "PDF_TIMEOUT"
-        : cause instanceof TypeError
-          ? "PDF_SOURCE_UNAVAILABLE"
-          : "PDF_UNAVAILABLE_OR_INVALID";
-    throw new GazettePdfSourceError(code);
+    throw toGazettePdfSourceError(cause);
   }
 }
 
