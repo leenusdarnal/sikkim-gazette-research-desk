@@ -21,3 +21,21 @@ export class GazettePdfSourceError extends Error {
     this.code = safeCode;
   }
 }
+
+/**
+ * Convert an error raised while fetching/verifying an official PDF into a
+ * safe per-record classification. Call only around the source-fetch boundary.
+ * @param {unknown} cause
+ * @returns {GazettePdfSourceError}
+ */
+export function toGazettePdfSourceError(cause) {
+  if (cause instanceof GazettePdfSourceError) return cause;
+  const code =
+    cause instanceof Error &&
+    (cause.name === "TimeoutError" || cause.name === "AbortError")
+      ? "PDF_TIMEOUT"
+      : cause instanceof TypeError
+        ? "PDF_SOURCE_UNAVAILABLE"
+        : "PDF_UNAVAILABLE_OR_INVALID";
+  return new GazettePdfSourceError(code);
+}
