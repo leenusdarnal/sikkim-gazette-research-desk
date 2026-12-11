@@ -4,8 +4,10 @@ import test from "node:test";
 
 import { MAX_PDF_BYTES } from "../src/lib/pdf-limits.js";
 import { readVerifiedGazettePdf } from "../src/lib/server/pdf-response.js";
-import { fetchVerifiedGazettePdf } from "../src/lib/server/archive-document.js";
-import { GazettePdfSourceError } from "../src/lib/server/archive-document-errors.js";
+import {
+  GazettePdfSourceError,
+  toGazettePdfSourceError,
+} from "../src/lib/server/archive-document-errors.js";
 
 test("reads a complete PDF and preserves source response validators", async () => {
   const response = new Response("%PDF-1.7\nGazette fixture", {
@@ -93,21 +95,20 @@ test("rejects declared and streamed bodies above the shared PDF size cap", async
   );
 });
 
-test("wraps invalid official PDF responses in a safe source error code", async () => {
-  await assert.rejects(
-    fetchVerifiedGazettePdf(
-      "https://sikkim.gov.in/uploads/Gazette/test.pdf",
-      async () =>
-        new Response("<html>upstream error detail</html>", {
-          status: 200,
-          headers: { "Content-Type": "text/html" },
-        }),
-    ),
-    (error) => {
-      assert.ok(error instanceof GazettePdfSourceError);
-      assert.equal(error.code, "PDF_UNAVAILABLE_OR_INVALID");
-      assert.equal(error.message.includes("upstream error detail"), false);
-      return true;
-    },
+test("converts source failures to safe stable codes without retaining details", () => {
+  const sourceError = toGazettePdfSourceError(
+    new Error("upstream response contained private details"),
+  );
+  assert.ok(sourceError instanceof GazettePdfSourceError);
+  assert.equal(sourceError.code, "PDF_UNAVAILABLE_OR_INVALID");
+  assert.equal(sourceError.message.includes("private details"), false);
+
+  const timeoutError = new Error("request timed out");
+  timeoutError.name = "TimeoutError";
+  assert.equal(toGazettePdfSourceError(timeoutError).code, "PDF_TIMEOUT");
+
+  assert.equal(
+    toGazettePdfSourceError(new TypeError("network failure")).code,
+    "PDF_SOURCE_UNAVAILABLE",
   );
 });
