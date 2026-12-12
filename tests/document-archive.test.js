@@ -94,7 +94,8 @@ test("rejects declared and streamed bodies above the shared PDF size cap", async
         },
       }),
     ),
-    /size is invalid or too large/,
+    (error) =>
+      error instanceof GazettePdfSourceError && error.code === "PDF_INVALID",
   );
 
   const oversized = new Uint8Array(MAX_PDF_BYTES + 1);
@@ -106,7 +107,8 @@ test("rejects declared and streamed bodies above the shared PDF size cap", async
         headers: { "Content-Type": "application/pdf" },
       }),
     ),
-    /empty or too large/,
+    (error) =>
+      error instanceof GazettePdfSourceError && error.code === "PDF_INVALID",
   );
 });
 
