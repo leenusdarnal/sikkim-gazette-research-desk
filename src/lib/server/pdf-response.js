@@ -20,9 +20,11 @@ export async function readVerifiedGazettePdf(response) {
   };
 
   if (response.status !== 200) {
-    return reject(
-      response.status === 502 ? "PDF_SOURCE_UNAVAILABLE" : "PDF_INVALID",
-    );
+    if (response.status === 502) {
+      const failureCode = response.headers.get("x-gazette-pdf-failure-code");
+      return reject(failureCode || "PDF_SOURCE_UNAVAILABLE");
+    }
+    return reject("PDF_INVALID");
   }
 
   const contentType = response.headers.get("content-type") ?? "";
