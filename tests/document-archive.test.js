@@ -130,7 +130,9 @@ test("maps only source-boundary errors to safe stable codes", () => {
   );
 });
 
-test("preserves invalid-PDF classification across the proxy-to-archive boundary", async () => {
+test(
+  "preserves invalid-PDF classification across the proxy-to-archive boundary",
+  async () => {
   const url = new URL("https://gazette.example/api/pdf");
   url.searchParams.set(
     "url",
@@ -148,7 +150,10 @@ test("preserves invalid-PDF classification across the proxy-to-archive boundary"
   });
 
   assert.equal(response.status, 502);
-  assert.equal(response.headers.get("x-gazette-pdf-failure-code"), "PDF_INVALID");
+  assert.equal(
+    response.headers.get("x-gazette-pdf-failure-code"),
+    "PDF_INVALID",
+  );
   await assert.rejects(
     readVerifiedGazettePdf(response),
     (error) =>
@@ -156,7 +161,9 @@ test("preserves invalid-PDF classification across the proxy-to-archive boundary"
   );
 });
 
-test("preserves upstream-unavailable classification across the proxy-to-archive boundary", async () => {
+test(
+  "preserves upstream-unavailable classification across the proxy-to-archive boundary",
+  async () => {
   const url = new URL("https://gazette.example/api/pdf");
   url.searchParams.set(
     "url",
