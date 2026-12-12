@@ -42,10 +42,18 @@ function jsonResponse(body, status = 200) {
  * Handle the restricted official-PDF proxy independently of SvelteKit so the
  * URL, redirect, range, content-type and size contract can be integration-tested.
  *
- * @param {{ url: URL; request: Request; fetchImpl: typeof fetch }} input
+ * @param {{
+ * url: URL; request: Request; fetchImpl: typeof fetch;
+ * onSourceFailure?: (cause: unknown) => Error;
+ * }} input
  * @returns {Promise<Response>}
  */
-export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
+export async function handlePdfProxyRequest({
+  url,
+  request,
+  fetchImpl,
+  onSourceFailure,
+}) {
   const validated = validatePdfProxyRequest(
     url.searchParams.get("url") ?? "",
     request.headers.get("range"),
@@ -58,6 +66,24 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
   const { pdfUrl, range } = validated;
 
   try {
+    /** @param {string} sourceUrl @param {RequestInit} init */
+    const fetchSource = async (sourceUrl, init) => {
+      try {
+        return await fetchImpl(sourceUrl, init);
+      } catch (cause) {
+        if (onSourceFailure) throw onSourceFailure(cause);
+        throw cause;
+      }
+    };
+    /** @param {ReadableStream<Uint8Array> | null} body */
+    const readSourceBody = async (body) => {
+      try {
+        return await readCappedPdfBody(body, MAX_PDF_BYTES);
+      } catch (cause) {
+        if (onSourceFailure) throw onSourceFailure(cause);
+        throw cause;
+      }
+    };
     const headers = new Headers({
       Accept: "application/pdf",
       "User-Agent": "GazetteDesk/1.0 (public Gazette research interface)",
@@ -65,7 +91,7 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
     if (range) headers.set("Range", range);
 
     let upstreamUrl = pdfUrl;
-    let upstream = await fetchImpl(upstreamUrl, {
+    let upstream = await fetchSource(upstreamUrl, {
       method: "GET",
       headers,
       credentials: "omit",
@@ -94,7 +120,7 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
       await discardUpstreamBody(upstream);
       upstreamUrl = nextUrl;
       redirects += 1;
-      upstream = await fetchImpl(upstreamUrl, {
+      upstream = await fetchSource(upstreamUrl, {
         method: "GET",
         headers,
         credentials: "omit",
@@ -149,7 +175,7 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
       );
     }
 
-    const pdfBytes = await readCappedPdfBody(upstream.body, MAX_PDF_BYTES);
+    const pdfBytes = await readSourceBody(upstream.body);
     if (!pdfBytes) {
       return jsonResponse(
         {
@@ -215,6 +241,7 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
       headers: responseHeaders,
     });
   } catch (error) {
+    if (onSourceFailure) throw error;
     const timedOut =
       error instanceof Error &&
       (error.name === "TimeoutError" || error.name === "AbortError");

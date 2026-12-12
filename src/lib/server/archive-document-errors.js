@@ -1,16 +1,17 @@
 /**
- * Safe, stable classification for failures caused by an official PDF source.
- * Persistence, hashing and unexpected runtime errors must not use this type.
+ * @typedef {"PDF_TIMEOUT" | "PDF_SOURCE_UNAVAILABLE" | "PDF_UNAVAILABLE_OR_INVALID" | "PDF_INVALID"} GazettePdfSourceErrorCode
  */
+
 const SOURCE_FAILURE_CODES = new Set([
   "PDF_TIMEOUT",
   "PDF_SOURCE_UNAVAILABLE",
   "PDF_UNAVAILABLE_OR_INVALID",
+  "PDF_INVALID",
 ]);
 
 export class GazettePdfSourceError extends Error {
   /**
-   * @param {"PDF_TIMEOUT" | "PDF_SOURCE_UNAVAILABLE" | "PDF_UNAVAILABLE_OR_INVALID"} code
+   * @param {GazettePdfSourceErrorCode} code
    */
   constructor(code) {
     const safeCode = SOURCE_FAILURE_CODES.has(code)
@@ -23,13 +24,13 @@ export class GazettePdfSourceError extends Error {
 }
 
 /**
- * Convert an error raised while fetching/verifying an official PDF into a
- * safe per-record classification. Call only around the source-fetch boundary.
+ * Convert an exception raised only at the upstream fetch/body-read boundary
+ * into a safe per-record source failure. Do not call for arbitrary workflow
+ * errors, hashing failures, or persistence failures.
  * @param {unknown} cause
  * @returns {GazettePdfSourceError}
  */
 export function toGazettePdfSourceError(cause) {
-  if (cause instanceof GazettePdfSourceError) return cause;
   const code =
     cause instanceof Error &&
     (cause.name === "TimeoutError" || cause.name === "AbortError")

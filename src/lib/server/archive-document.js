@@ -15,22 +15,19 @@ import { readVerifiedGazettePdf } from "./pdf-response.js";
  * @param {typeof fetch} [fetchImpl]
  */
 export async function fetchVerifiedGazettePdf(rawPdfUrl, fetchImpl = fetch) {
-  try {
-    const canonicalPdfUrl = canonicalizeGazettePdfUrl(rawPdfUrl);
-    const proxyUrl = new URL("https://gazette-desk.internal/api/pdf");
-    proxyUrl.searchParams.set("url", canonicalPdfUrl);
+  const canonicalPdfUrl = canonicalizeGazettePdfUrl(rawPdfUrl);
+  const proxyUrl = new URL("https://gazette-desk.internal/api/pdf");
+  proxyUrl.searchParams.set("url", canonicalPdfUrl);
 
-    const response = await handlePdfProxyRequest({
-      url: proxyUrl,
-      request: new Request(proxyUrl),
-      fetchImpl,
-    });
-    const verified = await readVerifiedGazettePdf(response);
+  const response = await handlePdfProxyRequest({
+    url: proxyUrl,
+    request: new Request(proxyUrl),
+    fetchImpl,
+    onSourceFailure: (cause) => toGazettePdfSourceError(cause),
+  });
+  const verified = await readVerifiedGazettePdf(response);
 
-    return { canonicalPdfUrl, ...verified };
-  } catch (cause) {
-    throw toGazettePdfSourceError(cause);
-  }
+  return { canonicalPdfUrl, ...verified };
 }
 
 /**

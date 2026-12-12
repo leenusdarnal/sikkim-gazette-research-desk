@@ -3,11 +3,23 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { MAX_PDF_BYTES } from "../src/lib/pdf-limits.js";
-import { readVerifiedGazettePdf } from "../src/lib/server/pdf-response.js";
 import {
   GazettePdfSourceError,
   toGazettePdfSourceError,
 } from "../src/lib/server/archive-document-errors.js";
+import { readVerifiedGazettePdf } from "../src/lib/server/pdf-response.js";
+
+test("classifies an unavailable official PDF response with a safe code", async () => {
+  await assert.rejects(
+    readVerifiedGazettePdf(
+      new Response("private upstream error detail", { status: 502 }),
+    ),
+    (error) =>
+      error instanceof GazettePdfSourceError &&
+      error.code === "PDF_SOURCE_UNAVAILABLE" &&
+      !error.message.includes("private upstream error detail"),
+  );
+});
 
 test("reads a complete PDF and preserves source response validators", async () => {
   const response = new Response("%PDF-1.7\nGazette fixture", {
@@ -46,7 +58,8 @@ test("rejects partial responses, non-PDF content and invalid signatures", async 
         headers: { "Content-Type": "application/pdf" },
       }),
     ),
-    /not complete/,
+    (error) =>
+      error instanceof GazettePdfSourceError && error.code === "PDF_INVALID",
   );
   await assert.rejects(
     readVerifiedGazettePdf(
@@ -55,7 +68,8 @@ test("rejects partial responses, non-PDF content and invalid signatures", async 
         headers: { "Content-Type": "text/html" },
       }),
     ),
-    /did not return a PDF/,
+    (error) =>
+      error instanceof GazettePdfSourceError && error.code === "PDF_INVALID",
   );
   await assert.rejects(
     readVerifiedGazettePdf(
@@ -64,7 +78,8 @@ test("rejects partial responses, non-PDF content and invalid signatures", async 
         headers: { "Content-Type": "application/pdf" },
       }),
     ),
-    /valid PDF signature/,
+    (error) =>
+      error instanceof GazettePdfSourceError && error.code === "PDF_INVALID",
   );
 });
 
@@ -95,20 +110,18 @@ test("rejects declared and streamed bodies above the shared PDF size cap", async
   );
 });
 
-test("converts source failures to safe stable codes without retaining details", () => {
-  const sourceError = toGazettePdfSourceError(
-    new Error("upstream response contained private details"),
-  );
-  assert.ok(sourceError instanceof GazettePdfSourceError);
-  assert.equal(sourceError.code, "PDF_UNAVAILABLE_OR_INVALID");
-  assert.equal(sourceError.message.includes("private details"), false);
+test("maps only source-boundary errors to safe stable codes", () => {
+  const privateSourceError = new Error("private upstream response details");
+  const mapped = toGazettePdfSourceError(privateSourceError);
+  assert.equal(mapped.code, "PDF_UNAVAILABLE_OR_INVALID");
+  assert.equal(mapped.message.includes("private upstream"), false);
 
-  const timeoutError = new Error("request timed out");
+  const timeoutError = new Error("private timeout detail");
   timeoutError.name = "TimeoutError";
   assert.equal(toGazettePdfSourceError(timeoutError).code, "PDF_TIMEOUT");
 
   assert.equal(
-    toGazettePdfSourceError(new TypeError("network failure")).code,
+    toGazettePdfSourceError(new TypeError("private network detail")).code,
     "PDF_SOURCE_UNAVAILABLE",
   );
 });

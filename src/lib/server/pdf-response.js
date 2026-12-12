@@ -1,5 +1,6 @@
 import { readCappedPdfBody } from "../pdf-proxy.js";
 import { MAX_PDF_BYTES } from "../pdf-limits.js";
+import { GazettePdfSourceError } from "./archive-document-errors.js";
 
 /**
  * Read and verify a complete PDF response under the shared preview size cap.
@@ -8,23 +9,29 @@ import { MAX_PDF_BYTES } from "../pdf-limits.js";
  * @returns {Promise<{ bytes: Uint8Array; etag: string | null; lastModified: string | null }>}
  */
 export async function readVerifiedGazettePdf(response) {
-  /** @param {string} message */
-  const reject = async (message) => {
+  /** @param {"PDF_SOURCE_UNAVAILABLE" | "PDF_INVALID"} code @param {string} message */
+  const reject = async (code, message) => {
     try {
       await response.body?.cancel();
     } catch {
       // Preserve the validation failure.
     }
-    throw new Error(message);
+    throw new GazettePdfSourceError(code);
   };
 
   if (response.status !== 200) {
-    return reject("The official Gazette PDF response was not complete.");
+    return reject(
+      response.status === 502 ? "PDF_SOURCE_UNAVAILABLE" : "PDF_INVALID",
+      "The official Gazette PDF response was not complete.",
+    );
   }
 
   const contentType = response.headers.get("content-type") ?? "";
   if (!/^application\/pdf(?:\s*;|$)/i.test(contentType)) {
-    return reject("The official source did not return a PDF file.");
+    return reject(
+      "PDF_INVALID",
+      "The official source did not return a PDF file.",
+    );
   }
 
   const contentLengthHeader = response.headers.get("content-length");
@@ -35,18 +42,23 @@ export async function readVerifiedGazettePdf(response) {
       contentLength < 1 ||
       contentLength > MAX_PDF_BYTES
     ) {
-      return reject("The official Gazette PDF size is invalid or too large.");
+      return reject(
+        "PDF_INVALID",
+        "The official Gazette PDF size is invalid or too large.",
+      );
     }
   }
 
   const bytes = await readCappedPdfBody(response.body, MAX_PDF_BYTES);
   if (!bytes || bytes.byteLength < 5) {
-    throw new Error("The official Gazette PDF response is empty or too large.");
+    throw new GazettePdfSourceError(
+      "PDF_INVALID",
+    );
   }
 
   if (!new TextDecoder().decode(bytes.subarray(0, 1024)).includes("%PDF-")) {
-    throw new Error(
-      "The official source did not return a valid PDF signature.",
+    throw new GazettePdfSourceError(
+      "PDF_INVALID",
     );
   }
 

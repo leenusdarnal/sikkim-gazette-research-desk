@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { handlePdfProxyRequest } from "../src/lib/pdf-api.js";
+import { GazettePdfSourceError } from "../src/lib/server/archive-document-errors.js";
 
 const pdfUrl = "https://www.sikkim.gov.in/uploads/Gazette/test.pdf";
 
@@ -87,4 +88,46 @@ test("cancels an upstream body on HTTP errors", async () => {
   assert.equal(response.status, 502);
   assert.match((await response.json()).error, /HTTP 503/);
   assert.equal(upstream.wasCancelled(), true);
+});
+
+test("source fetch failures are typed without exposing upstream details", async () => {
+  const response = handlePdfProxyRequest({
+    url: proxyUrl(),
+    request: new Request("https://gazette.example/api/pdf"),
+    fetchImpl: async () => {
+      throw new Error("private upstream host and credential detail");
+    },
+    onSourceFailure: () =>
+      new GazettePdfSourceError("PDF_SOURCE_UNAVAILABLE"),
+  });
+
+  await assert.rejects(
+    response,
+    (error) =>
+      error instanceof GazettePdfSourceError &&
+      error.code === "PDF_SOURCE_UNAVAILABLE" &&
+      !error.message.includes("private upstream host and credential detail"),
+  );
+});
+
+test("unexpected proxy runtime errors propagate instead of becoming source failures", async () => {
+  const internalError = new Error("unexpected proxy runtime failure");
+  await assert.rejects(
+    handlePdfProxyRequest({
+      url: proxyUrl(),
+      request: new Request("https://gazette.example/api/pdf"),
+      fetchImpl: async () => ({
+        status: 200,
+        body: null,
+        headers: {
+          get() {
+            throw internalError;
+          },
+        },
+      }),
+      onSourceFailure: () =>
+        new GazettePdfSourceError("PDF_SOURCE_UNAVAILABLE"),
+    }),
+    (error) => error === internalError,
+  );
 });
