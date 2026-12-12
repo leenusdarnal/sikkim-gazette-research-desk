@@ -130,58 +130,56 @@ test("maps only source-boundary errors to safe stable codes", () => {
 });
 
 test("preserves invalid-PDF classification across the proxy-to-archive boundary", async () => {
-    const url = new URL("https://gazette.example/api/pdf");
-    url.searchParams.set(
-      "url",
-      "https://www.sikkim.gov.in/uploads/Gazette/invalid.pdf",
-    );
-    const response = await handlePdfProxyRequest({
-      url,
-      request: new Request(url),
-      fetchImpl: async () =>
-        new Response("<html>not a PDF</html>", {
-          status: 200,
-          headers: { "Content-Type": "application/pdf" },
-        }),
-      onSourceFailure: (cause) => toGazettePdfSourceError(cause),
-    });
+  const url = new URL("https://gazette.example/api/pdf");
+  url.searchParams.set(
+    "url",
+    "https://www.sikkim.gov.in/uploads/Gazette/invalid.pdf",
+  );
+  const response = await handlePdfProxyRequest({
+    url,
+    request: new Request(url),
+    fetchImpl: async () =>
+      new Response("<html>not a PDF</html>", {
+        status: 200,
+        headers: { "Content-Type": "application/pdf" },
+      }),
+    onSourceFailure: (cause) => toGazettePdfSourceError(cause),
+  });
 
-    assert.equal(response.status, 502);
-    assert.equal(
-      response.headers.get("x-gazette-pdf-failure-code"),
-      "PDF_INVALID",
-    );
-    await assert.rejects(
-      readVerifiedGazettePdf(response),
-      (error) =>
-        error instanceof GazettePdfSourceError && error.code === "PDF_INVALID",
-    );
-  },
-);
+  assert.equal(response.status, 502);
+  assert.equal(
+    response.headers.get("x-gazette-pdf-failure-code"),
+    "PDF_INVALID",
+  );
+  await assert.rejects(
+    readVerifiedGazettePdf(response),
+    (error) =>
+      error instanceof GazettePdfSourceError && error.code === "PDF_INVALID",
+  );
+});
 
 test("preserves upstream-unavailable classification across the proxy-to-archive boundary", async () => {
-    const url = new URL("https://gazette.example/api/pdf");
-    url.searchParams.set(
-      "url",
-      "https://www.sikkim.gov.in/uploads/Gazette/unavailable.pdf",
-    );
-    const response = await handlePdfProxyRequest({
-      url,
-      request: new Request(url),
-      fetchImpl: async () => new Response("unavailable", { status: 503 }),
-      onSourceFailure: (cause) => toGazettePdfSourceError(cause),
-    });
+  const url = new URL("https://gazette.example/api/pdf");
+  url.searchParams.set(
+    "url",
+    "https://www.sikkim.gov.in/uploads/Gazette/unavailable.pdf",
+  );
+  const response = await handlePdfProxyRequest({
+    url,
+    request: new Request(url),
+    fetchImpl: async () => new Response("unavailable", { status: 503 }),
+    onSourceFailure: (cause) => toGazettePdfSourceError(cause),
+  });
 
-    assert.equal(response.status, 502);
-    assert.equal(
-      response.headers.get("x-gazette-pdf-failure-code"),
-      "PDF_SOURCE_UNAVAILABLE",
-    );
-    await assert.rejects(
-      readVerifiedGazettePdf(response),
-      (error) =>
-        error instanceof GazettePdfSourceError &&
-        error.code === "PDF_SOURCE_UNAVAILABLE",
-    );
-  },
-);
+  assert.equal(response.status, 502);
+  assert.equal(
+    response.headers.get("x-gazette-pdf-failure-code"),
+    "PDF_SOURCE_UNAVAILABLE",
+  );
+  await assert.rejects(
+    readVerifiedGazettePdf(response),
+    (error) =>
+      error instanceof GazettePdfSourceError &&
+      error.code === "PDF_SOURCE_UNAVAILABLE",
+  );
+});
