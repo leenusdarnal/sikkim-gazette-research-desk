@@ -113,24 +113,24 @@ test("source fetch failures are typed without exposing upstream details", async 
 test(
   "unexpected proxy runtime errors propagate instead of becoming source failures",
   async () => {
-  const internalError = new Error("unexpected proxy runtime failure");
-  await assert.rejects(
-    handlePdfProxyRequest({
-      url: proxyUrl(),
-      request: new Request("https://gazette.example/api/pdf"),
-      fetchImpl: async () => ({
-        status: 200,
-        body: null,
-        headers: {
-          get() {
-            throw internalError;
+    const internalError = new Error("unexpected proxy runtime failure");
+    await assert.rejects(
+      handlePdfProxyRequest({
+        url: proxyUrl(),
+        request: new Request("https://gazette.example/api/pdf"),
+        fetchImpl: async () => ({
+          status: 200,
+          body: null,
+          headers: {
+            get() {
+              throw internalError;
+            },
           },
-        },
+        }),
+        onSourceFailure: () =>
+          new GazettePdfSourceError("PDF_SOURCE_UNAVAILABLE"),
       }),
-      onSourceFailure: () =>
-        new GazettePdfSourceError("PDF_SOURCE_UNAVAILABLE"),
-    }),
-    (error) => error === internalError,
-  );
+      (error) => error === internalError,
+    );
   },
 );
