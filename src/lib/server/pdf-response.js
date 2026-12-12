@@ -9,7 +9,7 @@ import { GazettePdfSourceError } from "./archive-document-errors.js";
  * @returns {Promise<{ bytes: Uint8Array; etag: string | null; lastModified: string | null }>}
  */
 export async function readVerifiedGazettePdf(response) {
-  /** @param {"PDF_SOURCE_UNAVAILABLE" | "PDF_INVALID"} code */
+  /** @param {"PDF_TIMEOUT" | "PDF_SOURCE_UNAVAILABLE" | "PDF_UNAVAILABLE_OR_INVALID" | "PDF_INVALID"} code */
   const reject = async (code) => {
     try {
       await response.body?.cancel();
