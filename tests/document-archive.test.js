@@ -129,9 +129,7 @@ test("maps only source-boundary errors to safe stable codes", () => {
   );
 });
 
-test(
-  "preserves invalid-PDF classification across the proxy-to-archive boundary",
-  async () => {
+test("preserves invalid-PDF classification across the proxy-to-archive boundary", async () => {
     const url = new URL("https://gazette.example/api/pdf");
     url.searchParams.set(
       "url",
@@ -161,9 +159,7 @@ test(
   },
 );
 
-test(
-  "preserves upstream-unavailable classification across the proxy-to-archive boundary",
-  async () => {
+test("preserves upstream-unavailable classification across the proxy-to-archive boundary", async () => {
     const url = new URL("https://gazette.example/api/pdf");
     url.searchParams.set(
       "url",
