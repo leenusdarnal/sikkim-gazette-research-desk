@@ -27,15 +27,14 @@ async function discardUpstreamBody(response) {
 }
 
 /** @param {unknown} body @param {number} [status] */
-function jsonResponse(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-    },
+function jsonResponse(body, status = 200, failureCode) {
+  const headers = new Headers({
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
   });
+  if (failureCode) headers.set("X-Gazette-Pdf-Failure-Code", failureCode);
+  return new Response(JSON.stringify(body), { status, headers });
 }
 
 /**
@@ -114,6 +113,7 @@ export async function handlePdfProxyRequest({
               "The official PDF redirected outside the permitted Gazette source path or exceeded the redirect limit.",
           },
           502,
+          "PDF_UNAVAILABLE_OR_INVALID",
         );
       }
 
@@ -139,6 +139,7 @@ export async function handlePdfProxyRequest({
             ").",
         },
         502,
+        "PDF_SOURCE_UNAVAILABLE",
       );
     }
 
@@ -148,6 +149,7 @@ export async function handlePdfProxyRequest({
       return jsonResponse(
         { error: "The official source did not return a PDF file." },
         502,
+        "PDF_INVALID",
       );
     }
 
@@ -165,6 +167,7 @@ export async function handlePdfProxyRequest({
             "This PDF exceeds the 25 MB preview limit. Open the original source instead.",
         },
         413,
+        "PDF_INVALID",
       );
     }
 
@@ -172,6 +175,7 @@ export async function handlePdfProxyRequest({
       return jsonResponse(
         { error: "The official source returned an empty PDF response." },
         502,
+        "PDF_INVALID",
       );
     }
 
@@ -183,6 +187,7 @@ export async function handlePdfProxyRequest({
             "This PDF exceeds the 25 MB preview limit. Open the original source instead.",
         },
         413,
+        "PDF_INVALID",
       );
     }
 
@@ -197,6 +202,7 @@ export async function handlePdfProxyRequest({
       return jsonResponse(
         { error: "The official PDF server returned an invalid byte range." },
         502,
+        "PDF_INVALID",
       );
     }
 
@@ -211,6 +217,7 @@ export async function handlePdfProxyRequest({
       return jsonResponse(
         { error: "The official source did not return a valid PDF file." },
         502,
+        "PDF_INVALID",
       );
     }
 
