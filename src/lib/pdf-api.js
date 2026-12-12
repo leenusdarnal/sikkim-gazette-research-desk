@@ -26,7 +26,7 @@ async function discardUpstreamBody(response) {
   }
 }
 
-/** @param {unknown} body @param {number} [status] */
+/** @param {unknown} body @param {number} [status] @param {string} [failureCode] */
 function jsonResponse(body, status = 200, failureCode) {
   const headers = new Headers({
     "Content-Type": "application/json; charset=utf-8",
