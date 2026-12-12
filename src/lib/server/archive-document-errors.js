@@ -1,5 +1,10 @@
 /**
- * @typedef {"PDF_TIMEOUT" | "PDF_SOURCE_UNAVAILABLE" | "PDF_UNAVAILABLE_OR_INVALID" | "PDF_INVALID"} GazettePdfSourceErrorCode
+ * @typedef {
+ *   | "PDF_TIMEOUT"
+ *   | "PDF_SOURCE_UNAVAILABLE"
+ *   | "PDF_UNAVAILABLE_OR_INVALID"
+ *   | "PDF_INVALID"
+ * } GazettePdfSourceErrorCode
  */
 
 const SOURCE_FAILURE_CODES = new Set([
@@ -14,7 +19,10 @@ export class GazettePdfSourceError extends Error {
    * @param {GazettePdfSourceErrorCode} code
    * @param {string} [message]
    */
-  constructor(code, message = "The official Gazette PDF could not be retrieved or verified.") {
+  constructor(
+    code,
+    message = "The official Gazette PDF could not be retrieved or verified.",
+  ) {
     const safeCode = SOURCE_FAILURE_CODES.has(code)
       ? code
       : "PDF_UNAVAILABLE_OR_INVALID";
