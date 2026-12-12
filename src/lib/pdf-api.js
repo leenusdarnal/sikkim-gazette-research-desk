@@ -26,26 +26,33 @@ async function discardUpstreamBody(response) {
   }
 }
 
-/** @param {unknown} body @param {number} [status] */
-function jsonResponse(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-    },
+/** @param {unknown} body @param {number} [status] @param {string} [failureCode] */
+function jsonResponse(body, status = 200, failureCode) {
+  const headers = new Headers({
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
   });
+  if (failureCode) headers.set("X-Gazette-Pdf-Failure-Code", failureCode);
+  return new Response(JSON.stringify(body), { status, headers });
 }
 
 /**
  * Handle the restricted official-PDF proxy independently of SvelteKit so the
  * URL, redirect, range, content-type and size contract can be integration-tested.
  *
- * @param {{ url: URL; request: Request; fetchImpl: typeof fetch }} input
+ * @param {{
+ * url: URL; request: Request; fetchImpl: typeof fetch;
+ * onSourceFailure?: (cause: unknown) => Error;
+ * }} input
  * @returns {Promise<Response>}
  */
-export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
+export async function handlePdfProxyRequest({
+  url,
+  request,
+  fetchImpl,
+  onSourceFailure,
+}) {
   const validated = validatePdfProxyRequest(
     url.searchParams.get("url") ?? "",
     request.headers.get("range"),
@@ -58,6 +65,24 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
   const { pdfUrl, range } = validated;
 
   try {
+    /** @param {string} sourceUrl @param {RequestInit} init */
+    const fetchSource = async (sourceUrl, init) => {
+      try {
+        return await fetchImpl(sourceUrl, init);
+      } catch (cause) {
+        if (onSourceFailure) throw onSourceFailure(cause);
+        throw cause;
+      }
+    };
+    /** @param {ReadableStream<Uint8Array> | null} body */
+    const readSourceBody = async (body) => {
+      try {
+        return await readCappedPdfBody(body, MAX_PDF_BYTES);
+      } catch (cause) {
+        if (onSourceFailure) throw onSourceFailure(cause);
+        throw cause;
+      }
+    };
     const headers = new Headers({
       Accept: "application/pdf",
       "User-Agent": "GazetteDesk/1.0 (public Gazette research interface)",
@@ -65,7 +90,7 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
     if (range) headers.set("Range", range);
 
     let upstreamUrl = pdfUrl;
-    let upstream = await fetchImpl(upstreamUrl, {
+    let upstream = await fetchSource(upstreamUrl, {
       method: "GET",
       headers,
       credentials: "omit",
@@ -88,13 +113,14 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
               "The official PDF redirected outside the permitted Gazette source path or exceeded the redirect limit.",
           },
           502,
+          "PDF_UNAVAILABLE_OR_INVALID",
         );
       }
 
       await discardUpstreamBody(upstream);
       upstreamUrl = nextUrl;
       redirects += 1;
-      upstream = await fetchImpl(upstreamUrl, {
+      upstream = await fetchSource(upstreamUrl, {
         method: "GET",
         headers,
         credentials: "omit",
@@ -113,6 +139,7 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
             ").",
         },
         502,
+        "PDF_SOURCE_UNAVAILABLE",
       );
     }
 
@@ -122,6 +149,7 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
       return jsonResponse(
         { error: "The official source did not return a PDF file." },
         502,
+        "PDF_INVALID",
       );
     }
 
@@ -139,6 +167,7 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
             "This PDF exceeds the 25 MB preview limit. Open the original source instead.",
         },
         413,
+        "PDF_INVALID",
       );
     }
 
@@ -146,10 +175,11 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
       return jsonResponse(
         { error: "The official source returned an empty PDF response." },
         502,
+        "PDF_INVALID",
       );
     }
 
-    const pdfBytes = await readCappedPdfBody(upstream.body, MAX_PDF_BYTES);
+    const pdfBytes = await readSourceBody(upstream.body);
     if (!pdfBytes) {
       return jsonResponse(
         {
@@ -157,6 +187,7 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
             "This PDF exceeds the 25 MB preview limit. Open the original source instead.",
         },
         413,
+        "PDF_INVALID",
       );
     }
 
@@ -171,6 +202,7 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
       return jsonResponse(
         { error: "The official PDF server returned an invalid byte range." },
         502,
+        "PDF_INVALID",
       );
     }
 
@@ -185,6 +217,7 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
       return jsonResponse(
         { error: "The official source did not return a valid PDF file." },
         502,
+        "PDF_INVALID",
       );
     }
 
@@ -215,6 +248,7 @@ export async function handlePdfProxyRequest({ url, request, fetchImpl }) {
       headers: responseHeaders,
     });
   } catch (error) {
+    if (onSourceFailure) throw error;
     const timedOut =
       error instanceof Error &&
       (error.name === "TimeoutError" || error.name === "AbortError");

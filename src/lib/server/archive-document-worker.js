@@ -1,11 +1,6 @@
+import { GazettePdfSourceError } from "./archive-document-errors.js";
+
 const DEFAULT_MAX_DOCUMENTS = 100;
-/** @param {unknown} cause */
-function getFailureCode(cause) {
-  const name = cause instanceof Error ? cause.name : "";
-  if (name === "TimeoutError" || name === "AbortError") return "PDF_TIMEOUT";
-  if (name === "TypeError") return "PDF_SOURCE_UNAVAILABLE";
-  return "PDF_UNAVAILABLE_OR_INVALID";
-}
 /**
  * @param {{
  * findNextRecord: (excludedRecordIds: string[]) => Promise<{ id: string; sourcePdfUrl: string } | null>;
@@ -63,9 +58,12 @@ export async function runGazettePdfFingerprintBatch({
         alreadyLinked: archived.alreadyLinked,
       });
     } catch (cause) {
+      if (!(cause instanceof GazettePdfSourceError)) {
+        throw cause;
+      }
       failedRecords.push({
         recordId: record.id,
-        code: getFailureCode(cause),
+        code: cause.code,
       });
     }
   }

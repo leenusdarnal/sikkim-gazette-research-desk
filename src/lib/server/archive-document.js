@@ -1,4 +1,5 @@
 import { handlePdfProxyRequest } from "../pdf-api.js";
+import { toGazettePdfSourceError } from "./archive-document-errors.js";
 import {
   canonicalizeGazettePdfUrl,
   createGazetteDocumentIdentity,
@@ -22,6 +23,7 @@ export async function fetchVerifiedGazettePdf(rawPdfUrl, fetchImpl = fetch) {
     url: proxyUrl,
     request: new Request(proxyUrl),
     fetchImpl,
+    onSourceFailure: (cause) => toGazettePdfSourceError(cause),
   });
   const verified = await readVerifiedGazettePdf(response);
 
