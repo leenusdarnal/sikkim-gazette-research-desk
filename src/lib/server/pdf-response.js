@@ -22,7 +22,15 @@ export async function readVerifiedGazettePdf(response) {
   if (response.status !== 200) {
     if (response.status === 502) {
       const failureCode = response.headers.get("x-gazette-pdf-failure-code");
-      return reject(failureCode || "PDF_SOURCE_UNAVAILABLE");
+      if (
+        failureCode === "PDF_TIMEOUT" ||
+        failureCode === "PDF_SOURCE_UNAVAILABLE" ||
+        failureCode === "PDF_UNAVAILABLE_OR_INVALID" ||
+        failureCode === "PDF_INVALID"
+      ) {
+        return reject(failureCode);
+      }
+      return reject("PDF_SOURCE_UNAVAILABLE");
     }
     return reject("PDF_INVALID");
   }
