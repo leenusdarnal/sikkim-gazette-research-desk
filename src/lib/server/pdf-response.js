@@ -16,7 +16,7 @@ export async function readVerifiedGazettePdf(response) {
     } catch {
       // Preserve the validation failure.
     }
-    throw new GazettePdfSourceError(code);
+    throw new GazettePdfSourceError(code, message);
   };
 
   if (response.status !== 200) {
@@ -53,12 +53,14 @@ export async function readVerifiedGazettePdf(response) {
   if (!bytes || bytes.byteLength < 5) {
     throw new GazettePdfSourceError(
       "PDF_INVALID",
+      "The official Gazette PDF response is empty or too large.",
     );
   }
 
   if (!new TextDecoder().decode(bytes.subarray(0, 1024)).includes("%PDF-")) {
     throw new GazettePdfSourceError(
       "PDF_INVALID",
+      "The official source did not return a valid PDF signature.",
     );
   }
 
