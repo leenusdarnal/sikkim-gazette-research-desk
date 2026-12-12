@@ -90,7 +90,7 @@ test("cancels an upstream body on HTTP errors", async () => {
   assert.equal(upstream.wasCancelled(), true);
 });
 
-test("source fetch failures are typed without exposing upstream details", async () => {
+test("archive source fetch errors are typed without exposing upstream details", async () => {
   const response = handlePdfProxyRequest({
     url: proxyUrl(),
     request: new Request("https://gazette.example/api/pdf"),
@@ -98,7 +98,10 @@ test("source fetch failures are typed without exposing upstream details", async 
       throw new Error("private upstream host and credential detail");
     },
     onSourceFailure: () =>
-      new GazettePdfSourceError("PDF_SOURCE_UNAVAILABLE"),
+      new GazettePdfSourceError(
+        "PDF_SOURCE_UNAVAILABLE",
+        "The official Gazette PDF could not be fetched.",
+      ),
   });
 
   await assert.rejects(
