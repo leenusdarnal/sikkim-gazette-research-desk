@@ -110,9 +110,7 @@ test("source fetch failures are typed without exposing upstream details", async 
   );
 });
 
-test(
-  "unexpected proxy runtime errors propagate instead of becoming source failures",
-  async () => {
+test("propagates unexpected proxy runtime errors", async () => {
     const internalError = new Error("unexpected proxy runtime failure");
     await assert.rejects(
       handlePdfProxyRequest({
@@ -132,5 +130,4 @@ test(
       }),
       (error) => error === internalError,
     );
-  },
-);
+});
