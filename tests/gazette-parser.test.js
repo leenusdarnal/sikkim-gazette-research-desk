@@ -578,7 +578,6 @@ test("rejects oversized byte-range headers before contacting the upstream host",
   assert.equal(result.status, 400);
 });
 
-
 test("preserves page 334 repeated Gazette numbers as distinct portal rows and PDF links", () => {
   const result = parseGazetteListing(page334);
 
@@ -590,8 +589,14 @@ test("preserves page 334 repeated Gazette numbers as distinct portal rows and PD
       (record) => record.gazetteNumber === gazetteNumber,
     );
     assert.equal(duplicates.length, gazetteNumber === "66" ? 3 : 2);
-    assert.equal(new Set(duplicates.map((record) => record.title)).size, duplicates.length);
-    assert.equal(new Set(duplicates.map((record) => record.pdfUrl)).size, duplicates.length);
+    assert.equal(
+      new Set(duplicates.map((record) => record.title)).size,
+      duplicates.length,
+    );
+    assert.equal(
+      new Set(duplicates.map((record) => record.pdfUrl)).size,
+      duplicates.length,
+    );
   }
 
   assert.equal(
