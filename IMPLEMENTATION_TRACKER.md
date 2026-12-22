@@ -31,6 +31,7 @@ The following earlier descriptions are superseded and must not be used as curren
 | ID | Scope | Status |
 |---|---|---|
 | GD-101–GD-110 | Portal parsing, validation, filters, pagination and fixture coverage | Done |
+| GD-111 | Old Durbar Gazette source inventory, query behavior, document access and overlap assessment | In Progress — GET page/form verified; initial grid and sampled filters returned no records; source coverage and retrieval contract unresolved |
 
 ## Phase 2 — browser PDF research
 
@@ -104,7 +105,9 @@ The 22 December 2026 read-only production snapshot recorded 3,290 Gazette record
 
 The latest ingestion ledger cursor is page 334, which the worker saves as the **next page to request**. A live read of official portal page 334 returned ten listing rows, nine of them dated between 28 February and 5 March 2020. The current database's oldest listed date is 12 March 2020, with no records dated earlier. Page 334 must therefore be processed and its rows reconciled by full listing identity (not Gazette number alone, which repeats). The parser's full-page heuristic will advance to page 335 after processing these ten rows. Page 335 could not be independently verified in this review because the external browser service timed out/rate-limited; do not infer that page 334 is the final page.
 
-The official portal navigation also exposes a separate Old Durbar Gazette Notification section. It has not yet been inventoried and must be assessed as a separate official source against the all-available-records scope before historical coverage is declared complete.
+The official portal exposes a separate [Old Durbar Gazette Notification](https://www.sikkim.gov.in/mygovernment/olddurbargazettes) page. Its HTML was retrievable on 22 December 2026 and exposes a GET form with `SearchTerm`, `searchMonth` and `searchYear`; its year selector includes at least 1850–1863. The initial grid and sampled year/month requests (2024, 1975, 1850, January 2024, 1890, 1900, 1931, 1950 and 1974) returned “Oops! No Record found.” The collection must not be marked empty based on these responses; its successful query contract, result schema, pagination, document links and coverage remain unresolved.
+
+The [Sikkim State Archives](https://culture.sikkim.gov.in/visitor/archives) separately describes physical Durbar-period secretariat holdings across 15 departments, with listed holdings from 1890 to 1974. Consultation is permission-based for bona fide research scholars. These physical records/registers are not proven downloadable Gazette PDFs and are not an automatic source for this crawler. Keep that distinction explicit in any future source integration.
 
 The ingestion worker is bounded to up to 25 metadata pages per invocation; PDF fingerprinting is bounded to 100 documents per invocation. Both use a shared 50-second work budget. Vercel Schedules configuration: metadata ingestion once daily at 02:00 UTC; PDF fingerprinting every six hours (`0 */6 * * *`, nominally 00:00, 06:00, 12:00 and 18:00 UTC), with the Hobby plan's 15-minute jitter window. Both path targets explicitly use GET and retain the existing `CRON_SECRET` authorization check. Do not expose or manually handle `CRON_SECRET`.
 

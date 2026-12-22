@@ -47,13 +47,15 @@ The archive audit requires `DATABASE_URL`. It performs SELECT-only queries and d
 - Preview PDFs through a same-origin endpoint restricted to official Sikkim Gazette URLs, with byte-range validation, redirect controls and a response-size cap.
 - Use System, Light and Dark appearance modes.
 
+The official portal also exposes a separate [Old Durbar Gazette Notification](https://www.sikkim.gov.in/mygovernment/olddurbargazettes) page. Its form and year/month filters are visible, but the initial grid and sampled filter requests returned “No Record found” during the 22 December 2026 review. It is not yet a verified data source for ingestion. Do not confuse it with the separately described Sikkim State Archives' physical Durbar-period holdings; access to those records is permission-based.
+
 The app is an independent research interface, not an official Government of Sikkim website. The original Gazette PDF is the primary source. Verify the complete original document before citing or relying on a record.
 
 ## Scheduled archive processing
 
 The authenticated cron routes are `/api/cron/ingest` and `/api/cron/archive-documents`. The current implementation is bounded: ingestion processes up to 25 metadata pages per invocation and PDF fingerprinting processes up to 100 official PDFs per invocation, each within a shared 50-second work budget and a 60-second function limit. Actual throughput depends on upstream response times and document sizes. Both routes require the configured `CRON_SECRET`; never read, copy, expose, log or manually disclose its value.
 
-The Vercel cron schedule in `vercel.json` is 02:00 UTC (07:30 IST) for metadata ingestion and 03:00 UTC (08:30 IST) for PDF fingerprinting. A scheduled invocation is not evidence that the full historical backfill completed. Confirm run-ledger status, cursor progression, source count reconciliation and fingerprint coverage independently.
+The Vercel Schedules configuration in `vercel.json` runs metadata ingestion once daily at 02:00 UTC (07:30 IST) and PDF fingerprinting every six hours (`0 */6 * * *`, nominally 00:00, 06:00, 12:00 and 18:00 UTC). On Vercel Hobby, scheduled delivery has a 15-minute jitter window. Each path explicitly uses GET and both routes retain their `CRON_SECRET` authorization check. The new fingerprint cadence is deployed; verify an actual scheduled execution and a fresh read-only coverage audit before treating the increased cadence as operationally proven. A scheduled invocation is not evidence that the full historical backfill completed. Confirm run-ledger status, cursor progression, source count reconciliation and fingerprint coverage independently.
 
 ## Current operational caveats
 
