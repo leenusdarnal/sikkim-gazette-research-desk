@@ -144,7 +144,7 @@ Twenty source-document identities are linked to two Gazette records each. Thirte
 
 The latest ingestion row is `dcccbcfd-a297-4a90-95e1-b05fbc7c752b`, status `queued`, cursor page 334, 3,290 seen, 3,285 inserted, 5 updated and zero failed. Its `last_attempt_at` is `2026-12-22T02:52:12.832Z`; `started_at` and `finished_at` are null. The latest fingerprint timestamp is `2026-12-22T03:52:55.484Z`; 67 source-document rows were fingerprinted on 22 December. This proves recent progress, not completion of the remaining backfill.
 
-From 9–22 December, daily fingerprint counts ranged from 53 to 69. The existing daily worker schedule is still 03:00 UTC and each invocation remains bounded to a 50-second work budget and at most 100 documents. Do not call GD-1002 complete until all reachable URLs are linked and a fresh audit confirms zero missing links; identify inaccessible upstream URLs separately.
+From 9–22 December, daily fingerprint counts ranged from 53 to 69 under the former daily 03:00 UTC schedule. Since the 22 December deployment, Vercel is configured to invoke fingerprinting every six hours (`0 */6 * * *`, nominally 00:00, 06:00, 12:00 and 18:00 UTC). The first execution under the new cadence has not yet been independently verified. Each invocation remains bounded to a 50-second work budget and at most 100 documents. Do not call GD-1002 complete until all reachable URLs are linked and a fresh audit confirms zero missing links; identify inaccessible upstream URLs separately.
 
 ### Fingerprinting worker behaviour
 
