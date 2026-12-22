@@ -1,6 +1,6 @@
 # Gazette Desk — Operations and Recovery Runbook
 
-**Reconciled:** 9 December 2026  
+**Reconciled:** 22 December 2026  
 **Production:** https://gazette-desk.vercel.app  
 **Database:** Neon PostgreSQL (production branch)
 
@@ -120,11 +120,21 @@ The following remain open until new evidence is recorded: historical metadata ba
 
 ## Gazette PDF fingerprint reconciliation and ingestion run-state diagnostics
 
-### Production baseline — 9 December 2026
+### Historical production baseline — 9 December 2026
 
 The production review used read-only Neon SQL. It recorded 80 Gazette rows and 80 non-empty official PDF URLs, one `source_documents` row, one `primary_pdf` relationship, and 79 Gazette rows without a primary-PDF relationship. There were zero orphan source documents, duplicate canonical URL groups, duplicate SHA-256 groups or invalid stored hash/URL/file-size values. This is an audit snapshot, not proof that every official PDF is reachable.
 
 A sandbox HTTP sample of Gazette PDFs 363, 362 and 384 returned HTTP 200 with `application/pdf`. It verifies only those three URLs. The audit did not write any source-document or Gazette relationship rows.
+
+### Latest read-only production snapshot — 22 December 2026
+
+The live Neon audit recorded 3,290 Gazette records, all with official PDF URLs; 867 unique source-document rows; 887 primary-PDF relationship rows covering 887 distinct records; and 2,403 records still missing primary-PDF links (26.96% coverage). It found zero orphan documents, duplicate canonical URL groups, duplicate SHA-256 groups or invalid document metadata. The exact invalid-document predicate used by `scripts/audit-archive.mjs` was applied: SHA-256 must be 64 lowercase hexadecimal characters, the URL must be under the official Sikkim Gazette uploads path, and byte size must be non-null and non-negative.
+
+Twenty source-document identities are linked to two Gazette records each. Thirteen of those relationships have different record-level and document-level URLs. This is consistent with the implementation's intentional SHA-256 content deduplication: each record's PDF URL is fetched and hashed; when the bytes match an existing SHA-256, its existing document identity is reused. The Gazette record continues to retain its own official `source_pdf_url`. Do not classify this as corruption solely from the URL difference.
+
+The latest ingestion row is `dcccbcfd-a297-4a90-95e1-b05fbc7c752b`, status `queued`, cursor page 334, 3,290 seen, 3,285 inserted, 5 updated and zero failed. Its `last_attempt_at` is `2026-12-22T02:52:12.832Z`; `started_at` and `finished_at` are null. The latest fingerprint timestamp is `2026-12-22T03:52:55.484Z`; 67 source-document rows were fingerprinted on 22 December. This proves recent progress, not completion of the remaining backfill.
+
+From 9–22 December, daily fingerprint counts ranged from 53 to 69. The existing daily worker schedule is still 03:00 UTC and each invocation remains bounded to a 50-second work budget and at most 100 documents. Do not call GD-1002 complete until all reachable URLs are linked and a fresh audit confirms zero missing links; identify inaccessible upstream URLs separately.
 
 ### Fingerprinting worker behaviour
 
@@ -152,3 +162,8 @@ The production run reviewed on 9 December 2026 was `dcccbcfd-a297-4a90-95e1-b05f
 6. Do not mark GD-1002 complete until a fresh production audit shows zero missing links for available/reachable official PDFs. Report inaccessible upstream PDFs separately rather than fabricating fingerprint rows.
 
 The CLI audit is read-only and does not trigger cron or repair relationships. Keep the production report timestamped; the 9 December snapshot must not be treated as current after a worker run.
+
+
+## Repository and deployment baseline — 22 December 2026
+
+PR #101 (ForgeKit engineering workflow) and PR #100 (Phase 7 accessibility regression contracts) are merged. GitHub Actions CI run #731 passed for main commit `7367bc50895dac2929890b4f924a1a8f4d751d53`, and Vercel reports the matching production deployment as READY. The homepage and `/api/health` returned HTTP 200 during smoke verification. These results establish a stable deployed code baseline; they do not establish historical archive completeness, full readiness-route verification, WCAG conformance or release acceptance.
