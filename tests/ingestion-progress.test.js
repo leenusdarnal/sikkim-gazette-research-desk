@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { ingestGazettePage } from "../src/lib/archive-ingestion.js";
 import { getIngestionPageProgress } from "../src/lib/ingestion-progress.js";
 
 test("retries the same page after persistence failures", () => {
@@ -90,4 +91,30 @@ test("marks a final page partial when an earlier page had permanent failures", (
     ),
     { status: "partial", cursorPage: 9, finished: true },
   );
+});
+
+
+test("stores page 335 as the next cursor after processing a full historical page 334", async () => {
+  const records = Array.from({ length: 10 }, (_, index) => ({
+    gazetteNumber: String(index + 1),
+    title: `Historical Gazette entry ${index + 1}`,
+    classification: "General",
+    department: "Home Department",
+    date: "5 Mar 2020",
+    pdfUrl: `https://www.sikkim.gov.in/uploads/Gazette/${index + 1}.pdf`,
+  }));
+
+  const pageResult = await ingestGazettePage(records, {
+    page: 334,
+    hasNextPage: true,
+    persistRecord: async () => ({ inserted: true }),
+  });
+  const progress = getIngestionPageProgress(pageResult);
+
+  assert.equal(pageResult.nextPage, 335);
+  assert.deepEqual(progress, {
+    status: "queued",
+    cursorPage: 335,
+    finished: false,
+  });
 });
