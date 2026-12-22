@@ -1,13 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [
-    {
+  "schedules": {
+    "gazette-metadata-ingestion": {
+      "schedule": "0 2 * * *",
       "path": "/api/cron/ingest",
-      "schedule": "0 2 * * *"
+      "requestMethod": "GET"
     },
-    {
+    "gazette-pdf-fingerprinting": {
+      "schedule": "0 */6 * * *",
       "path": "/api/cron/archive-documents",
-      "schedule": "0 3 * * *"
+      "requestMethod": "GET"
     }
-  ]
+  }
 }
