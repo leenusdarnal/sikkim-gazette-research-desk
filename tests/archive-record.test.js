@@ -3,6 +3,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { normalizeArchiveRecord } from "../src/lib/archive-record.js";
+import { parseGazetteListing } from "../src/lib/gazette-parser.js";
+import { readFile } from "node:fs/promises";
+
+const page334 = await readFile(
+  new URL("./fixtures/gazette-page-334.html", import.meta.url),
+  "utf8",
+);
 
 const baseRecord = {
   gazetteNumber: "  0042 ",
@@ -94,5 +101,20 @@ test("allows missing optional metadata while retaining source identity", () => {
   assert.equal(
     normalized.sourceUrl,
     "https://www.sikkim.gov.in/mygovernment/gazettes",
+  );
+});
+
+
+test("keeps same-number page 334 listings distinct by full source identity", () => {
+  const rows = parseGazetteListing(page334).records.filter(
+    (record) => record.gazetteNumber === "66",
+  );
+  const normalized = rows.map((record) => normalizeArchiveRecord(record));
+
+  assert.equal(rows.length, 3);
+  assert.equal(new Set(normalized.map((record) => record.identityKey)).size, 3);
+  assert.equal(
+    new Set(normalized.map((record) => record.sourcePdfUrl)).size,
+    3,
   );
 });
