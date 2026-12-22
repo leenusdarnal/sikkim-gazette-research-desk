@@ -41,7 +41,7 @@ Twenty source-document identities are linked to two Gazette records each because
 
 Treat these as a dated snapshot, not a current live guarantee. Historical ingestion and PDF fingerprint coverage remain incomplete until independently reconciled. No authenticated cron should be manually invoked as part of a read-only audit.
 
-The current worker implementation is bounded to up to 25 metadata pages and up to 100 PDF fingerprints per invocation, each with a shared 50-second work budget under a 60-second function limit. Actual throughput varies. The configured cron times are 02:00 UTC (07:30 IST) for ingestion and 03:00 UTC (08:30 IST) for fingerprinting.
+The ingestion worker is bounded to up to 25 metadata pages per invocation; PDF fingerprinting is bounded to 100 records per invocation. Both use a shared 50-second work budget under a 60-second function limit, and actual throughput varies. Vercel Schedules configuration: metadata ingestion once daily at 02:00 UTC; PDF fingerprinting every six hours (`0 */6 * * *`, nominally 00:00, 06:00, 12:00 and 18:00 UTC). On the Hobby plan, scheduled execution has a 15-minute jitter window. The path targets explicitly use GET and continue to require `CRON_SECRET`.
 
 PR #101 (ForgeKit engineering workflow) and PR #100 (accessibility regression contracts) are merged. GitHub Actions CI #731 passed on main commit `7367bc50895dac2929890b4f924a1a8f4d751d53`, and the matching Vercel production deployment is READY. This does not mean the archive is complete or accepted.
 
