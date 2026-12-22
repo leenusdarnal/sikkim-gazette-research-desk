@@ -49,11 +49,13 @@ Authenticated routes:
 
 Current code limits each invocation to up to 25 metadata pages or 100 PDF fingerprints, respectively, within a shared 50-second work budget under a 60-second function limit. Per-request timeouts and source response times can reduce actual throughput. These limits are maximums, not a guarantee that each invocation reaches the maximum.
 
-Configured Vercel schedule:
-- 02:00 UTC (07:30 IST): metadata ingestion.
-- 03:00 UTC (08:30 IST): PDF fingerprinting.
+Configured Vercel Schedules:
+- `gazette-metadata-ingestion`: `0 2 * * *` — metadata ingestion once daily, nominally 02:00 UTC (07:30 IST).
+- `gazette-pdf-fingerprinting`: `0 */6 * * *` — PDF fingerprinting every six hours, nominally 00:00, 06:00, 12:00 and 18:00 UTC.
 
-Both routes require the configured `CRON_SECRET`. Never read, decrypt, copy, log, disclose or place it in a URL or repository. Do not manually invoke production cron as part of routine diagnosis. Use a trusted existing scheduler/runtime and approved secret handling if a controlled authenticated test is separately authorized.
+Both path targets explicitly use GET to preserve the existing route handlers. The fingerprint schedule is more frequent than the former daily Cron Job to reduce the outstanding backfill while retaining bounded work per invocation. On the Vercel Hobby plan, schedule delivery has a 15-minute jitter window; these are nominal times, not exact execution guarantees. The two schedules represent about 150 scheduled invocations in a 30-day month, well below the documented 5,000-run monthly Hobby allowance. Each invocation remains capped at 100 PDFs and a 50-second work budget; observed historical daily throughput is not a guaranteed future rate.
+
+Both routes require the configured `CRON_SECRET`. Vercel Schedules path targets supply the same `Authorization: Bearer <CRON_SECRET>` header when that variable is configured. Never read, decrypt, copy, log, disclose or place it in a URL or repository. Do not manually invoke production schedules as part of routine diagnosis. After deployment, verify activation and execution history in Vercel Observability → Schedules, then independently verify increased fingerprint coverage through a read-only Neon audit. Do not mark the new cadence operational until an actual scheduled execution is observed.
 
 For operational verification, inspect the run ledger and confirm:
 1. A run was recorded for the expected schedule window.
