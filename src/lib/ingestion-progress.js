@@ -1,7 +1,8 @@
 /**
  * Decide whether an ingestion page can advance its cursor.
- * Validation failures are permanent for this source row; persistence failures
- * are retried by keeping the current page as the next cursor.
+ * For non-final pages, cursorPage is the next page to request, not the page
+ * just processed. Validation failures are permanent for this source row;
+ * persistence failures are retried by keeping the current page as the cursor.
  * @param {{ page: number; nextPage: number | null; results: Array<{ status: string; stage?: string }> }} pageResult
  * @param {{ keepRunning?: boolean; priorPermanentFailures?: boolean }} [options]
  * @returns {{ status: "queued" | "running" | "partial" | "completed"; cursorPage: number; finished: boolean }}
