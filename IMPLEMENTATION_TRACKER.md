@@ -102,6 +102,10 @@ The following earlier descriptions are superseded and must not be used as curren
 
 The 22 December 2026 read-only production snapshot recorded 3,290 Gazette records, all 3,290 with official PDF URLs, 867 unique SHA-256 source-document rows, 887 primary-PDF relationships (887 records linked) and 2,403 records still missing a primary-PDF relationship. The audit found zero orphan documents, duplicate canonical URL groups, duplicate SHA-256 groups or invalid document metadata. Fingerprinting activity was observed through 22 December 03:52:55 UTC. These values are a dated snapshot, not a completion claim.
 
+The latest ingestion ledger cursor is page 334, which the worker saves as the **next page to request**. A live read of official portal page 334 returned ten listing rows, nine of them dated between 28 February and 5 March 2020. The current database's oldest listed date is 12 March 2020, with no records dated earlier. Page 334 must therefore be processed and its rows reconciled by full listing identity (not Gazette number alone, which repeats). The parser's full-page heuristic will advance to page 335 after processing these ten rows. Page 335 could not be independently verified in this review because the external browser service timed out/rate-limited; do not infer that page 334 is the final page.
+
+The official portal navigation also exposes a separate Old Durbar Gazette Notification section. It has not yet been inventoried and must be assessed as a separate official source against the all-available-records scope before historical coverage is declared complete.
+
 The ingestion worker is bounded to up to 25 metadata pages per invocation; PDF fingerprinting is bounded to 100 documents per invocation. Both use a shared 50-second work budget. Vercel Schedules configuration: metadata ingestion once daily at 02:00 UTC; PDF fingerprinting every six hours (`0 */6 * * *`, nominally 00:00, 06:00, 12:00 and 18:00 UTC), with the Hobby plan's 15-minute jitter window. Both path targets explicitly use GET and retain the existing `CRON_SECRET` authorization check. Do not expose or manually handle `CRON_SECRET`.
 
 The audit tool is read-only and does not invoke cron, write to Neon, alter a cursor, repair relationships or declare data complete. Warnings require operator interpretation. Backup/restore rehearsal, alert ownership, independent browser/device/accessibility/security review and the archive access decision remain release gates.
@@ -165,3 +169,14 @@ The latest ingestion ledger row is `dcccbcfd-a297-4a90-95e1-b05fbc7c752b`: `queu
 The fingerprint worker remains scheduled once daily at 03:00 UTC, with a 50-second work budget and a maximum of 100 records per invocation. Production data shows 53–69 document fingerprints per day from 9–22 December. GD-1002 remains open until all reachable official PDF URLs have corresponding primary-PDF relationships and a fresh audit confirms the result. Unreachable official URLs must be reported separately.
 
 Repository verification: PR #101 (ForgeKit workflow) and PR #100 (accessibility regression contracts) are merged. GitHub Actions CI run #731 passed on main commit `7367bc50895dac2929890b4f924a1a8f4d751d53`; the matching Vercel production deployment is READY. These confirm the deployed code baseline, not archive completeness or release acceptance.
+
+
+## Main Gazette portal page-334 reconciliation — 22 December 2026
+
+The ingestion progress helper saves `nextPage` as `cursor_page`; it does not save the page just completed. The latest run's cursor 334 therefore means the next invocation should request PageNo=334.
+
+The official portal's live unfiltered page 334 returned ten rows. Nine rows show listed dates from 28 February through 5 March 2020; the remaining row is dated 12 March 2020. The production database currently has minimum `listed_date=2020-03-12` and zero rows earlier than that date. The earlier-dated portal entries are not yet represented under their displayed dates and require record-identity/date reconciliation. Do not create or overwrite rows using Gazette number alone: the page contains repeated Gazette numbers, and the archive key includes title, date, department, classification and PDF URL.
+
+The parser's existing ten-row heuristic marks page 334 as having another page; after page 334 is processed, the worker should persist page 335 as the next cursor. The page-335 response was not independently confirmed in this review because the external browser service timed out/rate-limited. Confirm the next scheduled ingestion result and final-page behavior from the ledger before calling metadata ingestion complete.
+
+The main portal navigation separately links to `/mygovernment/olddurbargazettes` (Old Durbar Gazette Notification). That endpoint could not be reliably read in this review. Track it as a distinct official-source inventory item; assess its years, file format and overlap with the main Gazette portal before deciding how to ingest it.
