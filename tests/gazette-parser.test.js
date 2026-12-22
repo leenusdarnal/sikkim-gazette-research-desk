@@ -17,6 +17,10 @@ const emptyPage = await readFile(
   new URL("./fixtures/gazette-empty.html", import.meta.url),
   "utf8",
 );
+const page334 = await readFile(
+  new URL("./fixtures/gazette-page-334.html", import.meta.url),
+  "utf8",
+);
 
 test("parses the official six-column Gazette table and preserves source metadata", () => {
   const result = parseGazetteListing(pageOne);
@@ -572,4 +576,31 @@ test("rejects oversized byte-range headers before contacting the upstream host",
   );
   assert.equal(result.ok, false);
   assert.equal(result.status, 400);
+});
+
+test("preserves page 334 repeated Gazette numbers as distinct portal rows and PDF links", () => {
+  const result = parseGazetteListing(page334);
+
+  assert.equal(result.records.length, 10);
+  assert.equal(result.hasNextPage, true);
+
+  for (const gazetteNumber of ["66", "69", "70"]) {
+    const duplicates = result.records.filter(
+      (record) => record.gazetteNumber === gazetteNumber,
+    );
+    assert.equal(duplicates.length, gazetteNumber === "66" ? 3 : 2);
+    assert.equal(
+      new Set(duplicates.map((record) => record.title)).size,
+      duplicates.length,
+    );
+    assert.equal(
+      new Set(duplicates.map((record) => record.pdfUrl)).size,
+      duplicates.length,
+    );
+  }
+
+  assert.equal(
+    result.records[0].pdfUrl,
+    "https://sikkim.gov.in/uploads/Gazette/83_20240612.pdf",
+  );
 });
