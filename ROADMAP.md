@@ -35,11 +35,15 @@ The 22 December 2026 read-only Neon snapshot recorded:
 - 887 primary-PDF relationship rows covering 887 Gazette records; 2,403 records remain unlinked (26.96% coverage).
 - Zero orphan documents, duplicate canonical URL groups, duplicate SHA-256 groups or invalid document metadata.
 - Latest ingestion ledger cursor page 334, 3,290 records seen, 3,285 inserted, 5 updated and zero failures. The run is queued with no active lease and `last_attempt_at` set to 22 December 2026.
-- Latest fingerprint timestamp 22 December 2026 at 03:52:55 UTC; 67 fingerprints were added that date.
+- Latest fingerprint timestamp 22 December 2026 at 03:52:55 UTC; 67 documents were fingerprinted that date.
 
-Twenty source-document identities are linked to two Gazette records each because the repository deduplicates by SHA-256. Thirteen of those relationships have a record-level official URL that differs from the single canonical URL stored on the shared content identity; the individual Gazette record still retains its own official PDF URL. This is expected for content-identical PDFs and is not an invalid-metadata finding.
+Twenty source-document identities are linked to two Gazette records each because the repository deduplicates by SHA-256. Thirteen of those relationships have a record-level official URL that differs from the single canonical URL stored on the shared content identity; each Gazette record still retains its own official PDF URL. This is expected for content-identical PDFs and is not an invalid-metadata finding.
 
-Treat these as a dated snapshot, not a current live guarantee. Historical ingestion and PDF fingerprint coverage remain incomplete until independently reconciled. No authenticated cron should be manually invoked as part of a read-only audit.
+**Historical-ingestion evidence:** the ingestion ledger's `cursor_page` is the *next page to request*, not the last page completed. The latest saved cursor is therefore page 334 (after page 333). A live read of the official portal's unfiltered page 334 returned ten listing rows; nine display dates from 28 February through 5 March 2020. The current database's oldest `listed_date` is 12 March 2020 and it has no rows dated earlier than that. Those nine page rows therefore require identity/date reconciliation and ingestion; matching Gazette numbers alone are not sufficient because numbering repeats. The parser treats a ten-row page as having a next page, so processing page 334 should advance the cursor to 335. Page 335 could not be independently read during this review because the external browser service timed out/rate-limited; the final-page boundary is not yet confirmed.
+
+The main Gazette page also links to a separate official **Old Durbar Gazette Notification** section. Its content was not accessible during this review. It must be inventoried as a distinct official source and assessed against the approved “all available Gazette records” scope before historical coverage is declared complete.
+
+Treat these as dated evidence, not a current live guarantee. Historical ingestion and PDF fingerprint coverage remain incomplete until independently reconciled. No authenticated cron should be manually invoked as part of a read-only audit.
 
 The ingestion worker is bounded to up to 25 metadata pages per invocation; PDF fingerprinting is bounded to 100 records per invocation. Both use a shared 50-second work budget under a 60-second function limit, and actual throughput varies. Vercel Schedules configuration: metadata ingestion once daily at 02:00 UTC; PDF fingerprinting every six hours (`0 */6 * * *`, nominally 00:00, 06:00, 12:00 and 18:00 UTC). On the Hobby plan, scheduled execution has a 15-minute jitter window. The path targets explicitly use GET and continue to require `CRON_SECRET`.
 
@@ -63,7 +67,7 @@ Missing PDF relationships, duplicates, orphan rows and active ingestion states a
 
 ## Remaining release gates
 
-1. Reconcile the historical metadata corpus against the official portal's current total and final-page behavior.
+1. Finish the main Gazette portal backfill from cursor page 334, confirm the true final page, and reconcile page-level rows against listing identities and displayed dates. Separately inventory the official Old Durbar Gazette section and include it in the corpus only after its source format and coverage are verified.
 2. Observe scheduled ingestion runs and verify cursor progression, retry behavior, idempotency and terminal status.
 3. Measure fingerprint coverage and investigate missing/invalid source relationships.
 4. Complete real-browser, physical Android/iOS, keyboard, screen-reader and WCAG 2.2 AA verification.

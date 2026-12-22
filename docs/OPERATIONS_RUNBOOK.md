@@ -68,6 +68,14 @@ For operational verification, inspect the run ledger and confirm:
 
 Do not call the historical corpus complete until the source count, final page, terminal run status and fingerprint coverage have been reconciled.
 
+### Main portal cursor and historical page-334 finding — 22 December 2026
+
+The latest ingestion run is queued at cursor page 334. In this worker, `cursor_page` is the next page to request: the progress helper stores `pageResult.nextPage` when a full ten-row page is processed. A live read of the official portal's unfiltered PageNo=334 returned ten rows. Nine displayed dates fall between 28 February and 5 March 2020, while the current database's minimum `listed_date` remains 12 March 2020 with no earlier-dated rows. This confirms a remaining historical listing gap and requires reconciliation of the page rows by full listing identity, not Gazette number alone.
+
+When the scheduled ingestion continuation runs, verify that PageNo=334 is processed, the cursor advances to 335, and the following page establishes whether the portal has reached its true end. The external browser service did not return PageNo=335 during this review; do not infer final-page status from cursor 334 or the current database count. Do not manually invoke the authenticated production route for this verification.
+
+The official portal navigation also exposes a separate Old Durbar Gazette Notification section at `/mygovernment/olddurbargazettes`. It was not accessible during this review. Inventory this separately and assess its date range, source formats and overlap before declaring the approved all-available-Gazette scope complete.
+
 ## 4. Readiness, liveness and security
 
 - `GET /api/health` is an application liveness check.
@@ -136,7 +144,7 @@ Twenty source-document identities are linked to two Gazette records each. Thirte
 
 The latest ingestion row is `dcccbcfd-a297-4a90-95e1-b05fbc7c752b`, status `queued`, cursor page 334, 3,290 seen, 3,285 inserted, 5 updated and zero failed. Its `last_attempt_at` is `2026-12-22T02:52:12.832Z`; `started_at` and `finished_at` are null. The latest fingerprint timestamp is `2026-12-22T03:52:55.484Z`; 67 source-document rows were fingerprinted on 22 December. This proves recent progress, not completion of the remaining backfill.
 
-From 9–22 December, daily fingerprint counts ranged from 53 to 69. The existing daily worker schedule is still 03:00 UTC and each invocation remains bounded to a 50-second work budget and at most 100 documents. Do not call GD-1002 complete until all reachable URLs are linked and a fresh audit confirms zero missing links; identify inaccessible upstream URLs separately.
+From 9–22 December, daily fingerprint counts ranged from 53 to 69 under the former daily 03:00 UTC schedule. Since the 22 December deployment, Vercel is configured to invoke fingerprinting every six hours (`0 */6 * * *`, nominally 00:00, 06:00, 12:00 and 18:00 UTC). The first execution under the new cadence has not yet been independently verified. Each invocation remains bounded to a 50-second work budget and at most 100 documents. Do not call GD-1002 complete until all reachable URLs are linked and a fresh audit confirms zero missing links; identify inaccessible upstream URLs separately.
 
 ### Fingerprinting worker behaviour
 
