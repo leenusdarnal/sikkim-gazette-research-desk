@@ -19,10 +19,9 @@ Run from a trusted development/operations environment with a least-privilege dat
 ```sh
 DATABASE_URL="$DATABASE_URL" npm run audit:archive
 DATABASE_URL="$DATABASE_URL" npm run audit:archive -- --json
-DATABASE_URL="$DATABASE_URL" npm run audit:archive -- --expected-record-count=12015
 ```
 
-The official modern Gazette portal's unfiltered listing returned `totalRecords=12015` on 22 December 2026. Use `--expected-record-count=12015` only as that dated comparison baseline and refresh it before later audits; it counts portal listing rows, not distinct legal instruments.
+The official modern Gazette portal's unfiltered listing returned `totalRecords=12015` on 22 December 2026. This is a source listing-row count, not a database count and not a distinct-instrument count. The audit CLI's optional `--expected-record-count` argument compares against `gazette_records` and must receive an independently established database-row baseline, never the portal's 12,015 value.
 
 The audit reads:
 - Gazette record, source-document and primary-PDF relationship counts.
@@ -76,7 +75,7 @@ The latest ingestion run is queued at cursor page 334. In this worker, `cursor_p
 
 The unfiltered portal exposes `totalRecords=12015` on pages 334 and 1202. Page 1201 contains ten rows, page 1202 contains five, and page 1203 returns no records. Thus the modern portal has 1,202 pages and page 1202 is the final page; the last sampled entry is dated 8 September 1975. There are 869 pages from cursor 334 through page 1202. At 25 pages per daily scheduled invocation, at least 35 fully productive runs are required; the 50-second budget, upstream latency and retries can extend this. The source boundary is confirmed, but production ingestion still needs to advance through the remaining pages and record terminal ledger status.
 
-When the scheduled ingestion continuation runs, verify that PageNo=334 is processed, the cursor advances to 335, and the following page establishes whether the portal has reached its true end. The external browser service did not return PageNo=335 during this review; do not infer final-page status from cursor 334 or the current database count. Do not manually invoke the authenticated production route for this verification.
+When the scheduled ingestion continuation runs, verify that it starts from PageNo=334 and that the cursor advances over subsequent pages. The official source boundary is already established independently: page 1202 has five rows and page 1203 returns no records. Production ingestion still needs to reach page 1202 and record the terminal ledger state. Do not manually invoke the authenticated production route for this verification.
 
 The official portal exposes a separate [Old Durbar Gazette Notification](https://www.sikkim.gov.in/mygovernment/olddurbargazettes) page. Its HTML was retrievable on 22 December 2026 and exposes a GET form with fields `SearchTerm`, `searchMonth` and `searchYear`; the year selector includes at least 1850–1863. The initial result grid and sampled requests for 2024, 1975, 1850, January 2024, 1890, 1900, 1931, 1950 and 1974 all returned “Oops! No Record found.” This only establishes what the public page returned during those checks; it does not establish that the collection is empty. The successful query syntax, grid schema, pagination, actual records, document URLs and year coverage remain unresolved. Do not create placeholder records or guess direct PDF URLs.
 
