@@ -1,6 +1,6 @@
 # Gazette Desk — Implementation Roadmap
 
-**Baseline:** 9 December 2026  
+**Baseline:** 22 December 2026  
 **Repository:** https://github.com/leenusdarnal/sikkim-gazette-research-desk  
 **Production:** https://gazette-desk.vercel.app  
 **Platform:** SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS v4, Vercel and Neon PostgreSQL.
@@ -29,15 +29,21 @@ Consequences for scope:
 
 The indexed archive is deployed and connected to Neon. Earlier production smoke evidence recorded HTTP 200 for the homepage, `/archive`, `/api/health` and `/api/ready`, and HTTP 401 for unauthenticated cron access. These checks establish route availability, readiness and auth gating—not corpus completeness.
 
-The latest read-only Neon snapshot recorded:
-- 80 Gazette metadata records.
-- 1 source-document fingerprint and 1 primary-PDF relationship.
-- 79 records without a primary-PDF relationship.
-- Latest ingestion ledger cursor page 9, 80 records seen/inserted, zero failures, and no finish timestamp.
+The 22 December 2026 read-only Neon snapshot recorded:
+- 3,290 Gazette metadata records, all with official PDF URLs.
+- 867 unique SHA-256 source-document rows.
+- 887 primary-PDF relationship rows covering 887 Gazette records; 2,403 records remain unlinked (26.96% coverage).
+- Zero orphan documents, duplicate canonical URL groups, duplicate SHA-256 groups or invalid document metadata.
+- Latest ingestion ledger cursor page 334, 3,290 records seen, 3,285 inserted, 5 updated and zero failures. The run is queued with no active lease and `last_attempt_at` set to 22 December 2026.
+- Latest fingerprint timestamp 22 December 2026 at 03:52:55 UTC; 67 fingerprints were added that date.
+
+Twenty source-document identities are linked to two Gazette records each because the repository deduplicates by SHA-256. Thirteen of those relationships have a record-level official URL that differs from the single canonical URL stored on the shared content identity; the individual Gazette record still retains its own official PDF URL. This is expected for content-identical PDFs and is not an invalid-metadata finding.
 
 Treat these as a dated snapshot, not a current live guarantee. Historical ingestion and PDF fingerprint coverage remain incomplete until independently reconciled. No authenticated cron should be manually invoked as part of a read-only audit.
 
 The current worker implementation is bounded to up to 25 metadata pages and up to 100 PDF fingerprints per invocation, each with a shared 50-second work budget under a 60-second function limit. Actual throughput varies. The configured cron times are 02:00 UTC (07:30 IST) for ingestion and 03:00 UTC (08:30 IST) for fingerprinting.
+
+PR #101 (ForgeKit engineering workflow) and PR #100 (accessibility regression contracts) are merged. GitHub Actions CI #731 passed on main commit `7367bc50895dac2929890b4f924a1a8f4d751d53`, and the matching Vercel production deployment is READY. This does not mean the archive is complete or accepted.
 
 ## Phase 10 — Archive data integrity and documentation reconciliation
 
