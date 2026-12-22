@@ -74,7 +74,17 @@ The latest ingestion run is queued at cursor page 334. In this worker, `cursor_p
 
 When the scheduled ingestion continuation runs, verify that PageNo=334 is processed, the cursor advances to 335, and the following page establishes whether the portal has reached its true end. The external browser service did not return PageNo=335 during this review; do not infer final-page status from cursor 334 or the current database count. Do not manually invoke the authenticated production route for this verification.
 
-The official portal navigation also exposes a separate Old Durbar Gazette Notification section at `/mygovernment/olddurbargazettes`. It was not accessible during this review. Inventory this separately and assess its date range, source formats and overlap before declaring the approved all-available-Gazette scope complete.
+The official portal exposes a separate [Old Durbar Gazette Notification](https://www.sikkim.gov.in/mygovernment/olddurbargazettes) page. Its HTML was retrievable on 22 December 2026 and exposes a GET form with fields `SearchTerm`, `searchMonth` and `searchYear`; the year selector includes at least 1850–1863. The initial result grid and sampled requests for 2024, 1975, 1850, January 2024, 1890, 1900, 1931, 1950 and 1974 all returned “Oops! No Record found.” This only establishes what the public page returned during those checks; it does not establish that the collection is empty. The successful query syntax, grid schema, pagination, actual records, document URLs and year coverage remain unresolved. Do not create placeholder records or guess direct PDF URLs.
+
+The official [Sikkim State Archives](https://culture.sikkim.gov.in/visitor/archives) page describes a separate physical collection of Durbar-period records from 15 secretariat departments, with listed date ranges including 1890–1974. The page says consultation is by permission for bona fide research scholars. Those holdings are not a verified public digital Gazette dataset. Do not automate access to those holdings absent an authorised digital publication and applicable permission.
+
+### GD-111 — Old Durbar Gazette source discovery
+
+Treat the modern Gazette listing and the Old Durbar Gazette page as separate sources. The Old Durbar page's HTML and GET form were read on 22 December 2026. The form fields are `SearchTerm`, `searchMonth` and `searchYear`; the year selector includes at least 1850–1863. The initial grid and the tested year/month query requests returned “No Record found.” The data retrieval contract is therefore not validated. Do not infer an empty collection, fabricate rows, or add a new scraper based on this observation alone.
+
+Before integration, capture at least one successful result page and document the request parameters, result columns, pagination/final-page behavior, stable record identity, official document URL pattern, source provenance and overlap with modern Gazette entries. Add fixtures and regression tests for successful results, empty results, malformed rows, inaccessible documents and duplicate identities. Retain official URLs and preserve each source's displayed values.
+
+The Culture Department's Sikkim State Archives page describes physical Durbar-period holdings in 15 departments and permission-based consultation. It is a distinct physical archive collection, not evidence of a public machine-readable Gazette PDF source. Do not automate access to those holdings absent an authorised digital publication and applicable permission.
 
 ## 4. Readiness, liveness and security
 
