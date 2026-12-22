@@ -125,7 +125,6 @@ test("stores page 335 as the next cursor after processing a full historical page
   });
 });
 
-
 test("completes the verified five-row final Gazette portal page 1202", async () => {
   const listing = parseGazetteListing(finalPage1202);
 
