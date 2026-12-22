@@ -1,10 +1,10 @@
 // @ts-nocheck
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 import { normalizeArchiveRecord } from "../src/lib/archive-record.js";
 import { parseGazetteListing } from "../src/lib/gazette-parser.js";
-import { readFile } from "node:fs/promises";
 
 const page334 = await readFile(
   new URL("./fixtures/gazette-page-334.html", import.meta.url),
