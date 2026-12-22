@@ -51,7 +51,7 @@ The following earlier descriptions are superseded and must not be used as curren
 | GD-301 | Provider selection and provisioning | Done |
 | GD-302 | Metadata-only schema | Done |
 | GD-303 | Idempotent metadata backfill and incremental ingestion | In Progress — portal reports 12,015 listing rows / 1,202 pages; production archive 3,290 rows, cursor page 334 of 1202; final page 1202 and page 1203 empty verified (22 Dec) |
-| GD-304 | Scheduled metadata ingestion | In Progress — daily 02:00 UTC Vercel Schedule deployed; post-change scheduled execution remains to be verified |
+| GD-304 | Scheduled metadata ingestion | In Progress — twice-daily 02:00/14:00 UTC Vercel Schedule configured; post-change scheduled execution remains to be verified |
 | GD-305 | Canonical official URL and SHA-256 duplicate detection | Needs Verification |
 | GD-306 | Storage/provider evaluation | Done |
 | GD-307 | Metadata-only Gazette archive search and filters | In Progress |
@@ -111,7 +111,7 @@ The official portal exposes a separate [Old Durbar Gazette Notification](https:/
 
 The [Sikkim State Archives](https://culture.sikkim.gov.in/visitor/archives) separately describes physical Durbar-period secretariat holdings across 15 departments, with listed holdings from 1890 to 1974. Consultation is permission-based for bona fide research scholars. These physical records/registers are not proven downloadable Gazette PDFs and are not an automatic source for this crawler. Keep that distinction explicit in any future source integration.
 
-The ingestion worker is bounded to up to 25 metadata pages per invocation; PDF fingerprinting is bounded to 100 documents per invocation. Both use a shared 50-second work budget. Vercel Schedules configuration: metadata ingestion once daily at 02:00 UTC; PDF fingerprinting every six hours (`0 */6 * * *`, nominally 00:00, 06:00, 12:00 and 18:00 UTC), with the Hobby plan's 15-minute jitter window. Both path targets explicitly use GET and retain the existing `CRON_SECRET` authorization check. Do not expose or manually handle `CRON_SECRET`.
+The ingestion worker is bounded to up to 25 metadata pages per invocation; PDF fingerprinting is bounded to 100 documents per invocation. Both use a shared 50-second work budget. Vercel Schedules configuration: metadata ingestion twice daily (`0 2,14 * * *`, nominally 02:00 and 14:00 UTC); PDF fingerprinting every six hours (`0 */6 * * *`, nominally 00:00, 06:00, 12:00 and 18:00 UTC), with the Hobby plan's 15-minute jitter window. Both path targets explicitly use GET and retain the existing `CRON_SECRET` authorization check. Do not expose or manually handle `CRON_SECRET`.
 
 The audit tool is read-only and does not invoke cron, write to Neon, alter a cursor, repair relationships or declare data complete. Warnings require operator interpretation. Backup/restore rehearsal, alert ownership, independent browser/device/accessibility/security review and the archive access decision remain release gates.
 
