@@ -34,7 +34,7 @@ npm run audit:archive
 npm run smoke:live
 ```
 
-The archive audit requires `DATABASE_URL`. It performs SELECT-only queries and does not mutate production data. Use `npm run audit:archive -- --json` for machine-readable output, or supply an explicit comparison baseline with `--expected-record-count=12015`. The official portal's unfiltered `totalRecords` value was 12,015 on 22 December 2026 (1,202 pages; five rows on page 1202 and no rows on page 1203). The example uses that dated source baseline; refresh it before future comparisons. A baseline mismatch is a warning, not proof of data loss or source completeness. See [the operations runbook](docs/OPERATIONS_RUNBOOK.md).
+The archive audit requires `DATABASE_URL`. It performs SELECT-only queries and does not mutate production data. Use `npm run audit:archive -- --json` for machine-readable output. The optional `--expected-record-count` argument compares the live `gazette_records` database count with an operator-supplied database-row baseline; it does **not** compare the database with the official portal's listing total. Do not pass the portal's `totalRecords=12015` value to this option. A baseline mismatch is a warning, not proof of data loss or source completeness. See [the operations runbook](docs/OPERATIONS_RUNBOOK.md).
 
 ## Research features
 
