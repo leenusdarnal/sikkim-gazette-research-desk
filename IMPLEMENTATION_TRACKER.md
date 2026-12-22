@@ -1,6 +1,6 @@
 # Gazette Desk — Implementation Tracker
 
-**Reconciled:** 9 December 2026  
+**Reconciled:** 22 December 2026  
 **Repository:** https://github.com/leenusdarnal/sikkim-gazette-research-desk
 
 This file is the repository-visible task register. Keep stable task IDs in use. A status is not upgraded without evidence for that exact task.
@@ -90,17 +90,17 @@ The following earlier descriptions are superseded and must not be used as curren
 
 | ID | Scope | Status |
 |---|---|---|
-| GD-1001 | Read-only archive audit CLI | Implemented; local tests pass; GitHub CI pending |
-| GD-1002 | Fingerprinting worker backfills missing primary-PDF relationships, continues after per-record failures and retries failures on a later schedule | In Progress — worker and regression tests implemented; production backfill remains 79 records pending deployment and scheduled execution |
-| GD-1003 | SHA-256, official URL and file-size integrity checks | Implemented; production snapshot found no invalid document metadata; GitHub CI pending |
-| GD-1004 | Duplicate URL/hash and orphan-document diagnostics | Implemented; production snapshot found zero duplicate URL/hash groups and zero orphan documents; GitHub CI pending |
-| GD-1005 | Separate active lease from last-attempt time; compare-and-set run transitions and queued/stale diagnostics | In Progress — code and migration implemented; production additive migration applied; deployed verification pending |
-| GD-1006 | Regression tests for missing links, duplicate documents and incomplete ingestion | In Progress — local suite passes (239 discovered, 234 passed, 5 skipped); GitHub CI pending |
-| GD-1007 | Audit output, tracker and runbook reconciled to measured production state | Done for the 9 December 2026 read-only snapshot; refresh after deployment and fingerprinting run |
+| GD-1001 | Read-only archive audit CLI | Implemented; repository CI passed on main commit `7367bc5` |
+| GD-1002 | Fingerprinting worker backfills missing primary-PDF relationships, continues after per-record failures and retries failures on a later schedule | In Progress — 887 primary-PDF record links across 867 SHA-256 identities; 2,403 of 3,290 records remain unlinked (22 Dec audit) |
+| GD-1003 | SHA-256, official URL and file-size integrity checks | Implemented; 22 Dec production audit found 0 invalid document rows; main CI passed |
+| GD-1004 | Duplicate URL/hash and orphan-document diagnostics | Implemented; 0 duplicate URL/hash groups and 0 orphan rows in 22 Dec audit; shared SHA-256 identities reviewed |
+| GD-1005 | Separate active lease from last-attempt time; compare-and-set run transitions and queued/stale diagnostics | In Progress — production snapshot confirms queued run has no active lease and retains `last_attempt_at`; active-claim transition still needs verification |
+| GD-1006 | Regression tests for missing links, duplicate documents and incomplete ingestion | Implemented; main CI #731 passed on `7367bc5`; local suite previously recorded 239 discovered, 234 passed, 5 skipped |
+| GD-1007 | Audit output, tracker and runbook reconciled to measured production state | Updated with 22 Dec read-only production snapshot; refresh after subsequent backfill runs |
 
 ## Operational evidence and caveats
 
-The latest known read-only production snapshot recorded 80 Gazette records, one fingerprinted document, one primary-PDF relationship and 79 records without primary-PDF links. The latest ledger row showed cursor page 9, 80 seen/inserted, zero failures and no finish timestamp. This snapshot is historical and must be refreshed before operational decisions. It does not prove a stalled worker or complete source coverage.
+The 22 December 2026 read-only production snapshot recorded 3,290 Gazette records, all 3,290 with official PDF URLs, 867 unique SHA-256 source-document rows, 887 primary-PDF relationships (887 records linked) and 2,403 records still missing a primary-PDF relationship. The audit found zero orphan documents, duplicate canonical URL groups, duplicate SHA-256 groups or invalid document metadata. Fingerprinting activity was observed through 22 December 03:52:55 UTC. These values are a dated snapshot, not a completion claim.
 
 The worker code is bounded to up to 25 metadata pages and 100 PDF fingerprints per invocation within a shared 50-second budget. Actual throughput depends on upstream latency and document size. Cron schedule: 02:00 UTC ingestion and 03:00 UTC fingerprinting. Do not expose or manually handle `CRON_SECRET`.
 
@@ -115,7 +115,7 @@ The audit tool is read-only and does not invoke cron, write to Neon, alter a cur
 - **Not Started:** no accepted implementation/evidence recorded.
 
 
-## GD-1002 / GD-1005 / GD-1006 / GD-1007 — verified production baseline (9 December 2026)
+## GD-1002 / GD-1005 / GD-1006 / GD-1007 — historical production baseline (9 December 2026)
 
 The production snapshot was obtained through read-only Neon SQL queries. This was a direct database audit, not execution of `npm run audit:archive` from the Vercel sandbox.
 
@@ -138,3 +138,30 @@ The latest ingestion row was `dcccbcfd-a297-4a90-95e1-b05fbc7c752b`: status `que
 The additive migration `0004_ingestion_last_attempt_at.sql` has been applied to the production Neon branch. Verification confirmed the new column and that the queued run now has `last_attempt_at=2026-12-09T02:52:12.846Z` with `started_at=NULL`.
 
 **Release condition:** GD-1002 is not complete at the data level until the deployed fingerprinting worker links all reachable official PDFs and a fresh read-only audit reports zero remaining missing links (with inaccessible upstream PDFs identified separately). GD-1005 still needs deployed run-state verification. GD-1006 still needs a passing GitHub Actions run; local tests alone do not complete CI acceptance.
+
+
+## Verified production snapshot — 22 December 2026
+
+This refresh used read-only SELECT queries against the Vercel-linked Neon production project. It did not invoke a cron route or write production data.
+
+| Measure | 22 Dec 2026 |
+|---|---:|
+| Gazette metadata records | 3,290 |
+| Records with official PDF URLs | 3,290 / 3,290 |
+| Unique SHA-256 source-document rows | 867 |
+| Records with a primary-PDF relationship | 887 |
+| Primary-PDF relationship rows | 887 |
+| Records still missing a primary-PDF relationship | 2,403 |
+| Primary-PDF record coverage | 26.96% |
+| Orphan source-document rows | 0 |
+| Duplicate canonical URL groups | 0 |
+| Duplicate SHA-256 groups | 0 |
+| Invalid SHA-256 / official URL / byte-size rows | 0 |
+
+The 20-document difference between source-document rows and record relationships is expected content-hash deduplication: 20 source-document identities are linked to two Gazette records each. Thirteen of those links have a record-level `source_pdf_url` different from the shared document row's `canonical_pdf_url`. The worker fetches each record's official URL and calculates its SHA-256 before reusing an existing row on a matching hash. Each Gazette record retains its own official PDF URL. This is not treated as an integrity error.
+
+The latest ingestion ledger row is `dcccbcfd-a297-4a90-95e1-b05fbc7c752b`: `queued`, cursor page 334, 3,290 seen, 3,285 inserted, 5 updated and 0 failed. `last_attempt_at` is `2026-12-22T02:52:12.832Z`; `started_at` and `finished_at` are null, consistent with a queued continuation rather than an active lease. The most recent source-document fingerprint timestamp is `2026-12-22T03:52:55.484Z`; 67 documents were fingerprinted on 22 December.
+
+The fingerprint worker remains scheduled once daily at 03:00 UTC, with a 50-second work budget and a maximum of 100 records per invocation. Production data shows 53–69 document fingerprints per day from 9–22 December. GD-1002 remains open until all reachable official PDF URLs have corresponding primary-PDF relationships and a fresh audit confirms the result. Unreachable official URLs must be reported separately.
+
+Repository verification: PR #101 (ForgeKit workflow) and PR #100 (accessibility regression contracts) are merged. GitHub Actions CI run #731 passed on main commit `7367bc50895dac2929890b4f924a1a8f4d751d53`; the matching Vercel production deployment is READY. These confirm the deployed code baseline, not archive completeness or release acceptance.
