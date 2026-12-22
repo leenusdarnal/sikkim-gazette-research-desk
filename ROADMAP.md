@@ -41,13 +41,21 @@ Twenty source-document identities are linked to two Gazette records each because
 
 **Historical-ingestion evidence:** the ingestion ledger's `cursor_page` is the *next page to request*, not the last page completed. The latest saved cursor is therefore page 334 (after page 333). A live read of the official portal's unfiltered page 334 returned ten listing rows; nine display dates from 28 February through 5 March 2020. The current database's oldest `listed_date` is 12 March 2020 and it has no rows dated earlier than that. Those nine page rows therefore require identity/date reconciliation and ingestion; matching Gazette numbers alone are not sufficient because numbering repeats. The parser treats a ten-row page as having a next page, so processing page 334 should advance the cursor to 335. Page 335 could not be independently read during this review because the external browser service timed out/rate-limited; the final-page boundary is not yet confirmed.
 
-The main Gazette page also links to a separate official **Old Durbar Gazette Notification** section. Its content was not accessible during this review. It must be inventoried as a distinct official source and assessed against the approved “all available Gazette records” scope before historical coverage is declared complete.
+The Government portal links to a separate official [Old Durbar Gazette Notification](https://www.sikkim.gov.in/mygovernment/olddurbargazettes) page. Its HTML was retrievable on 22 December 2026 and exposes a GET form with `SearchTerm`, `searchMonth` and `searchYear`; the year selector includes at least 1850–1863. The initial grid and sampled year/month requests (2024, 1975, 1850, January 2024, 1890, 1900, 1931, 1950 and 1974) returned “Oops! No Record found.” This is an observation of the page response, not proof that the historical collection is empty. The page's result schema, successful query format, pagination, document links and coverage remain unverified.
+
+The official [Sikkim State Archives](https://culture.sikkim.gov.in/visitor/archives) page separately describes physical Durbar-period secretariat holdings across 15 departments, with listed holdings spanning dates such as 1890–1974. It says consultation of records is permission-based for bona fide research scholars. These physical register/record holdings are not verified as downloadable Gazette PDFs and must not be treated as an automatic input to the web crawler. GD-111 tracks this source inventory separately from the main Gazette portal backfill.
 
 Treat these as dated evidence, not a current live guarantee. Historical ingestion and PDF fingerprint coverage remain incomplete until independently reconciled. No authenticated cron should be manually invoked as part of a read-only audit.
 
 The ingestion worker is bounded to up to 25 metadata pages per invocation; PDF fingerprinting is bounded to 100 records per invocation. Both use a shared 50-second work budget under a 60-second function limit, and actual throughput varies. Vercel Schedules configuration: metadata ingestion once daily at 02:00 UTC; PDF fingerprinting every six hours (`0 */6 * * *`, nominally 00:00, 06:00, 12:00 and 18:00 UTC). On the Hobby plan, scheduled execution has a 15-minute jitter window. The path targets explicitly use GET and continue to require `CRON_SECRET`.
 
 PR #101 (ForgeKit engineering workflow) and PR #100 (accessibility regression contracts) are merged. GitHub Actions CI #731 passed on main commit `7367bc50895dac2929890b4f924a1a8f4d751d53`, and the matching Vercel production deployment is READY. This does not mean the archive is complete or accepted.
+
+## Official source coverage — current discovery status
+
+The main modern Gazette listing and Old Durbar Gazette Notification are separate Government portal routes. The Old Durbar page is reachable and exposes a GET search form, but no result records were returned by the initial grid or the sampled filters documented above. Treat this source as **discovered but not yet ingestible** until a successful result page, record identity, pagination and official document links can be verified.
+
+The Culture Department's Sikkim State Archives describes physical Durbar-period secretariat holdings across 15 departments and permission-based consultation. These are not a verified downloadable Gazette dataset; do not widen automated ingestion to physical archival holdings without an authorised digital source and applicable permission.
 
 ## Phase 10 — Archive data integrity and documentation reconciliation
 
@@ -67,7 +75,7 @@ Missing PDF relationships, duplicates, orphan rows and active ingestion states a
 
 ## Remaining release gates
 
-1. Finish the main Gazette portal backfill from cursor page 334, confirm the true final page, and reconcile page-level rows against listing identities and displayed dates. Separately inventory the official Old Durbar Gazette section and include it in the corpus only after its source format and coverage are verified.
+1. Finish the main Gazette portal backfill from cursor page 334, confirm the true final page, and reconcile page-level rows against listing identities and displayed dates; continue GD-111 source discovery separately and do not ingest the Old Durbar source until its result contract and official document links are verified.
 2. Observe scheduled ingestion runs and verify cursor progression, retry behavior, idempotency and terminal status.
 3. Measure fingerprint coverage and investigate missing/invalid source relationships.
 4. Complete real-browser, physical Android/iOS, keyboard, screen-reader and WCAG 2.2 AA verification.
