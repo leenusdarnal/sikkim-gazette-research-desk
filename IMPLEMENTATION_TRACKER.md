@@ -1,4 +1,5 @@
-# Gazette Desk — Implementation| GD-1001 | Read-only archive audit CLI | Implemented; repository CI passed on main| GD-1002 | Fingerprinting worker backfills missing primary-PDF relationships, continues after per-record failures and retries failures on a later schedule | In Progress — 887 primary-PDF record links across 867 SHA-256 identities; 2,403 of 3,290 records remain unlin| GD-1003 | SHA-256, official URL and file-size integrity checks | Implemented; 22 Dec production audit found 0 invalid document rows; main| GD-1004 | Duplicate URL/hash and orphan-document diagnostics | Implemented; 0 duplicate URL/hash groups and 0 orphan rows in 22 Dec audit; shared SHA-256 iden| GD-1005 | Separate active lease from last-attempt time; compare-and-set run transitions and queued/stale diagnostics | In Progress — production snapshot confirms queued run has no active lease and retains `last_attempt_at`; active-claim transition still needs verification| GD-1006 | Regression tests for missing links, duplicate documents and incomplete ingestion | Implemented; main CI #731 passed on| GD-1007 | Audit output, tracker and runbook reconciled to measured production state | Updated with 22 Dec read-only production snapshot; refresh after subsequent backfill runs |
+# Gazette Desk — Implementation Tracker
+
 **Reconciled:** 22 December 2026  
 **Repository:** https://github.com/leenusdarnal/sikkim-gazette-research-desk
 
@@ -89,13 +90,13 @@ The following earlier descriptions are superseded and must not be used as curren
 
 | ID | Scope | Status |
 |---|---|---|
-| GD-1001 | Read-only archive audit CLI | Implemented; local tests pass; GitHub CI pending |
-| GD-1002 | Fingerprinting worker backfills missing primary-PDF relationships, continues after per-record failures and retries failures on a later schedule | In Progress — worker and regression tests implemented; production backfill remains 79 records pending deployment and scheduled execution |
-| GD-1003 | SHA-256, official URL and file-size integrity checks | Implemented; production snapshot found no invalid document metadata; GitHub CI pending |
-| GD-1004 | Duplicate URL/hash and orphan-document diagnostics | Implemented; production snapshot found zero duplicate URL/hash groups and zero orphan documents; GitHub CI pending |
-| GD-1005 | Separate active lease from last-attempt time; compare-and-set run transitions and queued/stale diagnostics | In Progress — code and migration implemented; production additive migration applied; deployed verification pending |
-| GD-1006 | Regression tests for missing links, duplicate documents and incomplete ingestion | In Progress — local suite passes (239 discovered, 234 passed, 5 skipped); GitHub CI pending |
-| GD-1007 | Audit output, tracker and runbook reconciled to measured production state | Done for the 9 December 2026 read-only snapshot; refresh after deployment and fingerprinting run |
+| GD-1001 | Read-only archive audit CLI | Implemented; repository CI passed on main commit `7367bc5` |
+| GD-1002 | Fingerprinting worker backfills missing primary-PDF relationships, continues after per-record failures and retries failures on a later schedule | In Progress — 887 primary-PDF record links across 867 SHA-256 identities; 2,403 of 3,290 records remain unlinked (22 Dec audit) |
+| GD-1003 | SHA-256, official URL and file-size integrity checks | Implemented; 22 Dec production audit found 0 invalid document rows; main CI passed |
+| GD-1004 | Duplicate URL/hash and orphan-document diagnostics | Implemented; 0 duplicate URL/hash groups and 0 orphan rows in 22 Dec audit; shared SHA-256 identities reviewed |
+| GD-1005 | Separate active lease from last-attempt time; compare-and-set run transitions and queued/stale diagnostics | In Progress — production snapshot confirms queued run has no active lease and retains `last_attempt_at`; active-claim transition still needs verification |
+| GD-1006 | Regression tests for missing links, duplicate documents and incomplete ingestion | Implemented; main CI #731 passed on `7367bc5`; local suite previously recorded 239 discovered, 234 passed, 5 skipped |
+| GD-1007 | Audit output, tracker and runbook reconciled to measured production state | Updated with 22 Dec read-only production snapshot; refresh after subsequent backfill runs |
 
 ## Operational evidence and caveats
 
