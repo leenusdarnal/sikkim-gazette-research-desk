@@ -1,0 +1,38 @@
+# ForgeKit adoption
+
+**Status:** adopted for repository engineering workflow  
+**Upstream:** [leenusdarnal/ForgeKit](https://github.com/leenusdarnal/ForgeKit)  
+**Pinned source revision:** [a10eccc39faac843ed2c86ea7476e64681325fd3fb9803acad585d6d11d66cac](https://github.com/leenusdarnal/ForgeKit/commit/a10eccc39faac843ed2c86ea7476e64681325fd3fb9803acad585d6d11d66cac)  
+**Source snapshot date:** 21 December 2026  
+**License:** MIT
+
+## What is adopted
+
+This repository adopts ForgeKit's five core, language-agnostic skills:
+
+1. Research and Documentation
+2. Spec-Driven Development
+3. Debug and Verify
+4. Production Code Review
+5. Threat Modeling
+
+The upstream skill files are retained verbatim, including their ForgeKit attribution, metadata and MIT license declaration. The in-repository copies under `.agents/skills/` are canonical for this project. Matching copies under `.github/skills/` provide GitHub Copilot discovery and must remain byte-identical.
+
+The project-specific operating rules live in the root `AGENTS.md`. GitHub Copilot is directed to the same rules through `.github/copilot-instructions.md`.
+
+## Adoption boundaries
+
+ForgeKit is adopted as an engineering workflow, not as a framework or application scaffold. This change does not:
+
+- replace the existing SvelteKit, Neon, Drizzle or Vercel architecture;
+- change the approved metadata-only Gazette archive model;
+- add runtime or development dependencies;
+- import ForgeKit's documentation website, templates, examples, validator or CI workflows;
+- create a new product feature or alter production data;
+- certify security, accessibility, data completeness or release readiness.
+
+Only the guidance relevant to the Gazette Desk is enforced through `AGENTS.md`. The project roadmap, implementation tracker and operations runbook remain the source of truth for project scope, acceptance and operational status.
+
+## Skill selection and maintenance
+
+Select skills by task risk and type; do not impose all five on every small edit. For a future ForgeKit refresh, review the upstream release and change history, compare each adopted skill, update both mirrors together, update this pinned revision and verify byte-for-byte parity. Do not update skills automatically without reviewing changes against this project's constraints.
