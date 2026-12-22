@@ -34,7 +34,7 @@ npm run audit:archive
 npm run smoke:live
 ```
 
-The archive audit requires `DATABASE_URL`. It performs SELECT-only queries and does not mutate production data. Use `npm run audit:archive -- --json` for machine-readable output, or supply an explicit comparison baseline with `--expected-record-count=12010`. A baseline mismatch is a warning, not proof of data loss or source completeness. See [the operations runbook](docs/OPERATIONS_RUNBOOK.md).
+The archive audit requires `DATABASE_URL`. It performs SELECT-only queries and does not mutate production data. Use `npm run audit:archive -- --json` for machine-readable output, or supply an explicit comparison baseline with `--expected-record-count=12015`. The official portal's unfiltered `totalRecords` value was 12,015 on 22 December 2026 (1,202 pages; five rows on page 1202 and no rows on page 1203). The example uses that dated source baseline; refresh it before future comparisons. A baseline mismatch is a warning, not proof of data loss or source completeness. See [the operations runbook](docs/OPERATIONS_RUNBOOK.md).
 
 ## Research features
 
@@ -59,6 +59,7 @@ The Vercel Schedules configuration in `vercel.json` runs metadata ingestion once
 
 ## Current operational caveats
 
+- The 22 December 2026 unfiltered modern Gazette portal reported 12,015 listing rows across 1,202 pages. The production database then contained 3,290 metadata records (nominal 27.4% row-count comparison), with the ingestion cursor at page 334. This ratio is not an exact completeness measure because portal rows can repeat Gazette numbers and the archive has its own identity/validation rules.
 - Historical metadata ingestion and PDF fingerprint coverage must not be called complete until reconciled against the official portal and the ingestion ledger.
 - A successful `/api/ready` response proves database connectivity only.
 - Backup/restore rehearsal, independent backup evidence, monitoring/alert ownership, independent security review, browser/device/accessibility QA and the public/restricted access decision remain release gates unless newer evidence is recorded.
