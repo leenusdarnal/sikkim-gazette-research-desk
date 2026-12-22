@@ -50,8 +50,8 @@ The following earlier descriptions are superseded and must not be used as curren
 |---|---|---|
 | GD-301 | Provider selection and provisioning | Done |
 | GD-302 | Metadata-only schema | Done |
-| GD-303 | Idempotent metadata backfill and incremental ingestion | In Progress |
-| GD-304 | Scheduled metadata ingestion | In Progress |
+| GD-303 | Idempotent metadata backfill and incremental ingestion | In Progress — portal reports 12,015 listing rows / 1,202 pages; production archive 3,290 rows, cursor page 334 of 1202; final page 1202 and page 1203 empty verified (22 Dec) |
+| GD-304 | Scheduled metadata ingestion | In Progress — daily 02:00 UTC Vercel Schedule deployed; post-change scheduled execution remains to be verified |
 | GD-305 | Canonical official URL and SHA-256 duplicate detection | Needs Verification |
 | GD-306 | Storage/provider evaluation | Done |
 | GD-307 | Metadata-only Gazette archive search and filters | In Progress |
@@ -101,9 +101,11 @@ The following earlier descriptions are superseded and must not be used as curren
 
 ## Operational evidence and caveats
 
-The 22 December 2026 read-only production snapshot recorded 3,290 Gazette records, all 3,290 with official PDF URLs, 867 unique SHA-256 source-document rows, 887 primary-PDF relationships (887 records linked) and 2,403 records still missing a primary-PDF relationship. The audit found zero orphan documents, duplicate canonical URL groups, duplicate SHA-256 groups or invalid document metadata. Fingerprinting activity was observed through 22 December 03:52:55 UTC. These values are a dated snapshot, not a completion claim.
+The 22 December 2026 read-only production snapshot recorded 3,290 Gazette records (all with official PDF URLs), 867 unique SHA-256 source-document rows, 887 primary-PDF relationships (887 distinct records linked) and 2,403 records still missing a primary-PDF relationship. The audit found zero orphan documents, duplicate canonical URL groups, duplicate SHA-256 groups or invalid document metadata. Fingerprinting activity was observed through 22 December 03:52:55 UTC. The unfiltered official portal reports 12,015 listing rows, so the database/source ratio is nominally 27.4% by raw row count; it is not an exact completeness measure because portal rows can repeat Gazette numbers and archive identity/validation rules apply. These values are a dated snapshot, not a completion claim.
 
-The latest ingestion ledger cursor is page 334, which the worker saves as the **next page to request**. A live read of official portal page 334 returned ten listing rows, nine of them dated between 28 February and 5 March 2020. The current database's oldest listed date is 12 March 2020, with no records dated earlier. Page 334 must therefore be processed and its rows reconciled by full listing identity (not Gazette number alone, which repeats). The parser's full-page heuristic will advance to page 335 after processing these ten rows. Page 335 could not be independently verified in this review because the external browser service timed out/rate-limited; do not infer that page 334 is the final page.
+The latest ingestion ledger cursor is page 334, which the worker saves as the **next page to request**. Live unfiltered portal reads returned ten rows on pages 333, 334 and 335. Page 334 has repeated Gazette numbers (66, 69 and 70) with different titles/classifications and separate official PDF URLs; nine rows are dated 28 February–5 March 2020, while the database's minimum `listed_date` remains 12 March 2020. Page 335 contains additional February 2020 rows. Reconcile these entries by full identity (title, displayed date, department, classification and official PDF URL); never infer identity from Gazette number alone.
+
+The portal reports `totalRecords=12015` on pages 334 and 1202. Page 1201 has ten rows, page 1202 has five rows, and page 1203 returns no records. This confirms page 1202 as the final modern-portal page (the last sampled row is dated 8 September 1975). There are 869 pages from the current cursor 334 through page 1202. At the maximum of 25 pages per daily scheduled invocation, at least 35 fully productive runs are required; the run budget, upstream latency and retryable failures may extend this. The source boundary is confirmed, but metadata backfill is not complete.
 
 The official portal exposes a separate [Old Durbar Gazette Notification](https://www.sikkim.gov.in/mygovernment/olddurbargazettes) page. Its HTML was retrievable on 22 December 2026 and exposes a GET form with `SearchTerm`, `searchMonth` and `searchYear`; its year selector includes at least 1850–1863. The initial grid and sampled year/month requests (2024, 1975, 1850, January 2024, 1890, 1900, 1931, 1950 and 1974) returned “Oops! No Record found.” The collection must not be marked empty based on these responses; its successful query contract, result schema, pagination, document links and coverage remain unresolved.
 
@@ -153,8 +155,11 @@ This refresh used read-only SELECT queries against the Vercel-linked Neon produc
 
 | Measure | 22 Dec 2026 |
 |---|---:|
+| Official portal unfiltered listing rows (`totalRecords`) | 12,015 |
+| Official portal pages (ten per full page; five rows on final page) | 1,202 |
 | Gazette metadata records | 3,290 |
 | Records with official PDF URLs | 3,290 / 3,290 |
+| Nominal DB/source listing-row ratio | 27.4% (not exact completeness) |
 | Unique SHA-256 source-document rows | 867 |
 | Records with a primary-PDF relationship | 887 |
 | Primary-PDF relationship rows | 887 |
@@ -182,4 +187,4 @@ The official portal's live unfiltered page 334 returned ten rows. Nine rows show
 
 The parser's existing ten-row heuristic marks page 334 as having another page; after page 334 is processed, the worker should persist page 335 as the next cursor. The page-335 response was not independently confirmed in this review because the external browser service timed out/rate-limited. Confirm the next scheduled ingestion result and final-page behavior from the ledger before calling metadata ingestion complete.
 
-The main portal navigation separately links to `/mygovernment/olddurbargazettes` (Old Durbar Gazette Notification). That endpoint could not be reliably read in this review. Track it as a distinct official-source inventory item; assess its years, file format and overlap with the main Gazette portal before deciding how to ingest it.
+The main portal navigation separately links to the [Old Durbar Gazette Notification](https://www.sikkim.gov.in/mygovernment/olddurbargazettes). Its HTML and GET form were retrievable, but the initial result grid and sampled year/month filters returned “No Record found”; this does not establish that the collection is empty. Keep it as a separate source-discovery task until a successful results page and official document URLs are verified. Do not conflate it with permission-based physical State Archives holdings.
