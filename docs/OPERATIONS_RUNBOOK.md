@@ -68,6 +68,14 @@ For operational verification, inspect the run ledger and confirm:
 
 Do not call the historical corpus complete until the source count, final page, terminal run status and fingerprint coverage have been reconciled.
 
+### Main portal cursor and historical page-334 finding — 22 December 2026
+
+The latest ingestion run is queued at cursor page 334. In this worker, `cursor_page` is the next page to request: the progress helper stores `pageResult.nextPage` when a full ten-row page is processed. A live read of the official portal's unfiltered PageNo=334 returned ten rows. Nine displayed dates fall between 28 February and 5 March 2020, while the current database's minimum `listed_date` remains 12 March 2020 with no earlier-dated rows. This confirms a remaining historical listing gap and requires reconciliation of the page rows by full listing identity, not Gazette number alone.
+
+When the scheduled ingestion continuation runs, verify that PageNo=334 is processed, the cursor advances to 335, and the following page establishes whether the portal has reached its true end. The external browser service did not return PageNo=335 during this review; do not infer final-page status from cursor 334 or the current database count. Do not manually invoke the authenticated production route for this verification.
+
+The official portal navigation also exposes a separate Old Durbar Gazette Notification section at `/mygovernment/olddurbargazettes`. It was not accessible during this review. Inventory this separately and assess its date range, source formats and overlap before declaring the approved all-available-Gazette scope complete.
+
 ## 4. Readiness, liveness and security
 
 - `GET /api/health` is an application liveness check.
