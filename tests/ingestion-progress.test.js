@@ -93,7 +93,6 @@ test("marks a final page partial when an earlier page had permanent failures", (
   );
 });
 
-
 test("stores page 335 as the next cursor after processing a full historical page 334", async () => {
   const records = Array.from({ length: 10 }, (_, index) => ({
     gazetteNumber: String(index + 1),
