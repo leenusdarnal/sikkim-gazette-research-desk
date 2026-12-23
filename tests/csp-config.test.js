@@ -18,15 +18,12 @@ test("CSP restricts executable content and frames", () => {
   assert.ok(!directives["script-src"].includes("unsafe-eval"));
 });
 
-test("CSP permits only the reviewed PDF and OCR worker origins", () => {
-  const directives = csp.directives;
-  assert.deepEqual(directives["worker-src"], [
-    "self",
-    "blob:",
-    "https://cdn.jsdelivr.net",
-  ]);
-  assert.ok(
-    directives["connect-src"].includes("https://tessdata.projectnaptha.com"),
-  );
-  assert.ok(directives["script-src"].includes("https://cdn.jsdelivr.net"));
+test("CSP permits only same-origin runtime resources", () => {
+  assert.deepEqual(directives["script-src"], ["self", "wasm-unsafe-eval"]);
+  assert.deepEqual(directives["worker-src"], ["self", "blob:"]);
+  assert.deepEqual(directives["connect-src"], ["self"]);
+  for (const values of Object.values(directives)) {
+    assert.equal(values.some((value) => /^https?:\\/\\//i.test(value)), false);
+  }
 });
+
