@@ -188,6 +188,8 @@ GD-1002 remains In Progress: 2,277 Gazette records still lack a primary-PDF rela
 
 The fingerprint worker processes at most 100 records per invocation within a 50-second request budget. It fetches only allowlisted official Gazette PDF URLs, verifies the PDF response and size limits, calculates SHA-256 and byte size, and persists document identity plus a `primary_pdf` relationship. PDF bytes are discarded; no extracted text, OCR output or PDF binaries are stored in the archive database.
 
+Each authorized fingerprint batch emits one sanitized Vercel runtime event named `gazette_pdf_fingerprinting_batch` with status, processed/archived/failed counts, continuation/budget flags and aggregated allowlisted failure codes. An unexpected batch-level failure emits `gazette_pdf_fingerprinting_failed` with only a coarse error category. Logs deliberately exclude Gazette/document IDs, source URLs, hashes, response headers, raw exceptions and secrets. On Vercel Hobby, runtime logs have a short retention window (one hour); inspect them soon after the scheduled run. These events are operational telemetry, not a durable fingerprint run ledger. Use the read-only Neon audit for persistent coverage and integrity evidence.
+
 A failed or unavailable PDF is recorded as a sanitized per-record failure and excluded only from the current invocation. The worker continues to later rows. Failed rows remain unlinked and eligible for retry on the next scheduled invocation. A partial result is expected while records remain or a source fails; verify a subsequent invocation and rerun the read-only audit rather than marking the archive complete from one partial batch.
 
 ### Ingestion run-state semantics
