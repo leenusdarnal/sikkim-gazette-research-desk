@@ -8,11 +8,11 @@ This file is the repository-visible task register. Keep stable task IDs in use. 
 
 The persistent archive indexes **Gazette metadata only**. It retains Gazette listing metadata, official PDF URL, SHA-256, file size and provenance relationships. It does not persist PDF binaries, extracted page text, OCR output or page-text search indexes.
 
-The browser PDF reader may extract selectable text and run bounded, user-initiated OCR locally after a user opens a PDF. This does not create a persistent archive index.
+The browser PDF reader extracts selectable text locally after a user opens a PDF. Scanned-page OCR is deferred until the engine, worker and language data can be packaged and reviewed locally; no remote OCR runtime is loaded.
 
 The following earlier descriptions are superseded and must not be used as current scope:
 - GD-203 does not mean persistent/server-side page-text storage. It is limited to browser-local PDF text extraction and page boundaries.
-- GD-204/GD-205 cover browser-local, bounded OCR only; no OCR output is persisted.
+- GD-204/GD-205 remain deferred until a fully local OCR engine and language-data package is available; do not restore CDN-based loading.
 - GD-206 is a browser-side comparison of portal listing metadata with PDF evidence.
 - GD-307 is metadata-only Gazette archive search. Remove references to database full-text search, extracted page snippets or persistent page citations from its acceptance criteria.
 - GD-402 highlighting applies only to supported metadata/UI text and the local PDF reader; it is not server-generated PDF-text snippet highlighting.
@@ -39,8 +39,8 @@ The following earlier descriptions are superseded and must not be used as curren
 | GD-201 | PDF preview foundation | Done |
 | GD-202 | PDF reader and navigation verification | Needs Verification |
 | GD-203 | Browser-local selectable text extraction and page boundaries | Needs Verification |
-| GD-204 | Scanned-PDF detection and opt-in browser OCR | In Progress |
-| GD-205 | Bounded browser OCR, cancellation and memory behavior | Needs Verification |
+| GD-204 | Local-only scanned-PDF OCR engine packaging | Deferred — do not load OCR from external CDNs |
+| GD-205 | Local OCR accuracy, cancellation and memory behavior | Deferred until GD-204 is complete |
 | GD-206 | Browser-side comparison of listing metadata with PDF evidence | In Progress |
 
 ## Phase 3 — metadata archive and ingestion
