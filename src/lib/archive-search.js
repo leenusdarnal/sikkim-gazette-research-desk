@@ -180,25 +180,3 @@ export function splitArchiveSearchSnippet(value) {
   return parts;
 }
 
-/**
- * Allow only HTTPS external evidence URLs and reject embedded credentials.
- * @param {unknown} value
- * @returns {string | null}
- */
-export function safeArchiveEvidenceUrl(value) {
-  if (typeof value !== "string" || value.length > 4096) return null;
-  try {
-    const url = new URL(value);
-    if (
-      url.protocol !== "https:" ||
-      !url.hostname ||
-      url.username ||
-      url.password
-    ) {
-      return null;
-    }
-    return url.href;
-  } catch {
-    return null;
-  }
-}
