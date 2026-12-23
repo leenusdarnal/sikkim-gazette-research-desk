@@ -8,9 +8,7 @@ export const csp = {
     "object-src": ["none"],
     "script-src": ["self", "wasm-unsafe-eval"],
     "worker-src": ["self", "blob:"],
-    "connect-src": [
-      "self",
-    ],
+    "connect-src": ["self"],
     "img-src": ["self", "data:", "blob:"],
     "font-src": ["self", "data:"],
     "style-src": ["self", "unsafe-inline"],
