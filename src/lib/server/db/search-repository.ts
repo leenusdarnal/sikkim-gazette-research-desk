@@ -1,6 +1,7 @@
 import {
   and,
   asc,
+  desc,
   eq,
   gte,
   inArray,
@@ -51,8 +52,24 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
   if (input.dateTo)
     conditions.push(lte(gazetteRecords.listedDate, input.dateTo));
 
+  const relevanceOrder =
+    input.query && input.sort === "relevance"
+      ? [
+          desc(
+            sql<number>`ts_rank(
+              ${gazetteRecords.searchVector},
+              plainto_tsquery('simple', ${input.query})
+            )`,
+          ),
+          sql`${gazetteRecords.listedDate} desc nulls last`,
+          asc(gazetteRecords.gazetteNumber),
+          asc(gazetteRecords.id),
+        ]
+      : null;
+
   const sortOrder =
-    input.sort === "oldest"
+    relevanceOrder ??
+    (input.sort === "oldest"
       ? [
           sql`${gazetteRecords.listedDate} asc nulls last`,
           asc(gazetteRecords.gazetteNumber),
@@ -74,7 +91,7 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
               sql`${gazetteRecords.listedDate} desc nulls last`,
               asc(gazetteRecords.gazetteNumber),
               asc(gazetteRecords.id),
-            ];
+            ]);
 
   const rows = await database
     .select({
