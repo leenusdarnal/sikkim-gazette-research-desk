@@ -1,8 +1,6 @@
 # Gazette Desk — Implementation Roadmap
 
 **Baseline:** 23 December 2026  
-**Repository:** https://github.com/leenusdarnal/sikkim-gazette-research-desk  
-**Production:** https://gazette-desk.vercel.app  
 **Platform:** SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS v4, Vercel and Neon PostgreSQL.
 
 This roadmap is sequence-driven. Status is evidence-based; a merged change, a green CI run, a READY deployment, a production data backfill and user acceptance are distinct milestones.
@@ -47,9 +45,9 @@ Twenty-five source-document identities are linked to two Gazette records each be
 
 The unfiltered portal HTML reports `totalRecords=12015` on pages 334 and 1202. Page 1201 has ten rows, page 1202 has five, and page 1203 returns no records. This confirms page 1202 as the final page. There are 869 pages from cursor 334 through page 1202. At the configured maximum of 25 pages per invocation and two metadata invocations per day, at least 18 fully productive calendar days are required; upstream latency, the 50-second budget and retries can extend the duration. Once the run reaches page 1202 and completes, a later scheduled invocation starts a fresh scan from page 1. The final-page boundary is confirmed, but production ingestion still needs to advance through the remaining pages and record terminal ledger status.
 
-The Government portal links to a separate official [Old Durbar Gazette Notification](https://www.sikkim.gov.in/mygovernment/olddurbargazettes) page. Its HTML was retrievable on 22 December 2026 and exposes a GET form with `SearchTerm`, `searchMonth` and `searchYear`; the year selector includes at least 1850–1863. The initial grid and sampled year/month requests (2024, 1975, 1850, January 2024, 1890, 1900, 1931, 1950 and 1974) returned “Oops! No Record found.” This is an observation of the page response, not proof that the historical collection is empty. The page's result schema, successful query format, pagination, document links and coverage remain unverified.
+The Government portal links to a separate official Old Durbar Gazette Notification page. Its HTML was retrievable on 22 December 2026 and exposes a GET form with `SearchTerm`, `searchMonth` and `searchYear`; the year selector includes at least 1850–1863. The initial grid and sampled year/month requests (2024, 1975, 1850, January 2024, 1890, 1900, 1931, 1950 and 1974) returned “Oops! No Record found.” This is an observation of the page response, not proof that the historical collection is empty. The page's result schema, successful query format, pagination, document links and coverage remain unverified.
 
-The official [Sikkim State Archives](https://culture.sikkim.gov.in/visitor/archives) page separately describes physical Durbar-period secretariat holdings across 15 departments, with listed holdings spanning dates such as 1890–1974. It says consultation of records is permission-based for bona fide research scholars. These physical register/record holdings are not verified as downloadable Gazette PDFs and must not be treated as an automatic input to the web crawler. GD-111 tracks this source inventory separately from the main Gazette portal backfill.
+The official Sikkim State Archives page separately describes physical Durbar-period secretariat holdings across 15 departments, with listed holdings spanning dates such as 1890–1974. It says consultation of records is permission-based for bona fide research scholars. These physical register/record holdings are not verified as downloadable Gazette PDFs and must not be treated as an automatic input to the web crawler. GD-111 tracks this source inventory separately from the main Gazette portal backfill.
 
 Treat these as dated evidence, not a current live guarantee. Historical ingestion and PDF fingerprint coverage remain incomplete until independently reconciled. No authenticated cron should be manually invoked as part of a read-only audit.
 
