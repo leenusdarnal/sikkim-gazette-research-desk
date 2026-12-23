@@ -547,7 +547,9 @@
             verification.
           </p>
         {:else if metadataCheck?.status === "not-compared"}
-          <p class="mt-3 rounded-lg border border-[var(--line)] p-3 text-xs leading-5 text-[var(--ink-secondary)]">
+          <p
+            class="mt-3 rounded-lg border border-[var(--line)] p-3 text-xs leading-5 text-[var(--ink-secondary)]"
+          >
             The first-page header did not contain enough readable Gazette
             metadata for an automatic comparison. Scanned-page OCR is deferred
             until it can run from locally packaged assets; verify the printed
@@ -593,7 +595,9 @@
               <p
                 class="mt-2 rounded-xl border border-[var(--line)] bg-[var(--page)] p-3 text-xs leading-5 text-[var(--ink-secondary)]"
               >
-                No matches found in the text extracted so far. Try a shorter phrase. Scanned pages without selectable text are not searchable.
+                No matches found in the text extracted so far. Try a shorter
+                phrase. Scanned pages without selectable text are not
+                searchable.
               </p>
             {/if}
             {#each matches as match}

@@ -89,4 +89,3 @@ test("keeps an unmarked or malformed snippet as ordinary text", () => {
     { text: "text \uE000open", matched: false },
   ]);
 });
-

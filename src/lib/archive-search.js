@@ -179,4 +179,3 @@ export function splitArchiveSearchSnippet(value) {
   if (parts.length === 0) return [{ text: value, matched: false }];
   return parts;
 }
-

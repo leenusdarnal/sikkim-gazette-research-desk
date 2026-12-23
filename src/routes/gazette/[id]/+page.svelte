@@ -164,7 +164,8 @@
           class="mt-5 flex flex-wrap gap-3 border-t border-[var(--line)] pt-4"
         >
           <a
-            href={"/api/pdf?url=" + encodeURIComponent(data.record.sourcePdfUrl)}
+            href={"/api/pdf?url=" +
+              encodeURIComponent(data.record.sourcePdfUrl)}
             class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] no-underline transition hover:brightness-110"
             >Open original Gazette PDF in app</a
           >
@@ -196,7 +197,9 @@
           Official source documents
         </h2>
         <p class="mt-1 max-w-3xl text-xs leading-5 text-[var(--ink-muted)]">
-          Original PDFs are retrieved server-side from the official Sikkim Government source. Gazette Desk indexes metadata and fingerprints only; PDF contents are not copied into the archive database.
+          Original PDFs are retrieved server-side from the official Sikkim
+          Government source. Gazette Desk indexes metadata and fingerprints
+          only; PDF contents are not copied into the archive database.
         </p>
         {#if data.documents.length === 0}
           <p
@@ -230,7 +233,8 @@
                   {/if}
                 </div>
                 <a
-                  href={"/api/pdf?url=" + encodeURIComponent(document.sourcePdfUrl)}
+                  href={"/api/pdf?url=" +
+                    encodeURIComponent(document.sourcePdfUrl)}
                   class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--accent)] no-underline hover:bg-[var(--accent-soft)]"
                   >Open source PDF in Gazette Desk</a
                 >

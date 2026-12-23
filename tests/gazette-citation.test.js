@@ -25,7 +25,11 @@ test("omits a page reference when no page is supplied", () => {
   const citation = buildGazetteCitation(record);
 
   assert.equal(citation.includes(", p. "), false);
-  assert.ok(citation.endsWith("Source: official Sikkim Government Gazette; document accessed through Gazette Desk."));
+  assert.ok(
+    citation.endsWith(
+      "Source: official Sikkim Government Gazette; document accessed through Gazette Desk.",
+    ),
+  );
   assert.equal(citation.includes("https://"), false);
 });
 

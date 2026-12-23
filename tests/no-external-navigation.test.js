@@ -70,7 +70,10 @@ test("browser security policy has no third-party script, worker or connection or
 
 test("PDF reader is code-split and loaded only after a user opens a document", () => {
   const page = readFileSync(join(ROOT, "src/routes/+page.svelte"), "utf8");
-  assert.match(page, /await import\("#lib\/components\/GazettePdfViewer\.svelte"\)/);
+  assert.match(
+    page,
+    /await import\("#lib\/components\/GazettePdfViewer\.svelte"\)/,
+  );
   assert.doesNotMatch(page, /import\s+GazettePdfViewer\s+from/);
 });
 

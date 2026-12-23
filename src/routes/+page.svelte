@@ -261,7 +261,8 @@
       PdfViewerComponent = module.default;
     } catch {
       selectedRecord = null;
-      viewerError = "The document reader could not be loaded. Please try again.";
+      viewerError =
+        "The document reader could not be loaded. Please try again.";
     } finally {
       viewerLoading = false;
     }
@@ -804,7 +805,10 @@
             >Search unavailable</strong
           ><span class="mt-1 block text-[var(--ink-secondary)]">{error}</span>
         </div>
-        <span class="text-xs text-[var(--ink-muted)]">The live listing is retrieved server-side from the official Gazette source. Retry the search when the source is available.</span>
+        <span class="text-xs text-[var(--ink-muted)]"
+          >The live listing is retrieved server-side from the official Gazette
+          source. Retry the search when the source is available.</span
+        >
       </div>
     {/if}
     {#if searched}
