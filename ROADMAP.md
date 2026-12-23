@@ -1,6 +1,6 @@
 # Gazette Desk — Implementation Roadmap
 
-**Baseline:** 22 December 2026  
+**Baseline:** 23 December 2026  
 **Repository:** https://github.com/leenusdarnal/sikkim-gazette-research-desk  
 **Production:** https://gazette-desk.vercel.app  
 **Platform:** SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS v4, Vercel and Neon PostgreSQL.
@@ -29,19 +29,19 @@ Consequences for scope:
 
 The indexed archive is deployed and connected to Neon. Earlier production smoke evidence recorded HTTP 200 for the homepage, `/archive`, `/api/health` and `/api/ready`, and HTTP 401 for unauthenticated cron access. These checks establish route availability, readiness and auth gating—not corpus completeness.
 
-The 22 December 2026 read-only production audit and portal review recorded:
+The 23 December 2026 01:10 UTC read-only production audit, compared with the 22 December portal review, recorded:
 - The unfiltered official portal reports `totalRecords=12015` listing rows.
 - Page 1201 has 10 rows, page 1202 has 5 rows, and page 1203 returns no records. The modern portal's final page is confirmed as 1202; the last sampled entry is dated 8 September 1975.
 - The production database has 3,290 Gazette metadata records, all with official PDF URLs; its current `listed_date` range is 12 March 2020–27 November 2026.
-- 867 unique SHA-256 source-document rows.
-- 887 primary-PDF relationship rows covering 887 Gazette records; 2,403 records remain unlinked (26.96% of current database rows).
+- 988 unique SHA-256 source-document rows, up from 867 on 22 December.
+- 1,013 primary-PDF relationship rows covering 1,013 Gazette records; 2,277 records remain unlinked (30.79% linked coverage).
 - Zero orphan documents, duplicate canonical URL groups, duplicate SHA-256 groups or invalid document metadata.
-- Latest ingestion ledger cursor page 334 (the next page to request), 3,290 records seen, 3,285 inserted, 5 updated and zero failures. The run is queued with no active lease and `last_attempt_at` set to 22 December 2026.
-- Latest fingerprint timestamp 22 December 2026 at 03:52:55 UTC; 67 documents were fingerprinted that date.
+- Latest ingestion ledger cursor page 334 (the next page to request), 3,290 records seen, 3,285 inserted, 5 updated and zero failures. The run remains queued with no active lease and `last_attempt_at` set to 22 December 2026.
+- Fingerprinting activity: 56 documents in the 22 December 18:00 UTC hour and 65 in the 23 December 00:00 UTC hour. These timestamp buckets align with the deployed six-hour schedule; they are database evidence, not a direct Vercel cron receipt.
 
 The database-to-source comparison is 3,290 / 12,015 = **27.4% by raw row count**. This is a nominal comparison, not an exact completeness measure: portal rows can repeat Gazette numbers, while the archive applies its own identity and URL-validation rules.
 
-Twenty source-document identities are linked to two Gazette records each because the repository deduplicates by SHA-256. Thirteen of those relationships have a record-level official URL that differs from the single canonical URL stored on the shared content identity; each Gazette record still retains its own official PDF URL. This is expected for content-identical PDFs and is not an invalid-metadata finding.
+Twenty-five source-document identities are linked to two Gazette records each because the repository deduplicates by SHA-256. Thirteen of those relationships have a record-level official URL that differs from the single canonical URL stored on the shared content identity; each Gazette record still retains its own official PDF URL. This is expected for content-identical PDFs and is not an invalid-metadata finding.
 
 **Historical-ingestion evidence:** the ingestion ledger's `cursor_page` is the *next page to request*, not the last page completed. The latest saved cursor is page 334 (after page 333). The unfiltered official portal returned ten rows on pages 333, 334 and 335. Page 334 contains repeated Gazette numbers (66, 69 and 70) with different titles/classifications and separate official PDF URLs; nine of its rows are dated 28 February–5 March 2020, earlier than the database's oldest `listed_date` of 12 March 2020. Page 335 also contains further February 2020 entries. These rows must be reconciled using full listing identity, never Gazette number alone.
 
@@ -55,7 +55,17 @@ Treat these as dated evidence, not a current live guarantee. Historical ingestio
 
 The ingestion worker is bounded to up to 25 metadata pages per invocation; PDF fingerprinting is bounded to 100 records per invocation. Both use a shared 50-second work budget under a 60-second function limit, and actual throughput varies. Vercel Schedules configuration: metadata ingestion twice daily (`0 2,14 * * *`, nominally 02:00 and 14:00 UTC); PDF fingerprinting every six hours (`0 */6 * * *`, nominally 00:00, 06:00, 12:00 and 18:00 UTC). On the Hobby plan, scheduled execution has a 15-minute jitter window. The path targets explicitly use GET and continue to require `CRON_SECRET`.
 
-PR #101 (ForgeKit engineering workflow) and PR #100 (accessibility regression contracts) are merged. GitHub Actions CI #731 passed on main commit `7367bc50895dac2929890b4f924a1a8f4d751d53`, and the matching Vercel production deployment is READY. This does not mean the archive is complete or accepted.
+PR #101 (ForgeKit engineering workflow), PR #100 (accessibility regression contracts) and batches through PR #110 are merged. GitHub Actions CI #756 passed on main commit `e73406a94b730735d6dbca25b013fe9a65264625`, and the matching Vercel production deployment is READY. The live `/api/health` and `/api/ready` endpoints returned HTTP 200; unauthenticated `/api/cron/ingest` returned HTTP 401. This does not mean the archive is complete or accepted.
+
+
+
+### Production refresh — 23 December 2026, 01:10 UTC
+
+A read-only Neon audit found 988 source-document rows, 1,013 primary-PDF relationships and 2,277 Gazette records still missing a primary-PDF relationship. Of the 988 document identities, 963 link to one record and 25 link to two records each; 13 linked record URLs differ from the shared canonical document URL due to content deduplication. Orphan, duplicate URL, duplicate hash and invalid-document counts remain zero.
+
+The fingerprint timestamp buckets show 56 documents in the 22 December 18:00 UTC hour and 65 in the 23 December 00:00 UTC hour. This is consistent with the six-hour schedule and represents 121 new document identities since the previous audit. It is database evidence of fingerprinting activity, not a direct Vercel schedule receipt. The 188 rows fetched in the preceding 24 hours include the earlier 67-document 22 December 03:00 UTC batch.
+
+The metadata ingestion ledger has not advanced: it remains queued at cursor 334, last attempted 22 December 02:52:12 UTC. The next nominal metadata schedule is 23 December 02:00 UTC (07:30 IST). The backfill remains the primary outstanding data-completeness task.
 
 ## Official source coverage — current discovery status
 
@@ -82,7 +92,7 @@ Missing PDF relationships, duplicates, orphan rows and active ingestion states a
 ## Remaining release gates
 
 1. Finish the modern Gazette portal backfill from cursor page 334 through the confirmed final page 1202; verify terminal ledger status, reconcile the 12,015 listing rows against archive identities, and preserve source discrepancies. Continue GD-111 separately; do not ingest Old Durbar until its result contract and official document links are verified.
-2. Observe scheduled ingestion runs and verify cursor progression, retry behavior, idempotency and terminal status.
+2. Verify the twice-daily metadata ingestion schedule on its next run, then confirm cursor progression, retry behavior, idempotency and terminal status. Fingerprinting activity has been observed in two post-deployment time windows; continue to monitor coverage.
 3. Measure fingerprint coverage and investigate missing/invalid source relationships.
 4. Complete real-browser, physical Android/iOS, keyboard, screen-reader and WCAG 2.2 AA verification.
 5. Verify CSP, PDF.js and OCR worker behavior, CDN failure handling, OCR accuracy and memory/performance on representative devices.
