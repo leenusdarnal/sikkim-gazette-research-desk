@@ -3,7 +3,6 @@ import {
   asc,
   eq,
   gte,
-  ilike,
   inArray,
   lte,
   or,
@@ -37,19 +36,10 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
   const conditions: SQL[] = [];
 
   if (input.query) {
-    const terms = input.query.split(/\s+/).filter(Boolean);
+    // Use the generated tsvector and its GIN index instead of four leading-
+    // wildcard ILIKE scans per term. PostgreSQL maintains this index.
     conditions.push(
-      and(
-        ...terms.map((term) => {
-          const pattern = "%" + term + "%";
-          return or(
-            ilike(gazetteRecords.gazetteNumber, pattern),
-            ilike(gazetteRecords.title, pattern),
-            ilike(gazetteRecords.department, pattern),
-            ilike(gazetteRecords.classification, pattern),
-          )!;
-        }),
-      )!,
+      sql`${gazetteRecords.searchVector} @@ plainto_tsquery('simple', ${input.query})`,
     );
   }
   if (input.department)
