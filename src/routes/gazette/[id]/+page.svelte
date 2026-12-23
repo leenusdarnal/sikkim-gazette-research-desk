@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { PageData } from "./$types";
-  import { safeArchiveEvidenceUrl } from "#lib/archive-search.js";
   import { buildGazetteCitation } from "#lib/gazette-citation.js";
   import GazetteSectionHeader from "#lib/components/GazetteSectionHeader.svelte";
   import GazetteSectionFooter from "#lib/components/GazetteSectionFooter.svelte";
@@ -165,18 +164,9 @@
           class="mt-5 flex flex-wrap gap-3 border-t border-[var(--line)] pt-4"
         >
           <a
-            href={data.record.sourcePdfUrl}
-            target="_blank"
-            rel="noreferrer"
+            href={"/api/pdf?url=" + encodeURIComponent(data.record.sourcePdfUrl)}
             class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] no-underline transition hover:brightness-110"
-            >Open original Gazette PDF ↗</a
-          >
-          <a
-            href={data.record.sourceUrl}
-            target="_blank"
-            rel="noreferrer"
-            class="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-secondary)] no-underline transition hover:bg-[var(--surface-soft)]"
-            >Official listing ↗</a
+            >Open original Gazette PDF in app</a
           >
           <button
             type="button"
@@ -242,9 +232,7 @@
                   {/if}
                 </div>
                 <a
-                  href={document.sourcePdfUrl}
-                  target="_blank"
-                  rel="noreferrer"
+                  href={"/api/pdf?url=" + encodeURIComponent(document.sourcePdfUrl)}
                   class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--accent)] no-underline hover:bg-[var(--accent-soft)]"
                   >Open official source PDF ↗</a
                 >
@@ -314,21 +302,6 @@
                 {#if relation.evidenceNote}
                   <p class="mt-2 text-xs leading-5 text-[var(--ink-secondary)]">
                     {relation.evidenceNote}
-                  </p>
-                {/if}
-                {#if safeArchiveEvidenceUrl(relation.evidenceUrl)}
-                  <a
-                    href={safeArchiveEvidenceUrl(relation.evidenceUrl) ??
-                      undefined}
-                    target="_blank"
-                    rel="noreferrer"
-                    class="mt-2 inline-flex text-[10px] font-semibold text-[var(--ink-muted)] underline underline-offset-4"
-                    >Relationship evidence ↗</a
-                  >
-                {:else}
-                  <p class="mt-2 text-[10px] text-[var(--ink-muted)]">
-                    Evidence link unavailable because it is not a valid HTTPS
-                    URL.
                   </p>
                 {/if}
               </article>
