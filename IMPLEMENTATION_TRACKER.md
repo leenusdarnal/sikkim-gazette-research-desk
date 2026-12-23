@@ -1,7 +1,6 @@
 # Gazette Desk — Implementation Tracker
 
 **Reconciled:** 23 December 2026  
-**Repository:** https://github.com/leenusdarnal/sikkim-gazette-research-desk
 
 This file is the repository-visible task register. Keep stable task IDs in use. A status is not upgraded without evidence for that exact task.
 
@@ -9,11 +8,11 @@ This file is the repository-visible task register. Keep stable task IDs in use. 
 
 The persistent archive indexes **Gazette metadata only**. It retains Gazette listing metadata, official PDF URL, SHA-256, file size and provenance relationships. It does not persist PDF binaries, extracted page text, OCR output or page-text search indexes.
 
-The browser PDF reader may extract selectable text and run bounded, user-initiated OCR locally after a user opens a PDF. This does not create a persistent archive index.
+The browser PDF reader extracts selectable text locally after a user opens a PDF. Scanned-page OCR is deferred until the engine, worker and language data can be packaged and reviewed locally; no remote OCR runtime is loaded.
 
 The following earlier descriptions are superseded and must not be used as current scope:
 - GD-203 does not mean persistent/server-side page-text storage. It is limited to browser-local PDF text extraction and page boundaries.
-- GD-204/GD-205 cover browser-local, bounded OCR only; no OCR output is persisted.
+- GD-204/GD-205 remain deferred until a fully local OCR engine and language-data package is available; do not restore CDN-based loading.
 - GD-206 is a browser-side comparison of portal listing metadata with PDF evidence.
 - GD-307 is metadata-only Gazette archive search. Remove references to database full-text search, extracted page snippets or persistent page citations from its acceptance criteria.
 - GD-402 highlighting applies only to supported metadata/UI text and the local PDF reader; it is not server-generated PDF-text snippet highlighting.
@@ -40,8 +39,8 @@ The following earlier descriptions are superseded and must not be used as curren
 | GD-201 | PDF preview foundation | Done |
 | GD-202 | PDF reader and navigation verification | Needs Verification |
 | GD-203 | Browser-local selectable text extraction and page boundaries | Needs Verification |
-| GD-204 | Scanned-PDF detection and opt-in browser OCR | In Progress |
-| GD-205 | Bounded browser OCR, cancellation and memory behavior | Needs Verification |
+| GD-204 | Local-only scanned-PDF OCR engine packaging | Deferred — do not load OCR from external CDNs |
+| GD-205 | Local OCR accuracy, cancellation and memory behavior | Deferred until GD-204 is complete |
 | GD-206 | Browser-side comparison of listing metadata with PDF evidence | In Progress |
 
 ## Phase 3 — metadata archive and ingestion
@@ -107,9 +106,9 @@ The latest ingestion ledger cursor is page 334, which the worker saves as the **
 
 The portal reports `totalRecords=12015` on pages 334 and 1202. Page 1201 has ten rows, page 1202 has five rows, and page 1203 returns no records. This confirms page 1202 as the final modern-portal page (the last sampled row is dated 8 September 1975). There are 869 pages from the current cursor 334 through page 1202. At the maximum of 25 pages per invocation and two metadata invocations per day, at least 18 fully productive calendar days are required; the run budget, upstream latency and retryable failures may extend this. The source boundary is confirmed, but metadata backfill is not complete.
 
-The official portal exposes a separate [Old Durbar Gazette Notification](https://www.sikkim.gov.in/mygovernment/olddurbargazettes) page. Its HTML was retrievable on 22 December 2026 and exposes a GET form with `SearchTerm`, `searchMonth` and `searchYear`; its year selector includes at least 1850–1863. The initial grid and sampled year/month requests (2024, 1975, 1850, January 2024, 1890, 1900, 1931, 1950 and 1974) returned “Oops! No Record found.” The collection must not be marked empty based on these responses; its successful query contract, result schema, pagination, document links and coverage remain unresolved.
+The official portal exposes a separate Old Durbar Gazette Notification page. Its HTML was retrievable on 22 December 2026 and exposes a GET form with `SearchTerm`, `searchMonth` and `searchYear`; its year selector includes at least 1850–1863. The initial grid and sampled year/month requests (2024, 1975, 1850, January 2024, 1890, 1900, 1931, 1950 and 1974) returned “Oops! No Record found.” The collection must not be marked empty based on these responses; its successful query contract, result schema, pagination, document links and coverage remain unresolved.
 
-The [Sikkim State Archives](https://culture.sikkim.gov.in/visitor/archives) separately describes physical Durbar-period secretariat holdings across 15 departments, with listed holdings from 1890 to 1974. Consultation is permission-based for bona fide research scholars. These physical records/registers are not proven downloadable Gazette PDFs and are not an automatic source for this crawler. Keep that distinction explicit in any future source integration.
+The Sikkim State Archives separately describes physical Durbar-period secretariat holdings across 15 departments, with listed holdings from 1890 to 1974. Consultation is permission-based for bona fide research scholars. These physical records/registers are not proven downloadable Gazette PDFs and are not an automatic source for this crawler. Keep that distinction explicit in any future source integration.
 
 The ingestion worker is bounded to up to 25 metadata pages per invocation; PDF fingerprinting is bounded to 100 documents per invocation. Both use a shared 50-second work budget. Vercel Schedules configuration: metadata ingestion twice daily (`0 2,14 * * *`, nominally 02:00 and 14:00 UTC); PDF fingerprinting every six hours (`0 */6 * * *`, nominally 00:00, 06:00, 12:00 and 18:00 UTC), with the Hobby plan's 15-minute jitter window. Both path targets explicitly use GET and retain the existing `CRON_SECRET` authorization check. Do not expose or manually handle `CRON_SECRET`.
 
@@ -212,4 +211,4 @@ The official portal's live unfiltered page 334 returned ten rows. Nine rows show
 
 The parser's ten-row heuristic marks pages 334 and 335 as having another page. The official unfiltered portal confirms page 1202 as the final page: it contains five rows, and page 1203 returns no records. Once the scheduled ingestion continuation reaches page 1202, the short page should produce a terminal cursor state. Verify that through the production ledger; do not mark the corpus complete from source pagination alone.
 
-The main portal navigation separately links to the [Old Durbar Gazette Notification](https://www.sikkim.gov.in/mygovernment/olddurbargazettes). Its HTML and GET form were retrievable, but the initial result grid and sampled year/month filters returned “No Record found”; this does not establish that the collection is empty. Keep it as a separate source-discovery task until a successful results page and official document URLs are verified. Do not conflate it with permission-based physical State Archives holdings.
+The main portal navigation separately exposes an Old Durbar Gazette Notification page. Its HTML and GET form were retrievable, but the initial result grid and sampled year/month filters returned “No Record found”; this does not establish that the collection is empty. Keep it as a separate source-discovery task until a successful results page and official document URLs are verified. Do not conflate it with permission-based physical State Archives holdings.

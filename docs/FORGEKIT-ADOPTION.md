@@ -1,8 +1,8 @@
 # ForgeKit adoption
 
 **Status:** adopted for repository engineering workflow  
-**Upstream:** [leenusdarnal/ForgeKit](https://github.com/leenusdarnal/ForgeKit)  
-**Pinned source revision:** [a10eccc39faac843ed2c86ea7476e64681325fd3fb9803acad585d6d11d66cac](https://github.com/leenusdarnal/ForgeKit/commit/a10eccc39faac843ed2c86ea7476e64681325fd3fb9803acad585d6d11d66cac)  
+**Upstream project:** ForgeKit (MIT).  
+**Pinned source revision:** `a10eccc39faac843ed2c86ea7476e64681325fd3fb9803acad585d6d11d66cac`  
 **Source snapshot date:** 21 December 2026  
 **License:** MIT
 

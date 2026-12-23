@@ -1,8 +1,6 @@
 # Gazette Desk — Implementation Roadmap
 
 **Baseline:** 23 December 2026  
-**Repository:** https://github.com/leenusdarnal/sikkim-gazette-research-desk  
-**Production:** https://gazette-desk.vercel.app  
 **Platform:** SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS v4, Vercel and Neon PostgreSQL.
 
 This roadmap is sequence-driven. Status is evidence-based; a merged change, a green CI run, a READY deployment, a production data backfill and user acceptance are distinct milestones.
@@ -17,12 +15,12 @@ Provide a dependable research interface for discovering Sikkim Government Gazett
 
 The persistent index is **Gazette metadata only**. Store listing metadata, official PDF URL, SHA-256, file size and provenance relationships. Link directly to the official Government PDF.
 
-Do not store PDF binaries, extracted page text, OCR output or a server-side full-text/page-snippet index. The in-browser reader can extract selectable text and perform bounded, user-initiated OCR locally after a PDF is opened. This browser-local feature is separate from persistent archive indexing.
+Do not store PDF binaries, extracted page text, OCR output or a server-side full-text/page-snippet index. The in-browser reader extracts selectable text locally after a PDF is opened. Scanned-page OCR is deferred until the engine, worker and language data can be packaged locally; third-party CDN loading is not permitted.
 
 Consequences for scope:
 - Archive search covers Gazette number, title, department, classification and listed date.
 - Archive search does not provide extracted-PDF-text search, server-generated page snippets or page-level search results.
-- Page-level text search, OCR and metadata comparison belong to the open-document browser workflow only.
+- Page-level text search and metadata comparison belong to the open-document browser workflow only. OCR is deferred pending a locally packaged engine.
 - Any prior roadmap/tracker wording that implies persistent PDF text indexing is superseded.
 
 ## Current implementation and evidence snapshot
@@ -47,9 +45,9 @@ Twenty-five source-document identities are linked to two Gazette records each be
 
 The unfiltered portal HTML reports `totalRecords=12015` on pages 334 and 1202. Page 1201 has ten rows, page 1202 has five, and page 1203 returns no records. This confirms page 1202 as the final page. There are 869 pages from cursor 334 through page 1202. At the configured maximum of 25 pages per invocation and two metadata invocations per day, at least 18 fully productive calendar days are required; upstream latency, the 50-second budget and retries can extend the duration. Once the run reaches page 1202 and completes, a later scheduled invocation starts a fresh scan from page 1. The final-page boundary is confirmed, but production ingestion still needs to advance through the remaining pages and record terminal ledger status.
 
-The Government portal links to a separate official [Old Durbar Gazette Notification](https://www.sikkim.gov.in/mygovernment/olddurbargazettes) page. Its HTML was retrievable on 22 December 2026 and exposes a GET form with `SearchTerm`, `searchMonth` and `searchYear`; the year selector includes at least 1850–1863. The initial grid and sampled year/month requests (2024, 1975, 1850, January 2024, 1890, 1900, 1931, 1950 and 1974) returned “Oops! No Record found.” This is an observation of the page response, not proof that the historical collection is empty. The page's result schema, successful query format, pagination, document links and coverage remain unverified.
+The Government portal links to a separate official Old Durbar Gazette Notification page. Its HTML was retrievable on 22 December 2026 and exposes a GET form with `SearchTerm`, `searchMonth` and `searchYear`; the year selector includes at least 1850–1863. The initial grid and sampled year/month requests (2024, 1975, 1850, January 2024, 1890, 1900, 1931, 1950 and 1974) returned “Oops! No Record found.” This is an observation of the page response, not proof that the historical collection is empty. The page's result schema, successful query format, pagination, document links and coverage remain unverified.
 
-The official [Sikkim State Archives](https://culture.sikkim.gov.in/visitor/archives) page separately describes physical Durbar-period secretariat holdings across 15 departments, with listed holdings spanning dates such as 1890–1974. It says consultation of records is permission-based for bona fide research scholars. These physical register/record holdings are not verified as downloadable Gazette PDFs and must not be treated as an automatic input to the web crawler. GD-111 tracks this source inventory separately from the main Gazette portal backfill.
+The official Sikkim State Archives page separately describes physical Durbar-period secretariat holdings across 15 departments, with listed holdings spanning dates such as 1890–1974. It says consultation of records is permission-based for bona fide research scholars. These physical register/record holdings are not verified as downloadable Gazette PDFs and must not be treated as an automatic input to the web crawler. GD-111 tracks this source inventory separately from the main Gazette portal backfill.
 
 Treat these as dated evidence, not a current live guarantee. Historical ingestion and PDF fingerprint coverage remain incomplete until independently reconciled. No authenticated cron should be manually invoked as part of a read-only audit.
 
@@ -94,7 +92,7 @@ Missing PDF relationships, duplicates, orphan rows and active ingestion states a
 2. Verify the twice-daily metadata ingestion schedule on its next run, then confirm cursor progression, retry behavior, idempotency and terminal status. Fingerprinting activity has been observed in two post-deployment time windows; continue to monitor coverage.
 3. Measure fingerprint coverage and investigate missing/invalid source relationships.
 4. Complete real-browser, physical Android/iOS, keyboard, screen-reader and WCAG 2.2 AA verification.
-5. Verify CSP, PDF.js and OCR worker behavior, CDN failure handling, OCR accuracy and memory/performance on representative devices.
+5. Verify the same-origin CSP and locally bundled PDF.js worker. Keep OCR deferred until its engine and language data can be packaged without remote requests and validated for accuracy and memory use.
 6. Complete independent security review, including PDF URL/redirect handling and browser-side rendering.
 7. Approve backup retention, RPO/RTO, independent backup destination and a successful isolated restore rehearsal.
 8. Assign monitoring/alert owners and response procedures; review Neon/Vercel usage and cost.

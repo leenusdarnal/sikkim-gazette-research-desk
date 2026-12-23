@@ -17,7 +17,7 @@ test("includes the current PDF page in a page-specific citation", () => {
   assert.equal(
     citation,
     "Sikkim Government Gazette No. 384, 27 Nov 2026, Home Department, p. 7. " +
-      "Original PDF: https://sikkim.gov.in/uploads/Gazette/384_20261127.pdf",
+      "Source: official Sikkim Government Gazette; document accessed through Gazette Desk.",
   );
 });
 
@@ -25,7 +25,12 @@ test("omits a page reference when no page is supplied", () => {
   const citation = buildGazetteCitation(record);
 
   assert.equal(citation.includes(", p. "), false);
-  assert.ok(citation.endsWith(record.pdfUrl));
+  assert.ok(
+    citation.endsWith(
+      "Source: official Sikkim Government Gazette; document accessed through Gazette Desk.",
+    ),
+  );
+  assert.equal(citation.includes("https://"), false);
 });
 
 test("does not include invalid page references", () => {
@@ -40,7 +45,7 @@ test("uses clear placeholders for missing portal fields", () => {
   assert.equal(
     citation,
     "Sikkim Government Gazette No. —, date not listed, department not listed, p. 2. " +
-      "Original PDF: https://sikkim.gov.in/uploads/Gazette/384_20261127.pdf",
+      "Source: official Sikkim Government Gazette; document accessed through Gazette Desk.",
   );
 });
 

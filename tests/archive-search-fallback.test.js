@@ -16,14 +16,13 @@ const [repository, page, homepage] = await Promise.all([
 
 test("searches Gazette metadata directly without PDF page-text tables", () => {
   assert.ok(repository.includes('searchMode: "metadata_only" as const'));
-  assert.ok(
-    repository.includes("ilike(gazetteRecords.gazetteNumber, pattern)"),
+  assert.match(
+    repository,
+    /gazetteRecords\.searchVector\} @@ plainto_tsquery\('simple'/,
   );
-  assert.ok(repository.includes("ilike(gazetteRecords.title, pattern)"));
-  assert.ok(repository.includes("ilike(gazetteRecords.department, pattern)"));
-  assert.ok(
-    repository.includes("ilike(gazetteRecords.classification, pattern)"),
-  );
+  assert.match(repository, /ts_rank\(/);
+  assert.match(repository, /desc\(rankExpression\)/);
+  assert.equal(repository.includes("ilike("), false);
   assert.ok(!repository.includes("gazettePages"));
   assert.ok(!repository.includes("documentTextExtractions"));
 });

@@ -1,5 +1,4 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
   "schedules": {
     "gazette-metadata-ingestion": {
       "schedule": "0 2,14 * * *",

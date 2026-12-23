@@ -48,8 +48,10 @@ test("waits for the PDF canvas to mount before the first render", () => {
   assert.ok(firstRender > canvasTick);
 });
 
-test("resolves named and default Tesseract module export shapes", () => {
-  assert.ok(viewer.includes("importedTesseract.default"));
-  assert.ok(viewer.includes("importedTesseract.default?.default"));
-  assert.ok(viewer.includes('typeof candidate?.createWorker === "function"'));
+test("keeps PDF navigation same-origin and does not load a remote OCR engine", () => {
+  assert.ok(viewer.includes('"/api/pdf?url="'));
+  assert.equal(viewer.includes("https://"), false);
+  assert.equal(viewer.includes('target="_blank"'), false);
+  assert.equal(viewer.includes("tesseract"), false);
+  assert.equal(viewer.includes("tessdata"), false);
 });
