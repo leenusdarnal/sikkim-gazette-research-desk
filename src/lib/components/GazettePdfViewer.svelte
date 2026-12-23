@@ -26,7 +26,6 @@
   };
 
   type ExtractedPage = { page: number; text: string };
-  type ExtractedPage = { page: number; text: string };
 
   let { record, onClose }: { record: GazetteRecord; onClose: () => void } =
     $props();
@@ -345,7 +344,7 @@
         >
         <a
           class="inline-flex min-h-10 items-center rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline"
-          href={proxyUrl}>Original PDF ↗</a
+          href={proxyUrl}>Open PDF in app</a
         >
         <button
           class="grid size-10 place-items-center rounded-lg border border-[var(--line)] text-[var(--ink-secondary)] hover:bg-[var(--surface-soft)]"
@@ -483,7 +482,7 @@
             <p class="mt-2 text-[var(--ink-secondary)]">{error}</p>
             <a
               class="mt-4 inline-flex min-h-10 items-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] no-underline"
-              href={proxyUrl}>Open original PDF ↗</a
+              href={proxyUrl}>Retry in-app PDF preview</a
             >
           </div>
         {:else}
