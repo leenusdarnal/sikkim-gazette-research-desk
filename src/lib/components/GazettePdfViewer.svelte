@@ -547,14 +547,11 @@
             verification.
           </p>
         {:else if metadataCheck?.status === "not-compared"}
-          <p class="mt-3 text-xs leading-5 text-[var(--ink-muted)]">
-            The first-page header did not contain enough readable Gazette
-            metadata for an automatic comparison.
-          </p>
-        {/if}
-        {#if metadataCheck?.status === "not-compared"}
           <p class="mt-3 rounded-lg border border-[var(--line)] p-3 text-xs leading-5 text-[var(--ink-secondary)]">
-            The first page has insufficient selectable text for automatic metadata comparison. Scanned-page OCR is not loaded from third-party services; verify the printed heading in the visible PDF.
+            The first-page header did not contain enough readable Gazette
+            metadata for an automatic comparison. Scanned-page OCR is deferred
+            until it can run from locally packaged assets; verify the printed
+            heading in the visible PDF.
           </p>
         {/if}
         {#if extracted}
