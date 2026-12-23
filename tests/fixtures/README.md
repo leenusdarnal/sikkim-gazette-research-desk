@@ -6,7 +6,7 @@ The HTML fragments in this directory preserve the six-column results table from 
 
 Captured on 2 December 2026 from:
 
-`https://www.sikkim.gov.in/mygovernment/gazettes?SDate=&deptId=26&ClassificationID=0&SearchTerm=&PageNo={page}`
+the official Gazette listing filtered to department 26, with `PageNo` varied per fixture
 
 | Fixture | Portal page | Rows | First Gazette No. | Last Gazette No. | Purpose |
 |---|---:|---:|---:|---:|---|
