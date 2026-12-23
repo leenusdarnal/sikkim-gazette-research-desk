@@ -164,8 +164,7 @@
       const firstPageText = await readPageText(1);
       if (!destroyed) {
         metadataCheck = compareGazetteMetadata(record, firstPageText);
-        needsOcr = metadataCheck.status === "not-compared";
-      }
+        }
     } catch {
       // Keep PDF viewing available if metadata extraction is not supported.
     } finally {
@@ -613,7 +612,6 @@
     destroyed = true;
     try {
       renderTask?.cancel();
-      ocrRenderTask?.cancel();
     } catch {
       /* Ignore cleanup errors. */
     }
