@@ -58,7 +58,6 @@ The ingestion worker is bounded to up to 25 metadata pages per invocation; PDF f
 PR #101 (ForgeKit engineering workflow), PR #100 (accessibility regression contracts) and batches through PR #110 are merged. GitHub Actions CI #756 passed on main commit `e73406a94b730735d6dbca25b013fe9a65264625`, and the matching Vercel production deployment is READY. The live `/api/health` and `/api/ready` endpoints returned HTTP 200; unauthenticated `/api/cron/ingest` returned HTTP 401. This does not mean the archive is complete or accepted.
 
 
-
 ### Production refresh — 23 December 2026, 01:10 UTC
 
 A read-only Neon audit found 988 source-document rows, 1,013 primary-PDF relationships and 2,277 Gazette records still missing a primary-PDF relationship. Of the 988 document identities, 963 link to one record and 25 link to two records each; 13 linked record URLs differ from the shared canonical document URL due to content deduplication. Orphan, duplicate URL, duplicate hash and invalid-document counts remain zero.
