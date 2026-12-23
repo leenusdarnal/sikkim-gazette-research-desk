@@ -7,7 +7,7 @@
 
 The persistent Gazette archive is metadata-only. It stores Gazette listing metadata, official PDF URLs, SHA-256 fingerprints, file sizes and provenance relationships.
 
-The database does not store PDF binaries, extracted page text, OCR output or server-side page-text indexes. Do not add server-side PDF extraction or persistent OCR storage. Browser-local PDF text extraction and bounded, user-initiated OCR are temporary reader features and do not change the archive data model.
+The database does not store PDF binaries, extracted page text, OCR output or server-side page-text indexes. Do not add server-side PDF extraction or persistent OCR storage. The browser reader extracts selectable text locally. Scanned-page OCR is deferred until all engine and language assets can be bundled locally; no CDN is loaded.
 
 The official Gazette portal and linked official PDF remain the sources of record. Preserve listing/PDF discrepancies and investigate them; do not silently rewrite metadata or infer legal effect.
 
@@ -137,7 +137,7 @@ For suspected data-integrity problems:
 
 ## 8. Known release gates
 
-The following remain open until new evidence is recorded: historical metadata backfill and PDF fingerprint coverage reconciliation; independent backup and restore rehearsal; monitoring/alert ownership; independent security review; real-browser and physical Android/iOS QA; screen-reader and WCAG 2.2 AA review; OCR accuracy and memory/performance checks; and the public/restricted access decision. Do not mark the service production-ready solely because the application is deployed or `/api/ready` returns HTTP 200.
+The following remain open until new evidence is recorded: historical metadata backfill and PDF fingerprint coverage reconciliation; independent backup and restore rehearsal; monitoring/alert ownership; independent security review; real-browser and physical Android/iOS QA; screen-reader and WCAG 2.2 AA review; local OCR packaging and accuracy checks (deferred; not an active release gate); and the public/restricted access decision. Do not mark the service production-ready solely because the application is deployed or `/api/ready` returns HTTP 200.
 
 
 ## Gazette PDF fingerprint reconciliation and ingestion run-state diagnostics
