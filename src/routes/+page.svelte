@@ -1074,18 +1074,18 @@
       ><span
         >An independent research interface · Not an official Government of
         Sikkim website</span
->    </div>
+      >
+    </div>
   </footer>
   {#if viewerLoading}
     <div
       class="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal="true"
+      role="status"
+      aria-live="polite"
       aria-label="Loading document reader"
     >
       <p
         class="rounded-xl bg-[var(--surface)] px-5 py-4 text-sm text-[var(--ink)] shadow-xl"
-        role="status"
       >
         Preparing document reader…
       </p>
