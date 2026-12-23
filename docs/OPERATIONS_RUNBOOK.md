@@ -149,7 +149,7 @@ The production review used read-only Neon SQL. It recorded 80 Gazette rows and 8
 
 A sandbox HTTP sample of Gazette PDFs 363, 362 and 384 returned HTTP 200 with `application/pdf`. It verifies only those three URLs. The audit did not write any source-document or Gazette relationship rows.
 
-### Latest read-only production snapshot — 22 December 2026
+### Previous read-only production snapshot — 22 December 2026
 
 The 22 December live Neon audit recorded 3,290 Gazette records, all with official PDF URLs; 867 unique source-document rows; 887 primary-PDF relationship rows covering 887 distinct records; and 2,403 records still missing primary-PDF links (26.96% of the current database rows). The official portal's unfiltered listing baseline is 12,015 rows across 1,202 pages (nominal 27.4% database/source row-count ratio, not an exact completeness measure). It found zero orphan documents, duplicate canonical URL groups, duplicate SHA-256 groups or invalid document metadata. The exact invalid-document predicate used by `scripts/audit-archive.mjs` was applied: SHA-256 must be 64 lowercase hexadecimal characters, the URL must be under the official Sikkim Gazette uploads path, and byte size must be non-null and non-negative.
 
@@ -157,7 +157,32 @@ Twenty source-document identities are linked to two Gazette records each. Thirte
 
 The latest ingestion row is `dcccbcfd-a297-4a90-95e1-b05fbc7c752b`, status `queued`, cursor page 334, 3,290 seen, 3,285 inserted, 5 updated and zero failed. Its `last_attempt_at` is `2026-12-22T02:52:12.832Z`; `started_at` and `finished_at` are null. The latest fingerprint timestamp is `2026-12-22T03:52:55.484Z`; 67 source-document rows were fingerprinted on 22 December. This proves recent progress, not completion of the remaining backfill. The six-hourly fingerprint schedule and twice-daily metadata schedule are configured in Vercel; verify their first post-change scheduled executions through run-ledger and read-only coverage evidence.
 
-From 9–22 December, daily fingerprint counts ranged from 53 to 69 under the former daily 03:00 UTC schedule. Since the 22 December deployment, Vercel is configured to invoke fingerprinting every six hours (`0 */6 * * *`, nominally 00:00, 06:00, 12:00 and 18:00 UTC). The first execution under the new cadence has not yet been independently verified. Each invocation remains bounded to a 50-second work budget and at most 100 documents. Do not call GD-1002 complete until all reachable URLs are linked and a fresh audit confirms zero missing links; identify inaccessible upstream URLs separately.
+From 9–22 December, daily fingerprint counts ranged from 53 to 69 under the former daily 03:00 UTC schedule. Since the 22 December deployment, Vercel is configured to invoke fingerprinting every six hours (`0 */6 * * *`, nominally 00:00, 06:00, 12:00 and 18:00 UTC). The 23 December read-only refresh below subsequently observed two fingerprint activity windows aligned with the new cadence. Each invocation remains bounded to a 50-second work budget and at most 100 documents. Do not call GD-1002 complete until all reachable URLs are linked and a fresh audit confirms zero missing links; identify inaccessible upstream URLs separately.
+
+### Latest read-only production refresh — 23 December 2026, 01:10 UTC
+
+This audit used read-only SELECT statements against the production Neon branch. It did not call either authenticated cron route or mutate production data.
+
+| Measure | 23 Dec 2026, 01:10 UTC |
+|---|---:|
+| Gazette records | 3,290 |
+| Records with official PDF URLs | 3,290 / 3,290 |
+| Source-document rows | 988 |
+| Primary-PDF relationship rows | 1,013 |
+| Distinct Gazette records linked | 1,013 |
+| Records missing a primary-PDF relationship | 2,277 |
+| Orphan source documents | 0 |
+| Duplicate canonical URL groups | 0 |
+| Duplicate SHA-256 groups | 0 |
+| Invalid SHA-256 / official URL / byte-size rows | 0 |
+
+The 988 document identities comprise 963 documents linked to one Gazette record and 25 documents linked to two records each. Thirteen record-level official PDF URLs differ from the shared canonical URL for their document identity. This is consistent with content-hash deduplication: each Gazette record retains its own official `source_pdf_url`, while the document row stores one canonical URL for the shared SHA-256 identity.
+
+The source-document `fetched_at` distribution contains 56 rows in the 22 December 18:00 UTC hour and 65 rows in the 23 December 00:00 UTC hour. These two post-deployment windows align with the configured six-hour fingerprint schedule and increased the source-document count from 867 to 988. The 188 documents fetched in the preceding 24 hours also include 67 from the earlier 22 December 03:00 UTC batch. This is database evidence of fingerprint activity, not a direct Vercel cron execution receipt; the Hobby runtime-log retention window did not provide historical invocation logs for those windows.
+
+The metadata ingestion ledger remains queued at cursor page 334 (the next page to request), with 3,290 records seen, 3,285 inserted, 5 updated and zero failed. `last_attempt_at` remains `2026-12-22T02:52:12.832Z`; `started_at` and `finished_at` are null. No post-deployment metadata invocation was present in the ledger at audit time. The next nominal schedule is 23 December 02:00 UTC (07:30 IST). Verify that it advances the cursor before updating GD-304.
+
+GD-1002 remains In Progress: 2,277 Gazette records still lack a primary-PDF relationship. Do not mark it complete until a fresh audit shows zero missing links for reachable official PDFs and separately identifies inaccessible upstream URLs.
 
 ### Fingerprinting worker behaviour
 
@@ -187,6 +212,6 @@ The production run reviewed on 9 December 2026 was `dcccbcfd-a297-4a90-95e1-b05f
 The CLI audit is read-only and does not trigger cron or repair relationships. Keep the production report timestamped; the 9 December snapshot must not be treated as current after a worker run.
 
 
-## Repository and deployment baseline — 22 December 2026
+## Repository and deployment baseline — 23 December 2026
 
-PR #101 (ForgeKit engineering workflow) and PR #100 (Phase 7 accessibility regression contracts) are merged. GitHub Actions CI run #731 passed for main commit `7367bc50895dac2929890b4f924a1a8f4d751d53`, and Vercel reports the matching production deployment as READY. The homepage and `/api/health` returned HTTP 200 during smoke verification. These results establish a stable deployed code baseline; they do not establish historical archive completeness, full readiness-route verification, WCAG conformance or release acceptance.
+PR #101 (ForgeKit engineering workflow), PR #100 (accessibility regression contracts) and subsequent batches through PR #110 are merged. GitHub Actions CI #756 passed for main commit `e73406a94b730735d6dbca25b013fe9a65264625`, and Vercel reports the matching production deployment as READY. The live `/api/health` and `/api/ready` endpoints returned HTTP 200; unauthenticated `/api/cron/ingest` returned HTTP 401. These results establish a stable deployed code baseline and cron authorization gate; they do not establish historical archive completeness, WCAG conformance or release acceptance.

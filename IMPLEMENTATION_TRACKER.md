@@ -1,6 +1,6 @@
 # Gazette Desk — Implementation Tracker
 
-**Reconciled:** 22 December 2026  
+**Reconciled:** 23 December 2026  
 **Repository:** https://github.com/leenusdarnal/sikkim-gazette-research-desk
 
 This file is the repository-visible task register. Keep stable task IDs in use. A status is not upgraded without evidence for that exact task.
@@ -50,8 +50,8 @@ The following earlier descriptions are superseded and must not be used as curren
 |---|---|---|
 | GD-301 | Provider selection and provisioning | Done |
 | GD-302 | Metadata-only schema | Done |
-| GD-303 | Idempotent metadata backfill and incremental ingestion | In Progress — portal reports 12,015 listing rows / 1,202 pages; production archive 3,290 rows, cursor page 334 of 1202; final page 1202 and page 1203 empty verified (22 Dec) |
-| GD-304 | Scheduled metadata ingestion | In Progress — twice-daily 02:00/14:00 UTC Vercel Schedule configured; post-change scheduled execution remains to be verified |
+| GD-303 | Idempotent metadata backfill and incremental ingestion | In Progress — portal reports 12,015 listing rows / 1,202 pages; production archive remains at 3,290 rows and cursor page 334; final page 1202 and page 1203 empty verified (23 Dec) |
+| GD-304 | Scheduled metadata ingestion | In Progress — twice-daily 02:00/14:00 UTC schedule deployed; first post-change metadata invocation is still pending as of 23 Dec 01:10 UTC |
 | GD-305 | Canonical official URL and SHA-256 duplicate detection | Needs Verification |
 | GD-306 | Storage/provider evaluation | Done |
 | GD-307 | Metadata-only Gazette archive search and filters | In Progress |
@@ -92,20 +92,20 @@ The following earlier descriptions are superseded and must not be used as curren
 | ID | Scope | Status |
 |---|---|---|
 | GD-1001 | Read-only archive audit CLI | Implemented; repository CI passed on main commit `7367bc5` |
-| GD-1002 | Fingerprinting worker backfills missing primary-PDF relationships, continues after per-record failures and retries failures on a later schedule | In Progress — 887 primary-PDF record links across 867 SHA-256 identities; 2,403 of 3,290 records remain unlinked (22 Dec audit) |
-| GD-1003 | SHA-256, official URL and file-size integrity checks | Implemented; 22 Dec production audit found 0 invalid document rows; main CI passed |
-| GD-1004 | Duplicate URL/hash and orphan-document diagnostics | Implemented; 0 duplicate URL/hash groups and 0 orphan rows in 22 Dec audit; shared SHA-256 identities reviewed |
+| GD-1002 | Fingerprinting worker backfills missing primary-PDF relationships, continues after per-record failures and retries failures on a later schedule | In Progress — 1,013 primary-PDF record links across 988 SHA-256 identities; 2,277 of 3,290 records remain unlinked (23 Dec audit) |
+| GD-1003 | SHA-256, official URL and file-size integrity checks | Implemented; 23 Dec production audit found 0 invalid document rows; main CI passed |
+| GD-1004 | Duplicate URL/hash and orphan-document diagnostics | Implemented; 0 duplicate URL/hash groups and 0 orphan rows in 23 Dec audit; 25 shared SHA-256 identities reviewed |
 | GD-1005 | Separate active lease from last-attempt time; compare-and-set run transitions and queued/stale diagnostics | In Progress — production snapshot confirms queued run has no active lease and retains `last_attempt_at`; active-claim transition still needs verification |
 | GD-1006 | Regression tests for missing links, duplicate documents and incomplete ingestion | Implemented; main CI #731 passed on `7367bc5`; local suite previously recorded 239 discovered, 234 passed, 5 skipped |
-| GD-1007 | Audit output, tracker and runbook reconciled to measured production state | Updated with 22 Dec read-only production snapshot; refresh after subsequent backfill runs |
+| GD-1007 | Audit output, tracker and runbook reconciled to measured production state | Updated with 23 Dec read-only production snapshot and observed fingerprint activity |
 
 ## Operational evidence and caveats
 
-The 22 December 2026 read-only production snapshot recorded 3,290 Gazette records (all with official PDF URLs), 867 unique SHA-256 source-document rows, 887 primary-PDF relationships (887 distinct records linked) and 2,403 records still missing a primary-PDF relationship. The audit found zero orphan documents, duplicate canonical URL groups, duplicate SHA-256 groups or invalid document metadata. Fingerprinting activity was observed through 22 December 03:52:55 UTC. The unfiltered official portal reports 12,015 listing rows, so the database/source ratio is nominally 27.4% by raw row count; it is not an exact completeness measure because portal rows can repeat Gazette numbers and archive identity/validation rules apply. These values are a dated snapshot, not a completion claim.
+The 23 December 2026 01:10 UTC read-only production snapshot recorded 3,290 Gazette records (all with official PDF URLs), 988 unique SHA-256 source-document rows, 1,013 primary-PDF relationships covering 1,013 distinct records and 2,277 records still missing a primary-PDF relationship. There were zero orphan documents, duplicate canonical URL groups, duplicate SHA-256 groups or invalid document metadata. Fingerprinting activity was observed in the 22 December 18:00 UTC hour (56 documents) and 23 December 00:00 UTC hour (65 documents), adding 121 source-document identities since the 22 December snapshot. The 188 fingerprints in the preceding 24 hours include the earlier 22 December 03:00 UTC batch of 67. The unfiltered official portal reports 12,015 listing rows, so the database/source ratio is nominally 27.4% by raw row count; it is not an exact completeness measure because portal rows can repeat Gazette numbers and archive identity/validation rules apply. These values are a dated snapshot, not a completion claim.
 
 The latest ingestion ledger cursor is page 334, which the worker saves as the **next page to request**. Live unfiltered portal reads returned ten rows on pages 333, 334 and 335. Page 334 has repeated Gazette numbers (66, 69 and 70) with different titles/classifications and separate official PDF URLs; nine rows are dated 28 February–5 March 2020, while the database's minimum `listed_date` remains 12 March 2020. Page 335 contains additional February 2020 rows. Reconcile these entries by full identity (title, displayed date, department, classification and official PDF URL); never infer identity from Gazette number alone.
 
-The portal reports `totalRecords=12015` on pages 334 and 1202. Page 1201 has ten rows, page 1202 has five rows, and page 1203 returns no records. This confirms page 1202 as the final modern-portal page (the last sampled row is dated 8 September 1975). There are 869 pages from the current cursor 334 through page 1202. At the maximum of 25 pages per daily scheduled invocation, at least 35 fully productive runs are required; the run budget, upstream latency and retryable failures may extend this. The source boundary is confirmed, but metadata backfill is not complete.
+The portal reports `totalRecords=12015` on pages 334 and 1202. Page 1201 has ten rows, page 1202 has five rows, and page 1203 returns no records. This confirms page 1202 as the final modern-portal page (the last sampled row is dated 8 September 1975). There are 869 pages from the current cursor 334 through page 1202. At the maximum of 25 pages per invocation and two metadata invocations per day, at least 18 fully productive calendar days are required; the run budget, upstream latency and retryable failures may extend this. The source boundary is confirmed, but metadata backfill is not complete.
 
 The official portal exposes a separate [Old Durbar Gazette Notification](https://www.sikkim.gov.in/mygovernment/olddurbargazettes) page. Its HTML was retrievable on 22 December 2026 and exposes a GET form with `SearchTerm`, `searchMonth` and `searchYear`; its year selector includes at least 1850–1863. The initial grid and sampled year/month requests (2024, 1975, 1850, January 2024, 1890, 1900, 1931, 1950 and 1974) returned “Oops! No Record found.” The collection must not be marked empty based on these responses; its successful query contract, result schema, pagination, document links and coverage remain unresolved.
 
@@ -114,6 +114,31 @@ The [Sikkim State Archives](https://culture.sikkim.gov.in/visitor/archives) sepa
 The ingestion worker is bounded to up to 25 metadata pages per invocation; PDF fingerprinting is bounded to 100 documents per invocation. Both use a shared 50-second work budget. Vercel Schedules configuration: metadata ingestion twice daily (`0 2,14 * * *`, nominally 02:00 and 14:00 UTC); PDF fingerprinting every six hours (`0 */6 * * *`, nominally 00:00, 06:00, 12:00 and 18:00 UTC), with the Hobby plan's 15-minute jitter window. Both path targets explicitly use GET and retain the existing `CRON_SECRET` authorization check. Do not expose or manually handle `CRON_SECRET`.
 
 The audit tool is read-only and does not invoke cron, write to Neon, alter a cursor, repair relationships or declare data complete. Warnings require operator interpretation. Backup/restore rehearsal, alert ownership, independent browser/device/accessibility/security review and the archive access decision remain release gates.
+
+## Verified production refresh — 23 December 2026, 01:10 UTC
+
+This refresh used read-only SELECT queries against the Vercel-linked Neon production branch. No cron route was invoked and no production rows were changed.
+
+| Measure | Verified value |
+|---|---:|
+| Gazette metadata records | 3,290 |
+| Records with official PDF URLs | 3,290 / 3,290 |
+| Unique SHA-256 source-document rows | 988 |
+| Primary-PDF relationship rows | 1,013 |
+| Gazette records with primary-PDF relationships | 1,013 |
+| Records missing a primary-PDF relationship | 2,277 |
+| Orphan source-document rows | 0 |
+| Duplicate canonical URL groups | 0 |
+| Duplicate SHA-256 groups | 0 |
+| Invalid SHA-256 / official URL / byte-size rows | 0 |
+
+Of the 988 source-document identities, 963 are linked to one Gazette record and 25 are linked to two records each. Thirteen linked records retain a record-level official PDF URL that differs from the shared document's canonical URL; this is consistent with SHA-256 content deduplication, not by itself an integrity error.
+
+The source-document table contains 988 rows, up from 867 in the 22 December baseline. The `fetched_at` distribution shows 56 documents in the 22 December 18:00 UTC hour and 65 in the 23 December 00:00 UTC hour. These two activity windows align with the deployed six-hour fingerprint schedule and account for 121 additional document identities. The 188 rows fetched in the preceding 24 hours also include 67 from the earlier 22 December 03:00 UTC batch. The database timestamps are evidence of fingerprinting activity, not a direct Vercel cron execution receipt; the Hobby runtime-log retention window did not provide a historical invocation log for those windows.
+
+The metadata ingestion ledger remains queued at cursor page 334 (the next page to request), with 3,290 seen, 3,285 inserted, 5 updated and zero failed. Its last attempt remains 22 December 02:52:12 UTC; no newer metadata invocation was present in the ledger at the audit time. The next nominal twice-daily schedule is 23 December 02:00 UTC (07:30 IST). Do not mark metadata ingestion complete until the ledger advances and eventually records terminal completion at page 1202.
+
+GD-1002 remains In Progress: 2,277 records still lack a primary-PDF relationship. Continue to distinguish unavailable upstream PDFs from worker failures and do not fabricate fingerprint rows.
 
 ## Status definitions
 
