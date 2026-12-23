@@ -1,7 +1,6 @@
 # Gazette Desk — Operations and Recovery Runbook
 
 **Reconciled:** 22 December 2026  
-**Production:** https://gazette-desk.vercel.app  
 **Database:** Neon PostgreSQL (production branch)
 
 ## 1. Architecture and data boundaries
@@ -77,9 +76,9 @@ The unfiltered portal exposes `totalRecords=12015` on pages 334 and 1202. Page 1
 
 When the scheduled ingestion continuation runs, verify that it starts from PageNo=334 and that the cursor advances over subsequent pages. The official source boundary is already established independently: page 1202 has five rows and page 1203 returns no records. Production ingestion still needs to reach page 1202 and record the terminal ledger state. Do not manually invoke the authenticated production route for this verification.
 
-The official portal exposes a separate [Old Durbar Gazette Notification](https://www.sikkim.gov.in/mygovernment/olddurbargazettes) page. Its HTML was retrievable on 22 December 2026 and exposes a GET form with fields `SearchTerm`, `searchMonth` and `searchYear`; the year selector includes at least 1850–1863. The initial result grid and sampled requests for 2024, 1975, 1850, January 2024, 1890, 1900, 1931, 1950 and 1974 all returned “Oops! No Record found.” This only establishes what the public page returned during those checks; it does not establish that the collection is empty. The successful query syntax, grid schema, pagination, actual records, document URLs and year coverage remain unresolved. Do not create placeholder records or guess direct PDF URLs.
+The official portal exposes a separate Old Durbar Gazette Notification page. Its HTML was retrievable on 22 December 2026 and exposes a GET form with fields `SearchTerm`, `searchMonth` and `searchYear`; the year selector includes at least 1850–1863. The initial result grid and sampled requests for 2024, 1975, 1850, January 2024, 1890, 1900, 1931, 1950 and 1974 all returned “Oops! No Record found.” This only establishes what the public page returned during those checks; it does not establish that the collection is empty. The successful query syntax, grid schema, pagination, actual records, document URLs and year coverage remain unresolved. Do not create placeholder records or guess direct PDF URLs.
 
-The official [Sikkim State Archives](https://culture.sikkim.gov.in/visitor/archives) page describes a separate physical collection of Durbar-period records from 15 secretariat departments, with listed date ranges including 1890–1974. The page says consultation is by permission for bona fide research scholars. Those holdings are not a verified public digital Gazette dataset. Do not automate access to those holdings absent an authorised digital publication and applicable permission.
+The official Sikkim State Archives page describes a separate physical collection of Durbar-period records from 15 secretariat departments, with listed date ranges including 1890–1974. The page says consultation is by permission for bona fide research scholars. Those holdings are not a verified public digital Gazette dataset. Do not automate access to those holdings absent an authorised digital publication and applicable permission.
 
 ### GD-111 — Old Durbar Gazette source discovery
 
