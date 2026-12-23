@@ -86,3 +86,48 @@ export async function runGazettePdfFingerprintBatch({
     failures: failedRecords,
   };
 }
+
+const SAFE_FAILURE_CODES = new Set([
+  "PDF_TIMEOUT",
+  "PDF_SOURCE_UNAVAILABLE",
+  "PDF_UNAVAILABLE_OR_INVALID",
+  "PDF_INVALID",
+]);
+
+/**
+ * Produce a small, sanitized runtime-log summary. Never include record IDs,
+ * source URLs, PDF hashes, response headers or upstream error messages.
+ *
+ * @param {Awaited<ReturnType<typeof runGazettePdfFingerprintBatch>>} result
+ */
+export function summarizeGazettePdfFingerprintBatch(result) {
+  if (
+    !result ||
+    !["completed", "partial"].includes(result.status) ||
+    !Number.isInteger(result.recordsProcessed) ||
+    !Number.isInteger(result.recordsArchived) ||
+    !Number.isInteger(result.recordsFailed) ||
+    !Array.isArray(result.failures)
+  ) {
+    throw new Error("Gazette PDF fingerprint batch result is invalid.");
+  }
+
+  /** @type {Record<string, number>} */
+  const failureCounts = {};
+  for (const failure of result.failures) {
+    const code = SAFE_FAILURE_CODES.has(failure?.code)
+      ? failure.code
+      : "UNKNOWN";
+    failureCounts[code] = (failureCounts[code] ?? 0) + 1;
+  }
+
+  return {
+    status: result.status,
+    recordsProcessed: result.recordsProcessed,
+    recordsArchived: result.recordsArchived,
+    recordsFailed: result.recordsFailed,
+    hasMoreRecords: Boolean(result.hasMoreRecords),
+    budgetExceeded: Boolean(result.budgetExceeded),
+    failureCounts,
+  };
+}
