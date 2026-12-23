@@ -15,12 +15,12 @@ Provide a dependable research interface for discovering Sikkim Government Gazett
 
 The persistent index is **Gazette metadata only**. Store listing metadata, official PDF URL, SHA-256, file size and provenance relationships. Link directly to the official Government PDF.
 
-Do not store PDF binaries, extracted page text, OCR output or a server-side full-text/page-snippet index. The in-browser reader can extract selectable text and perform bounded, user-initiated OCR locally after a PDF is opened. This browser-local feature is separate from persistent archive indexing.
+Do not store PDF binaries, extracted page text, OCR output or a server-side full-text/page-snippet index. The in-browser reader extracts selectable text locally after a PDF is opened. Scanned-page OCR is deferred until the engine, worker and language data can be packaged locally; third-party CDN loading is not permitted.
 
 Consequences for scope:
 - Archive search covers Gazette number, title, department, classification and listed date.
 - Archive search does not provide extracted-PDF-text search, server-generated page snippets or page-level search results.
-- Page-level text search, OCR and metadata comparison belong to the open-document browser workflow only.
+- Page-level text search and metadata comparison belong to the open-document browser workflow only. OCR is deferred pending a locally packaged engine.
 - Any prior roadmap/tracker wording that implies persistent PDF text indexing is superseded.
 
 ## Current implementation and evidence snapshot
@@ -92,7 +92,7 @@ Missing PDF relationships, duplicates, orphan rows and active ingestion states a
 2. Verify the twice-daily metadata ingestion schedule on its next run, then confirm cursor progression, retry behavior, idempotency and terminal status. Fingerprinting activity has been observed in two post-deployment time windows; continue to monitor coverage.
 3. Measure fingerprint coverage and investigate missing/invalid source relationships.
 4. Complete real-browser, physical Android/iOS, keyboard, screen-reader and WCAG 2.2 AA verification.
-5. Verify CSP, PDF.js and OCR worker behavior, CDN failure handling, OCR accuracy and memory/performance on representative devices.
+5. Verify the same-origin CSP and locally bundled PDF.js worker. Keep OCR deferred until its engine and language data can be packaged without remote requests and validated for accuracy and memory use.
 6. Complete independent security review, including PDF URL/redirect handling and browser-side rendering.
 7. Approve backup retention, RPO/RTO, independent backup destination and a successful isolated restore rehearsal.
 8. Assign monitoring/alert owners and response procedures; review Neon/Vercel usage and cost.
