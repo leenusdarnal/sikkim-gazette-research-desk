@@ -112,6 +112,7 @@ export function summarizeGazettePdfFingerprintBatch(result) {
     throw new Error("Gazette PDF fingerprint batch result is invalid.");
   }
 
+  /** @type {Record<string, number>} */
   const failureCounts = {};
   for (const failure of result.failures) {
     const code = SAFE_FAILURE_CODES.has(failure?.code)
