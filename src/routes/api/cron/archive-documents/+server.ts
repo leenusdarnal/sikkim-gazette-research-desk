@@ -3,7 +3,10 @@ import type { RequestHandler } from "./$types";
 
 import { isAuthorizedCronRequest } from "#lib/cron-auth.js";
 import { archiveGazettePdf } from "#lib/server/archive-document.js";
-import { runGazettePdfFingerprintBatch } from "#lib/server/archive-document-worker.js";
+import {
+  runGazettePdfFingerprintBatch,
+  summarizeGazettePdfFingerprintBatch,
+} from "#lib/server/archive-document-worker.js";
 import { findNextGazetteRecordNeedingPdf } from "#lib/server/db/gazette-repository.js";
 
 declare const process: { env: { CRON_SECRET?: string } };
@@ -57,8 +60,16 @@ export const GET: RequestHandler = async ({ fetch, request }) => {
       deadlineAt: deadline,
       maxDocuments: MAX_DOCUMENTS_PER_RUN,
     });
+    console.info(
+      "gazette_pdf_fingerprinting_batch",
+      summarizeGazettePdfFingerprintBatch(result),
+    );
     return json(result, { headers: NO_STORE });
-  } catch {
+  } catch (cause) {
+    console.error("gazette_pdf_fingerprinting_failed", {
+      errorCategory:
+        cause instanceof Error ? "internal_error" : "unknown_error",
+    });
     return json(
       {
         status: "failed",
