@@ -137,13 +137,12 @@ test("document repository persists content deduplication and idempotent links", 
   );
 });
 
-
 test("fingerprinting telemetry is aggregated and excludes record and source details", () => {
   const summary = summarizeGazettePdfFingerprintBatch({
     status: "partial",
-    recordsProcessed: 3,
+    recordsProcessed: 4,
     recordsArchived: 2,
-    recordsFailed: 1,
+    recordsFailed: 2,
     hasMoreRecords: true,
     budgetExceeded: false,
     records: [
@@ -169,9 +168,9 @@ test("fingerprinting telemetry is aggregated and excludes record and source deta
 
   assert.deepEqual(summary, {
     status: "partial",
-    recordsProcessed: 3,
+    recordsProcessed: 4,
     recordsArchived: 2,
-    recordsFailed: 1,
+    recordsFailed: 2,
     hasMoreRecords: true,
     budgetExceeded: false,
     failureCounts: {
