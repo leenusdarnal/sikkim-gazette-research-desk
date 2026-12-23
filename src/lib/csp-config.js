@@ -7,7 +7,7 @@ export const csp = {
     "frame-ancestors": ["none"],
     "object-src": ["none"],
     "script-src": ["self", "wasm-unsafe-eval"],
-    "worker-src": ["self", "blob:", "https://cdn.jsdelivr.net"],
+    "worker-src": ["self", "blob:"],
     "connect-src": [
       "self",
     ],
