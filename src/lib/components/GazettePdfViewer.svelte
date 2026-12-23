@@ -9,7 +9,10 @@
     MAX_PDF_TEXT_PAGES,
   } from "#lib/pdf-text-limits.js";
   import { buildGazetteCitation } from "#lib/gazette-citation.js";
-  import { findPdfTextMatches, splitPdfMatchExcerpt } from "#lib/pdf-text-search.js";
+  import {
+    findPdfTextMatches,
+    splitPdfMatchExcerpt,
+  } from "#lib/pdf-text-search.js";
   import {
     getFocusTrapDestination,
     isViewerPageShortcutTarget,
@@ -122,7 +125,7 @@
       const firstPageText = await readPageText(1);
       if (!destroyed) {
         metadataCheck = compareGazetteMetadata(record, firstPageText);
-        }
+      }
     } catch {
       // Keep PDF viewing available if metadata extraction is not supported.
     } finally {
