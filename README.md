@@ -14,7 +14,7 @@ The persistent archive is **metadata-only**. It stores Gazette listing metadata,
 
 The database does **not** store PDF binaries, extracted page text, server-generated OCR output or page-text search indexes. Do not add server-side PDF text extraction or persistent OCR tables without a new explicit product decision. The in-browser PDF reader may extract selectable text and offer bounded, user-initiated OCR locally; that temporary browser work is not archive indexing.
 
-The archive search at `/archive` searches Gazette metadata (Gazette number, title, department, classification and listed date) and links directly to the official PDF. It does not promise extracted-text search, page snippets or archive-wide full-text search. PDF inspection and page-level reading happen after the user opens the source document.
+The archive search at `/archive` searches Gazette metadata (Gazette number, title, department, classification and listed date) and opens official PDFs through the same-origin reader/proxy. It does not promise extracted-text search, page snippets or archive-wide full-text search. PDF inspection and page-level reading happen after the user opens the source document.
 
 ## Development and verification
 
@@ -40,14 +40,14 @@ The archive audit requires `DATABASE_URL`. It performs SELECT-only queries and d
 
 - Search and filter current official Gazette listings.
 - Browse the indexed metadata archive and stable Gazette detail pages.
-- Open the official PDF in the in-app reader; navigate, zoom, select text and search locally within the open document.
+- Open the official PDF in the in-app reader; navigate, zoom, select text and search locally within the open document. All document navigation stays on Gazette Desk.
 - Compare listing metadata with readable first-page PDF evidence and flag potential discrepancies without silently changing source values or inferring legal effect.
 - Offer bounded, opt-in browser OCR for scanned documents. OCR accuracy and device compatibility remain verification items.
 - Preserve original official source links in citations and saved local bookmarks.
 - Preview PDFs through a same-origin endpoint restricted to official Sikkim Gazette URLs, with byte-range validation, redirect controls and a response-size cap.
 - Use System, Light and Dark appearance modes.
 
-The official portal also exposes a separate [Old Durbar Gazette Notification](https://www.sikkim.gov.in/mygovernment/olddurbargazettes) page. Its form and year/month filters are visible, but the initial grid and sampled filter requests returned “No Record found” during the 22 December 2026 review. It is not yet a verified data source for ingestion. Do not confuse it with the separately described Sikkim State Archives' physical Durbar-period holdings; access to those records is permission-based.
+The official portal also exposes a separate Old Durbar Gazette Notification page. Its form and year/month filters are visible, but the initial grid and sampled filter requests returned “No Record found” during the 22 December 2026 review. It is not yet a verified data source for ingestion. Do not confuse it with the separately described Sikkim State Archives' physical Durbar-period holdings; access to those records is permission-based.
 
 The app is an independent research interface, not an official Government of Sikkim website. The original Gazette PDF is the primary source. Verify the complete original document before citing or relying on a record.
 
@@ -70,4 +70,4 @@ The Vercel Schedules configuration in `vercel.json` runs metadata ingestion twic
 - [Implementation roadmap](ROADMAP.md)
 - [Implementation tracker](IMPLEMENTATION_TRACKER.md)
 - [Operations and recovery runbook](docs/OPERATIONS_RUNBOOK.md)
-- Official source: https://www.sikkim.gov.in/mygovernment/gazettes
+- Official source: Sikkim Government Gazette portal, retrieved server-side by the application.
