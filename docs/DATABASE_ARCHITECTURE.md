@@ -19,12 +19,12 @@
 
 Supabase is a credible alternative if Mumbai data locality is more important than the Vercel-native setup and Neon free-tier storage allowance. Its Free plan currently provides 500 MB database storage and pauses inactive projects after one week; Pro starts at $25/month and includes daily backups for seven days.
 
-Sources (official):
-- [Vercel Marketplace — Neon](https://vercel.com/marketplace/neon)
-- [Neon — Free plan update (2 October 2026)](https://neon.com/blog/neon-free-plan-1-gb-per-project)
-- [Neon — regional latency dashboard](https://neon.com/demos/regional-latency)
-- [Supabase — pricing](https://supabase.com/pricing)
-- [Supabase — available regions](https://supabase.com/docs/guides/platform/regions)
+Provider documentation consulted during the original evaluation (labels only):
+- Vercel Marketplace — Neon
+- Neon — Free plan update (2 October 2026)
+- Neon — regional latency dashboard
+- Supabase — pricing
+- Supabase — available regions
 
 ## Data design
 
