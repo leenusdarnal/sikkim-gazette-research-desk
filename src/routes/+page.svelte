@@ -1077,8 +1077,18 @@
 >    </div>
   </footer>
   {#if viewerLoading}
-    <div class="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Loading document reader">
-      <p class="rounded-xl bg-[var(--surface)] px-5 py-4 text-sm text-[var(--ink)] shadow-xl" role="status">Preparing document reader…</p>
+    <div
+      class="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Loading document reader"
+    >
+      <p
+        class="rounded-xl bg-[var(--surface)] px-5 py-4 text-sm text-[var(--ink)] shadow-xl"
+        role="status"
+      >
+        Preparing document reader…
+      </p>
     </div>
   {:else if selectedRecord && PdfViewerComponent}
     <PdfViewerComponent
@@ -1086,9 +1096,16 @@
       onClose={() => (selectedRecord = null)}
     />
   {:else if viewerError}
-    <div class="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-lg rounded-xl border border-amber-500/30 bg-[var(--surface)] p-4 text-sm shadow-xl" role="alert">
+    <div
+      class="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-lg rounded-xl border border-amber-500/30 bg-[var(--surface)] p-4 text-sm shadow-xl"
+      role="alert"
+    >
       <p>{viewerError}</p>
-      <button class="mt-2 text-xs font-semibold text-[var(--accent)] underline" type="button" onclick={() => (viewerError = "")}>Dismiss</button>
+      <button
+        class="mt-2 text-xs font-semibold text-[var(--accent)] underline"
+        type="button"
+        onclick={() => (viewerError = "")}>Dismiss</button
+      >
     </div>
   {/if}
 </div>
