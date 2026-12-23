@@ -51,7 +51,7 @@
   }
 
   function matchHref(record: PageData["results"][number]) {
-    return record.matchedSourcePdfUrl + "#page=" + record.matchedPage;
+    return "/api/pdf?url=" + encodeURIComponent(record.matchedSourcePdfUrl) + "#page=" + record.matchedPage;
   }
 
   function matchLabel(record: PageData["results"][number]) {
@@ -498,8 +498,6 @@
                 {#if record.matchedPage && record.matchedSourcePdfUrl}
                   <a
                     href={matchHref(record)}
-                    target="_blank"
-                    rel="noreferrer"
                     class="inline-flex min-h-9 w-fit shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[10px] font-semibold text-[var(--accent)] no-underline transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                     aria-label={matchLabel(record)}
                   >
@@ -556,9 +554,7 @@
                   ></a
                 >
                 <a
-                  href={record.sourcePdfUrl}
-                  target="_blank"
-                  rel="noreferrer"
+                  href={"/api/pdf?url=" + encodeURIComponent(record.sourcePdfUrl)}
                   class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-medium text-[var(--ink-muted)] underline underline-offset-4 transition hover:text-[var(--accent)]"
                   >Original PDF ↗</a
                 >
