@@ -24,7 +24,7 @@ test("CSP permits only same-origin runtime resources", () => {
   assert.deepEqual(directives["worker-src"], ["self", "blob:"]);
   assert.deepEqual(directives["connect-src"], ["self"]);
   for (const values of Object.values(directives)) {
-    assert.equal(values.some((value) => /^https?:\\/\\//i.test(value)), false);
+    assert.equal(values.some((value) => /^https?:\/\//i.test(value)), false);
   }
 });
 
