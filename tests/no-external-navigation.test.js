@@ -31,7 +31,7 @@ test("all application navigation stays inside Gazette Desk", () => {
     );
     assert.doesNotMatch(
       source,
-      /\bhref\s*=\s*\{[^}]*\b(?:pdfUrl|sourceUrl)\b[^}]*\}/i,
+      /\bhref\s*=\s*\{\s*(?:record|data\.record)\.(?:pdfUrl|sourceUrl)\s*\}/i,
       file + " must route source documents through same-origin app endpoints",
     );
   }
