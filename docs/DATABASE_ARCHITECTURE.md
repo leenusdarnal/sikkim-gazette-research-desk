@@ -56,14 +56,14 @@ Neon is provisioned and connected to Vercel project `gazette-desk`; the producti
 
 ## Storage decision
 
-Do not mirror official PDFs into Vercel Blob, Neon or another storage service. Open the canonical official PDF directly from the Sikkim Government portal. Neon stores Gazette metadata, official PDF URLs, SHA-256 fingerprints, byte sizes and source relationships only. The fingerprint job may temporarily fetch a PDF to calculate its hash and size, then discards the bytes. No PDF page text or OCR output is stored.
+Do not mirror official PDFs into Vercel Blob, Neon or another storage service. Open the canonical official PDF through the same-origin proxy; the server retrieves it from the Sikkim Government portal. Neon stores Gazette metadata, official PDF URLs, SHA-256 fingerprints, byte sizes and source relationships only. The fingerprint job may temporarily fetch a PDF to calculate its hash and size, then discards the bytes. No PDF page text or OCR output is stored.
 
 
 ## Metadata-only indexing decision — 9 December 2026
 
 The approved archive design indexes Gazette metadata only. Neon stores Gazette listing identity, Gazette number, title, department, classification, listed date, official listing URL, canonical official PDF URL, SHA-256 fingerprint, file size, HTTP validators, source-document relationships and evidenced Gazette-to-Gazette relationships.
 
-**PDF binaries and PDF-derived text are not stored in the database.** The application does not run a server-side PDF text extraction or OCR indexing pipeline. Search covers Gazette metadata fields only. The detail page links directly to the original official Sikkim Government PDF; the browser PDF viewer may render the source document locally, but its contents are not persisted as an archive index.
+**PDF binaries and PDF-derived text are not stored in the database.** The application does not run a server-side PDF text extraction or OCR indexing pipeline. Search covers Gazette metadata fields only. The detail page opens the original official Sikkim Government PDF through a same-origin proxy; the browser PDF viewer may render the source document locally and extract selectable text, but its contents are not persisted as an archive index. Scanned-page OCR is deferred until a local engine package is available.
 
 The source-document fingerprint workflow may temporarily fetch an official PDF to calculate SHA-256 and byte size, then discard the bytes. The database stores only the fingerprint and source metadata. This is not PDF archiving or PDF text extraction.
 
