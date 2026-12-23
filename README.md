@@ -43,7 +43,7 @@ The archive audit requires `DATABASE_URL`. It performs SELECT-only queries and d
 - Open the official PDF in the in-app reader; navigate, zoom, select text and search locally within the open document. All document navigation stays on Gazette Desk.
 - Compare listing metadata with readable first-page PDF evidence and flag potential discrepancies without silently changing source values or inferring legal effect.
 - Keep scanned-PDF OCR deferred until a local-only engine package and representative accuracy benchmarks are ready; scanned pages without selectable text require manual verification.
-- Preserve original official source links in citations and saved local bookmarks.
+- Preserve source identity and provenance in citations and saved local bookmarks without embedding outbound links.
 - Preview PDFs through a same-origin endpoint restricted to official Sikkim Gazette URLs, with byte-range validation, redirect controls and a response-size cap.
 - Use System, Light and Dark appearance modes.
 
@@ -67,6 +67,7 @@ The Vercel Schedules configuration in `vercel.json` runs metadata ingestion twic
 
 ## Project documents
 
+- [Self-contained application and performance policy](docs/SELF-CONTAINED-PERFORMANCE.md)
 - [Implementation roadmap](ROADMAP.md)
 - [Implementation tracker](IMPLEMENTATION_TRACKER.md)
 - [Operations and recovery runbook](docs/OPERATIONS_RUNBOOK.md)
