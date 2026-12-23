@@ -36,6 +36,13 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
   const database = getDatabase();
   const conditions: SQL[] = [];
 
+  const rankExpression = input.query
+    ? sql<number>`ts_rank(
+        ${gazetteRecords.searchVector},
+        plainto_tsquery('simple', ${input.query})
+      )`
+    : sql<number>`0::real`;
+
   if (input.query) {
     // Use the generated tsvector and its GIN index instead of four leading-
     // wildcard ILIKE scans per term. PostgreSQL maintains this index.
@@ -55,12 +62,7 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
   const relevanceOrder =
     input.query && input.sort === "relevance"
       ? [
-          desc(
-            sql<number>`ts_rank(
-              ${gazetteRecords.searchVector},
-              plainto_tsquery('simple', ${input.query})
-            )`,
-          ),
+          desc(rankExpression),
           sql`${gazetteRecords.listedDate} desc nulls last`,
           asc(gazetteRecords.gazetteNumber),
           asc(gazetteRecords.id),
@@ -104,7 +106,7 @@ export async function searchGazetteArchive(input: ArchiveSearchInput) {
       listedDateDisplay: gazetteRecords.listedDateDisplay,
       sourceUrl: gazetteRecords.sourceUrl,
       sourcePdfUrl: gazetteRecords.sourcePdfUrl,
-      score: sql<number>`0::real`,
+      score: rankExpression,
       matchedPage: sql<number | null>`null::integer`,
       matchedSourcePdfUrl: sql<string | null>`null::text`,
       matchedRelationshipType: sql<string | null>`null::text`,
