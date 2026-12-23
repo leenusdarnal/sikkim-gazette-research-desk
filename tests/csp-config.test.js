@@ -19,6 +19,7 @@ test("CSP restricts executable content and frames", () => {
 });
 
 test("CSP permits only same-origin runtime resources", () => {
+  const directives = csp.directives;
   assert.deepEqual(directives["script-src"], ["self", "wasm-unsafe-eval"]);
   assert.deepEqual(directives["worker-src"], ["self", "blob:"]);
   assert.deepEqual(directives["connect-src"], ["self"]);
