@@ -12,7 +12,7 @@ A SvelteKit 3 research interface for discovering Sikkim Government Gazette recor
 
 The persistent archive is **metadata-only**. It stores Gazette listing metadata, the official PDF URL, SHA-256 fingerprint, file size and provenance relationships. The official Sikkim Government PDF remains the source document.
 
-The database does **not** store PDF binaries, extracted page text, server-generated OCR output or page-text search indexes. Do not add server-side PDF text extraction or persistent OCR tables without a new explicit product decision. The in-browser PDF reader may extract selectable text and offer bounded, user-initiated OCR locally; that temporary browser work is not archive indexing.
+The database does **not** store PDF binaries, extracted page text, server-generated OCR output or page-text search indexes. Do not add server-side PDF text extraction or persistent OCR tables without a new explicit product decision. The in-browser PDF reader extracts selectable text locally. Scanned-page OCR is deferred until its engine, worker and language data can be packaged and reviewed locally; no third-party OCR runtime is loaded.
 
 The archive search at `/archive` searches Gazette metadata (Gazette number, title, department, classification and listed date) and opens official PDFs through the same-origin reader/proxy. It does not promise extracted-text search, page snippets or archive-wide full-text search. PDF inspection and page-level reading happen after the user opens the source document.
 
@@ -42,7 +42,7 @@ The archive audit requires `DATABASE_URL`. It performs SELECT-only queries and d
 - Browse the indexed metadata archive and stable Gazette detail pages.
 - Open the official PDF in the in-app reader; navigate, zoom, select text and search locally within the open document. All document navigation stays on Gazette Desk.
 - Compare listing metadata with readable first-page PDF evidence and flag potential discrepancies without silently changing source values or inferring legal effect.
-- Offer bounded, opt-in browser OCR for scanned documents. OCR accuracy and device compatibility remain verification items.
+- Keep scanned-PDF OCR deferred until a local-only engine package and representative accuracy benchmarks are ready; scanned pages without selectable text require manual verification.
 - Preserve original official source links in citations and saved local bookmarks.
 - Preview PDFs through a same-origin endpoint restricted to official Sikkim Gazette URLs, with byte-range validation, redirect controls and a response-size cap.
 - Use System, Light and Dark appearance modes.
