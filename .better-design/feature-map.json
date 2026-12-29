@@ -1,15 +1,81 @@
 {
+  "version": 1,
   "product": "Sikkim Gazette Research Desk",
-  "reviewDate": "2026-12-03",
-  "screens": [
-    {"path": "/", "purpose": "Search the official Sikkim Gazette portal; manage recent searches and saved records; open the PDF reader.", "source": ["src/routes/+page.svelte"], "status": "source-reviewed", "verification": "browser and mobile walkthrough pending"},
-    {"path": "/archive", "purpose": "Search persisted Gazette metadata and indexed page text with department, classification, date and sort filters.", "source": ["src/routes/archive/+page.svelte", "src/routes/archive/+page.server.ts"], "status": "source-reviewed; filter hierarchy improved", "verification": "responsive and interaction QA pending"},
-    {"path": "/gazette/:id", "purpose": "Inspect Gazette details, original official PDF, extracted page text, citations and related records.", "source": ["src/routes/gazette/[id]/+page.svelte", "src/routes/gazette/[id]/+page.server.ts"], "status": "source-reviewed; terminology improved", "verification": "responsive, citation and accessibility QA pending"}
-  ],
-  "shared": [
-    {"area": "Theme", "source": ["src/app.css"], "status": "existing light/dark tokens retained"},
-    {"area": "Global layout", "source": ["src/routes/+layout.svelte"], "status": "shared shell review pending"},
-    {"area": "PDF reader", "source": ["src/lib/components/GazettePdfViewer.svelte"], "status": "separate interaction and accessibility QA pending"}
-  ],
-  "auditReport": ".better-design/app-review.md"
+  "features": [
+    {
+      "id": "home",
+      "name": "Home",
+      "flows": [
+        {
+          "id": "view-home",
+          "name": "View home",
+          "steps": [
+            {
+              "name": "Home",
+              "route": "/",
+              "screen": "src/routes/+page.svelte",
+              "components": [],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "archive",
+      "name": "Archive",
+      "flows": [
+        {
+          "id": "view-archive",
+          "name": "View archive",
+          "steps": [
+            {
+              "name": "Archive",
+              "route": "/archive",
+              "screen": "src/routes/archive/+page.svelte",
+              "components": [],
+              "data": [
+                "src/lib/server/archive-document-errors.js",
+                "src/lib/server/archive-document-worker.js",
+                "src/lib/server/archive-document.js",
+                "src/lib/server/db/archive-source-documents.js",
+                "src/routes/api/archive/search/+server.ts",
+                "src/routes/api/cron/archive-documents/+server.ts"
+              ]
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "gazette",
+      "name": "Gazette",
+      "flows": [
+        {
+          "id": "view-gazette-detail",
+          "name": "View gazette detail",
+          "steps": [
+            {
+              "name": "Gazette detail",
+              "route": "/gazette/:id",
+              "screen": "src/routes/gazette/[id]/+page.svelte",
+              "components": [
+                "src/lib/components/GazettePdfViewer.svelte",
+                "src/lib/components/GazetteSectionFooter.svelte",
+                "src/lib/components/GazetteSectionHeader.svelte"
+              ],
+              "data": [
+                "src/lib/server/db/gazette-repository.ts",
+                "src/routes/api/archive/gazettes/[id]/+server.ts",
+                "src/routes/api/gazettes/+server.ts"
+              ]
+            }
+          ]
+        }
+      ],
+      "components": []
+    }
+  ]
 }
