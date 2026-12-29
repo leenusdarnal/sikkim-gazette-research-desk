@@ -9,7 +9,9 @@ import { normalizePortalDate } from "./gazette-parser.js";
  * @param {{ gazetteNumber?: string; date?: string; department?: string }} listing
  * @param {string} firstPageText
  * @returns {{
- *   status: 'consistent' | 'review' | 'not-compared';
+ *   status: 'consistent' | 'partial' | 'review' | 'not-compared';
+ *   comparedFields: string[];
+ *   unavailableFields: string[];
  *   pdfGazetteNumber: string | null;
  *   pdfDate: string | null;
  *   pdfDepartment: string | null;
@@ -28,6 +30,8 @@ export function compareGazetteMetadata(listing, firstPageText) {
       pdfDate: null,
       pdfDepartment: null,
       warnings: [],
+      comparedFields: [],
+      unavailableFields: [],
     };
   }
 
@@ -141,21 +145,32 @@ export function compareGazetteMetadata(listing, firstPageText) {
     );
   }
 
-  const comparable = Boolean(
-    (listingNumber && pdfGazetteNumber) ||
-    (listingDate && pdfDate) ||
-    (listingDepartment && pdfDepartment),
-  );
+  const expectedFields = [
+    ["gazette number", listingNumber, documentNumber],
+    ["date", listingDate, pdfDate],
+    ["department", listingDepartment, pdfDepartment],
+  ].filter(([, listingValue]) => Boolean(listingValue));
+
+  const comparedFields = expectedFields
+    .filter(([, , documentValue]) => Boolean(documentValue))
+    .map(([field]) => field);
+  const unavailableFields = expectedFields
+    .filter(([, , documentValue]) => !documentValue)
+    .map(([field]) => field);
 
   return {
     status: warnings.length
       ? "review"
-      : comparable
-        ? "consistent"
-        : "not-compared",
+      : comparedFields.length === 0
+        ? "not-compared"
+        : unavailableFields.length > 0
+          ? "partial"
+          : "consistent",
     pdfGazetteNumber,
     pdfDate,
     pdfDepartment,
+    comparedFields,
+    unavailableFields,
     warnings,
   };
 }
