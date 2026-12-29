@@ -15,12 +15,12 @@ Provide a dependable research interface for discovering Sikkim Government Gazett
 
 The persistent index is **Gazette metadata only**. Store listing metadata, official PDF URL, SHA-256, file size and provenance relationships. Link directly to the official Government PDF.
 
-Do not store PDF binaries, extracted page text, OCR output or a server-side full-text/page-snippet index. The in-browser reader extracts selectable text locally after a PDF is opened. Scanned-page OCR is deferred until the engine, worker and language data can be packaged locally; third-party CDN loading is not permitted.
+Do not store PDF binaries, extracted page text, OCR output or a server-side full-text/page-snippet index. The in-browser reader extracts selectable text locally after a PDF is opened. Scanned-PDF OCR is outside approved product scope and must not be implemented or reintroduced.
 
 Consequences for scope:
 - Archive search covers Gazette number, title, department, classification and listed date.
 - Archive search does not provide extracted-PDF-text search, server-generated page snippets or page-level search results.
-- Page-level text search and metadata comparison belong to the open-document browser workflow only. OCR is deferred pending a locally packaged engine.
+- Page-level text search and metadata comparison belong to the open-document browser workflow only. Scanned-PDF OCR is outside approved product scope.
 - Any prior roadmap/tracker wording that implies persistent PDF text indexing is superseded.
 
 ## Current implementation and evidence snapshot
