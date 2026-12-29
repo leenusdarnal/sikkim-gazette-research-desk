@@ -1,174 +1,136 @@
-# Gazette Desk — ForgeKit UI audit
+# Full UI audit — Sikkim Gazette Research Desk
 
 **Audit date:** 30 December 2026  
-**Production URL:** https://gazette-desk.vercel.app  
-**Repository application baseline:** `7fc9c965d0d6a43210f21ff4d27bf32a7d8c5436` (application source; tracker-only PR #121 later merged as `f2be239f9520aa05c3127bcc983e85704af44c02`)  
-**Design authority:** repository `DESIGN.md`; current design tokens retained.
+**Product design authority:** repository `DESIGN.md` and existing `src/app.css` tokens.  
+**Better Design account usage:** primary account attempted first; second account used successfully for full-app rules, feature-map generation/validation, principle reviews and structural review.
 
-## Summary
+## Audit scope and method
 
-**Three public route screens found and inspected:** `/`, `/archive`, `/gazette/:id`. Their source was reviewed. The shared application shell and PDF reader component were also source-reviewed. Better Design structural review returned PASS for the homepage, shared shell and PDF reader source; it returned FAIL for the archive and detail pages.
+Discovered three user-facing SvelteKit routes from the repository tree: `/`, `/archive`, and `/gazette/:id`. Separate shared surfaces include the global shell/theme toggle, archive empty/unavailable states, detail provenance/citation states, and the PDF reader dialog and its comparison states. API routes were not treated as user-facing screens, but health/readiness and authenticated workers are listed as coverage/operations checks.
 
-**Findings:** 0 critical, 2 serious, 0 moderate, 2 minor. One additional documentation/coverage gap exists in the stale Better Design feature map.
+Read all available page and server source, the shared layout, PDF reader, header/footer/theme component sources, `src/app.css`, `DESIGN.md`, ForgeKit instructions, the previous audit and tracker. The old Better Design feature map did not validate (missing `version: 1` and superseded persistent-page-text descriptions). A schema-valid metadata-only map was regenerated and validated with Better Design; its three flows correspond to the actual route tree. It is included in the companion map update.
 
-This is a **partial UI audit**, not visual or accessibility acceptance. The production pages were read and route responses checked, but interactive task walkthroughs, geometry capture, contrast measurements, keyboard-only acceptance and screen-reader testing were not completed.
+## Finding count
 
-## Scope and evidence
+- Critical: 0
+- Serious: 2
+- Moderate: 0
+- Minor: 2
+- Coverage/documentation gap: 1
 
-| Screen | Route/source | Evidence |
-|---|---|---|
-| Homepage / live portal search | `/` — `src/routes/+page.svelte` | Live page read; HTTP 200; source structure PASS; comprehension check |
-| Indexed archive | `/archive` — `src/routes/archive/+page.svelte`, `+page.server.ts` | Live page read; HTTP 200; 6,759 records / 338 pages; source structure FAIL; comprehension check |
-| Gazette detail | `/gazette/:id` — `src/routes/gazette/[id]/+page.svelte` | Populated detail route read; HTTP 200; source structure FAIL |
-| Shared shell | `src/routes/+layout.svelte`, section header/footer | Source reviewed; structure PASS |
-| PDF reader | `src/lib/components/GazettePdfViewer.svelte` | Source reviewed; structure PASS; live reader interaction not reached |
+This is a source-led full-app audit with live page/read checks. It is **not** a full rendered visual acceptance: the required DOM geometry captures and interactive first-visit browser runs were not completed. No score or WCAG pass is claimed.
 
-The archive displays official PDF links. A known official Gazette PDF was retrieved through the same-origin PDF route and its document text was readable. The detail screen visibly distinguishes portal metadata from the authoritative official Gazette PDF and presents official listing/PDF links and a citation-copy control.
+## Positive findings
 
-### Source-derived positive evidence
+- The homepage contains skip navigation, named main navigation, accessible search region, theme control, recent-search and saved-record affordances.
+- The archive source contains labelled search and filter controls, status messaging for result counts, empty/unavailable state handling and pagination navigation.
+- The detail route distinguishes the official Gazette PDF as authoritative evidence from the portal's listing fields, and exposes official source links and a citation-copy control.
+- The PDF reader source has explicit states for potential discrepancies, consistent comparison, partial comparison and not-compared outcomes; the metadata comparison remains browser-local.
+- The same-origin PDF path was read with a known official PDF and yielded readable document content.
+- The live homepage, archive and populated detail route returned HTTP 200; the archive displayed 6,759 records / 338 pages.
+- Better Design structural review: homepage PASS; PDF reader PASS; indexed archive FAIL; Gazette detail FAIL. PASS means source structure only.
 
-- Homepage: skip link, named main navigation, saved-Gazette and recent-search controls, accessible theme-control name, labelled search region and search input.
-- Archive: skip link, named search input, labels for department/classification/date fields, result-count status announcement, empty/error messaging, active-filter removal links and archive pagination navigation.
-- Detail: source-provenance warning says the official Gazette PDF is authoritative and portal metadata is an indexing aid; citation-copy control is present.
-- PDF reader source has explicit metadata-comparison states including discrepancy review, consistent, partial and not-compared. The comparison remains browser-side.
-- The current product design is preserved. No unrelated catalog design system, dependency or framework was introduced.
+## Serious findings
 
-## Findings
+### UI-01 — Archive filters require an additional discovery action
 
-### Serious
+- **Rule:** `visible-sections`
+- **Evidence:** Derived (Better Design source-structure check)
+- **Location:** `src/routes/archive/+page.svelte:187–196`
+- **Screens:** `/archive`
+- **Finding:** Department, classification, date and sorting controls are placed inside a collapsed `<details>` disclosure. Better Design flags the extra click as hiding content.
+- **Impact:** A new researcher may not discover the archive's most useful refinements.
+- **Smallest fix to test:** Replace the disclosure with a visible, compact heading and its existing filter fields, keeping the fields grouped and responsive. Validate actual 390px and 320px layouts before committing to this change.
+- **Acceptance:** New visitor can find and apply department/date filters without coaching at desktop and mobile, by pointer, touch and keyboard; active selections remain visible and are represented in URL state.
 
-#### UI-01 — Optional filter panel hides content behind an accordion
+### UI-02 — Hover underline treatment repeated on record/detail links
 
-- **Rule:** Better Design `visible-sections`
-- **Screen:** `/archive`
-- **Source:** `src/routes/archive/+page.svelte:187–196`
-- **Evidence type:** Derived (source structure review)
-- **Observed:** The department, classification, date and sorting controls are inside a native `<details>` / `<summary>` disclosure. The structural review flags this as page content hidden behind an extra click.
-- **Context:** The source intentionally labels these as “Optional refinements” and leaves them collapsed when no filters are active. This is a deliberate density trade-off, not proof that the design is unusable.
-- **Smallest proposed fix:** Validate the first-visit task with a real keyboard/touch walkthrough. If people fail to discover filters, replace the disclosure with a visible, compact filter heading and controls; do not expose every optional field by default without evidence.
-- **Proof test:** On desktop and 390px/320px mobile, ask a first-time visitor to filter by department and date without coaching; confirm the disclosure is discoverable, keyboard-operable, and preserves selections.
-
-#### UI-02 — Record links underline on hover
-
-- **Rule:** Better Design `underline-hover`
+- **Rule:** `underline-hover`
+- **Evidence:** Derived (Better Design source-structure check)
+- **Locations:** `src/routes/archive/+page.svelte:457`; `src/routes/gazette/[id]/+page.svelte:74,289`
 - **Screens:** `/archive`, `/gazette/:id`
-- **Source:** `src/routes/archive/+page.svelte:457`; `src/routes/gazette/[id]/+page.svelte:74,289`
-- **Evidence type:** Derived (source structure review)
-- **Observed:** Record/detail links add hover underline treatments. The structural reviewer flags this repeated pattern on both screens.
-- **Smallest proposed fix:** Use the existing row hover and accent-colour treatment for pointer hover; preserve a clearly visible keyboard focus ring and a non-colour-only focus indication.
-- **Proof test:** Compare pointer hover, keyboard focus and touch behavior on archive record titles and detail links; verify no loss of link affordance or focus visibility.
+- **Finding:** Archive record titles and Gazette detail links add an underline on hover.
+- **Impact:** The interaction departs from the existing row-hover treatment and repeats an inconsistent visual cue.
+- **Smallest fix to test:** Use the current row-hover/accent treatment on pointer hover; preserve a strong keyboard `:focus-visible` outline with adequate contrast.
+- **Acceptance:** Pointer, keyboard and touch interactions remain understandable; focus indication does not rely on color alone.
 
-### Minor
+## Minor findings
 
-#### UI-03 — “Metadata” is unexplained insider terminology
+### UI-03 — “Metadata” may be unfamiliar to the public audience
 
-- **Rule:** Better Design comprehension / mom test
-- **Screens:** homepage and archive
-- **Source:** homepage copy in `src/routes/+page.svelte`; archive copy in `src/routes/archive/+page.svelte:130–140`
-- **Evidence type:** Inferred from text-only comprehension checks
-- **Observed:** The checker flags “metadata” as a term unfamiliar to a first-time visitor. It estimated 18 seconds to explain the homepage and 28 seconds for the archive; these are heuristic copy budgets, not user-study timings.
-- **Smallest proposed fix:** Prefer “Gazette details” or explain “metadata” once as “details shown in the official listing, such as title, department and date.”
-- **Proof test:** Repeat the comprehension check after any copy change; do not remove legally or operationally important source distinctions.
+- **Evidence:** Inferred from Better Design text comprehension checks.
+- **Locations:** `src/routes/+page.svelte` and `src/routes/archive/+page.svelte:130–140`
+- **Finding:** “Metadata” is flagged as insider terminology.
+- **Smallest fix to test:** Use “Gazette details” in the public-facing explanation, or briefly define it as listing details such as title, department and date without changing the product's technical architecture.
 
-#### UI-04 — Archive explanation is longer than the comprehension target
+### UI-04 — Archive purpose takes too long to explain
 
-- **Rule:** Better Design comprehension / fifteen-second test
-- **Screen:** `/archive`
-- **Source:** `src/routes/archive/+page.svelte:130–140`
-- **Evidence type:** Inferred from text-only comprehension check
-- **Observed:** The checker estimated approximately 28 seconds to explain the archive. It also counted six fields, but those fields are inside the collapsed optional-refinements disclosure on the initial view; the six-field count is therefore not confirmed as an initial-screen obstruction.
-- **Smallest proposed fix:** Shorten the introductory copy to one clear sentence; keep filter explanations beside the controls that need them.
-- **Proof test:** Repeat the copy check and then confirm the first viewport still explains that the archive searches indexed Gazette listing details and opens the official PDF.
+- **Evidence:** Inferred from text-only comprehension review.
+- **Location:** `src/routes/archive/+page.svelte:130–140`
+- **Finding:** Better Design estimated a 28-second explanation for the archive; it also counts six filter fields, although those fields are currently inside the disclosure.
+- **Smallest fix to test:** Reduce the introduction to one direct sentence explaining that the archive searches collected Gazette listing details and links to the original official PDF.
 
-## Documentation and coverage gap
+## Feature map and coverage gap
 
-### UI-05 — Better Design feature map is stale and invalid for the current reader
+### UI-05 — Previous Better Design feature map was stale and schema-invalid
 
-- **File:** `.better-design/feature-map.json`
-- **Evidence type:** Derived
-- **Observed:** The map is dated 3 December 2026 and describes the archive as searching “indexed page text” and the detail page as displaying “extracted page text.” Those descriptions conflict with the approved metadata-only architecture and the explicit OCR-out-of-scope decision. The Better Design feature-map reader rejected the file because it lacks the required `version: 1` field.
-- **Smallest proposed fix:** Reconcile the map with the current route tree and approved scope, add the required schema version, and describe only metadata search plus browser-local selectable-text extraction after a PDF is opened. Do not add persistent page text or OCR.
-- **Proof test:** The feature-map reader accepts the map and its route/component inventory matches the current SvelteKit route tree.
+- **Evidence:** Measured by the Better Design feature-map reader (validation failure).
+- **Location:** `.better-design/feature-map.json`
+- **Finding:** The old file lacked `version: 1` and described persistent indexed page text/extracted page text, which conflicts with the metadata-only decision. The regenerated valid map now contains the three current route flows and metadata-only archive scope.
+- **Follow-up:** Keep the map updated with route/data/component changes; do not reintroduce persistent PDF text or OCR.
 
-## Checks not run or not completed
+## Per-screen coverage
 
-| Check | Status | Reason |
+| Screen / surface | Source review | Better Design structural result | Live evidence | Not yet verified |
+|---|---|---|---|---|
+| Home `/` | Done | PASS | HTTP 200; page read | Geometry, real task completion, keyboard, screen reader, 320/390 widths |
+| Archive `/archive` | Done | FAIL: UI-01 | HTTP 200; 6,759 / 338 visible | Search/filter interaction, URL state, paging, geometry, responsive overflow, keyboard |
+| Gazette detail `/gazette/:id` | Done | FAIL: UI-02 | Populated route HTTP 200 | Clipboard result, missing-data states, focus/keyboard, geometry |
+| Shared shell/theme | Done | PASS | Source reviewed | Contrast ratios in rendered light/dark themes, menu/keyboard |
+| PDF reader/dialog | Done | PASS | Known PDF route readable | Open/close/Escape, focus restoration, page navigation, performance |
+| Archive empty/unavailable | Source branches reviewed | Not separately checked | Not independently forced in production | Loading/empty/error differentiation, Retry, retained filters |
+| Gazette comparison states | Source branches reviewed | PDF reader PASS | Not all states forced with fixtures | Consistent/partial/review/not-compared visual and speech announcements |
+
+## Additional checks and limitations
+
+| Check | Status | Explanation |
 |---|---|---|
-| Interactive first-visit walkthroughs (hurry, doubt, small-screen, literal, breaker) | Not run | Better Design generated the five walk scripts, but its instructions require an interactive browser for every step. The connected Browser Use session did not execute; TinyFish could not start because its wallet balance was -$0.05. |
-| Search/filter submission, pagination and URL state | Not verified | No interactive browser control was available; source only was reviewed. |
-| Browser back/forward and invalid query parameters | Not verified | No interactive browser control was available. |
-| Keyboard-only end-to-end task, Escape and focus restoration | Not verified | No interactive browser control was available. |
-| Screen-reader output | Not verified | No assistive-technology session was available. |
-| 320px/390px geometry and horizontal overflow | Not measured | Firecrawl mobile/narrow captures were produced, but Better Design `inspect-spacing` requires a DOM geometry capture script and a second measurement call; that capture could not be run. |
-| Contrast ratios, target sizes and focus-ring measurements | Not measured | Rendered DOM geometry and color sampling were unavailable. |
-| PDF reader dialog and large-PDF behavior | Not verified | Source reviewed; live reader flow not opened and no representative large-PDF profile run. |
-| Lighthouse performance/accessibility/best-practices/SEO | Pending | Mobile and desktop Lighthouse jobs were started; their inline audits had not completed at report time. No scores are claimed. |
-| Independent Semgrep scan | Not run | No usable scan action was available through the connected Semgrep account/tools. |
-| Full official portal pagination total | Not refreshed | Official portal returned HTTP 200, but its dynamic page timed out in Browserless and the static scrape did not expose the current `totalRecords` value. |
+| Better Design app review rules | Completed via second account | Full-app coverage instructions retrieved |
+| Hierarchy, spacing, typography, color, accessibility, search, navigation, data-states principles | Retrieved | Used as review criteria; not equivalent to measured results |
+| Feature-map schema | Completed via second account | New schema-valid 3-route map generated and read successfully |
+| Comprehension tests | Previously run; repeated principles loaded | Heuristic textual review, not a real user study |
+| Rendered DOM spacing at 1440 / 1728 / 390 / 320 | Not completed | Inspect-spacing returned a capture-script requirement; no browser terminal/capture session was available to execute the signed DOM script and submit measurements |
+| Better Design five first-visit walks | Not completed | Tool's own instructions require a real browser for every step; Browser Use did not run and TinyFish had insufficient balance |
+| Manual keyboard task and Escape/focus return | Not completed | No interactive browser session |
+| Screen reader / assistive technology | Not completed | No assistive technology session |
+| WCAG contrast and non-text contrast ratios | Not measured | Computed rendered colors/backgrounds were not captured |
+| Mobile tap-target geometry | Not measured | Requires live DOM geometry |
+| Lighthouse / Core Web Vitals | Pending / not evidenced | Do not claim results until an audit result is returned |
+| Semgrep independent scan | Not available | The linked organization is not eligible for project/scan actions on its current plan; only account identification and discovery are allowed |
+| Official Gazette portal current total | Not refreshed | Dynamic portal timed out in Browserless; old 12,015 / 1,202 boundary remains historical |
+| Vercel current main | Not deployed | Ignored Build Step cancels current main deploys; live alias remains on older READY deployment |
 
-## Review method and constraints
+## Design principles applied
 
-- Read the repository's ForgeKit instructions and `DESIGN.md`; retained the existing design system and metadata-only product scope.
-- Used Better Design app review rules, hierarchy/spacing/search/navigation principles, comprehension checks, feature-map inspection and screen-structure checks.
-- Used Firecrawl and Browserless to read the live homepage, archive, detail route and a known PDF; used GitHub source reads for the shared shell and PDF reader.
-- Did not edit application code or run destructive/production-changing actions.
-- Do not interpret source structure PASS as rendered visual approval, WCAG conformance or end-to-end acceptance.
+The existing design is the system: calm institutional palette, current type and spacing tokens, restrained surfaces, source-led hierarchy and accessible focus. Better Design principles applied to the audit:
 
-## Conclusion
+1. Make the research task and source authority the first visual read; de-emphasize secondary controls rather than decorating them.
+2. Use consistent spacing groups; keep dense record metadata readable and aligned.
+3. Keep three leading type roles per view where practical; use clear line lengths and readable labels.
+4. Reserve the action color for genuine actions and selected/focus states; measure text contrast against its actual surface.
+5. Keep search and refinements as one system, show removable active filters, preserve them in URL state and keep a filtered-empty state recoverable.
+6. Distinguish loading, empty, error, overflow and loaded states. Never present an unavailable database as a zero-result archive.
+7. Preserve focus, keyboard access, non-colour status cues and the existing dark/light theme.
 
-The UI has a coherent research workflow and strong source-provenance language, but the archive filter discoverability and repeated hover underline patterns need review. The highest priority is to run real browser task walkthroughs at desktop, 390px and 320px, then decide whether to adjust the optional filter disclosure and hover treatment. Copy refinements and the stale feature map follow. No visual, responsive, accessibility or performance acceptance is claimed until the missing checks above are completed.
+## Ordered next work
 
----
+1. Execute real browser walkthrough and DOM captures at 1440, 1728, 390 and 320px, including each major panel/state.
+2. Apply the two serious source fixes in small batches and re-run build, lint, tests and structural review.
+3. Apply the two minor copy improvements and repeat comprehension checks.
+4. Complete keyboard, screen-reader, contrast and touch-target acceptance.
+5. Receive mobile/desktop Lighthouse results and profile the PDF reader with a representative large document.
+6. Refresh tracker and feature map with measurements and evidence; do not close GD-006/007, GD-202/203/206, GD-401–405 or GD-503/504 until the matching checks pass.
 
-## Previous 3 December 2026 audit (historical)
+## Audit conclusion
 
-The prior audit is retained below for traceability. Its findings and planned actions are historical and must not override the 30 December evidence above.
-
-# Better Design audit — Sikkim Gazette Research Desk
-
-**Review date:** 3 December 2026  
-**Scope:** Home search (`/`), indexed archive (`/archive`), Gazette detail (`/gazette/:id`), shared theme tokens and primary navigation.
-
-## Method and evidence
-
-- Reviewed the route source and shared CSS from the repository's `main` branch.
-- Used Better Design whole-app review guidance, comprehension checks, design-system extraction and first-visit task definition.
-- The comprehension checks were source/copy reviews, not live visitor sessions.
-- No real browser walkthrough, physical-device test, screen-reader session or deployed responsive-width capture was completed. Those remain verification tasks.
-
-## Findings and actions
-
-| Priority | Finding | Evidence | Action |
-|---|---|---|---|
-| P1 | Archive search presents all filters and sorting alongside the main query field, increasing initial visual complexity. | `src/routes/archive/+page.svelte` | Moved department, classification, date and sorting controls into a disclosure labelled “Filters and sorting”; it opens automatically when advanced filters are active. |
-| P1 | “Listing metadata” and “Portal date” are technical/ambiguous labels. | `src/routes/gazette/[id]/+page.svelte` | Renamed to “Gazette details” and “Date listed on official portal”. |
-| P1 | The archive unavailable state used wording that implied the database was never connected. That is stale now that Neon is provisioned. | Archive route copy and `src/routes/archive/+page.server.ts` fallback | Changed the visible heading to “Indexed archive is temporarily unavailable”. The underlying server error still needs a separate runtime-aware review. |
-| P2 | Navigation and page shells are not fully consistent across home, archive and detail. | Route headers | Keep as a follow-up; align shared header and mobile navigation without removing direct routes. |
-| P2 | Home page introductory content and controls need a rendered density review. | `src/routes/+page.svelte` | Follow up with actual desktop/mobile captures before making structural changes. |
-
-## Accessibility and terminology review
-
-- Archive search inputs and select controls are wrapped in visible labels.
-- Active-filter removal links include screen-reader text.
-- Gazette detail actions are text-labelled; the initial concern about icon-only controls was not substantiated by the inspected source and is not treated as a confirmed defect.
-- Preserve visible keyboard focus and the existing light/dark theme tokens.
-- Expand abbreviations such as OCR at first use in user-facing explanatory copy where practical.
-
-## Existing design direction
-
-Retain the existing calm institutional palette and SvelteKit + Tailwind CSS v4 implementation. Prefer clearer hierarchy, restrained surfaces, readable contrast and consistent spacing over a wholesale visual redesign.
-
-## Remaining verification
-
-1. Run Svelte diagnostics, Prettier, unit tests and production build.
-2. Capture `/`, `/archive` and `/gazette/:id` at 390px, 768px, 1440px and 1728px.
-3. Test advanced filters with and without active values, including browser back/forward.
-4. Verify light and dark theme contrast and focus visibility.
-5. Complete keyboard-only and screen-reader checks.
-6. Run the real first-visit task: find a record, narrow by filter, open the official PDF and copy a page citation.
-7. Confirm the unavailable-state copy against a genuine database outage, not only a mocked state.
-
-## Status
-
-Source-level audit and the initial archive/detail copy improvements are implemented on the audit branch. No production deployment or ingestion operation was initiated.
-
+The product has a solid source-led research structure and correct provenance emphasis. The archive filter disclosure and repeated hover underline patterns need correction or first-visit evidence. The audit is comprehensive at the repository/source and live-route level, but visual geometry, interactive browser task completion, screen-reader behavior, contrast and performance acceptance remain unverified. No UI code was changed during this audit.
