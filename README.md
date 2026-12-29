@@ -65,6 +65,10 @@ The Vercel Schedules configuration in `vercel.json` runs metadata ingestion twic
 - Backup/restore rehearsal, independent backup evidence, monitoring/alert ownership, independent security review, browser/device/accessibility QA and the public/restricted access decision remain release gates unless newer evidence is recorded.
 - Archive and detail pages currently emit `noindex,nofollow` pending the access decision.
 
+## Deployment policy
+
+Vercel is the sole hosting platform. Automatic Git-triggered builds and Preview deployments are disabled; GitHub Actions runs CI only. A production release requires an explicit request from the project owner and a manual Vercel deployment. GitHub Pages is not used. See the [deployment controls and release procedure](docs/OPERATIONS_RUNBOOK.md#2-deployment-controls-and-explicit-release-authorization).
+
 ## Project documents
 
 - [Implementation roadmap](ROADMAP.md)
