@@ -305,3 +305,20 @@ Used GitHub, Vercel, Neon, Firecrawl, Browserless and Better Design for reposito
 **Archive integrity checks: PASS for the measured document tables. Fingerprint coverage: INCOMPLETE. Metadata backfill: INCOMPLETE / current portal baseline stale. UI source review: PARTIAL; two serious structural findings and minor copy findings recorded. Manual accessibility, interactive browser and performance acceptance: NOT VERIFIED. Current main deployment: NOT DEPLOYED. Project release: NOT ACCEPTED.**
 
 No production rows, schedules, deployment configuration or secrets were changed.
+
+
+## Full ForgeKit UI audit — 30 December 2026
+
+A route-complete source and live-page audit was performed with Better Design. The earlier feature map was schema-invalid and contradicted metadata-only scope; a new version-1 map has been generated and read successfully on branch `audit/ui-map-2026-12-30`.
+
+- Public routes found: `/`, `/archive`, `/gazette/:id`; shared shell, theme toggle, PDF reader and state surfaces included in source review.
+- Better Design structural checks: homepage PASS; PDF reader PASS; archive FAIL (serious `visible-sections` and `underline-hover`); Gazette detail FAIL (serious `underline-hover`). These are source checks, not rendered visual approval.
+- UI findings: two serious issues (archive filter discovery; hover-underlining of record/detail links), two minor copy/comprehension issues (unexplained “metadata”; archive introduction too long), plus feature-map drift/schema failure now corrected on audit branch.
+- Better Design design/UX principles reviewed: hierarchy, spacing, typography, color, accessibility, archive search, navigation and data states. Existing `DESIGN.md` and `src/app.css` remain the design authority; no catalog system was imposed.
+- Not yet verified: rendered geometry at 1440/1728/390/320, interactive first-visit walks, search/pagination/back-forward behavior, keyboard-only task, Escape/focus restoration, screen-reader output, contrast ratios, mobile tap targets and Lighthouse scores. Do not claim WCAG or visual acceptance.
+- Detailed ranked report: `.better-design/app-review.md` on branch `audit/full-ui-audit-2026-12-30`.
+- Schema-valid metadata-only feature map: `.better-design/feature-map.json` on branch `audit/ui-map-2026-12-30`.
+
+### UI acceptance status
+
+GD-006: Needs Verification; GD-007: Needs Verification; GD-202/GD-203: Needs Verification; GD-206: In Progress; GD-307: route/source reviewed, interaction QA pending; GD-401/GD-403: live detail links/citation control checked, interaction QA pending; GD-503: Not Accepted; GD-504: Not Measured / pending. No UI fixes were applied because this turn was an audit-first pass. Production data and deployment configuration remain unchanged.
