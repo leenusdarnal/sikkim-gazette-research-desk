@@ -10,7 +10,7 @@ Maintain a dependable research interface for discovering Sikkim Government Gazet
 
 - The persistent archive is **Gazette metadata only**: listing metadata, official PDF URL, SHA-256, file size and provenance relationships.
 - Do not persist PDF binaries, extracted page text, OCR output or page-text search indexes.
-- PDF text selection, page-level search and bounded, user-initiated OCR are browser-local features after a user opens the official document. They are not archive indexing.
+- PDF text selection and page-level search are browser-local features after a user opens the official document. Scanned-page OCR is out of scope and is not supported.
 - Use direct official Sikkim Government PDF URLs. The official PDF is the primary source; portal listing metadata is discovery metadata.
 - When listing metadata and PDF evidence disagree, preserve both values and flag the discrepancy. Do not silently rewrite source values or infer legal effect.
 - Preserve the existing SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS v4, Vercel, Neon PostgreSQL and Drizzle stack. Do not introduce a replacement framework, database, provider or new dependency without a demonstrated need and owner approval.
@@ -37,6 +37,12 @@ The five skills are available in `.agents/skills/` (canonical in-repository copi
 
 Do not force every skill onto a trivial edit. The skill files guide the process; this file and the project roadmap/tracker remain authoritative for Gazette-specific decisions.
 
+## Instruction discovery and skill-use evidence
+
+`AGENTS.md` is the canonical, version-controlled source for project-wide instructions. `.github/copilot-instructions.md` is a short GitHub Copilot adapter that points back to this source; it is not a second policy source.
+
+Do not assume that any agent automatically discovers `AGENTS.md`, `.agents/skills/` or `.github/skills/`. Before relying on them in a different execution environment, check that environment's current documented instruction and skill discovery paths and verify discovery in an actual session when possible. The presence of a file, reading its contents or manually applying its guidance does not prove native loading or invocation. Report those states accurately. Do not add another host-specific adapter or duplicate policy unless a real environment requires it and the owner approves maintaining it.
+
 ## User-interface and design work
 
 For any change to a user-facing screen, visual system, component behavior or interaction pattern:
@@ -59,12 +65,16 @@ A successful build or automated accessibility scan does not, by itself, establis
 - The archive audit command is intended to be read-only and requires `DATABASE_URL`; verify its SELECT-only behavior before using it. A report or count mismatch is not proof of source completeness or data loss.
 - Do not describe a scheduled invocation, queued run, successful health endpoint or a small sample of PDF URLs as proof that historical ingestion or fingerprinting is complete.
 - Keep source values and provenance intact. Treat inaccessible upstream documents separately from invalid or missing metadata.
+- Before introducing a dependency, CI action, external service, API, skill, plugin, MCP integration or other third-party capability, assess its source and immutable revision, licence, maintenance, required permissions, data flow and secret access, compatibility, cost, alternatives and rollback. Do not install or execute a tool merely because it is recommended or available.
+- Keep CI permissions least-privilege. Pin third-party GitHub Actions to full commit SHAs and review action changes, workflow permissions and the code paths that receive secrets. Never expose production credentials to untrusted pull-request code.
 
-## Project environment and checks
+## Project environment and quality gates
 
 The package manifest requires Node.js `>=22.17.0 <23` and npm. Use the repository's lockfile and install with `npm ci`.
 
-For code changes, run the applicable targeted tests and the full project checks:
+### Baseline checks
+
+For application code, tests, runtime configuration, workflows or dependency changes, run all project checks:
 
 ```sh
 npm run check
@@ -73,10 +83,22 @@ npm test
 npm run build
 ```
 
-Also inspect the complete diff and run `git diff --check` in a local checkout. For documentation-only changes, check Markdown links, headings, internal consistency and whether status statements are supported by evidence. Do not claim a command or hosted CI check passed unless its actual result was inspected.
+For documentation-only changes, inspect local references, headings, internal consistency and whether status statements are supported by evidence. Maintained Markdown must follow the repository's self-contained-content rule: do not add outbound Markdown hyperlinks or raw external URLs. Run the relevant tests and rely on hosted CI for the complete PR result.
+
+For every change, inspect the complete diff and run `git diff --check` in a local checkout. Report the exact commands and hosted CI run for the exact head commit. A local pass does not establish a hosted CI pass.
+
+### Conditional checks
+
+- **User-interface changes:** run relevant UI tests and verify rendered behavior with realistic content at affected narrow and wide widths. Check supported themes, keyboard use, visible focus, labels, status feedback and reduced motion as applicable. Distinguish browser observations from automated checks.
+- **Database, archive-ingestion, fingerprinting or migration changes:** verify migration and rollback safety in a non-production environment, preserve metadata-only archive constraints, and use read-only production inspection unless the owner explicitly authorizes a production mutation.
+- **Authentication, authorization, PDF proxying, CSP, external integrations, secrets, permissions or CI supply-chain changes:** apply threat modeling and production-code review appropriate to the changed trust boundary; test both allowed and rejected paths.
+- **Deployment and operational changes:** perform the relevant deployment/health or smoke checks and record the exact environment and scope. Do not manually invoke production cron routes as a substitute for observing scheduled executions.
+
+### Optional diagnostics
+
+Use Lighthouse, extended browser journeys, property-based tests, fuzzing, mutation testing or deeper dependency analysis when the task's risk justifies them. They are diagnostics, not automatic merge blockers. Do not convert an optional or noisy signal into a required gate without a stable policy, clear remediation owner and explicit project decision.
 
 Use `npm run audit:archive` only for an explicitly scoped, read-only archive audit with the required environment configured. Use `npm run smoke:live` only when live route verification is relevant; report exactly which routes were checked. Do not run production cron jobs as a substitute for observing their scheduled executions.
-
 ## Evidence and status discipline
 
 Keep these states distinct:
