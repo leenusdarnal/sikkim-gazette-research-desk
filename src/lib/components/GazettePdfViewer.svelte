@@ -550,9 +550,9 @@
           <p
             class="mt-3 rounded-lg border border-[var(--line)] p-3 text-xs leading-5 text-[var(--ink-secondary)]"
           >
-            The first-page header did not contain enough readable Gazette metadata
-            for an automatic comparison. Scanned-page OCR is not supported.
-            Verify the printed heading in the visible PDF.
+            The PDF header lacks enough readable metadata for comparison.
+            Scanned-page OCR is not supported; verify the printed heading
+            manually.
           </p>
         {/if}
         {#if extracted}
