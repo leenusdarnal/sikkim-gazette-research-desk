@@ -1,6 +1,6 @@
 # Gazette Desk — Operations and Recovery Runbook
 
-**Reconciled:** 22 December 2026  
+**Reconciled:** 29 December 2026  
 **Database:** Neon PostgreSQL (production branch)
 
 ## 1. Architecture and data boundaries
@@ -137,7 +137,7 @@ For suspected data-integrity problems:
 
 ## 8. Known release gates
 
-The following remain open until new evidence is recorded: historical metadata backfill and PDF fingerprint coverage reconciliation; independent backup and restore rehearsal; monitoring/alert ownership; independent security review; real-browser and physical Android/iOS QA; screen-reader and WCAG 2.2 AA review; local OCR packaging and accuracy checks (deferred; not an active release gate); and the public/restricted access decision. Do not mark the service production-ready solely because the application is deployed or `/api/ready` returns HTTP 200.
+The following remain open until new evidence is recorded: historical metadata backfill and PDF fingerprint coverage reconciliation; independent backup and restore rehearsal; monitoring/alert ownership; independent security review; real-browser and physical Android/iOS QA; screen-reader and WCAG 2.2 AA review; and the public/restricted access decision. Do not mark the service production-ready solely because the application is deployed or `/api/ready` returns HTTP 200.
 
 
 ## Gazette PDF fingerprint reconciliation and ingestion run-state diagnostics
