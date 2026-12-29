@@ -1,7 +1,7 @@
 /**
  * Build a source citation for a Gazette, optionally including a verified
- * in-view page number. The portal/PDF metadata remains verbatim and the
- * source provenance is described without embedding an outbound URL.
+ * in-view page number. The official PDF URL is retained as plain-text
+ * provenance so copied citations remain independently verifiable.
  *
  * @param {{
  *   title?: string | null;
@@ -30,6 +30,7 @@ export function buildGazetteCitation(record, page) {
     ", " +
     (record.department || "department not listed") +
     pageReference +
-    ". Source: official Sikkim Government Gazette; document accessed through Gazette Desk."
+    ". Original PDF: " +
+    record.pdfUrl
   );
 }
