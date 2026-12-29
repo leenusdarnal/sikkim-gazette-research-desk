@@ -1,6 +1,6 @@
 # ForgeKit adoption
 
-**Status:** adopted for repository engineering workflow  
+**Status:** adopted for repository engineering workflow and design method  
 **Upstream:** [leenusdarnal/ForgeKit](https://github.com/leenusdarnal/ForgeKit)  
 **Pinned source revision:** [a10eccc39faac843ed2c86ea7476e64681325fd3fb9803acad585d6d11d66cac](https://github.com/leenusdarnal/ForgeKit/commit/a10eccc39faac843ed2c86ea7476e64681325fd3fb9803acad585d6d11d66cac)  
 **Source snapshot date:** 21 December 2026  
@@ -36,5 +36,19 @@ Only the guidance relevant to the Gazette Desk is enforced through `AGENTS.md`. 
 ## Skill selection and maintenance
 
 Select skills by task risk and type; do not impose all five on every small edit. For a future ForgeKit refresh, review the upstream release and change history, compare each adopted skill, update both mirrors together, update this pinned revision and verify byte-for-byte parity. Do not update skills automatically without reviewing changes against this project's constraints.
+
+
+## Design method adopted
+
+This project also adopts ForgeKit's design workflow and design-specification method from upstream revision [d78dae20069803a6bd464e275615660a071d2d266](https://github.com/leenusdarnal/ForgeKit/commit/d78dae20069803a6bd464e275615660a071d2d266):
+
+- [Agent Design Guide](https://github.com/leenusdarnal/ForgeKit/blob/d78dae20069803a6bd464e275615660a071d2d266/docs/AGENT-DESIGN-GUIDE.md) for the task-first inspect/reuse/implement/verify workflow.
+- [Project Design Specification Standard](https://github.com/leenusdarnal/ForgeKit/blob/d78dae20069803a6bd464e275615660a071d2d266/docs/DESIGN-SPECIFICATION-STANDARD.md) for evidence labels, design authority, tokens, component contracts and responsive behavior.
+- [ForgeKit Design Playbook](https://github.com/leenusdarnal/ForgeKit/blob/d78dae20069803a6bd464e275615660a071d2d266/docs/DESIGN-SYSTEM-GUIDE.md) for task hierarchy, composition, typography, colour, surfaces and visual critique.
+- [Interface Design and Data Visualization Guide](https://github.com/leenusdarnal/ForgeKit/blob/d78dae20069803a6bd464e275615660a071d2d266/docs/INTERFACE-DESIGN-AND-DATA-VISUALIZATION.md) for interaction, information architecture, accessibility and data presentation.
+
+The Gazette Desk's project-owned [design specification](../DESIGN.md) is the single place for its visual and interaction baseline. It is intentionally marked as a draft based on observed source code and the dated `.better-design/app-review.md` audit; it does not claim unverified responsive, accessibility or visual acceptance.
+
+ForgeKit contributes the method, not the product's appearance. Existing Gazette Desk tokens, source-integrity requirements, product decisions and platform constraints remain authoritative. The design guide does not authorize a wholesale redesign, new UI dependencies or copying ForgeKit site components/styles.
 
 The regression tests in `tests/forgekit-skills.test.js` verify that every canonical `.agents/skills/` file remains byte-for-byte identical to its `.github/skills/` Copilot mirror. This keeps CI deterministic and offline; upstream changes still require a deliberate review before the pinned revision and both local copies are updated.
