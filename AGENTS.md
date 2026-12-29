@@ -17,10 +17,13 @@ Maintain a dependable research interface for discovering Sikkim Government Gazet
 
 ## Start every task with repository evidence
 
-1. Read the relevant parts of `README.md`, `ROADMAP.md`, `IMPLEMENTATION_TRACKER.md` and `docs/OPERATIONS_RUNBOOK.md` before changing the corresponding area.
-2. Inspect the current implementation, tests, recent history, CI workflow and actual target branch. Do not rely on stale summaries or old production snapshots as current evidence.
-3. Identify the user outcome, exact behavior/files affected, acceptance criteria, non-goals, dependencies and rollback/data implications.
-4. Preserve approved decisions and useful existing behavior. Keep changes focused; avoid speculative features, broad refactors and unnecessary tooling.
+1. Scan the lesson titles in `docs/KNOWN-FAILURES.md`; read and verify only entries relevant to the files, workflow or symptoms involved.
+2. Read the relevant parts of `README.md`, `ROADMAP.md`, `IMPLEMENTATION_TRACKER.md` and `docs/OPERATIONS_RUNBOOK.md` before changing the corresponding area.
+3. Inspect the current implementation, tests, recent history, CI workflow and actual target branch. Do not rely on stale summaries or old production snapshots as current evidence.
+4. Identify the user outcome, exact behavior/files affected, acceptance criteria, non-goals, dependencies and rollback/data implications.
+5. Preserve approved decisions and useful existing behavior. Keep changes focused; avoid speculative features, broad refactors and unnecessary tooling.
+
+After resolving a meaningful failure, update an applicable lesson or add a concise, evidence-backed entry to `docs/KNOWN-FAILURES.md`. Do not record speculative causes, transient outages or routine mistakes; verify that the documented prevention and CI evidence match the fix.
 
 ## Use the adopted ForgeKit skills selectively
 
