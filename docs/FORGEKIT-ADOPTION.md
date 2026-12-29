@@ -1,60 +1,115 @@
 # ForgeKit adoption
 
-**Status:** adopted for repository engineering workflow and design method  
-**Upstream:** leenusdarnal/ForgeKit  
-**Pinned source revision:** a10eccc39faac843ed2c86ea7476e64681325fd3fb9803acad585d6d11d66cac  
-**Source snapshot date:** 21 December 2026  
+**Status:** adopted against the latest reviewed upstream baseline  
+**Upstream repository:** `leenusdarnal/ForgeKit`  
+**Pinned upstream main revision:** `1ce62fcc3eeea42f669e95da6c97dbd89b3867160fc295e11d2a7e7e2c04de0f`  
+**Upstream revision date:** 29 December 2026  
+**Adoption review:** 30 December 2026  
 **License:** MIT
 
-## What is adopted
+## Purpose and boundaries
 
-This repository adopts ForgeKit's five core, language-agnostic skills:
+ForgeKit is adopted as a language-agnostic engineering method, not as an application scaffold or a replacement framework. Gazette Desk's existing product decisions and project-owned guidance remain authoritative.
 
-1. Research and Documentation
-2. Spec-Driven Development
-3. Debug and Verify
-4. Production Code Review
-5. Threat Modeling
-
-The upstream skill files are retained verbatim, including their ForgeKit attribution, metadata and MIT license declaration. The in-repository copies under `.agents/skills/` are canonical for this project. Matching copies under `.github/skills/` provide GitHub Copilot discovery and must remain byte-identical.
-
-The project-specific operating rules live in the root `AGENTS.md`. GitHub Copilot is directed to the same rules through `.github/copilot-instructions.md`.
-
-## Adoption boundaries
-
-ForgeKit is adopted as an engineering workflow, not as a framework or application scaffold. This change does not:
+This adoption does not:
 
 - replace the existing SvelteKit, Neon, Drizzle or Vercel architecture;
-- change the approved metadata-only Gazette archive model;
-- add runtime or development dependencies;
-- import ForgeKit's documentation website, templates, examples, validator or CI workflows;
-- create a new product feature or alter production data;
-- certify security, accessibility, data completeness or release readiness.
+- change the metadata-only archive model or source-provenance rules;
+- bring scanned-PDF OCR back into scope;
+- add runtime or development dependencies, external services or integrations;
+- import ForgeKit's documentation website, site components, templates, validator or CI workflows;
+- copy ForgeKit-specific incidents as if they occurred in Gazette Desk;
+- certify live agent-host compatibility, security, accessibility, data completeness or release readiness.
 
-Only the guidance relevant to the Gazette Desk is enforced through `AGENTS.md`. The project roadmap, implementation tracker and operations runbook remain the source of truth for project scope, acceptance and operational status.
+The project keeps its own instructions, design authority, known-failure register, quality checks and operational safeguards. ForgeKit supplies the method and review criteria.
 
-## Skill selection and maintenance
+## Adopted reusable skills
 
-Select skills by task risk and type; do not impose all five on every small edit. For a future ForgeKit refresh, review the upstream release and change history, compare each adopted skill, update both mirrors together, update this pinned revision and verify byte-for-byte parity. Do not update skills automatically without reviewing changes against this project's constraints.
+The five relevant language-agnostic skills remain:
 
+1. `research-and-documentation`
+2. `spec-driven-development`
+3. `debug-and-verify`
+4. `production-code-review`
+5. `threat-modeling`
 
-## Known failures and engineering lessons
+The canonical project copies are under `.agents/skills/`; `.github/skills/` contains the GitHub Copilot mirrors. Their current contents were compared with the five corresponding upstream skill files at the pinned revision and matched, so no unnecessary skill-file rewrite was made. The regression test in `tests/forgekit-skills.test.js` continues to enforce equality between the project canonical copies and their mirrors.
 
-This repository also adopts ForgeKit's Known Failures and Engineering Lessons practice from upstream revision d78dae2, file `docs/KNOWN-FAILURES.md`. The Gazette Desk keeps a project-specific, evidence-backed register at `docs/KNOWN-FAILURES.md` rather than importing unrelated ForgeKit repository-specific examples.
+Select skills by documented trigger. Do not load all skills for every task. A skill file being present or read does not prove that an agent natively discovered or invoked it; describe actual use accurately.
 
-Before changing code, tests, configuration or operational documentation, scan the lesson titles and verify whether a relevant entry still applies. After a meaningful fix, update an applicable lesson or add a concise entry only after its cause, prevention and verification are established. The register is engineering memory, not a CI log, issue tracker or substitute for the adopted `debug-and-verify` skill.
+## Latest six-control adoption baseline
 
-## Design method adopted
+The latest ForgeKit adoption workflow requires six controls. Gazette Desk maps them as follows.
 
-This project also adopts ForgeKit's design workflow and design-specification method from upstream revision d78dae20069803a6bd464e275615660a071d2d266:
+| Control | Gazette Desk implementation | Status and evidence |
+|---|---|---|
+| 1. Canonical project instructions and agent compatibility | `AGENTS.md` is canonical. `.github/copilot-instructions.md` is a short adapter pointing to it. | Repository structure and adapter inspected. A live GitHub Copilot session has not been used to verify automatic instruction/skill discovery; compatibility is not claimed as runtime-certified. |
+| 2. Project-owned design guidance | `DESIGN.md` is the single project design authority and is linked from `AGENTS.md`. | Existing draft retained. It records observed conventions and explicitly does not claim unverified design or accessibility acceptance. |
+| 3. Project-owned known-failure memory | `docs/KNOWN-FAILURES.md` is linked from and required by `AGENTS.md`. | The register contains a verified Gazette Desk Prettier failure and its prevention/verification evidence. |
+| 4. Safe engineering practice | `AGENTS.md` contains project-specific scope, evidence, approval, data-protection, change-integrity and reporting rules. | Updated to distinguish instruction discovery, skill use, safe actions and honest completion evidence. |
+| 5. Project quality gates | `AGENTS.md` classifies baseline, conditional and optional checks and records the project's exact commands. | Existing CI checks are preserved; UI, data, trust-boundary and operational checks are conditional on the changed area. Optional diagnostics do not become universal merge blockers. |
+| 6. Security and supply-chain controls | `AGENTS.md` defines least-privilege, production-data, secret-handling and third-party evaluation requirements. | Current CI workflows were inspected: action references use full commit SHAs and the CI workflows declare `contents: read`. This is a repository configuration check, not a broader security certification. |
 
-- Agent Design Guide for the task-first inspect/reuse/implement/verify workflow.
-- Project Design Specification Standard for evidence labels, design authority, tokens, component contracts and responsive behavior.
-- ForgeKit Design Playbook for task hierarchy, composition, typography, colour, surfaces and visual critique.
-- Interface Design and Data Visualization Guide for interaction, information architecture, accessibility and data presentation.
+### Instruction discovery limitation
 
-The Gazette Desk's project-owned [design specification](../DESIGN.md) is the single place for its visual and interaction baseline. It is intentionally marked as a draft based on observed source code and the dated `.better-design/app-review.md` audit; it does not claim unverified responsive, accessibility or visual acceptance.
+The canonical instruction file and Copilot adapter exist, but file presence is not proof that an execution environment loaded them. An actual session in the target agent/client must confirm instruction precedence, skill discovery and usable permissions before making a runtime-compatibility claim. This remains an explicit verification item rather than an assumed success.
 
-ForgeKit contributes the method, not the product's appearance. Existing Gazette Desk tokens, source-integrity requirements, product decisions and platform constraints remain authoritative. The design guide does not authorize a wholesale redesign, new UI dependencies or copying ForgeKit site components/styles.
+No additional host-specific adapters or duplicate instruction sources are added by this refresh. Maintain an adapter only where a real target environment needs it and the owner agrees to maintain it.
 
-The regression tests in `tests/forgekit-skills.test.js` verify that every canonical `.agents/skills/` file remains byte-for-byte identical to its `.github/skills/` Copilot mirror. This keeps CI deterministic and offline; upstream changes still require a deliberate review before the pinned revision and both local copies are updated.
+## Design method
+
+The latest upstream design guidance was reviewed at the pinned revision:
+
+- `docs/AGENT-DESIGN-GUIDE.md` for the inspect, task framing, reuse, implement and verify sequence.
+- `docs/DESIGN-SPECIFICATION-STANDARD.md` for evidence labels, design authority, tokens, component contracts and responsive behavior.
+- `docs/DESIGN-SYSTEM-GUIDE.md` for hierarchy, composition, typography, colour and surfaces.
+- `docs/INTERFACE-DESIGN-AND-DATA-VISUALIZATION.md` for information architecture, interaction, accessibility and data presentation.
+- `docs/DESIGN-SPECIFICATION-GUIDE.md` for human-facing review and approval of substantial design specifications.
+
+The Gazette Desk's `DESIGN.md` remains the single project design source. ForgeKit contributes a method, not a visual style to copy. Product requirements, source integrity and platform constraints take precedence over stylistic preferences. Do not create another design specification when the existing one answers the need.
+
+## Safe engineering, quality and security rules
+
+The adopted operating approach is intentionally expressed in the project-owned `AGENTS.md`, rather than copied wholesale from upstream:
+
+- Inspect the real repository and current instructions before acting; preserve user changes and established decisions.
+- Separate verified facts, assumptions and unknowns; plan material changes and use the smallest complete fix.
+- Obtain the required authorization before destructive, irreversible, costly, production-impacting or externally visible actions.
+- Never suppress failures or weaken a required check to make CI green.
+- Verify actual behavior, review the complete diff, and report checks that were skipped, blocked or not run.
+- Classify checks as baseline, conditional or optional; make only reliable, owned and explicitly adopted checks merge blockers.
+- Review dependency, action, service, API, skill, plugin and tool provenance, immutable revision, licence, permissions, data flow, secret access, maintenance, compatibility, cost and rollback before adoption.
+- Use least privilege, protect secrets, validate untrusted inputs and preserve production data unless a specific mutation is authorized.
+
+### Gazette Desk baseline verification
+
+For application code, tests, runtime configuration, workflows or dependency changes, the required checks remain:
+
+```sh
+npm run check
+npm run lint
+npm test
+npm run build
+```
+
+The package installation uses `npm ci` with the repository lockfile. Conditional checks include rendered-browser and accessibility review for UI work, migration/rollback review for data changes, threat modeling for trust-boundary changes, and relevant operational smoke checks. Lighthouse, property-based, mutation and other deeper diagnostics remain optional unless a risk-specific decision adopts them.
+
+The project remains metadata-only: Gazette metadata, official PDF URL, SHA-256, file size and provenance relationships are retained. PDF text selection and page-level search are browser-local after a user opens the official document; scanned-page OCR is out of scope. No PDF binaries, extracted page text or OCR output are persisted.
+
+## Upstream guidance reviewed
+
+At the pinned revision, the following current ForgeKit guidance was reviewed and selectively mapped:
+
+- `docs/FIRST-PROJECT-WORKFLOW.md` — existing-project adoption and six-control baseline.
+- `docs/AI-AGENT-COMPATIBILITY.md` — instruction discovery, adapters and live-session verification.
+- `docs/MAKE-NO-MISTAKES.md` — safe engineering practice.
+- `docs/QUALITY-GATES.md` — baseline, conditional, optional and informational checks.
+- `docs/SECURITY-AND-SUPPLY-CHAIN.md` — security boundaries and third-party assessment.
+- `docs/SKILL-USAGE-AND-QUALITY.md` — skill selection and evidence states.
+- `docs/KNOWN-FAILURES.md` — evidence-backed engineering lessons.
+
+The relevant design guides are listed above. Upstream documents, workflows, templates and validator code are not copied merely to match their filenames.
+
+## Maintenance
+
+When refreshing ForgeKit again, inspect the upstream revision and change history, compare only the skills and guides relevant to Gazette Desk, preserve source/licence notices, adapt the six controls to current project needs, and verify the resulting checks. Update the pinned revision only after that review. Do not auto-import unrelated upstream changes or introduce a second source of truth.
