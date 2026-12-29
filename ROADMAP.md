@@ -1,6 +1,6 @@
 # Gazette Desk — Implementation Roadmap
 
-**Baseline:** 23 December 2026  
+**Baseline:** 29 December 2026  
 **Platform:** SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS v4, Vercel and Neon PostgreSQL.
 
 This roadmap is sequence-driven. Status is evidence-based; a merged change, a green CI run, a READY deployment, a production data backfill and user acceptance are distinct milestones.
@@ -92,7 +92,7 @@ Missing PDF relationships, duplicates, orphan rows and active ingestion states a
 2. Verify the twice-daily metadata ingestion schedule on its next run, then confirm cursor progression, retry behavior, idempotency and terminal status. Fingerprinting activity has been observed in two post-deployment time windows; continue to monitor coverage.
 3. Measure fingerprint coverage and investigate missing/invalid source relationships.
 4. Complete real-browser, physical Android/iOS, keyboard, screen-reader and WCAG 2.2 AA verification.
-5. Verify the same-origin CSP and locally bundled PDF.js worker. Keep OCR deferred until its engine and language data can be packaged without remote requests and validated for accuracy and memory use.
+5. Verify the same-origin CSP and locally bundled PDF.js worker. Scanned-PDF OCR is outside approved product scope and is not a release gate.
 6. Complete independent security review, including PDF URL/redirect handling and browser-side rendering.
 7. Approve backup retention, RPO/RTO, independent backup destination and a successful isolated restore rehearsal.
 8. Assign monitoring/alert owners and response procedures; review Neon/Vercel usage and cost.
