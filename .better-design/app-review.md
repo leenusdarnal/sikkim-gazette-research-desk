@@ -134,3 +134,30 @@ The existing design is the system: calm institutional palette, current type and 
 ## Audit conclusion
 
 The product has a solid source-led research structure and correct provenance emphasis. The archive filter disclosure and repeated hover underline patterns need correction or first-visit evidence. The audit is comprehensive at the repository/source and live-route level, but visual geometry, interactive browser task completion, screen-reader behavior, contrast and performance acceptance remain unverified. No UI code was changed during this audit.
+
+## Expanded Better Design checks — 30 December 2026
+
+Primary account tool limits were worked around using the connected second Better Design account. This expanded the source review with independent hierarchy, spacing, typography, color, accessibility, search, navigation and data-state principles, screen-level comprehension and first-visit task script generation.
+
+### Additional comprehension findings (tool read source text, not rendered text)
+
+- Homepage: 372 words counted, heuristic explanation time about 132 seconds; four visible form fields; serious findings for long sentences, excessive introductory copy and search setup crowding the main task; minor “metadata” terminology and an overly styled saved-record block.
+- Archive: 205 words, heuristic explanation time about 91 seconds; five filter fields, seven actions counted, serious findings for long copy, too many simultaneous actions/filters and a crowded result-row action hierarchy; minor “metadata” terminology. The six filter fields are in a collapsed disclosure; actual first-screen field visibility must be verified in a browser.
+- Gazette detail: 157 words, heuristic explanation time about 57 seconds; serious icon-only action finding; minor “metadata” terminology. Source review shows the main Copy citation button already has visible text. The potential icon-only finding is therefore likely the dynamic related-record link whose accessible name is generated from the relationship type; the rendered target must be identified before changing it.
+- These comprehension findings are source-text heuristics. They are not real visitor timing or visual measurement, and the checker accidentally included some Svelte source fragments in the homepage sentence count. Treat the visible-copy and field-count figures as provisional, not as measured screen geometry.
+
+### First-visit walkthrough readiness
+
+Better Design successfully generated five task-walk scripts: hurry, doubt, small-screen, literal and breaker. Its own instructions require those steps to be executed in a real browser, with saved screenshots and actual observations. They were not executed because TinyFish could not start (wallet below zero) and Browser Use did not supply an interactive session. The scripts are not evidence of successful or failed user journeys.
+
+### Design-system direction
+
+Better Design confirms this is an existing screen set: retain its own design. It returned no catalog matches and expressly advises against imposing a catalog system. Keep `DESIGN.md`, `src/app.css`, the institutional palette, type, radius and spacing tokens. Apply principles to the existing design, not a wholesale restyle.
+
+### Full rendered checks still missing
+
+- `inspect-spacing` returned capture scripts but no measured states. Do not claim a geometry score.
+- Required states at 1440, 1728, 390 and 320px were not captured and submitted.
+- WCAG text and non-text contrast ratios, tap target dimensions and focus-ring geometry remain unmeasured.
+- First-visit scripts remain unrun; route, filter, pagination, back/forward, PDF dialog, Escape and focus restoration remain unverified.
+- No interactive UI edits were made in this audit pass.
