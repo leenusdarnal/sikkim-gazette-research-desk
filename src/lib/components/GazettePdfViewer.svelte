@@ -542,9 +542,20 @@
           </section>
         {:else if metadataCheck?.status === "consistent"}
           <p class="mt-3 text-xs leading-5 text-[var(--ink-muted)]">
-            The readable Gazette number/date and department in the PDF header
-            appear consistent with the portal listing. This is not a legal
-            verification.
+            All available Gazette number, date and department fields in the
+            portal listing were readable and appear consistent with the PDF
+            heading. This is not a legal verification.
+          </p>
+        {:else if metadataCheck?.status === "partial"}
+          <p
+            class="mt-3 rounded-lg border border-[var(--line)] p-3 text-xs leading-5 text-[var(--ink-secondary)]"
+          >
+            Only part of the portal metadata could be compared with readable
+            first-page PDF text. Checked:
+            {metadataCheck.comparedFields.join(", ")}. Not readable:
+            {metadataCheck.unavailableFields.join(", ")}. Verify the remaining
+            fields against the original document; scanned-page OCR is not
+            supported.
           </p>
         {:else if metadataCheck?.status === "not-compared"}
           <p

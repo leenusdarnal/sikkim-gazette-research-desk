@@ -9,7 +9,9 @@ import { normalizePortalDate } from "./gazette-parser.js";
  * @param {{ gazetteNumber?: string; date?: string; department?: string }} listing
  * @param {string} firstPageText
  * @returns {{
- *   status: 'consistent' | 'review' | 'not-compared';
+ *   status: 'consistent' | 'partial' | 'review' | 'not-compared';
+ *   comparedFields: string[];
+ *   unavailableFields: string[];
  *   pdfGazetteNumber: string | null;
  *   pdfDate: string | null;
  *   pdfDepartment: string | null;
@@ -28,6 +30,8 @@ export function compareGazetteMetadata(listing, firstPageText) {
       pdfDate: null,
       pdfDepartment: null,
       warnings: [],
+      comparedFields: [],
+      unavailableFields: [],
     };
   }
 
@@ -40,6 +44,8 @@ export function compareGazetteMetadata(listing, firstPageText) {
       pdfGazetteNumber: null,
       pdfDate: null,
       pdfDepartment: null,
+      comparedFields: [],
+      unavailableFields: [],
       warnings: [],
     };
   }
@@ -141,21 +147,40 @@ export function compareGazetteMetadata(listing, firstPageText) {
     );
   }
 
-  const comparable = Boolean(
-    (listingNumber && pdfGazetteNumber) ||
-    (listingDate && pdfDate) ||
-    (listingDepartment && pdfDepartment),
-  );
+  const expectedFields = [
+    {
+      field: "gazette number",
+      listingValue: listingNumber,
+      documentValue: documentNumber,
+    },
+    { field: "date", listingValue: listingDate, documentValue: pdfDate },
+    {
+      field: "department",
+      listingValue: listingDepartment,
+      documentValue: pdfDepartment,
+    },
+  ].filter((entry) => Boolean(entry.listingValue));
+
+  const comparedFields = expectedFields
+    .filter((entry) => Boolean(entry.documentValue))
+    .map((entry) => entry.field);
+  const unavailableFields = expectedFields
+    .filter((entry) => !entry.documentValue)
+    .map((entry) => entry.field);
 
   return {
     status: warnings.length
       ? "review"
-      : comparable
-        ? "consistent"
-        : "not-compared",
+      : comparedFields.length === 0
+        ? "not-compared"
+        : unavailableFields.length > 0
+          ? "partial"
+          : "consistent",
     pdfGazetteNumber,
     pdfDate,
     pdfDepartment,
+    comparedFields,
+    unavailableFields,
     warnings,
   };
 }
