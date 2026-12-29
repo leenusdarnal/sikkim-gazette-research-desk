@@ -50,3 +50,5 @@ This project also adopts ForgeKit's design workflow and design-specification met
 The Gazette Desk's project-owned [design specification](../DESIGN.md) is the single place for its visual and interaction baseline. It is intentionally marked as a draft based on observed source code and the dated `.better-design/app-review.md` audit; it does not claim unverified responsive, accessibility or visual acceptance.
 
 ForgeKit contributes the method, not the product's appearance. Existing Gazette Desk tokens, source-integrity requirements, product decisions and platform constraints remain authoritative. The design guide does not authorize a wholesale redesign, new UI dependencies or copying ForgeKit site components/styles.
+
+The regression tests in `tests/forgekit-skills.test.js` verify that every canonical `.agents/skills/` file remains byte-for-byte identical to its `.github/skills/` Copilot mirror. This keeps CI deterministic and offline; upstream changes still require a deliberate review before the pinned revision and both local copies are updated.
