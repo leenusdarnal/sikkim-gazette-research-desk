@@ -16,10 +16,10 @@ After fixing a meaningful failure, search for an existing lesson. Update it when
 
 - **Status:** active
 - **Scope / trigger:** Changes to Svelte templates, especially multi-line text nodes, conditional branches or markup around removed features.
-- **Observed:** On 29 December 2026, PR #113 CI runs [#52515755064](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/52515755064) and [#52515970254](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/52515970254) both passed `npm ci` and `npm run check`, then failed at `npm run lint`. The Prettier check identified `src/lib/components/GazettePdfViewer.svelte`; tests and build were skipped.
+- **Observed:** On 29 December 2026, PR #113 CI runs #52515755064 and #52515970254 both passed `npm ci` and `npm run check`, then failed at `npm run lint`. The Prettier check identified `src/lib/components/GazettePdfViewer.svelte`; tests and build were skipped.
 - **Root cause:** The revised multi-line status copy in the PDF viewer's `not-compared` branch did not match Prettier's Svelte formatting. The general Svelte/type check does not execute the Prettier gate, so it could not detect this failure.
 - **Prevention:** After editing Svelte markup or user-facing text, run `npm run lint` (or `npx prettier --write <changed-file>` followed by `npm run lint`) in addition to `npm run check`. Do not assume a passing Svelte check proves formatting is clean.
-- **Verification:** The status copy was shortened and reflowed in PR #113. CI run [#52516900873](https://github.com/leenusdarnal/sikkim-gazette-research-desk/actions/runs/52516900873), head commit `946cd230636837c804322a0d98e994599d1511e8`, passed `npm run check`, `npm run lint`, `npm test` and `npm run build`.
+- **Verification:** The status copy was shortened and reflowed in PR #113. CI run #52516900873, head commit `946cd230636837c804322a0d98e994599d1511e8`, passed `npm run check`, `npm run lint`, `npm test` and `npm run build`.
 - **Reviewed:** 2026-12-29
 
 ## Entry quality standard
