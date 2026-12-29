@@ -44,6 +44,8 @@ export function compareGazetteMetadata(listing, firstPageText) {
       pdfGazetteNumber: null,
       pdfDate: null,
       pdfDepartment: null,
+      comparedFields: [],
+      unavailableFields: [],
       warnings: [],
     };
   }
@@ -146,17 +148,25 @@ export function compareGazetteMetadata(listing, firstPageText) {
   }
 
   const expectedFields = [
-    ["gazette number", listingNumber, documentNumber],
-    ["date", listingDate, pdfDate],
-    ["department", listingDepartment, pdfDepartment],
-  ].filter(([, listingValue]) => Boolean(listingValue));
+    {
+      field: "gazette number",
+      listingValue: listingNumber,
+      documentValue: documentNumber,
+    },
+    { field: "date", listingValue: listingDate, documentValue: pdfDate },
+    {
+      field: "department",
+      listingValue: listingDepartment,
+      documentValue: pdfDepartment,
+    },
+  ].filter((entry) => Boolean(entry.listingValue));
 
   const comparedFields = expectedFields
-    .filter(([, , documentValue]) => Boolean(documentValue))
-    .map(([field]) => field);
+    .filter((entry) => Boolean(entry.documentValue))
+    .map((entry) => entry.field);
   const unavailableFields = expectedFields
-    .filter(([, , documentValue]) => !documentValue)
-    .map(([field]) => field);
+    .filter((entry) => !entry.documentValue)
+    .map((entry) => entry.field);
 
   return {
     status: warnings.length
