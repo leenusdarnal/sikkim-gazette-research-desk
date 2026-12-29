@@ -1,43 +1,32 @@
 # Gazette Desk — Operations and Recovery Runbook
 
-**Reconciled:** 22 December 2026  
-**Production:** https://gazette-desk.vercel.app  
+**Reconciled:** 29 December 2026  
 **Database:** Neon PostgreSQL (production branch)
 
 ## 1. Architecture and data boundaries
 
 The persistent Gazette archive is metadata-only. It stores Gazette listing metadata, official PDF URLs, SHA-256 fingerprints, file sizes and provenance relationships.
 
-The database does not store PDF binaries, extracted page text, OCR output or server-side page-text indexes. Do not add server-side PDF extraction or persistent OCR storage. Browser-local PDF text extraction and bounded, user-initiated OCR are temporary reader features and do not change the archive data model.
+The database does not store PDF binaries, extracted page text, OCR output or server-side page-text indexes. Do not add server-side PDF extraction or persistent OCR storage. The browser reader extracts selectable text locally. Scanned-PDF OCR is outside approved product scope; do not add OCR engines, workers, WASM cores, language data or OCR UI/runtime.
 
 The official Gazette portal and linked official PDF remain the sources of record. Preserve listing/PDF discrepancies and investigate them; do not silently rewrite metadata or infer legal effect.
 
-## 2. Deployment controls and explicit release authorization
+### Deployment controls and explicit release authorization
 
 Vercel is the sole hosting and production runtime platform. GitHub Pages is not a deployment target.
 
-The Vercel project is configured with these release gates:
+The required Vercel project-level release gates are:
 
-- **Automatic Git deployments are skipped.** The project-level Custom Ignored Build Step is set to `exit 0`, so Git-triggered Vercel builds are canceled rather than published.
-- **Preview deployments are disabled** in the Vercel project settings.
+- **Automatic Git deployments skipped:** configure the Custom Ignored Build Step to return success (`exit 0`) so Git-triggered builds are canceled rather than published.
+- **Preview deployments disabled** in the Vercel project settings.
 - GitHub Actions remains enabled for pull requests and pushes. CI runs type checking, lint, tests and the production build; it does not deploy.
-- A merge to `main`, a pushed branch or a green CI result is **not** authorization to deploy. A production deployment must be explicitly requested by the project owner.
+- A merge to `main`, a pushed branch or a green CI result is **not** authorization to deploy. A production deployment requires an explicit request from the project owner.
 
-These deployment controls are project-level Vercel settings and are not represented by the repository's `vercel.json`. Do not remove or replace them as part of routine code or documentation work. A canceled Vercel record caused by a Git webhook is an ignored deployment attempt, not a release; only a new deployment reported as READY and confirmed on the production aliases counts as deployed.
+These are Vercel project settings, not `vercel.json` settings. Verify the live project configuration before relying on these gates; this runbook text alone does not prove that the dashboard settings are active. Do not pause the project, disconnect Git or remove scheduled functions as a substitute for disabling automatic deployments.
 
-### Explicit production deployment procedure
+Only after the owner explicitly requests a deployment may an authorized operator deploy the approved commit. Verify the resulting Production deployment is READY and confirm the production aliases and health/readiness routes. Do not create Preview deployments. Preserve the scheduled ingestion and fingerprinting definitions in `vercel.json`.
 
-Only after the owner explicitly requests a deployment:
-
-1. Confirm the intended commit is on `main` and GitHub CI passed for that exact commit.
-2. Review the diff, release notes, database/schema implications and rollback target. Confirm that the production environment and scheduled jobs are ready.
-3. From an authenticated local checkout linked to the `gazette-desk` Vercel project, run `vercel deploy --prod`. Do not run this command as part of CI, a merge action or routine maintenance.
-4. Verify that Vercel reports the new Production deployment as READY, that `gazette-desk.vercel.app` and the project aliases resolve to it, and that the relevant health/readiness routes work.
-5. Record the deployed commit, deployment URL, verification evidence and any remaining release gates.
-
-Do not create Preview deployments. Do not switch hosting to GitHub Pages. Keep the scheduled ingestion and fingerprinting definitions in `vercel.json`; they must not be removed to suppress deployments.
-
-## 3. Safe read-only archive audit
+## 2. Safe read-only archive audit
 
 Run from a trusted development/operations environment with a least-privilege database role that has SELECT access to the archive tables:
 
@@ -67,7 +56,7 @@ Warnings are not automatically corruption:
 
 Invalid SHA-256, non-official PDF URL or null/negative byte size is reported as an integrity error and returns exit code 1. Configuration/query failures return exit code 2. The default audit does not fail merely because the historical backfill or fingerprint coverage is incomplete.
 
-## 4. Scheduled ingestion and fingerprinting
+## 3. Scheduled ingestion and fingerprinting
 
 Authenticated routes:
 - `/api/cron/ingest` — reads official Gazette listing metadata and persists metadata/run-ledger progress.
@@ -102,9 +91,9 @@ The unfiltered portal exposes `totalRecords=12015` on pages 334 and 1202. Page 1
 
 When the scheduled ingestion continuation runs, verify that it starts from PageNo=334 and that the cursor advances over subsequent pages. The official source boundary is already established independently: page 1202 has five rows and page 1203 returns no records. Production ingestion still needs to reach page 1202 and record the terminal ledger state. Do not manually invoke the authenticated production route for this verification.
 
-The official portal exposes a separate [Old Durbar Gazette Notification](https://www.sikkim.gov.in/mygovernment/olddurbargazettes) page. Its HTML was retrievable on 22 December 2026 and exposes a GET form with fields `SearchTerm`, `searchMonth` and `searchYear`; the year selector includes at least 1850–1863. The initial result grid and sampled requests for 2024, 1975, 1850, January 2024, 1890, 1900, 1931, 1950 and 1974 all returned “Oops! No Record found.” This only establishes what the public page returned during those checks; it does not establish that the collection is empty. The successful query syntax, grid schema, pagination, actual records, document URLs and year coverage remain unresolved. Do not create placeholder records or guess direct PDF URLs.
+The official portal exposes a separate Old Durbar Gazette Notification page. Its HTML was retrievable on 22 December 2026 and exposes a GET form with fields `SearchTerm`, `searchMonth` and `searchYear`; the year selector includes at least 1850–1863. The initial result grid and sampled requests for 2024, 1975, 1850, January 2024, 1890, 1900, 1931, 1950 and 1974 all returned “Oops! No Record found.” This only establishes what the public page returned during those checks; it does not establish that the collection is empty. The successful query syntax, grid schema, pagination, actual records, document URLs and year coverage remain unresolved. Do not create placeholder records or guess direct PDF URLs.
 
-The official [Sikkim State Archives](https://culture.sikkim.gov.in/visitor/archives) page describes a separate physical collection of Durbar-period records from 15 secretariat departments, with listed date ranges including 1890–1974. The page says consultation is by permission for bona fide research scholars. Those holdings are not a verified public digital Gazette dataset. Do not automate access to those holdings absent an authorised digital publication and applicable permission.
+The official Sikkim State Archives page describes a separate physical collection of Durbar-period records from 15 secretariat departments, with listed date ranges including 1890–1974. The page says consultation is by permission for bona fide research scholars. Those holdings are not a verified public digital Gazette dataset. Do not automate access to those holdings absent an authorised digital publication and applicable permission.
 
 ### GD-111 — Old Durbar Gazette source discovery
 
@@ -114,7 +103,7 @@ Before integration, capture at least one successful result page and document the
 
 The Culture Department's Sikkim State Archives page describes physical Durbar-period holdings in 15 departments and permission-based consultation. It is a distinct physical archive collection, not evidence of a public machine-readable Gazette PDF source. Do not automate access to those holdings absent an authorised digital publication and applicable permission.
 
-## 5. Readiness, liveness and security
+## 4. Readiness, liveness and security
 
 - `GET /api/health` is an application liveness check.
 - `GET /api/ready` performs a minimal database connectivity check. HTTP 200 does not prove ingestion or archive completeness.
@@ -122,7 +111,7 @@ The Culture Department's Sikkim State Archives page describes physical Durbar-pe
 - Never log `CRON_SECRET`, `DATABASE_URL`, authorization headers, raw database errors or credential-bearing URLs.
 - Keep PDF source allowlisting, redirect bounds, byte-range validation and response-size caps intact.
 
-## 6. Backups and recovery
+## 5. Backups and recovery
 
 Backup coverage and recoverability must be verified against the actual Neon account/project configuration. Do not infer backup retention from generic plan descriptions.
 
@@ -137,7 +126,7 @@ Before production sign-off:
 
 A database backup protects the metadata index and provenance links. It does not replace the official Gazette PDFs as source documents.
 
-## 7. Monitoring and incident response
+## 6. Monitoring and incident response
 
 Monitor liveness and database readiness separately. For ingestion, retain run ID, status, cursor, records seen/inserted/updated/failed and timestamps. Alert on missed expected runs, repeated failures, unexplained cursor stagnation, unexpected throughput changes and database unavailability.
 
@@ -150,7 +139,7 @@ For suspected data-integrity problems:
 4. Propose a narrowly scoped, reviewed repair separately. Never turn the audit command into an automatic repair job.
 5. Verify the repair with a fresh read-only audit and regression tests.
 
-## 8. Release and rollback checklist
+## 7. Release and rollback checklist
 
 - GitHub Actions CI passes for the exact merge commit.
 - Vercel production deployment is READY for that commit.
@@ -161,9 +150,9 @@ For suspected data-integrity problems:
 - Backup/restore, monitoring, security, accessibility and access-policy release gates are explicitly recorded.
 - Rollback target and owner are known before a production schema or ingestion change.
 
-## 9. Known release gates
+## 8. Known release gates
 
-The following remain open until new evidence is recorded: historical metadata backfill and PDF fingerprint coverage reconciliation; independent backup and restore rehearsal; monitoring/alert ownership; independent security review; real-browser and physical Android/iOS QA; screen-reader and WCAG 2.2 AA review; OCR accuracy and memory/performance checks; and the public/restricted access decision. Do not mark the service production-ready solely because the application is deployed or `/api/ready` returns HTTP 200.
+The following remain open until new evidence is recorded: historical metadata backfill and PDF fingerprint coverage reconciliation; independent backup and restore rehearsal; monitoring/alert ownership; independent security review; real-browser and physical Android/iOS QA; screen-reader and WCAG 2.2 AA review; and the public/restricted access decision. Do not mark the service production-ready solely because the application is deployed or `/api/ready` returns HTTP 200.
 
 
 ## Gazette PDF fingerprint reconciliation and ingestion run-state diagnostics

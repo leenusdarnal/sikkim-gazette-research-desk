@@ -9,11 +9,5 @@
       >An independent research interface · Not an official Government of Sikkim
       website</span
     >
-    <a
-      class="font-semibold text-[var(--accent)] no-underline hover:underline"
-      href="https://www.sikkim.gov.in/mygovernment/gazettes"
-      target="_blank"
-      rel="noreferrer">Official source ↗</a
-    >
   </div>
 </footer>

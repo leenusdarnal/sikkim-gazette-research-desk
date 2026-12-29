@@ -23,10 +23,10 @@ const migration = await readFile(
 );
 
 test("archive search queries Gazette metadata only", () => {
-  assert.match(repository, /ilike\(gazetteRecords\.gazetteNumber/);
-  assert.match(repository, /ilike\(gazetteRecords\.title/);
-  assert.match(repository, /ilike\(gazetteRecords\.department/);
-  assert.match(repository, /ilike\(gazetteRecords\.classification/);
+  assert.match(repository, /gazetteRecords\.searchVector/);
+  assert.match(repository, /plainto_tsquery\('simple'/);
+  assert.match(repository, /ts_rank\(/);
+  assert.doesNotMatch(repository, /ilike\(/);
   assert.match(repository, /searchMode: "metadata_only"/);
   assert.doesNotMatch(
     repository,

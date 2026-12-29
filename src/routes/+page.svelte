@@ -11,7 +11,6 @@
     findRepeatedPdfUrls,
     getKnownAttachmentIssue,
   } from "#lib/gazette-integrity.js";
-  import GazettePdfViewer from "#lib/components/GazettePdfViewer.svelte";
   import { sortGazetteRecords } from "#lib/gazette-sort.js";
   import ThemeToggle from "#lib/components/ThemeToggle.svelte";
 
@@ -47,6 +46,9 @@
   let lastQuery = $state("");
   let savedRecords = $state<Gazette[]>([]);
   let selectedRecord = $state<Gazette | null>(null);
+  let PdfViewerComponent = $state<any>(null);
+  let viewerLoading = $state(false);
+  let viewerError = $state("");
   let showSaved = $state(false);
   let savedToggleButton: HTMLButtonElement | undefined = $state(undefined);
   let searchInput: HTMLInputElement | undefined = $state(undefined);
@@ -246,9 +248,24 @@
     }
   }
 
-  function openReader(record: Gazette) {
+  async function openReader(record: Gazette) {
     const safeRecord = sanitizeSavedGazetteRecord(record);
-    if (safeRecord) selectedRecord = safeRecord;
+    if (!safeRecord) return;
+    selectedRecord = safeRecord;
+    viewerError = "";
+    if (PdfViewerComponent || viewerLoading) return;
+
+    viewerLoading = true;
+    try {
+      const module = await import("#lib/components/GazettePdfViewer.svelte");
+      PdfViewerComponent = module.default;
+    } catch {
+      selectedRecord = null;
+      viewerError =
+        "The document reader could not be loaded. Please try again.";
+    } finally {
+      viewerLoading = false;
+    }
   }
 
   function formatDate(value: string) {
@@ -398,12 +415,6 @@
           class="inline-flex min-h-10 shrink-0 items-center rounded-lg px-3 text-xs font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--accent)] md:min-h-0 md:rounded-none md:px-0 md:text-sm md:hover:bg-transparent"
           href="/archive">Indexed archive</a
         >
-        <a
-          class="inline-flex min-h-10 shrink-0 items-center rounded-lg px-3 text-xs font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--accent)] md:min-h-0 md:rounded-none md:px-0 md:text-sm md:hover:bg-transparent"
-          href="https://www.sikkim.gov.in/mygovernment/gazettes"
-          target="_blank"
-          rel="noreferrer">Official portal ↗</a
-        >
       </nav>
       <button
         class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
@@ -463,12 +474,6 @@
           >
         </h1>
       </div>
-      <a
-        class="inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-semibold text-[var(--ink-secondary)] no-underline shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent)] lg:self-end"
-        href="https://www.sikkim.gov.in/mygovernment/gazettes"
-        target="_blank"
-        rel="noreferrer">Official Gazette portal ↗</a
-      >
     </section>
 
     {#if showSaved}
@@ -800,11 +805,9 @@
             >Search unavailable</strong
           ><span class="mt-1 block text-[var(--ink-secondary)]">{error}</span>
         </div>
-        <a
-          class="font-semibold text-[var(--accent)] underline underline-offset-4"
-          href="https://www.sikkim.gov.in/mygovernment/gazettes"
-          target="_blank"
-          rel="noreferrer">Open official portal ↗</a
+        <span class="text-xs text-[var(--ink-muted)]"
+          >The live listing is retrieved server-side from the official Gazette
+          source. Retry the search when the source is available.</span
         >
       </div>
     {/if}
@@ -1022,17 +1025,10 @@
                       >{isSaved(record) ? "Saved ✓" : "Save"}</button
                     ><a
                       class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:brightness-95"
-                      href={record.pdfUrl}
-                      target="_blank"
-                      rel="noreferrer"
+                      href={"/api/pdf?url=" + encodeURIComponent(record.pdfUrl)}
                       >{getKnownAttachmentIssue(record)
-                        ? "Open mismatched PDF ↗"
-                        : "Original PDF ↗"}</a
-                    ><a
-                      class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-[var(--ink-secondary)] no-underline transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]"
-                      href={record.sourceUrl}
-                      target="_blank"
-                      rel="noreferrer">Source listing ↗</a
+                        ? "View quarantined source"
+                        : "Open PDF in app"}</a
                     >
                   </div>
                 </div>
@@ -1082,18 +1078,38 @@
       ><span
         >An independent research interface · Not an official Government of
         Sikkim website</span
-      ><a
-        class="font-semibold text-[var(--accent)] no-underline hover:underline"
-        href="https://www.sikkim.gov.in/mygovernment/gazettes"
-        target="_blank"
-        rel="noreferrer">Official source ↗</a
       >
     </div>
   </footer>
-  {#if selectedRecord}
-    <GazettePdfViewer
+  {#if viewerLoading}
+    <div
+      class="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4"
+      role="status"
+      aria-live="polite"
+      aria-label="Loading document reader"
+    >
+      <p
+        class="rounded-xl bg-[var(--surface)] px-5 py-4 text-sm text-[var(--ink)] shadow-xl"
+      >
+        Preparing document reader…
+      </p>
+    </div>
+  {:else if selectedRecord && PdfViewerComponent}
+    <PdfViewerComponent
       record={selectedRecord}
       onClose={() => (selectedRecord = null)}
     />
+  {:else if viewerError}
+    <div
+      class="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-lg rounded-xl border border-amber-500/30 bg-[var(--surface)] p-4 text-sm shadow-xl"
+      role="alert"
+    >
+      <p>{viewerError}</p>
+      <button
+        class="mt-2 text-xs font-semibold text-[var(--accent)] underline"
+        type="button"
+        onclick={() => (viewerError = "")}>Dismiss</button
+      >
+    </div>
   {/if}
 </div>
