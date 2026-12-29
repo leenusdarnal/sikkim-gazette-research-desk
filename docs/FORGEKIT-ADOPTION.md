@@ -38,6 +38,12 @@ Only the guidance relevant to the Gazette Desk is enforced through `AGENTS.md`. 
 Select skills by task risk and type; do not impose all five on every small edit. For a future ForgeKit refresh, review the upstream release and change history, compare each adopted skill, update both mirrors together, update this pinned revision and verify byte-for-byte parity. Do not update skills automatically without reviewing changes against this project's constraints.
 
 
+## Known failures and engineering lessons
+
+This repository also adopts ForgeKit's Known Failures and Engineering Lessons practice from upstream revision d78dae2, file `docs/KNOWN-FAILURES.md`. The Gazette Desk keeps a project-specific, evidence-backed register at `docs/KNOWN-FAILURES.md` rather than importing unrelated ForgeKit repository-specific examples.
+
+Before changing code, tests, configuration or operational documentation, scan the lesson titles and verify whether a relevant entry still applies. After a meaningful fix, update an applicable lesson or add a concise entry only after its cause, prevention and verification are established. The register is engineering memory, not a CI log, issue tracker or substitute for the adopted `debug-and-verify` skill.
+
 ## Design method adopted
 
 This project also adopts ForgeKit's design workflow and design-specification method from upstream revision d78dae20069803a6bd464e275615660a071d2d266:
