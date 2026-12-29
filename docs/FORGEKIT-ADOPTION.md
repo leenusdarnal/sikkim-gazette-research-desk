@@ -36,3 +36,5 @@ Only the guidance relevant to the Gazette Desk is enforced through `AGENTS.md`. 
 ## Skill selection and maintenance
 
 Select skills by task risk and type; do not impose all five on every small edit. For a future ForgeKit refresh, review the upstream release and change history, compare each adopted skill, update both mirrors together, update this pinned revision and verify byte-for-byte parity. Do not update skills automatically without reviewing changes against this project's constraints.
+
+The regression tests in `tests/forgekit-skills.test.js` verify that every canonical `.agents/skills/` file remains byte-for-byte identical to its `.github/skills/` Copilot mirror. This keeps CI deterministic and offline; upstream changes still require a deliberate review before the pinned revision and both local copies are updated.
