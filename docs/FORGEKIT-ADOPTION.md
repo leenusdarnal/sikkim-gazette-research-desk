@@ -1,8 +1,8 @@
 # ForgeKit adoption
 
 **Status:** adopted for repository engineering workflow and design method  
-**Upstream:** [leenusdarnal/ForgeKit](https://github.com/leenusdarnal/ForgeKit)  
-**Pinned source revision:** [a10eccc39faac843ed2c86ea7476e64681325fd3fb9803acad585d6d11d66cac](https://github.com/leenusdarnal/ForgeKit/commit/a10eccc39faac843ed2c86ea7476e64681325fd3fb9803acad585d6d11d66cac)  
+**Upstream:** leenusdarnal/ForgeKit  
+**Pinned source revision:** a10eccc39faac843ed2c86ea7476e64681325fd3fb9803acad585d6d11d66cac  
 **Source snapshot date:** 21 December 2026  
 **License:** MIT
 
@@ -40,12 +40,12 @@ Select skills by task risk and type; do not impose all five on every small edit.
 
 ## Design method adopted
 
-This project also adopts ForgeKit's design workflow and design-specification method from upstream revision [d78dae20069803a6bd464e275615660a071d2d266](https://github.com/leenusdarnal/ForgeKit/commit/d78dae20069803a6bd464e275615660a071d2d266):
+This project also adopts ForgeKit's design workflow and design-specification method from upstream revision d78dae20069803a6bd464e275615660a071d2d266:
 
-- [Agent Design Guide](https://github.com/leenusdarnal/ForgeKit/blob/d78dae20069803a6bd464e275615660a071d2d266/docs/AGENT-DESIGN-GUIDE.md) for the task-first inspect/reuse/implement/verify workflow.
-- [Project Design Specification Standard](https://github.com/leenusdarnal/ForgeKit/blob/d78dae20069803a6bd464e275615660a071d2d266/docs/DESIGN-SPECIFICATION-STANDARD.md) for evidence labels, design authority, tokens, component contracts and responsive behavior.
-- [ForgeKit Design Playbook](https://github.com/leenusdarnal/ForgeKit/blob/d78dae20069803a6bd464e275615660a071d2d266/docs/DESIGN-SYSTEM-GUIDE.md) for task hierarchy, composition, typography, colour, surfaces and visual critique.
-- [Interface Design and Data Visualization Guide](https://github.com/leenusdarnal/ForgeKit/blob/d78dae20069803a6bd464e275615660a071d2d266/docs/INTERFACE-DESIGN-AND-DATA-VISUALIZATION.md) for interaction, information architecture, accessibility and data presentation.
+- Agent Design Guide for the task-first inspect/reuse/implement/verify workflow.
+- Project Design Specification Standard for evidence labels, design authority, tokens, component contracts and responsive behavior.
+- ForgeKit Design Playbook for task hierarchy, composition, typography, colour, surfaces and visual critique.
+- Interface Design and Data Visualization Guide for interaction, information architecture, accessibility and data presentation.
 
 The Gazette Desk's project-owned [design specification](../DESIGN.md) is the single place for its visual and interaction baseline. It is intentionally marked as a draft based on observed source code and the dated `.better-design/app-review.md` audit; it does not claim unverified responsive, accessibility or visual acceptance.
 

@@ -50,12 +50,6 @@
             ? " bg-[var(--accent-soft)] text-[var(--accent)]"
             : " text-[var(--ink-secondary)]")}>Indexed archive</a
       >
-      <a
-        href="https://www.sikkim.gov.in/mygovernment/gazettes"
-        target="_blank"
-        rel="noreferrer"
-        class={linkBase + " text-[var(--ink-secondary)]"}>Official portal ↗</a
-      >
     </nav>
     <ThemeToggle />
   </div>

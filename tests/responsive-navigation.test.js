@@ -29,9 +29,7 @@ test("keeps primary Gazette navigation available on narrow screens", () => {
   assert.ok(!navigation[1].split(/\s+/).includes("hidden"));
   assert.ok(home.includes('href="#search">Search archive'));
   assert.ok(home.includes('href="/archive">Indexed archive'));
-  assert.ok(
-    home.includes('href="https://www.sikkim.gov.in/mygovernment/gazettes"'),
-  );
+  assert.doesNotMatch(home, /href=["']https?:\/\//);
 });
 
 test("keeps PDF controls and preview responsive", () => {
@@ -42,7 +40,8 @@ test("keeps PDF controls and preview responsive", () => {
   assert.ok(viewer.includes("goToPage(pageNumber + 1)"));
   assert.ok(viewer.includes("onclick={extractText}"));
   assert.ok(viewer.includes('placeholder="Search extracted text…"'));
-  assert.ok(viewer.includes("href={record.pdfUrl}"));
+  assert.ok(viewer.includes("href={proxyUrl}"));
+  assert.doesNotMatch(viewer, /target=["']_blank["']/);
   assert.ok(
     viewer.includes(
       "grid-rows-[minmax(0,0.9fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1",

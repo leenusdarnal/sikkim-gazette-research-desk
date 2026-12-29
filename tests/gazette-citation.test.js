@@ -11,7 +11,7 @@ const record = {
   pdfUrl: "https://sikkim.gov.in/uploads/Gazette/384_20261127.pdf",
 };
 
-test("includes the current PDF page in a page-specific citation", () => {
+test("includes the current PDF page and official source URL as plain citation text", () => {
   const citation = buildGazetteCitation(record, 7);
 
   assert.equal(
@@ -19,13 +19,14 @@ test("includes the current PDF page in a page-specific citation", () => {
     "Sikkim Government Gazette No. 384, 27 Nov 2026, Home Department, p. 7. " +
       "Original PDF: https://sikkim.gov.in/uploads/Gazette/384_20261127.pdf",
   );
+  assert.ok(citation.endsWith(record.pdfUrl));
 });
 
-test("omits a page reference when no page is supplied", () => {
+test("omits a page reference when no page is supplied but retains source provenance", () => {
   const citation = buildGazetteCitation(record);
 
   assert.equal(citation.includes(", p. "), false);
-  assert.ok(citation.endsWith(record.pdfUrl));
+  assert.ok(citation.endsWith("Original PDF: " + record.pdfUrl));
 });
 
 test("does not include invalid page references", () => {
@@ -34,7 +35,7 @@ test("does not include invalid page references", () => {
   assert.equal(buildGazetteCitation(record, 1.5).includes(", p. "), false);
 });
 
-test("uses clear placeholders for missing portal fields", () => {
+test("uses clear placeholders for missing portal fields and retains the PDF URL", () => {
   const citation = buildGazetteCitation({ pdfUrl: record.pdfUrl }, 2);
 
   assert.equal(
@@ -56,4 +57,5 @@ test("includes the Gazette title when it is available", () => {
     ),
   );
   assert.ok(citation.includes(", p. 3."));
+  assert.ok(citation.endsWith(record.pdfUrl));
 });

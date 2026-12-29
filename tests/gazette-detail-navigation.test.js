@@ -31,7 +31,9 @@ test("explains the provenance and verification state of related Gazette links", 
   assert.ok(
     page.includes("Related record is not present in the current index."),
   );
-  assert.ok(page.includes("Relationship evidence"));
+  assert.ok(page.includes("relation.evidenceNote"));
+  assert.doesNotMatch(page, /href=\{safeArchiveEvidenceUrl/);
+  assert.doesNotMatch(page, /href=\{relation\.evidenceUrl/);
 });
 
 test("shows original official PDFs without rendering or persisting page text", () => {

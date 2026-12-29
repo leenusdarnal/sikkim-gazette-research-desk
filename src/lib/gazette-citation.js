@@ -1,7 +1,7 @@
 /**
  * Build a source citation for a Gazette, optionally including a verified
- * in-view page number. The portal/PDF metadata remains verbatim and the
- * original PDF URL is retained as the source link.
+ * in-view page number. The official PDF URL is retained as plain-text
+ * provenance so copied citations remain independently verifiable.
  *
  * @param {{
  *   title?: string | null;
