@@ -1,6 +1,6 @@
 # Gazette Desk — Implementation Tracker
 
-**Reconciled:** 29 December 2026  
+**Reconciled:** 30 December 2026  
 
 This file is the repository-visible task register. Keep stable task IDs in use. A status is not upgraded without evidence for that exact task.
 
@@ -49,21 +49,21 @@ The following earlier descriptions are superseded and must not be used as curren
 |---|---|---|
 | GD-301 | Provider selection and provisioning | Done |
 | GD-302 | Metadata-only schema | Done |
-| GD-303 | Idempotent metadata backfill and incremental ingestion | In Progress — portal reports 12,015 listing rows / 1,202 pages; production archive remains at 3,290 rows and cursor page 334; final page 1202 and page 1203 empty verified (23 Dec) |
-| GD-304 | Scheduled metadata ingestion | In Progress — twice-daily 02:00/14:00 UTC schedule deployed; first post-change metadata invocation is still pending as of 23 Dec 01:10 UTC |
-| GD-305 | Canonical official URL and SHA-256 duplicate detection | Needs Verification |
+| GD-303 | Idempotent metadata backfill and incremental ingestion | In Progress — production archive has 6,759 records; ingestion cursor 684 (next page); current official portal total not freshly exposed by static scrape; historical 12,015 / 1,202-page boundary needs refresh |
+| GD-304 | Scheduled metadata ingestion | In Progress — latest run remains queued at cursor 684; last attempt 29 Dec 14:12 UTC; no active lease at 30 Dec audit; scheduled execution receipts still need direct Vercel verification |
+| GD-305 | Canonical official URL and SHA-256 duplicate detection | Verified by 30 Dec read-only audit — zero duplicate canonical URL/hash groups and zero invalid document metadata; 116 repeated record-level source PDF URL groups separately need review |
 | GD-306 | Storage/provider evaluation | Done |
-| GD-307 | Metadata-only Gazette archive search and filters | In Progress |
+| GD-307 | Metadata-only Gazette archive search and filters | Live route returns 6,759 records / 338 pages; source structure reviewed; filter, pagination, URL-state and back/forward interactions still need browser QA |
 
 ## Phase 4 — research workflow
 
 | ID | Scope | Status |
 |---|---|---|
-| GD-401 | Gazette detail page and source links | In Progress |
+| GD-401 | Gazette detail page and source links | Live detail route and official source links returned HTTP 200; provenance copy and citation control visible; missing-data and interaction cases still need QA |
 | GD-402 | Sorting, counts and supported UI highlighting | In Progress |
-| GD-403 | Source citations | In Progress |
+| GD-403 | Source citations | Citation-copy control visible on live detail page; clipboard success/failure and page-specific citation behavior not tested |
 | GD-404 | Recent searches and local bookmarks | Needs Verification |
-| GD-405 | Amendment/corrigendum relationships | In Progress |
+| GD-405 | Amendment/corrigendum relationships | No Gazette relation rows currently recorded in production; relationship evidence and UI states remain unverified |
 | GD-406 | Private notes and synchronized saved research decision | Decision Needed |
 
 ## Phase 5 — security, accessibility and operations
@@ -72,8 +72,8 @@ The following earlier descriptions are superseded and must not be used as curren
 |---|---|---|
 | GD-501 | Provenance and source discrepancy warnings | In Progress |
 | GD-502 | Security review | In Progress |
-| GD-503 | WCAG 2.2 AA and assistive-technology verification | In Progress |
-| GD-504 | Core Web Vitals, large-PDF and mobile performance | Not Started |
+| GD-503 | WCAG 2.2 AA and assistive-technology verification | PR #100 regression contracts remain in CI; source structure partially reviewed; screen-reader, contrast, keyboard task and manual WCAG 2.2 AA acceptance still pending |
+| GD-504 | Core Web Vitals, large-PDF and mobile performance | Measurement pending — mobile and desktop Lighthouse audits started 30 Dec; results pending; large-PDF profiles not run |
 | GD-505 | Monitoring and scheduled-job verification | In Progress |
 | GD-506 | Backup, retention, deletion and recovery evidence | In Progress |
 
@@ -91,12 +91,12 @@ The following earlier descriptions are superseded and must not be used as curren
 | ID | Scope | Status |
 |---|---|---|
 | GD-1001 | Read-only archive audit CLI | Implemented; repository CI passed on main commit `7367bc5` |
-| GD-1002 | Fingerprinting worker backfills missing primary-PDF relationships, continues after per-record failures and retries failures on a later schedule | In Progress — 1,013 primary-PDF record links across 988 SHA-256 identities; 2,277 of 3,290 records remain unlinked (23 Dec audit) |
-| GD-1003 | SHA-256, official URL and file-size integrity checks | Implemented; 23 Dec production audit found 0 invalid document rows; main CI passed |
-| GD-1004 | Duplicate URL/hash and orphan-document diagnostics | Implemented; 0 duplicate URL/hash groups and 0 orphan rows in 23 Dec audit; 25 shared SHA-256 identities reviewed |
-| GD-1005 | Separate active lease from last-attempt time; compare-and-set run transitions and queued/stale diagnostics | In Progress — production snapshot confirms queued run has no active lease and retains `last_attempt_at`; active-claim transition still needs verification |
-| GD-1006 | Regression tests for missing links, duplicate documents and incomplete ingestion | Implemented; main CI #731 passed on `7367bc5`; local suite previously recorded 239 discovered, 234 passed, 5 skipped |
-| GD-1007 | Audit output, tracker and runbook reconciled to measured production state | Updated with 23 Dec read-only production snapshot and observed fingerprint activity |
+| GD-1002 | Fingerprinting worker backfills missing primary-PDF relationships, continues after per-record failures and retries failures on a later schedule | In Progress — 30 Dec audit: 2,566 records linked (2,488 unique SHA-256 identities), 4,193 of 6,759 records missing links (37.96% coverage); 196 new document rows in 24h and 1,565 in 7d |
+| GD-1003 | SHA-256, official URL and file-size integrity checks | Implemented and freshly verified 30 Dec — 0 invalid hashes, non-official canonical URLs, null/negative sizes or wrong content types |
+| GD-1004 | Duplicate URL/hash and orphan-document diagnostics | Implemented and freshly verified 30 Dec — 0 duplicate canonical URL/hash groups and 0 orphans; 116 repeated record-level source_pdf_url groups across 265 records (179 unlinked) require separate reconciliation |
+| GD-1005 | Separate active lease from last-attempt time; compare-and-set run transitions and queued/stale diagnostics | Partially verified 30 Dec — latest run queued with `started_at=NULL`, `last_attempt_at=2026-12-29T14:12:24Z`; deployed compare-and-set, stale reclaim and concurrency behavior not exercised |
+| GD-1006 | Regression tests for missing links, duplicate documents and incomplete ingestion | Implemented; main CI #798 passed on `7fc9c96` after PR #119; regression suite is covered by the passing baseline workflow |
+| GD-1007 | Audit output, tracker and runbook reconciled to measured production state | Updated with 30 Dec fresh read-only production snapshot and UI review; this tracker update is the first reconciliation step, runbook/roadmap refresh remains pending |
 
 ## Operational evidence and caveats
 
@@ -212,3 +212,96 @@ The official portal's live unfiltered page 334 returned ten rows. Nine rows show
 The parser's ten-row heuristic marks pages 334 and 335 as having another page. The official unfiltered portal confirms page 1202 as the final page: it contains five rows, and page 1203 returns no records. Once the scheduled ingestion continuation reaches page 1202, the short page should produce a terminal cursor state. Verify that through the production ledger; do not mark the corpus complete from source pagination alone.
 
 The main portal navigation separately exposes an Old Durbar Gazette Notification page. Its HTML and GET form were retrievable, but the initial result grid and sampled year/month filters returned “No Record found”; this does not establish that the collection is empty. Keep it as a separate source-discovery task until a successful results page and official document URLs are verified. Do not conflate it with permission-based physical State Archives holdings.
+
+
+## Fresh read-only full audit — 30 December 2026
+
+**Audit timestamp:** 30 Dec 2026 01:15 IST (29 Dec 2026 19:45 UTC), using the Vercel-linked Neon production project's `main` branch. Queries were SELECT-only. No production records, schedules, deployment settings or secrets were changed.
+
+### Production archive snapshot
+
+| Measure | Fresh result |
+|---|---:|
+| Gazette metadata records | **6,759** |
+| Records with official PDF URLs | 6,759 / 6,759 |
+| Unique source-document SHA-256 identities | 2,488 |
+| Primary-PDF relationship rows | 2,566 |
+| Records linked to a primary PDF | 2,566 |
+| Records missing a primary-PDF relationship | **4,193** |
+| Primary-PDF coverage | **37.96%** |
+| Orphan source documents | 0 |
+| Duplicate canonical document URL groups | 0 |
+| Duplicate SHA-256 groups | 0 |
+| Invalid SHA-256 values | 0 |
+| Non-official canonical PDF URLs | 0 |
+| Null/negative byte sizes | 0 |
+| Wrong content types | 0 |
+| Gazette relation rows | 0 |
+
+The database has 6,759 unique record IDs and identity keys. All records have an official PDF URL and non-empty title. Listed dates range from 5 March 2014 through 27 November 2026.
+
+There are **116 repeated record-level `source_pdf_url` groups** covering 265 Gazette records; 179 records in those groups remain unlinked, and 52 groups already have at least one primary relationship. The largest group contains 10 records. This is distinct from duplicate canonical document URL/hash groups, both of which remain zero. Repeated listing URLs are not automatically corruption, but they need reconciliation. The current worker processes records individually, so repeated URLs may cause repeated upstream fetches; this is a potential throughput inefficiency, not a proven cause of the remaining backlog.
+
+The 2,566 relationship rows map to 2,488 distinct document identities. This is compatible with content-hash deduplication: multiple Gazette records can point to one identical PDF. Do not compare record-level URL repetition with canonical document duplicate counts as though they were the same metric.
+
+### Ingestion and fingerprinting
+
+Latest ingestion run: `dcccbcfd-a297-4a90-95e1-b05fbc7c752b`.
+
+- Status: `queued`; cursor page: **684** (the next page to request).
+- Records seen: 6,759; inserted: 6,729; updated: 30; failed: 0.
+- `started_at` and `finished_at` are null; `last_attempt_at` is 29 Dec 2026 14:12:24.801 UTC.
+- At audit time the last attempt was approximately 5 hours 32 minutes old. No active lease is indicated by the queued state and null `started_at`.
+- Per-run ledger: 6,729 inserted rows (no retries); 30 updated rows, with up to five attempts; no failed rows recorded.
+- Fingerprinting: 196 new source-document rows in the preceding 24 hours; 1,565 in seven days; newest fingerprint 29 Dec 2026 18:05:55 UTC. Activity appears in six-hour timestamp buckets.
+
+The six-hour fingerprint timestamps demonstrate database-side progress, not direct Vercel cron receipts. The twice-daily metadata schedule and six-hour fingerprint schedule are configured in the repository, but this audit did not invoke cron routes. The modern official portal page returned HTTP 200, but the current listing total was not exposed in the static scrape; the previously documented 12,015 rows / 1,202 pages remains historical until independently refreshed. The live indexed archive displays 6,759 records / 338 pages, matching the production database. This does **not** prove source-corpus completeness.
+
+### Deployment and CI
+
+- Main commit: `7fc9c965d0d6a43210f21ff4d27bf32a7d8c5436`.
+- Main CI run #798: passed.
+- Vercel deployment for the current main commit: **CANCELED** by the Ignored Build Step.
+- The live `gazette-desk.vercel.app` alias still serves the last READY deployment, associated with commit `6a5cc00` (PR #114), not the current main commit. Therefore the latest merged PR #119 comparison behavior is not yet verified in production.
+- Vercel runtime-error aggregation returned no errors in its available seven-day window. Detailed runtime logs could not be retrieved under the current Hobby retention window; absence from the aggregate is not proof that no errors occurred.
+
+### Live UI and ForgeKit review
+
+Routes inspected: `/`, `/archive`, and one populated `/gazette/:id` detail route. All returned HTTP 200. The archive rendered 6,759 records / 338 pages and displayed official PDF links. A known official PDF was successfully read through the same-origin PDF route. Source review also covered the shared shell and `GazettePdfViewer.svelte`.
+
+**Positive evidence**
+- Homepage has a skip link, named main navigation, saved-Gazette and recent-search controls, a named theme control, and a labelled search region.
+- Archive has a skip link, named search input, labelled department/classification/date filters, status announcement for result counts, empty/error states, clear-filter links and pagination navigation.
+- Detail page preserves the distinction between portal metadata and authoritative official PDF evidence, exposes the original PDF and official listing links, and includes a citation-copy control.
+- PDF reader source and application shell passed Better Design screen-structure checks. Homepage also passed that structural check.
+- The existing design system is retained; no replacement catalog system or unrelated styling was introduced.
+
+**Findings requiring follow-up**
+1. **Serious — archive filter disclosure (Better Design: visible-sections).** The structural review flags the collapsed `<details>` filter/sort section as hiding page content behind an extra click. The source intentionally labels these as optional refinements and keeps them collapsed unless a filter is active; this is a design trade-off to validate in a real first-visit walkthrough, not an automatic instruction to expose every filter.
+2. **Serious — hover underline (Better Design: underline-hover).** The archive and Gazette detail source contain hover underline treatments on record links. The reviewer recommends using the existing row hover/color treatment while retaining visible keyboard focus.
+3. **Minor — archive comprehension.** The text-only comprehension check flags the word “metadata” as insider terminology and estimates 28 seconds to explain the archive. It also counted six filter fields; these are inside the collapsed optional-refinements disclosure on the initial view, so the field-count finding is not confirmed as an initial-screen obstruction.
+4. **Minor — homepage comprehension.** The same check flags “metadata” and estimates 18 seconds to explain the page. The screenshot/zero-context test and focus test passed.
+5. **Feature-map drift.** `.better-design/feature-map.json` is dated 3 Dec 2026 and still describes indexed page text, extracted PDF text and citations as persistent/archive features, contradicting the approved metadata-only architecture. Its format also lacks the required `version: 1` field, so the Better Design feature-map reader rejected it. Reconcile this map and remove superseded text-index claims.
+
+**Not verified in this audit:** interactive search/filter submission, URL state and browser back/forward, keyboard-only task completion, Escape/focus restoration, screen-reader output, measured 320px/390px geometry, contrast ratios, large-PDF performance, PDF reader live interaction and WCAG 2.2 AA acceptance. Firecrawl produced mobile and narrow-width captures, but the automated TinyFish run could not start because its wallet balance was -$0.05; Browser Use was unavailable in the connected session. Lighthouse mobile and desktop audits were started but remain pending; do not infer scores. Semgrep scan execution was unavailable from the connected account/tools. The official portal's current total count and final-page boundary were not refreshed by the static page scrape.
+
+### Updated task status
+
+- GD-1002: **In Progress** — 2,566 records linked; 4,193 missing; 37.96% coverage. Continue scheduled fingerprinting and investigate repeated URL groups for safe fetch deduplication.
+- GD-1003: **Verified by fresh read-only audit** — zero invalid hashes, canonical URLs, content types or file sizes.
+- GD-1004: **Verified with caveat** — zero duplicate canonical URL/hash groups and zero orphans; 116 repeated record-level PDF URL groups need separate reconciliation.
+- GD-1005: **Partially verified** — queued row has no active lease; deployed compare-and-set/stale-reclaim behavior remains untested.
+- GD-1007: **Documentation refresh underway** — this audit is the new dated evidence snapshot.
+- GD-006/GD-007, GD-202/GD-203/GD-206, GD-401–GD-405 and GD-503/GD-504 remain unaccepted pending the interaction, accessibility and performance checks listed above.
+- GD-303 remains incomplete; current portal corpus total is not freshly reconciled.
+- GD-603 remains open because the current main commit is not deployed.
+
+### Tool availability and limits
+
+Used GitHub, Vercel, Neon, Firecrawl, Browserless and Better Design for repository, deployment, database, route, source and design-system review. TinyFish was blocked by insufficient wallet balance; Browser Use did not execute; Semgrep scan action was unavailable; Lighthouse jobs are pending. Other connected plugins were not relevant to this repository audit. No tool was allowed to bypass production safeguards.
+
+### Audit conclusion
+
+**Archive integrity checks: PASS for the measured document tables. Fingerprint coverage: INCOMPLETE. Metadata backfill: INCOMPLETE / current portal baseline stale. UI source review: PARTIAL; two serious structural findings and minor copy findings recorded. Manual accessibility, interactive browser and performance acceptance: NOT VERIFIED. Current main deployment: NOT DEPLOYED. Project release: NOT ACCEPTED.**
+
+No production rows, schedules, deployment configuration or secrets were changed.
