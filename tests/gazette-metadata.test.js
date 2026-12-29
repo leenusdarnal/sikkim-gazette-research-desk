@@ -103,6 +103,35 @@ test("does not treat an absent or unreadable document identifier as a match", ()
   );
 
   assert.equal(result.pdfGazetteNumber, null);
-  assert.equal(result.status, "consistent");
+  assert.equal(result.status, "partial");
+  assert.deepEqual(result.comparedFields, ["department"]);
+  assert.deepEqual(result.unavailableFields, ["gazette number"]);
   assert.deepEqual(result.warnings, []);
+});
+
+test("does not claim full consistency when only the Gazette number is readable", () => {
+  const result = compareGazetteMetadata(
+    {
+      gazetteNumber: "384",
+      date: "10 Aug 2026",
+      department: "Home Department",
+    },
+    "SIKKIM GOVERNMENT GAZETTE No. 384.",
+  );
+
+  assert.equal(result.status, "partial");
+  assert.deepEqual(result.comparedFields, ["gazette number"]);
+  assert.deepEqual(result.unavailableFields, ["date", "department"]);
+  assert.deepEqual(result.warnings, []);
+});
+
+test("reports no comparison when listing fields have no readable PDF counterpart", () => {
+  const result = compareGazetteMetadata(
+    { gazetteNumber: "384", date: "10 Aug 2026" },
+    "SIKKIM GOVERNMENT GAZETTE Gangtok.",
+  );
+
+  assert.equal(result.status, "not-compared");
+  assert.deepEqual(result.comparedFields, []);
+  assert.deepEqual(result.unavailableFields, ["gazette number", "date"]);
 });
