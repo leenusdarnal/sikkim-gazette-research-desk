@@ -7,7 +7,7 @@
 
 The persistent Gazette archive is metadata-only. It stores Gazette listing metadata, official PDF URLs, SHA-256 fingerprints, file sizes and provenance relationships.
 
-The database does not store PDF binaries, extracted page text, OCR output or server-side page-text indexes. Do not add server-side PDF extraction or persistent OCR storage. The browser reader extracts selectable text locally. Scanned-page OCR is deferred until all engine and language assets can be bundled locally; no CDN is loaded.
+The database does not store PDF binaries, extracted page text, OCR output or server-side page-text indexes. Do not add server-side PDF extraction or persistent OCR storage. The browser reader extracts selectable text locally. Scanned-PDF OCR is outside approved product scope; do not add OCR engines, workers, WASM cores, language data or OCR UI/runtime.
 
 The official Gazette portal and linked official PDF remain the sources of record. Preserve listing/PDF discrepancies and investigate them; do not silently rewrite metadata or infer legal effect.
 
