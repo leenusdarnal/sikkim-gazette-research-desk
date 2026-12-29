@@ -16,7 +16,7 @@ Gazette Desk is a same-origin research interface. Visitors should remain inside 
 - Keep PDF.js worker assets bundled with the application.
 - Use the generated Gazette metadata `tsvector` and its existing GIN index for archive text search. Rank matching results with PostgreSQL `ts_rank` when relevance sorting is selected.
 - Preserve bounded result pages, bounded PDF range requests, upstream response limits, and shared-cache headers.
-- Avoid loading a large OCR runtime on every visit. OCR remains unavailable in the self-contained browser build until its engine, worker, WASM core and language data can be shipped as versioned local assets and tested as one release unit. Do not silently fall back to a public CDN.
+- Scanned-PDF OCR is outside approved product scope. Do not add or restore OCR engines, workers, WASM cores, language data, OCR state or OCR actions. The self-contained browser build must not load an OCR runtime from a public CDN.
 - Keep archive metadata and PDF bytes separate. The database stores metadata and document fingerprints, not full PDF contents.
 
 ## External navigation regression contract
