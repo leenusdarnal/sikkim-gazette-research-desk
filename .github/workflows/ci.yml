@@ -26,12 +26,6 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check
-      - name: Diagnose Prettier formatting
-        run: |
-          for file in src/lib/components/GazetteSectionHeader.svelte tests/theme-responsive-contract.test.js; do
-            npx prettier "$file" > "/tmp/$(basename "$file")"
-            diff -u "$file" "/tmp/$(basename "$file")" || true
-          done
       - run: npm run lint
       - run: npm test
       - run: npm run build
