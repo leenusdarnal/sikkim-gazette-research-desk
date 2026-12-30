@@ -50,7 +50,7 @@ test("PDF viewer is a named modal with keyboard escape and tab containment", () 
   assert.match(viewer, /aria-labelledby="pdf-title"/);
   assert.match(viewer, /id="pdf-title"/);
   assert.match(viewer, /onkeydown={handleDialogKeydown}/);
-  assert.match(viewer, /event\.key === "Escape"[\s\S]*?onClose\(\)/);
+  assert.match(viewer, /event\.key === "Escape"[\s\S]*?closeViewer\(\)/);
   assert.match(viewer, /event\.key === "Tab"/);
   assert.match(viewer, /getFocusTrapDestination/);
   assert.match(viewer, /previouslyFocusedElement\.focus/);
@@ -76,7 +76,7 @@ test("archive refinements remain visible without a disclosure interaction", () =
   assert.match(archive, /aria-labelledby="archive-refinements-title"/);
   assert.match(archive, /id="archive-refinements-title"/);
   assert.match(archive, /Filters and sorting/);
-  assert.doesNotMatch(archive, /<details[\\s\\S]*?name="department"/);
+  assert.equal(archive.includes("<details"), false);
   assert.match(archive, /name="department"/);
   assert.match(archive, /name="classification"/);
   assert.match(archive, /name="dateFrom"/);
@@ -84,15 +84,15 @@ test("archive refinements remain visible without a disclosure interaction", () =
 });
 
 test("record links use colour and surface hover feedback rather than underline-only feedback", () => {
-  assert.match(archive, /hover:text-\\[var\\(--accent\\)\\]/);
+  assert.ok(archive.includes("hover:text-[var(--accent)]"));
   assert.doesNotMatch(archive, /hover:underline/);
-  assert.match(detail, /hover:bg-\\[var\\(--surface-soft\\)\\]/);
+  assert.ok(detail.includes("hover:bg-[var(--surface-soft)]"));
   assert.doesNotMatch(detail, /hover:underline/);
 });
 
 test("PDF page actions name their destination and text extraction is secondary", () => {
-  assert.match(viewer, />Previous page<\\/button/);
-  assert.match(viewer, />Next page<\\/button/);
+  assert.ok(viewer.includes("Previous page</button"));
+  assert.ok(viewer.includes("Next page</button"));
   assert.match(viewer, /aria-label="PDF page navigation"/);
   assert.match(viewer, /aria-label="PDF zoom and text extraction controls"/);
   assert.match(
