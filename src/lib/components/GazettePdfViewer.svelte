@@ -2,6 +2,7 @@
   import { onMount, onDestroy, tick } from "svelte";
   import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
   import { compareGazetteMetadata } from "#lib/gazette-metadata.js";
+  import { getPdfViewportScale } from "#lib/pdf-fit-scale.js";
   import { disposePdfViewerResources } from "#lib/pdf-viewer-lifecycle.js";
   import {
     joinPdfTextItems,
@@ -34,6 +35,8 @@
   let { record, onClose }: { record: GazetteRecord; onClose: () => void } =
     $props();
   let canvas = $state<HTMLCanvasElement | undefined>(undefined);
+  let pageFrame = $state<HTMLDivElement | undefined>(undefined);
+  let resizeObserver: ResizeObserver | undefined;
   let loading = $state(true);
   let error = $state("");
   let pageNumber = $state(1);
@@ -82,7 +85,11 @@
         page.cleanup();
         return;
       }
-      const viewport = page.getViewport({ scale: zoom });
+      const baseViewport = page.getViewport({ scale: 1 });
+      const availableWidth = pageFrame?.clientWidth || window.innerWidth;
+      const viewport = page.getViewport({
+        scale: getPdfViewportScale(baseViewport.width, availableWidth, zoom),
+      });
       const outputScale = Math.min(window.devicePixelRatio || 1, 2);
       const context = canvas.getContext("2d");
       if (!context)
@@ -281,8 +288,14 @@
       }
       pageCount = pdfDocument.numPages;
       loading = false;
-      // Wait for Svelte to mount the canvas in the non-loading branch.
+      // Wait for Svelte to mount the canvas and its responsive page frame.
       await tick();
+      if (pageFrame && typeof ResizeObserver !== "undefined") {
+        resizeObserver = new ResizeObserver(() => {
+          void renderPage();
+        });
+        resizeObserver.observe(pageFrame);
+      }
       await renderPage();
       void checkFirstPageMetadata();
     } catch (cause) {
@@ -330,6 +343,7 @@
 
   onDestroy(() => {
     destroyed = true;
+    resizeObserver?.disconnect();
     void disposeResources();
     if (!closing) restoreFocus();
   });
@@ -396,25 +410,28 @@
     </header>
 
     <div
-      class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-4 py-2 sm:px-6"
+      class="flex shrink-0 flex-col items-stretch gap-2 border-b border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-6"
     >
       <div
-        class="flex min-w-0 flex-wrap items-center gap-2"
+        class="flex w-full min-w-0 flex-nowrap items-center justify-between gap-1 sm:w-auto sm:justify-start sm:gap-2"
         role="group"
         aria-label="PDF page navigation"
       >
         <button
-          class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:opacity-40"
+          class="min-h-9 shrink-0 rounded-lg border border-[var(--line)] px-2 text-[11px] text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:opacity-40 sm:min-h-10 sm:px-3 sm:text-xs"
           type="button"
           onclick={() => goToPage(pageNumber - 1)}
-          disabled={pageNumber <= 1}>Previous page</button
+          disabled={pageNumber <= 1}
+          ><span class="sm:hidden">Previous</span><span class="hidden sm:inline"
+            >Previous page</span
+          ></button
         >
         <label
-          class="flex min-h-10 items-center gap-2 text-xs text-[var(--ink-secondary)]"
+          class="flex min-h-9 min-w-0 items-center gap-1 text-xs text-[var(--ink-secondary)] sm:min-h-10 sm:gap-2"
         >
           <span>Page</span>
           <input
-            class="h-10 w-16 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2 text-center text-[var(--ink)]"
+            class="h-9 w-12 rounded-lg border border-[var(--line)] bg-[var(--page)] px-1 text-center text-[var(--ink)] sm:h-10 sm:w-16 sm:px-2"
             type="number"
             inputmode="numeric"
             step="1"
@@ -429,7 +446,7 @@
               if (event.key === "Enter") goToPage(Number(pageNumber));
             }}
           />
-          <span>of {pageCount || "—"}</span>
+          <span class="whitespace-nowrap">of {pageCount || "—"}</span>
           <span id="pdf-page-help" class="sr-only"
             >Enter a whole page number between 1 and the document page count,
             then press Enter.</span
@@ -446,19 +463,22 @@
             : "PDF page count unavailable"}
         </span>
         <button
-          class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:opacity-40"
+          class="min-h-9 shrink-0 rounded-lg border border-[var(--line)] px-2 text-[11px] text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:opacity-40 sm:min-h-10 sm:px-3 sm:text-xs"
           type="button"
           onclick={() => goToPage(pageNumber + 1)}
-          disabled={pageNumber >= pageCount}>Next page</button
+          disabled={pageNumber >= pageCount}
+          ><span class="sm:hidden">Next</span><span class="hidden sm:inline"
+            >Next page</span
+          ></button
         >
       </div>
       <div
-        class="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end"
+        class="flex w-full min-w-0 flex-nowrap items-center justify-between gap-1 sm:w-auto sm:justify-end sm:gap-2"
         role="group"
         aria-label="PDF zoom and text extraction controls"
       >
         <button
-          class="grid size-10 shrink-0 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:bg-[var(--surface-soft)] disabled:cursor-not-allowed disabled:opacity-40"
+          class="grid size-9 shrink-0 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:bg-[var(--surface-soft)] disabled:cursor-not-allowed disabled:opacity-40 sm:size-10"
           type="button"
           onclick={() => {
             changeZoom(zoom - ZOOM_STEP);
@@ -467,12 +487,12 @@
           disabled={zoom <= MIN_ZOOM}>−</button
         >
         <output
-          class="min-w-12 text-center font-mono text-[10px] tabular-nums text-[var(--ink-muted)]"
+          class="min-w-10 text-center font-mono text-[10px] tabular-nums text-[var(--ink-muted)] sm:min-w-12"
           aria-label="Current PDF zoom"
           aria-live="polite">{Math.round(zoom * 100)}%</output
         >
         <button
-          class="grid size-10 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:cursor-not-allowed disabled:opacity-40"
+          class="grid size-9 shrink-0 place-items-center rounded-lg border border-[var(--line)] text-sm text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:cursor-not-allowed disabled:opacity-40 sm:size-10"
           type="button"
           onclick={() => {
             changeZoom(zoom + ZOOM_STEP);
@@ -481,21 +501,21 @@
           disabled={zoom >= MAX_ZOOM}>+</button
         >
         <button
-          class="min-h-10 rounded-lg border border-[var(--line)] px-2 text-[10px] font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:opacity-40"
+          class="min-h-9 shrink-0 rounded-lg border border-[var(--line)] px-2 text-[10px] font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:opacity-40 sm:min-h-10"
           type="button"
           onclick={() => changeZoom(1.15)}
           aria-label="Reset zoom to 115 percent"
-          disabled={Math.abs(zoom - 1.15) < 0.001}>115%</button
+          disabled={Math.abs(zoom - 1.15) < 0.001}>Reset</button
         >
         <button
-          class="min-h-10 rounded-lg border border-[var(--line)] bg-[var(--surface-soft)] px-3 text-xs font-semibold text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:bg-[var(--page)] disabled:opacity-50"
+          class="min-h-9 shrink-0 rounded-lg border border-[var(--line)] bg-[var(--surface-soft)] px-2 text-[10px] font-semibold text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:bg-[var(--page)] disabled:opacity-50 sm:min-h-10 sm:px-3 sm:text-xs"
           type="button"
           onclick={extractText}
           disabled={!pdfDocument || extracting || extracted}
           >{extracting
             ? "Extracting…"
             : extracted
-              ? "Text extracted"
+              ? "Text ready"
               : "Search document"}</button
         >
       </div>
@@ -527,6 +547,7 @@
           </div>
         {:else}
           <div
+            bind:this={pageFrame}
             class="mx-auto w-full max-w-full bg-white shadow-xl"
             role="img"
             aria-label={"Gazette PDF page " + pageNumber + " of " + pageCount}
