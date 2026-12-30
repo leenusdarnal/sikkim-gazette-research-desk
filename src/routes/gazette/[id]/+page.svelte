@@ -286,7 +286,7 @@
                 {#if relation.relatedRecord}
                   <a
                     href={"/gazette/" + relation.relatedRecord.id}
-                    class="mt-1 block text-sm font-semibold text-[var(--accent)] no-underline hover:underline"
+                    class="mt-1 -mx-1 block rounded-md px-1 py-1 text-sm font-semibold text-[var(--accent)] no-underline transition-colors hover:bg-[var(--surface-soft)]"
                   >
                     {relation.relatedRecord.title}
                   </a>
