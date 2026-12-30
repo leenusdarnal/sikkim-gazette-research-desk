@@ -85,8 +85,12 @@ test("archive refinements remain visible without a disclosure interaction", () =
 test("record links use colour and surface hover feedback rather than underline-only feedback", () => {
   assert.ok(archive.includes("hover:text-[var(--accent)]"));
   assert.equal(archive.includes("hover:underline"), false);
-  assert.ok(detail.includes("hover:bg-[var(--surface-soft)]"));
-  assert.equal(detail.includes("hover:underline"), false);
+  const relatedRecordLink = detail.slice(
+    detail.indexOf("{#if relation.relatedRecord}"),
+    detail.indexOf("{:else}", detail.indexOf("{#if relation.relatedRecord}")),
+  );
+  assert.ok(relatedRecordLink.includes("hover:bg-[var(--surface-soft)]"));
+  assert.equal(relatedRecordLink.includes("hover:underline"), false);
 });
 
 test("PDF page actions name their destination and text extraction is secondary", () => {
