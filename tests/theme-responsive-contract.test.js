@@ -7,6 +7,14 @@ const header = await readFile(
   new URL("../src/lib/components/GazetteSectionHeader.svelte", import.meta.url),
   "utf8",
 );
+const home = await readFile(
+  new URL("../src/routes/+page.svelte", import.meta.url),
+  "utf8",
+);
+const archive = await readFile(
+  new URL("../src/routes/archive/+page.svelte", import.meta.url),
+  "utf8",
+);
 const toggle = await readFile(
   new URL("../src/lib/components/ThemeToggle.svelte", import.meta.url),
   "utf8",
@@ -16,13 +24,16 @@ const styles = await readFile(
   "utf8",
 );
 
-test("mobile archive navigation moves below the brand and theme controls", () => {
-  assert.ok(header.includes("flex-wrap"));
-  assert.ok(header.includes("order-last"));
-  assert.ok(header.includes("w-full"));
-  assert.ok(header.includes("overflow-x-auto"));
-  assert.ok(header.includes("sm:order-none"));
-  assert.ok(header.includes("sm:w-auto"));
+test("homepage and archive share identical header geometry and navigation", () => {
+  assert.ok(home.includes('<GazetteSectionHeader active="search">'));
+  assert.ok(archive.includes("<GazetteSectionHeader"));
+  assert.ok(header.includes("min-h-[76px]"));
+  assert.ok(header.includes("max-w-[1440px]"));
+  assert.ok(header.includes("justify-between"));
+  assert.ok(header.includes("order-last flex w-full"));
+  assert.ok(header.includes("md:order-none"));
+  assert.ok(header.includes("ml-auto flex shrink-0 items-center gap-1"));
+  assert.ok(header.includes("{@render actions?.()}"));
   assert.ok(header.includes("<ThemeToggle />"));
 });
 

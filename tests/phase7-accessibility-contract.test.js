@@ -30,7 +30,7 @@ const styles = await readFile(
 test("primary navigation and main content have keyboard skip navigation", () => {
   assert.match(page, /href="#main-content"[^>]*>Skip to main content/s);
   assert.match(page, /<main[\s\S]*?id="main-content"/);
-  assert.match(page, /aria-label="Main navigation"/);
+  assert.match(sectionHeader, /aria-label="Main navigation"/);
 });
 
 test("search and every advanced filter expose a programmatic label", () => {
@@ -135,7 +135,8 @@ test("PDF page actions name their destination and text extraction is secondary",
 test("live search source labels remain distinct from indexed archive", () => {
   assert.ok(page.includes("LIVE OFFICIAL PORTAL"));
   assert.ok(page.includes("LIVE OFFICIAL PORTAL RESULTS"));
-  assert.ok(page.includes(">Live search</a"));
+  assert.ok(page.includes('<GazetteSectionHeader active="search">'));
+  assert.ok(sectionHeader.includes(">Live search</a"));
   assert.ok(page.includes("Use the Indexed archive for records"));
   assert.ok(page.includes("already collected by Gazette Desk."));
   assert.equal(page.includes("ARCHIVE SEARCH"), false);
@@ -209,26 +210,16 @@ test("official PDF actions open in a new tab and have clear labels", () => {
   }
 });
 
-test("archive and detail navigation uses a dedicated mobile navigation row", () => {
-  assert.ok(sectionHeader.includes("flex-wrap"));
-  assert.ok(sectionHeader.includes("sm:block"));
-  assert.ok(sectionHeader.includes("order-last"));
-  assert.ok(sectionHeader.includes("w-full"));
+test("homepage, archive and detail use the same header component", () => {
+  assert.ok(page.includes('<GazetteSectionHeader active="search">'));
+  assert.ok(sectionHeader.includes("min-h-[76px]"));
+  assert.ok(sectionHeader.includes("justify-between"));
+  assert.ok(sectionHeader.includes("order-last flex w-full"));
+  assert.ok(sectionHeader.includes("md:order-none"));
   assert.ok(sectionHeader.includes("overflow-x-auto"));
-  assert.ok(sectionHeader.includes("sm:order-none"));
-  assert.ok(sectionHeader.includes("sm:w-auto"));
   assert.ok(sectionHeader.includes('aria-label="Main navigation"'));
   assert.ok(sectionHeader.includes("<ThemeToggle />"));
-});
-
-test("homepage header actions stay grouped above the mobile navigation", () => {
-  assert.ok(page.includes("justify-between gap-2 px-4 py-3"));
-  assert.ok(
-    page.includes("order-last flex w-full items-center gap-1 overflow-x-auto"),
-  );
-  assert.ok(page.includes('class="ml-auto flex shrink-0 items-center gap-1"'));
-  assert.ok(page.includes("<ThemeToggle />"));
-  assert.ok(page.includes("min-w-0 items-center gap-2 text-inherit"));
+  assert.ok(sectionHeader.includes("{@render actions?.()}"));
 });
 
 test("PDF action label uses a literal ampersand", () => {

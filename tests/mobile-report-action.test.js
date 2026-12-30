@@ -19,34 +19,28 @@ const archive = await readFile(
   "utf8",
 );
 
-test("mobile report action uses a dedicated full-width bottom bar", () => {
-  assert.match(report, /fixed inset-x-0 bottom-0[\s\S]*?sm:hidden/);
-  assert.match(report, /Report a problem/);
+test("mobile report action is a compact floating icon, not a bottom strip", () => {
+  assert.match(
+    report,
+    /fixed bottom-\[calc\(env\(safe-area-inset-bottom\)\+0\.75rem\)\] right-3 z-40 sm:hidden/,
+  );
+  assert.match(report, /grid size-10 place-items-center rounded-full/);
   assert.match(report, /aria-label="Report a problem"/);
+  assert.equal(report.includes("fixed inset-x-0 bottom-0"), false);
   assert.ok(styles.includes("@media (max-width: 639px)"));
   assert.ok(
     styles.includes(
-      "padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))",
+      "padding-bottom: calc(3.5rem + env(safe-area-inset-bottom))",
     ),
   );
 });
 
 test("desktop report action remains a floating labelled control", () => {
   assert.match(report, /fixed bottom-4 right-4 z-40 hidden sm:block/);
-  assert.equal(report.includes("right-3 z-40"), false);
 });
 
-test("mobile search placeholders are concise on both search pages", () => {
-  assert.ok(
-    home.includes('placeholder="Title, Gazette number or notification…"'),
-  );
-  assert.ok(
-    archive.includes('placeholder="Gazette number, title or department…"'),
-  );
-  assert.equal(
-    home.includes(
-      'placeholder="Search by title, Gazette number, notification or rule…"',
-    ),
-    false,
-  );
+test("homepage and archive both use the same shared responsive header", () => {
+  assert.ok(home.includes('<GazetteSectionHeader active="search">'));
+  assert.ok(archive.includes("<GazetteSectionHeader"));
+  assert.ok(home.includes("{#snippet actions()}"));
 });

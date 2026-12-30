@@ -12,14 +12,19 @@ const themePath = new URL(
   "../src/lib/components/ThemeToggle.svelte",
   import.meta.url,
 );
-const [home, viewer, theme] = await Promise.all([
+const headerPath = new URL(
+  "../src/lib/components/GazetteSectionHeader.svelte",
+  import.meta.url,
+);
+const [home, viewer, theme, header] = await Promise.all([
   readFile(homePath, "utf8"),
   readFile(viewerPath, "utf8"),
   readFile(themePath, "utf8"),
+  readFile(headerPath, "utf8"),
 ]);
 
-test("keeps primary Gazette navigation available on narrow screens", () => {
-  const navigation = home.match(
+test("keeps shared Gazette navigation available on narrow screens", () => {
+  const navigation = header.match(
     /<nav\s+class="([^"]+)"\s+aria-label="Main navigation"/,
   );
 
@@ -27,9 +32,12 @@ test("keeps primary Gazette navigation available on narrow screens", () => {
   assert.ok(navigation[1].includes("w-full"));
   assert.ok(navigation[1].includes("overflow-x-auto"));
   assert.ok(!navigation[1].split(/\s+/).includes("hidden"));
-  assert.ok(home.includes('href="#search">Live search'));
-  assert.ok(home.includes('href="/archive">Indexed archive'));
-  assert.doesNotMatch(home, /href=["']https?:\/\//);
+  assert.ok(
+    header.includes('href={active === "search" ? "#search" : "/#search"}'),
+  );
+  assert.ok(header.includes('href="/archive"'));
+  assert.ok(home.includes('<GazetteSectionHeader active="search">'));
+  assert.doesNotMatch(header, /href=["']https?:\/\//);
 });
 
 test("keeps PDF controls and preview responsive", () => {
