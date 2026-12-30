@@ -61,9 +61,12 @@ test("serializes canvas renders and ignores stale requests", () => {
   assert.ok(viewer.includes("if (renderStarted) page?.cleanup();"));
 });
 
-test("retry uses the in-app renderer instead of navigating to the proxy", () => {
+test("retry stays in the in-app reader instead of navigating to the proxy", () => {
   assert.ok(viewer.includes("async function retryRender()"));
   assert.ok(viewer.includes("onclick={() => void retryRender()}"));
   assert.ok(viewer.includes("Retry in-app PDF preview"));
-  assert.equal(viewer.includes('href={proxyUrl}>Retry in-app PDF preview'), false);
+  assert.equal(
+    viewer.includes('href={proxyUrl}>Retry in-app PDF preview'),
+    false,
+  );
 });
