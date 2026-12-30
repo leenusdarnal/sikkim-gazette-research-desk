@@ -292,18 +292,18 @@ export const reportSubmissions = pgTable(
   (table) => [
     check(
       "report_submissions_category",
-      sql\`\${table.category} IN (
+      sql`${table.category} IN (
         'pdf-loading', 'pdf-rendering', 'pdf-reader', 'metadata',
         'search', 'filters', 'interface', 'performance', 'other'
-      )\`,
+      )`,
     ),
     check(
       "report_submissions_description_length",
-      sql\`length(\${table.description}) BETWEEN 10 AND 4000\`,
+      sql`length(${table.description}) BETWEEN 10 AND 4000`,
     ),
     check(
       "report_submissions_status",
-      sql\`\${table.status} IN ('new', 'reviewing', 'resolved', 'duplicate', 'spam')\`,
+      sql`${table.status} IN ('new', 'reviewing', 'resolved', 'duplicate', 'spam')`,
     ),
     index("report_submissions_status_created_idx").on(
       table.status,
