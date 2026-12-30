@@ -52,8 +52,7 @@
         class={linkBase +
           (active === "search"
             ? " bg-[var(--accent-soft)] text-[var(--accent)] md:bg-transparent"
-            : "")}
-        >Live search</a
+            : "")}>Live search</a
       >
       <a
         href="/archive"
@@ -61,8 +60,7 @@
         class={linkBase +
           (active === "archive"
             ? " bg-[var(--accent-soft)] text-[var(--accent)] md:bg-transparent"
-            : "")}
-        >Indexed archive</a
+            : "")}>Indexed archive</a
       >
     </nav>
 
