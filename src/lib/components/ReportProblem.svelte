@@ -90,7 +90,7 @@
 
 {#if open}
   <div class="fixed inset-0 z-[70] grid place-items-center overflow-y-auto bg-slate-950/65 p-3 backdrop-blur-sm sm:p-6" role="presentation">
-    <section class="my-auto w-full max-w-lg rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 text-[var(--ink)] shadow-2xl sm:p-6" role="dialog" aria-modal="true" aria-labelledby="report-problem-title" aria-describedby="report-problem-description" tabindex="-1">
+    <div class="my-auto w-full max-w-lg rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 text-[var(--ink)] shadow-2xl sm:p-6" role="dialog" aria-modal="true" aria-labelledby="report-problem-title" aria-describedby="report-problem-description" tabindex="-1">
       {#if submitted}
         <div class="flex items-start gap-3">
           <span class="grid size-10 shrink-0 place-items-center rounded-full bg-emerald-500/10 text-emerald-600" aria-hidden="true">✓</span>
@@ -136,6 +136,6 @@
           </div>
         </form>
       {/if}
-    </section>
+    </div>
   </div>
 {/if}
