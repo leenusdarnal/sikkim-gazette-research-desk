@@ -212,12 +212,14 @@ test("archive and detail navigation has a compact mobile layout", () => {
   assert.ok(sectionHeader.includes('aria-label="Main navigation"'));
 });
 
-test("homepage header controls fit above the mobile navigation", () => {
+test("homepage header actions stay grouped above the mobile navigation", () => {
   assert.ok(page.includes("justify-between gap-2 px-4 py-3"));
   assert.ok(
     page.includes("order-last flex w-full items-center gap-1 overflow-x-auto"),
   );
+  assert.ok(page.includes('class="ml-auto flex shrink-0 items-center gap-1"'));
   assert.ok(page.includes("<ThemeToggle />"));
+  assert.ok(page.includes("min-w-0 items-center gap-2 text-inherit"));
 });
 
 test("PDF action label uses a literal ampersand", () => {
