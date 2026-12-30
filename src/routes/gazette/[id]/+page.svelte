@@ -13,21 +13,24 @@
   let { data }: { data: PageData } = $props();
   let citationStatus = $state("");
   let savedRecords = $state<ReturnType<typeof sanitizeSavedGazetteRecords>>([]);
+  const bookmarkRecord = $derived(
+    data.record
+      ? sanitizeSavedGazetteRecord({
+          title: data.record.title,
+          gazetteNumber: data.record.gazetteNumber,
+          date: data.record.listedDateDisplay,
+          department: data.record.department,
+          classification: data.record.classification,
+          pdfUrl: data.record.sourcePdfUrl,
+        })
+      : null,
+  );
   const isSaved = $derived(
     Boolean(
-      data.record &&
+      bookmarkRecord &&
         savedRecords.some(
           (item) =>
-            getGazetteRecordKey(item) ===
-            getGazetteRecordKey({
-              title: data.record?.title ?? "",
-              gazetteNumber: data.record?.gazetteNumber ?? "",
-              date: data.record?.listedDateDisplay ?? "",
-              department: data.record?.department ?? "",
-              classification: data.record?.classification ?? "",
-              pdfUrl: data.record?.sourcePdfUrl ?? "",
-              sourceUrl: "",
-            }),
+            getGazetteRecordKey(item) === getGazetteRecordKey(bookmarkRecord),
         ),
     ),
   );
@@ -43,20 +46,11 @@
   });
 
   function toggleSavedRecord() {
-    if (!data.record) return;
-    const safeRecord = sanitizeSavedGazetteRecord({
-      title: data.record.title,
-      gazetteNumber: data.record.gazetteNumber,
-      date: data.record.listedDateDisplay,
-      department: data.record.department,
-      classification: data.record.classification,
-      pdfUrl: data.record.sourcePdfUrl,
-    });
-    if (!safeRecord) return;
-    const key = getGazetteRecordKey(safeRecord);
+    if (!bookmarkRecord) return;
+    const key = getGazetteRecordKey(bookmarkRecord);
     savedRecords = isSaved
       ? savedRecords.filter((item) => getGazetteRecordKey(item) !== key)
-      : sanitizeSavedGazetteRecords([safeRecord, ...savedRecords]);
+      : sanitizeSavedGazetteRecords([bookmarkRecord, ...savedRecords]);
     try {
       localStorage.setItem("gazette-desk-saved", JSON.stringify(savedRecords));
     } catch {
@@ -233,6 +227,14 @@
         <div
           class="mt-5 flex flex-wrap gap-3 border-t border-[var(--line)] pt-4"
         >
+          <a
+            href={"/api/pdf?url=" +
+              encodeURIComponent(data.record.sourcePdfUrl)}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] no-underline transition hover:brightness-110"
+            >Open official Gazette PDF in new tab</a
+          >
           <button
             type="button"
             onclick={toggleSavedRecord}
