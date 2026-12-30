@@ -857,7 +857,8 @@
               class="inline-flex min-h-11 items-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--accent)] transition hover:bg-[var(--accent-soft)]"
               type="button"
               onclick={() => search(page)}
-              disabled={loading}>{loading ? "Retrying…" : "Retry search"}</button
+              disabled={loading}
+              >{loading ? "Retrying…" : "Retry search"}</button
             >
           </div>
         {:else}
@@ -918,8 +919,8 @@
             aria-live="polite"
             aria-atomic="true"
           >
-            {records.length} {records.length === 1 ? "record" : "records"} on
-            this page
+            {records.length}
+            {records.length === 1 ? "record" : "records"} on this page
           </span>
         </div>
         {#if loading && records.length === 0}
