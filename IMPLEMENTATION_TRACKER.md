@@ -603,3 +603,25 @@ The user approved the current-main production deployment on 30 Dec 2026. That de
 
 ### Audit disposition
 Homepage, archive and detail route are available. The PDF reader close fix remains unverified; official PDF access was unavailable at the time of proxy check. Keep release acceptance open. No production data, ingestion state or secrets were changed.
+
+
+## UI consolidation PR #130 — implementation handoff (30 December 2026)
+
+**Branch:** `ui/forgekit-complete-ui-pass-2026-12-30`  
+**PR:** https://github.com/leenusdarnal/sikkim-gazette-research-desk/pull/130  
+**Status:** Open; CI verification pending at time of this entry.
+
+### Implemented in this batch
+- Live portal search error state now offers a direct retry action and explicitly preserves the current filters.
+- PDF reader mobile layout now scrolls vertically as one content region and provides minimum usable space for both the rendered page and the browser-local text-search panel. Desktop keeps the split layout.
+- Global wrapping guardrails reduce horizontal overflow from long Gazette titles, departments and links.
+- High-contrast preference strengthens borders and keyboard focus outlines.
+- Homepage hero removes decorative radial/gradient treatment in favour of the existing semantic accent token.
+- Archive empty-state actions and detail-page PDF link have improved touch target/focus treatment.
+- Added regression contracts for the retry action, mobile reader layout, high-contrast mode and long-content wrapping.
+
+### Scope guardrails
+No dependencies, database schema, production data, ingestion workers/schedules, secrets, deployment settings or OCR features changed. No PDF binaries or extracted page text are persisted.
+
+### Acceptance status
+This is source-level implementation, not proof of rendered-device acceptance. Re-run responsive geometry at 320/375/390/768/1440px, keyboard and screen-reader checks, contrast inspection, PDF reader lifecycle with an available official PDF, and Lighthouse mobile/desktop before closing GD-006 or claiming WCAG 2.2 AA conformance.

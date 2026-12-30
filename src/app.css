@@ -95,10 +95,34 @@ textarea {
   touch-action: manipulation;
 }
 
+:where(a, button, input, select, textarea) {
+  scroll-margin-block: 0.75rem;
+}
+
+:where(p, dd, dt, h1, h2, h3, a, button) {
+  overflow-wrap: anywhere;
+}
+
 main[id],
 section[id],
 form[id] {
   scroll-margin-top: 6rem;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --line: color-mix(in srgb, var(--ink) 35%, var(--page));
+    --line-strong: color-mix(in srgb, var(--ink) 55%, var(--page));
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline-width: 4px;
+    outline-offset: 3px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

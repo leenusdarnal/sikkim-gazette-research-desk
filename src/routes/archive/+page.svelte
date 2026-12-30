@@ -430,12 +430,12 @@
           <div class="mt-5 flex flex-wrap justify-center gap-2">
             <a
               href="/archive"
-              class="inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-secondary)] no-underline transition hover:bg-[var(--surface-soft)]"
+              class="inline-flex min-h-11 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-secondary)] no-underline transition hover:bg-[var(--surface-soft)]"
               >Clear archive search</a
             >
             <a
               href="/"
-              class="inline-flex min-h-10 items-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] no-underline transition hover:brightness-110"
+              class="inline-flex min-h-11 items-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] no-underline transition hover:brightness-110"
               >Search live Gazette portal</a
             >
           </div>
