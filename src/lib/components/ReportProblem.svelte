@@ -139,13 +139,11 @@
   });
 </script>
 
-<div class="fixed bottom-[calc(env(safe-area-inset-bottom)+1rem)] right-3 z-40 sm:right-4">
+<div
+  class="fixed bottom-[calc(env(safe-area-inset-bottom)+1rem)] right-3 z-40 sm:right-4"
+>
   <button
-    class="inline-flex size-11 items-center justify-center gap-2 rounded-full border
-      border-[var(--line-strong)] bg-[var(--surface)] px-0 text-xs font-semibold
-      text-[var(--ink-secondary)] shadow-lg transition hover:border-[var(--accent)]
-      hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2
-      focus-visible:outline-[var(--accent)] sm:h-11 sm:w-auto sm:px-4"
+    class="inline-flex size-11 items-center justify-center gap-2 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-0 text-xs font-semibold text-[var(--ink-secondary)] shadow-lg transition hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:h-11 sm:w-auto sm:px-4"
     type="button"
     onclick={openReport}
     aria-haspopup="dialog"
