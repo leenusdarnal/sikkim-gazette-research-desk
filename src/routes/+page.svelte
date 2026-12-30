@@ -449,7 +449,7 @@
       >
         <a
           class="inline-flex min-h-10 shrink-0 items-center rounded-lg px-3 text-xs font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--accent)] md:min-h-0 md:rounded-none md:px-0 md:text-sm md:hover:bg-transparent"
-          href="#search">Search archive</a
+          href="#search">Live search</a
         >
         <a
           class="inline-flex min-h-10 shrink-0 items-center rounded-lg px-3 text-xs font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--accent)] md:min-h-0 md:rounded-none md:px-0 md:text-sm md:hover:bg-transparent"
@@ -917,7 +917,8 @@
             aria-live="polite"
             aria-atomic="true"
           >
-            {records.length} {records.length === 1 ? "record" : "records"} on this page
+            {records.length} {records.length === 1 ? "record" : "records"} on
+            this page
           </span>
         </div>
         {#if loading && records.length === 0}
