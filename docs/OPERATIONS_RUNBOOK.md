@@ -231,3 +231,18 @@ The CLI audit is read-only and does not trigger cron or repair relationships. Ke
 ## Repository and deployment baseline — 23 December 2026
 
 PR #101 (ForgeKit engineering workflow), PR #100 (accessibility regression contracts) and subsequent batches through PR #110 are merged. GitHub Actions CI #756 passed for main commit `e73406a94b730735d6dbca25b013fe9a65264625`, and Vercel reports the matching production deployment as READY. The live `/api/health` and `/api/ready` endpoints returned HTTP 200; unauthenticated `/api/cron/ingest` returned HTTP 401. These results establish a stable deployed code baseline and cron authorization gate; they do not establish historical archive completeness, WCAG conformance or release acceptance.
+
+
+## Live production archive snapshot — 30 December 2026, approximately 18:02 UTC
+
+A read-only Neon audit after PR #140 recorded 7,258 Gazette records, 2,640 source-document identities and 2,722 primary-PDF relationship rows covering 2,722 records. A total of 4,536 records remain without a primary-PDF relationship (37.51% coverage). The audit found zero orphan source documents, zero duplicate canonical URL groups, zero duplicate SHA-256 groups and zero invalid hash/canonical URL/content-type/byte-size rows. No explicit Gazette relationship evidence rows were present.
+
+Latest ingestion ledger row: `dcccbcfd-a297-4a90-95e1-b05fbc7c752b`; status `queued`; cursor page 734 (next page to request); 7,258 seen, 7,227 inserted, 31 updated, zero failed; `started_at=NULL`; `last_attempt_at=2026-12-30T14:12:24.802Z`. A queued row with no active lease is a continuation awaiting a later scheduled invocation, not a stuck active worker. This audit did not invoke the authenticated cron route or mutate production data.
+
+The missing 4,536 links are not yet classified by reachability. Do not mark fingerprinting complete until reachable official PDFs are linked and inaccessible/invalid upstream sources are reported separately. Continue to use the read-only audit; do not manually repair relationships or invoke cron outside the approved schedule.
+
+## PR #140 release verification — 30 December 2026
+
+PR #140 merged as `49ba47a6322b46a8ae7bc738a52fee55bed00028`. PR CI #934 and main CI #935 passed install, Svelte check, Prettier lint, tests and build. Vercel production deployment `dpl_7XfBs6J7KMmCvJ4JTTHP96y6ShTD` is READY for that exact commit.
+
+Post-deployment browser verification on Gazette No. 384 confirmed first-open PDF rendering without the prior canvas-in-use error, metadata comparison, zoom in/out, close-button dismissal and Escape dismissal. The underlying detail page remained intact after both close paths. The browser reported a 1920×972 viewport despite a mobile-emulation request, so this is functional desktop verification only; it is not a measured mobile geometry pass. A mobile screenshot capture contained rendering artefacts and is not valid visual evidence.
