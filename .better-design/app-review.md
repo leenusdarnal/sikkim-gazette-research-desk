@@ -302,3 +302,41 @@ The user explicitly approved a production deployment for continued UI work. The 
 - Close viewer: **FAIL / critical**.
 - Responsive 390px/320px geometry: **not measured**.
 - Full keyboard, screen-reader, contrast and Lighthouse acceptance: **pending**.
+
+## Follow-up PDF viewer smoke tests and fix PR — 30 December 2026
+
+### Second document comparison on current-main production
+
+A second current-main production smoke test used Gazette No. 384 (27 Nov 2026; official source `384_20261127.pdf`):
+
+- PDF viewer opened and rendered the actual scanned Gazette page, including text and the State emblem.
+- Browser-side metadata comparison completed and flagged a potential date discrepancy: PDF heading/footer 10 Aug 2026 vs portal listing 27 Nov 2026. The UI correctly advises manual verification and says the comparison does not determine legal effect.
+- Close document viewer again crashed the whole SvelteKit page with 500 Internal Error; all search results and controls disappeared.
+- A focused DOM run confirmed the opener existed before opening and was removed with the entire DOM after the crash. DevTools console and stack trace were inaccessible to the browser agent.
+
+This narrows PDF rendering: Gazette 384 renders correctly; Gazette 339 remains blank. The blank canvas is document-specific or dependent on that source PDF, not a universal PDF.js failure.
+
+### Runtime and proxy evidence
+
+- The official PDF proxy for Gazette 339 returned HTTP 200 with `%PDF-1.4` signature and `application/pdf` body.
+- Vercel runtime error aggregation and production runtime logs showed no errors in the queried 15-minute post-deployment window. The visible 500 may be a client-side Svelte error boundary; exact exception remains unknown.
+- No OCR execution control is present in current-main production.
+
+### Critical close-lifecycle fix in review
+
+PR #124: https://github.com/leenusdarnal/sikkim-gazette-research-desk/pull/124
+
+- Adds idempotent PDF.js resource disposal: cancel/settle active render before destroying document; contain expected cancellation/destruction promise rejections.
+- Routes Escape, close button and backdrop dismissal through one async close function.
+- Restores focus after the dialog is removed and ignores late load/render errors after closing starts.
+- Adds four lifecycle regression tests.
+- CI run #807 passed all five gates: install, check (0 errors/0 warnings), lint, tests and build.
+- PR #124 remains open. It has not been merged or deployed to production.
+
+### Preview deployment attempt
+
+Two preview deployment attempts for PR #124 failed before build with Vercel `BUILD_FAILED: Resource provisioning failed`. No preview became available. Production remains on the approved current-main deployment `dpl_5JK4gEUf9vwHhmLPazwK2PtiygQu` and has not been updated with PR #124.
+
+### Deployment approval boundary
+
+The user approved the current-main production deployment on 30 Dec 2026. That deployment is READY and live. Do not merge/deploy PR #124 to production, promote, or alter deployment settings for another production release without the user's explicit approval for that release.
