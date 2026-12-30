@@ -735,7 +735,7 @@
               autocomplete="off"
               aria-label="Search Gazette records"
               aria-keyshortcuts="/"
-              placeholder="Search by title, Gazette number, notification or rule…"
+              placeholder="Title, Gazette number or notification…"
             />
             {#if searchTerm}
               <button
