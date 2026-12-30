@@ -415,3 +415,12 @@ The user approved the current-main production deployment on 30 Dec 2026. That de
 
 ### Audit disposition
 Homepage, archive and detail route are available. The PDF reader close fix remains unverified; official PDF access was unavailable at the time of proxy check. Keep release acceptance open. No production data, ingestion state or secrets were changed.
+
+
+## UI consolidation PR #130 — implementation evidence (30 December 2026)
+
+The ForgeKit consolidation batch adds a retry action to the live-search unavailable state, a scrollable narrow-screen PDF reader layout with minimum panel heights, resilient long-content wrapping, stronger high-contrast focus/border treatment, and restrained homepage emphasis using the existing accent token. Archive empty-state and detail PDF actions receive improved touch/focus affordances.
+
+Regression contracts cover these changes. The batch intentionally preserves the existing source-of-truth hierarchy and metadata-only archive boundary. It adds no dependency and does not reintroduce OCR.
+
+**Not yet accepted:** rendered geometry, real-device keyboard/screen-reader behavior, contrast measurements, live PDF lifecycle, and Lighthouse scores require independent verification. Source-level regression tests are not WCAG conformance evidence.
