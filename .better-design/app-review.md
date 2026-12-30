@@ -415,3 +415,38 @@ The user approved the current-main production deployment on 30 Dec 2026. That de
 
 ### Audit disposition
 Homepage, archive and detail route are available. The PDF reader close fix remains unverified; official PDF access was unavailable at the time of proxy check. Keep release acceptance open. No production data, ingestion state or secrets were changed.
+
+## Production UI walkthrough — 30 December 2026 (TinyFish second account)
+
+Read-only production walkthrough covered `/`, `/archive`, `/gazette/9916702c-060c-4195-ba42-f4ea542f0430` and the same-origin PDF proxy. It exercised live search vs indexed archive, a valid education query, detail/citation actions, PDF rendering and pagination. The official PDF rendered successfully in this walkthrough; this supersedes the earlier transient 502 observation for that sample only, not all PDFs.
+
+### Findings and dispositions
+1. **Medium — stale results after validation failure:** invalid date returned an error while previous results remained visible. PR #131 clears stale results on any failed request.
+2. **Low — misleading validation copy:** HTTP 400 date/filter validation was described as an official source outage. PR #131 gives validation errors a distinct heading and corrective guidance.
+3. **Medium — inconsistent homepage nav label:** homepage called the home anchor “Search archive”, while other pages called it “Live search”. PR #131 standardizes to “Live search”.
+4. **Medium — live/indexed ambiguity:** homepage search card said “ARCHIVE SEARCH” despite querying the live official portal; results did not identify the source. PR #131 labels the card and result set “LIVE OFFICIAL PORTAL” and keeps “Indexed archive” separate.
+5. **Low — recent-search placeholder leakage:** unset department/classification sentinels appeared in labels. PR #131 recomputes labels from active query parameters and omits unset filters.
+6. **Low — ambiguous timestamps:** raw locale strings with seconds differed from listed-date format. PR #131 uses explicit day/month/year and hour/minute formatting.
+7. **Low — page-one Previous link:** although it had aria-disabled/tabindex handling, it remained an anchor to the current page. PR #131 renders pagination boundaries as non-interactive text.
+8. **Low — source title defects:** source titles include original casing/typos. Intentionally **not normalized**; these are source metadata and must not be silently rewritten. The official PDF remains authoritative. This is a data-quality annotation opportunity, not a UI display correction.
+9. **Low — detail page could not save:** PR #131 adds a Save Gazette action using the existing sanitized, local-only bookmark store.
+10. **Low — duplicate PDF actions:** PR #131 keeps one primary source action and suppresses an identical primary relationship link; distinct additional source documents remain available.
+11. **Low — native PDF navigation:** PR #131 labels official PDF links as opening in a new tab, preserving the Gazette Desk page for return navigation.
+12. **Low — singular count grammar:** PR #131 fixes “1 records” to “1 record”.
+
+### Verified working in the walkthrough
+- Live portal search and indexed archive are distinct backends; “education” returned 10 live results and 337 indexed archive results.
+- Detail page citation action copied and announced success.
+- Official PDF proxy rendered the sample Gazette 384 PDF.
+- Archive filters and sort controls worked; query chip was removable.
+- Archive/detail breadcrumbs and navigation returned to the expected routes.
+- Footer states Gazette Desk is independent and not an official Government of Sikkim website.
+
+### Mobile/accessibility/performance limitations
+- The TinyFish session did not provide a true viewport resize or device emulation; no claim of mobile visual acceptance is made from that run.
+- Existing automated accessibility contracts remain; PR #131 adds regression tests for the observed UI issues. Full keyboard-only and screen-reader acceptance still needs a dedicated test.
+- Lighthouse audits previously started against the production homepage are still pending in their existing widgets; no scores are claimed.
+- Better Design source structure review was PASS for homepage, archive and detail on the previous baseline; re-review the PR #131 source after its final code changes.
+
+### Audit conclusion
+The audit exposed multiple source-mode and error-state clarity defects beyond the initial visual polish list. PR #131 implements the corrections. Keep final UI acceptance open until CI, narrow viewport, keyboard/screen-reader and Lighthouse evidence are available on the final preview/deployment. Do not normalize source titles or claim WCAG conformance.
