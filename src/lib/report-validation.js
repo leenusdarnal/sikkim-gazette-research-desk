@@ -57,6 +57,7 @@ export function validateReportPayload(value) {
     rawPath.startsWith("/") && !rawPath.startsWith("//")
       ? rawPath.split(/[?#]/, 1)[0]
       : "/";
+  /** @type {Record<string, unknown> & { path: string }} */
   const context = { path: path || "/" };
 
   const gazetteNumber = boundedString(rawContext.gazetteNumber, 40);
