@@ -32,7 +32,9 @@ test("keeps shared Gazette navigation available on narrow screens", () => {
   assert.ok(navigation[1].includes("w-full"));
   assert.ok(navigation[1].includes("overflow-x-auto"));
   assert.ok(!navigation[1].split(/\s+/).includes("hidden"));
-  assert.ok(header.includes('href={active === "search" ? "#search" : "/#search"}'));
+  assert.ok(
+    header.includes('href={active === "search" ? "#search" : "/#search"}'),
+  );
   assert.ok(header.includes('href="/archive"'));
   assert.ok(home.includes('<GazetteSectionHeader active="search">'));
   assert.doesNotMatch(header, /href=["']https?:\/\//);
