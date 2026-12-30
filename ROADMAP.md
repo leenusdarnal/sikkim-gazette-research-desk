@@ -126,3 +126,14 @@ Missing PDF relationships, duplicates, orphan rows and active ingestion states a
 - Archive completeness remains open: 4,480 records are without primary-PDF relationships. The scheduled worker is progressing; latest invocation archived 56 records from 61 attempts and reported more work remains.
 - Do not manually invoke cron, repair relationships speculatively, or classify the full historical corpus from a small URL sample.
 - Keep mobile viewport acceptance, full keyboard/screen-reader/contrast acceptance, independent security review, scheduled metadata ingestion progression, backup/restore rehearsal and formal product sign-off open.
+
+
+## Source-link investigation — 30 December 2026
+
+A bounded official-source review found one high-confidence correction candidate and two unresolved dead links:
+
+- **Gazette No. 52 / Home Department / 20 March 2025 / No. 26/HOME/2025:** stored URL `52_20260805.pdf` returns 404. The official Gazette listing also exposes a same-date, same-department duplicate/title variant with `52_20250429.pdf`. The PDF is valid (HTTP 200), and its own heading/reference/date match the database notification. The production PDF proxy also returns HTTP 200. This is a high-confidence candidate only; no database row was changed.
+- **Gazette No. 152 / Finance Department / 21 May 2025 / Sikkim GST Act:** exact official listing continues to expose `152_20250802.pdf`, which returns 404 directly and 502 through the production proxy. No exact alternative was verified.
+- **Gazette No. 20 / Sikkim Legislative Assembly / 17 February 2025 / No. 713/COM/SLAS:** exact official listing continues to expose `20_20250328.pdf`, which returns 404 directly and 502 through the production proxy. No exact alternative was verified.
+
+Do not match or replace source PDFs by Gazette number alone. Match title, department, publication date and notification number; preserve the unresolved duplicate No. 52 portal entry as a source discrepancy. Production records remain unchanged pending a separately authorized correction step. The archive link coverage remains 38.28% in the last full audit; live URL probes do not alter that count.
