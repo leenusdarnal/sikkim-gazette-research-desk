@@ -557,10 +557,8 @@
                 <a
                   href={"/api/pdf?url=" +
                     encodeURIComponent(record.sourcePdfUrl)}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-medium text-[var(--ink-muted)] underline underline-offset-4 transition hover:text-[var(--accent)]"
-                  >Open official PDF in new tab</a
+                  >Open official PDF</a
                 >
               </div>
             </article>
