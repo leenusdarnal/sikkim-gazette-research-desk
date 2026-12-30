@@ -122,11 +122,9 @@ test("high contrast and long record content have resilient global styling", () =
 
 test("PDF page actions name their destination and text extraction is secondary", () => {
   assert.ok(viewer.includes('<span class="sm:hidden">Previous</span>'));
-  assert.ok(
-    viewer.includes('<span class="hidden sm:inline">Previous page</span>'),
-  );
+  assert.match(viewer, /class="hidden sm:inline"\\s*>Previous page<\\/span/);
   assert.ok(viewer.includes('<span class="sm:hidden">Next</span>'));
-  assert.ok(viewer.includes('<span class="hidden sm:inline">Next page</span>'));
+  assert.match(viewer, /class="hidden sm:inline"\\s*>Next page<\\/span/);
   assert.ok(viewer.includes('aria-label="PDF page navigation"'));
   assert.ok(
     viewer.includes('aria-label="PDF zoom and text extraction controls"'),
