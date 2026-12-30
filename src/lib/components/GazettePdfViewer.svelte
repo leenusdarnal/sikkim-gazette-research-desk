@@ -407,7 +407,7 @@
           class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:opacity-40"
           type="button"
           onclick={() => goToPage(pageNumber - 1)}
-          disabled={pageNumber <= 1}>Previous</button
+          disabled={pageNumber <= 1}>Previous page</button
         >
         <label
           class="flex min-h-10 items-center gap-2 text-xs text-[var(--ink-secondary)]"
@@ -449,7 +449,7 @@
           class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)] disabled:opacity-40"
           type="button"
           onclick={() => goToPage(pageNumber + 1)}
-          disabled={pageNumber >= pageCount}>Next</button
+          disabled={pageNumber >= pageCount}>Next page</button
         >
       </div>
       <div
@@ -488,7 +488,7 @@
           disabled={Math.abs(zoom - 1.15) < 0.001}>115%</button
         >
         <button
-          class="min-h-10 rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-[var(--accent-contrast)] transition hover:brightness-110 disabled:opacity-50"
+          class="min-h-10 rounded-lg border border-[var(--line)] bg-[var(--surface-soft)] px-3 text-xs font-semibold text-[var(--ink-secondary)] transition hover:border-[var(--line-strong)] hover:bg-[var(--page)] disabled:opacity-50"
           type="button"
           onclick={extractText}
           disabled={!pdfDocument || extracting || extracted}
