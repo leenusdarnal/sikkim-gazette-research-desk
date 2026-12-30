@@ -126,7 +126,6 @@ test("PDF page actions name their destination and text extraction is secondary",
   assert.ok(viewer.includes("bg-[var(--surface-soft)]"));
 });
 
-
 test(
   "live search clearly identifies its source and keeps indexed archive distinct",
   () => {
@@ -182,7 +181,9 @@ test(
   () => {
     assert.ok(detail.includes("Save Gazette"));
     assert.ok(detail.includes('localStorage.setItem("gazette-desk-saved"'));
-    assert.ok(detail.includes("formatVerifiedAt(data.record.lastVerifiedAt)"));
+    assert.ok(
+      detail.includes("formatVerifiedAt(data.record.lastVerifiedAt)"),
+    );
     assert.ok(detail.includes('month: "short"'));
     assert.ok(detail.includes('minute: "2-digit"'));
   },
@@ -191,7 +192,9 @@ test(
 test(
   "duplicate primary PDF action is not repeated in source document list",
   () => {
-    assert.ok(detail.includes("document.sourcePdfUrl !== data.record.sourcePdfUrl"));
+    assert.ok(
+      detail.includes("document.sourcePdfUrl !== data.record.sourcePdfUrl"),
+    );
     assert.ok(detail.includes("Same as primary PDF above"));
     assert.ok(detail.includes('target="_blank"'));
     assert.ok(detail.includes('rel="noopener noreferrer"'));
