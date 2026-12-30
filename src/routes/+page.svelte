@@ -1084,6 +1084,8 @@
                     ><a
                       class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:brightness-95"
                       href={"/api/pdf?url=" + encodeURIComponent(record.pdfUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       >{getKnownAttachmentIssue(record)
                         ? "Open quarantined source"
                         : "Open official PDF"}</a
