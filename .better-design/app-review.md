@@ -349,3 +349,60 @@ The user approved the current-main production deployment on 30 Dec 2026. That de
 - The production Ignored Build Step is set to `exit 0` so Git-triggered deployments are skipped by default. A specific user approval is required before the next production deployment.
 - The browser-observed close crash remains a release blocker until the merged fix is deployed with approval and re-tested. Gazette 384 renders; Gazette 339 was blank on the baseline and still needs document-specific diagnosis.
 - The audit is not complete: responsive 390/320 measurements, full keyboard/screen-reader/contrast acceptance, Lighthouse, and post-fix live close/focus verification remain open.
+
+## Current-main production UI audit — 30 December 2026 (reconciled)
+
+### Deployment identity
+
+- Production alias: `https://gazette-desk.vercel.app`
+- Vercel deployment: `dpl_kD2Mr5VhyGkjH6oVwc4wBtJfjF5C` — **READY**
+- Commit: `4a35e59accba22811ebb1a7c738b5ba2f6b5bf89`
+- Main CI run #812: **passed**.
+- The production Ignored Build Step approval guard was restored after the explicitly approved deployment. No further production deployment is authorized by this audit.
+
+### Screen inventory reconciliation
+
+Repository routes: `/`, `/archive`, `/gazette/:id`. The PDF reader is an in-page dialog on `/`, not a separate route. The earlier feature map omitted that dialog flow; it is now added as `pdf-research-reader` in `.better-design/feature-map.json`.
+
+### Verified findings
+
+1. **Serious — archive refinements hidden behind disclosure** (Derived, Better Design structure review). `src/routes/archive/+page.svelte:187-196` uses `<details>/<summary>` to hide filters and sorting behind an extra click. Better Design's visible-sections rule flags this. Keep the filter controls visible or use a compact always-visible refinement row; do not bury core archive search controls.
+2. **Serious — link hover underline inconsistent with row interaction** (Derived, Better Design structure review). Archive result title at `src/routes/archive/+page.svelte:457` and related-record link at `src/routes/gazette/[id]/+page.svelte:289` add underline on hover. Use the existing row/link colour and surface hover treatment while preserving visible focus rings.
+3. **Serious — reader action hierarchy is too busy** (Derived, Better Design copy review). PDF reader presents copy citation, open PDF, previous/next, zoom controls, reset, extraction and clear as similarly prominent actions. Preserve every capability but distinguish one close/primary document action, group page and zoom controls, and make secondary utilities quieter. Do not remove functionality.
+4. **Minor — insider terminology** (Derived, copy review). “Metadata” appears without a plain-language explanation in archive/detail/reader contexts. Introduce as “record details (metadata)” once, then use concise wording.
+5. **Minor — first-visit explanation length** (Derived, copy review). The homepage and archive each scored approximately 25 seconds to explain; the detail page approximately 30 seconds; reader approximately 49 seconds. These are heuristic copy estimates, not user research. Reduce repeated explanation while preserving source/provenance cautions.
+
+### Comprehension checks
+
+Manual visible-copy checks (not raw Svelte source) returned:
+- Home: pass with 1 minor 15-second finding.
+- Indexed archive: pass with 2 minor findings (metadata wording and 25-second estimate).
+- Gazette detail: pass with 2 minor findings (metadata wording and 65-word explanation).
+- PDF reader: revise; 1 serious action hierarchy finding and 4 minor findings (metadata acronym/wording, copy length, and “Next” label ambiguity).
+A prior source-fed detail check flagged an icon-only control, but the curated visible-copy recheck did not reproduce it; treat it as unconfirmed pending rendered control inspection.
+
+### Live service / PDF test
+
+- Indexed archive loaded and showed **7,008 indexed Gazette records**, 20 per page. Gazette No. 384 was present.
+- Live portal search for “water” failed to retrieve results and displayed a search-unavailable state in the browser automation run. Therefore the live-search reader entry point could not be exercised in that run.
+- Current production PDF proxy for Gazette 384 returned **HTTP 502 Bad Gateway** with `Could not connect to the official Gazette PDF server.` This is an upstream source-connectivity failure, not evidence that the PDF.js lifecycle fix failed.
+- The earlier statement that “Read & search PDF does not exist anywhere” is corrected: the control is present in current `src/routes/+page.svelte` result-card source at approximately line 1031. It was not visible in the current browser run because the live portal search did not return results. The detail and indexed archive pages expose direct PDF links, not the in-page reader.
+- Lifecycle fix from PR #124 is deployed in this current production revision, but close-button/Escape behavior remains **unverified** because no PDF could be opened. No 500 was observed in this blocked run.
+
+### Measurement and tool limitations
+
+- Browserless returned homepage/archives text and element inventories. Screenshot capture returned image files but their visual output contained rendering artefacts; do not treat them as reliable visual evidence.
+- Browserless rate-limited subsequent requests with HTTP 429.
+- Better Design spacing tool supplied a capture script; no capture was executed, so spacing, 320/390/1440/1728 geometry and hit areas are **not measured**.
+- Mobile and desktop Lighthouse audits were started and are pending; no scores or Core Web Vitals are claimed. Do not repeat or poll those runs.
+- No full keyboard-only, screen-reader, contrast-ratio, reduced-motion, browser-history, or manual device acceptance was completed.
+
+### Counts and disposition
+
+- Confirmed critical: 0 in this audit pass (the prior close crash is not reproduced because PDF access was blocked).
+- Serious: 3 source/rubric findings (archive disclosure, hover underline consistency, PDF reader action hierarchy).
+- Moderate: 0.
+- Minor: 2 grouped copy findings.
+- Unverified risks: upstream PDF availability; reader lifecycle in a working-PDF session; 320px layout and actual tap targets; contrast and assistive-technology acceptance; Lighthouse results.
+
+These counts are a scoped audit summary, not a WCAG 2.2 AA conformance claim or full product acceptance. Do not mark UI acceptance complete until the unverified checks are executed.
