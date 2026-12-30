@@ -113,7 +113,9 @@
         ? departments.find((item) => item.id === params.get("deptId"))?.name
         : "",
       params.get("ClassificationID") !== "0"
-        ? classifications.find((item) => item.id === params.get("ClassificationID"))?.name
+        ? classifications.find(
+            (item) => item.id === params.get("ClassificationID"),
+          )?.name
         : "",
       params.get("SDate")?.trim(),
     ].filter(Boolean);
@@ -660,7 +662,7 @@
           <div>
             <span
               class="font-mono text-[9px] tracking-[0.15em] text-[var(--ink-muted)]"
-              >ARCHIVE SEARCH</span
+              >LIVE OFFICIAL PORTAL</span
             >
             <div>
               <h2 class="mt-0.5 text-lg font-semibold tracking-tight">
@@ -669,14 +671,16 @@
               <p
                 class="mt-1 max-w-xl text-xs leading-5 text-[var(--ink-muted)]"
               >
-                Search current listings directly from the official Sikkim Government Gazette portal. Use the Indexed archive for records already collected by Gazette Desk.
+                Search current listings directly from the official Sikkim
+                Government Gazette portal. Use the Indexed archive for records
+                already collected by Gazette Desk.
               </p>
             </div>
           </div>
         </div>
         <span
           class="rounded-full bg-[var(--surface-soft)] px-3 py-1.5 font-mono text-[9px] tracking-wider text-[var(--ink-muted)]"
-          >OFFICIAL REGISTER</span
+          >LIVE SOURCE</span
         >
       </div>
 
@@ -840,12 +844,15 @@
         >
         <div class="min-w-0 flex-1">
           <strong class="block font-semibold text-[var(--ink)]"
-            >{errorKind === "validation" ? "Check your search filters" : "Search unavailable"}</strong
+            >{errorKind === "validation"
+              ? "Check your search filters"
+              : "Search unavailable"}</strong
           ><span class="mt-1 block text-[var(--ink-secondary)]">{error}</span>
         </div>
         {#if errorKind === "source"}
           <span class="text-xs leading-5 text-[var(--ink-muted)] sm:max-w-xs">
-            The live listing is retrieved from the official Gazette source. Retry when the source is available.
+            The live listing is retrieved from the official Gazette source.
+            Retry when the source is available.
           </span>
         {:else}
           <span class="text-xs leading-5 text-[var(--ink-muted)] sm:max-w-xs">
