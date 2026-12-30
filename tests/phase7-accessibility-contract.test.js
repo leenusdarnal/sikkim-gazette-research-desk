@@ -200,7 +200,7 @@ test("archive pagination renders non-links at its boundaries", () => {
 test("official PDF actions open in a new tab and have clear labels", () => {
   assert.ok(page.includes("Open official PDF"));
   assert.ok(archive.includes("Open official PDF"));
-  assert.ok(detail.includes("Open official Gazette PDF"));
+  assert.ok(detail.includes("Open official PDF in new tab"));
   assert.ok(page.includes('href={"/api/pdf?url="'));
   assert.ok(archive.includes('href={"/api/pdf?url="'));
   for (const source of [page, archive, detail]) {
