@@ -11,7 +11,21 @@
   import GazetteSectionFooter from "#lib/components/GazetteSectionFooter.svelte";
 
   let { data }: { data: PageData } = $props();
+  type ReaderRecord = {
+    title: string;
+    gazetteNumber: string;
+    date: string;
+    department: string;
+    classification: string;
+    pdfUrl: string;
+    sourceUrl: string;
+  };
+
   let citationStatus = $state("");
+  let selectedRecord = $state<ReaderRecord | null>(null);
+  let PdfViewerComponent = $state<any>(null);
+  let viewerLoading = $state(false);
+  let viewerError = $state("");
   let savedRecords = $state<ReturnType<typeof sanitizeSavedGazetteRecords>>([]);
   const bookmarkRecord = $derived(
     data.record
@@ -91,6 +105,33 @@
       },
       pageNumber,
     );
+  }
+
+  async function openDocumentReader() {
+    if (!data.record) return;
+    selectedRecord = {
+      title: data.record.title,
+      gazetteNumber: data.record.gazetteNumber ?? "",
+      date: data.record.listedDateDisplay ?? "",
+      department: data.record.department ?? "",
+      classification: data.record.classification ?? "",
+      pdfUrl: data.record.sourcePdfUrl,
+      sourceUrl: data.record.sourceUrl,
+    };
+    viewerError = "";
+    if (PdfViewerComponent || viewerLoading) return;
+
+    viewerLoading = true;
+    try {
+      const module = await import("#lib/components/GazettePdfViewer.svelte");
+      PdfViewerComponent = module.default;
+    } catch {
+      selectedRecord = null;
+      viewerError =
+        "The document reader could not be loaded. Please open the official PDF directly.";
+    } finally {
+      viewerLoading = false;
+    }
   }
 
   async function copyCitation(pageNumber?: number, sourcePdfUrl?: string) {
@@ -232,13 +273,20 @@
         <div
           class="mt-5 flex flex-wrap gap-3 border-t border-[var(--line)] pt-4"
         >
+          <button
+            type="button"
+            onclick={openDocumentReader}
+            disabled={viewerLoading}
+            class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
+            >{viewerLoading ? "Preparing reader…" : "Read & compare PDF in app"}</button
+          >
           <a
             href={"/api/pdf?url=" +
               encodeURIComponent(data.record.sourcePdfUrl)}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] no-underline transition hover:brightness-110"
-            >Open official Gazette PDF</a
+            class="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-secondary)] no-underline transition hover:bg-[var(--surface-soft)]"
+            >Open official PDF in new tab</a
           >
           <button
             type="button"
@@ -399,4 +447,35 @@
     {/if}
   </main>
   <GazetteSectionFooter />
+  {#if viewerLoading}
+    <div
+      class="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4"
+      role="status"
+      aria-live="polite"
+      aria-label="Loading document reader"
+    >
+      <p
+        class="rounded-xl bg-[var(--surface)] px-5 py-4 text-sm text-[var(--ink)] shadow-xl"
+      >
+        Preparing document reader…
+      </p>
+    </div>
+  {:else if selectedRecord && PdfViewerComponent}
+    <PdfViewerComponent
+      record={selectedRecord}
+      onClose={() => (selectedRecord = null)}
+    />
+  {:else if viewerError}
+    <div
+      class="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-lg rounded-xl border border-amber-500/30 bg-[var(--surface)] p-4 text-sm shadow-xl"
+      role="alert"
+    >
+      <p>{viewerError}</p>
+      <button
+        class="mt-2 text-xs font-semibold text-[var(--accent)] underline"
+        type="button"
+        onclick={() => (viewerError = "")}>Dismiss</button
+      >
+    </div>
+  {/if}
 </div>
