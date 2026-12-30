@@ -26,10 +26,6 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check
-      - name: Diagnose PDF render test formatting
-        run: |
-          npx prettier --write tests/pdf-render-race.test.js
-          git diff --no-color -- tests/pdf-render-race.test.js
       - run: npm run lint
       - run: npm test
       - run: npm run build
