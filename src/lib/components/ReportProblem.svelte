@@ -140,16 +140,32 @@
 </script>
 
 <div
-  class="fixed bottom-[calc(env(safe-area-inset-bottom)+1rem)] right-3 z-40 sm:right-4"
+  class="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] bg-[var(--surface)]/95 px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] shadow-[0_-8px_24px_-18px_rgb(15_23_42_/_35%)] backdrop-blur sm:hidden"
 >
+  <div class="mx-auto flex max-w-6xl justify-end">
+    <button
+      class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+      type="button"
+      onclick={openReport}
+      aria-label="Report a problem"
+      aria-haspopup="dialog"
+    >
+      <span aria-hidden="true">⚑</span>
+      Report a problem
+    </button>
+  </div>
+</div>
+
+<div class="fixed bottom-4 right-4 z-40 hidden sm:block">
   <button
-    class="inline-flex size-11 items-center justify-center gap-2 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-0 text-xs font-semibold text-[var(--ink-secondary)] shadow-lg transition hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:h-11 sm:w-auto sm:px-4"
+    class="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--ink-secondary)] shadow-lg transition hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
     type="button"
     onclick={openReport}
+    aria-label="Report a problem"
     aria-haspopup="dialog"
   >
     <span aria-hidden="true">⚑</span>
-    <span class="sr-only sm:not-sr-only">Report a problem</span>
+    Report a problem
   </button>
 </div>
 
