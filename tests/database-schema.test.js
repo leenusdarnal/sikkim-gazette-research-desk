@@ -26,6 +26,19 @@ test("defines every table required for the Gazette archive", () => {
   }
 });
 
+test("defines private problem-report storage and migration constraints", async () => {
+  const reportsMigration = await readFile(
+    new URL("../database/migrations/0005_report_submissions.sql", import.meta.url),
+    "utf8",
+  );
+  assert.match(schema, /pgTable\(\s*"report_submissions"/);
+  assert.match(schema, /context: jsonb\("context"\)/);
+  assert.match(schema, /report_submissions_status_created_idx/);
+  assert.match(reportsMigration, /CREATE TABLE IF NOT EXISTS report_submissions/);
+  assert.match(reportsMigration, /description_length CHECK/);
+  assert.match(reportsMigration, /status_created_idx/);
+});
+
 test("keeps Gazette listing identity separate from source PDF identity", () => {
   assert.match(schema, /identityKey: text\("identity_key"\)/);
   assert.match(schema, /sha256: char\("sha256", \{ length: 64 \}\)/);
