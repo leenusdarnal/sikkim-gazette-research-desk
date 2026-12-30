@@ -24,8 +24,7 @@ export function validateReportPayload(value) {
     return { ok: false, message: "Invalid report submission." };
   }
 
-  /** @type {Record<string, unknown>} */
-  const payload = value;
+  const payload = /** @type {Record<string, unknown>} */ (value);
   if (typeof payload.website === "string" && payload.website.trim()) {
     return {
       ok: true,
