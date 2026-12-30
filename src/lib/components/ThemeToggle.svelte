@@ -55,7 +55,7 @@
 </script>
 
 <button
-  class="inline-flex w-fit shrink-0 min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+  class="inline-flex min-h-9 w-fit shrink-0 items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2 text-[10px] font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:min-h-11 sm:gap-2 sm:rounded-xl sm:px-3 sm:text-xs"
   type="button"
   onclick={cycleTheme}
   aria-label="Change colour theme"
@@ -86,7 +86,7 @@
       /></svg
     >
   {/if}
-  <span class="hidden sm:inline"
+  <span class="inline"
     >{themePreference === "system"
       ? "System"
       : themePreference === "dark"
