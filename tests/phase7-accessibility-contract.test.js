@@ -135,7 +135,8 @@ test("PDF page actions name their destination and text extraction is secondary",
 test("live search source labels remain distinct from indexed archive", () => {
   assert.ok(page.includes("LIVE OFFICIAL PORTAL"));
   assert.ok(page.includes("LIVE OFFICIAL PORTAL RESULTS"));
-  assert.ok(page.includes(">Live search</a"));
+  assert.ok(page.includes('<GazetteSectionHeader active="search">'));
+  assert.ok(sectionHeader.includes(">Live search</a"));
   assert.ok(page.includes("Use the Indexed archive for records"));
   assert.ok(page.includes("already collected by Gazette Desk."));
   assert.equal(page.includes("ARCHIVE SEARCH"), false);
