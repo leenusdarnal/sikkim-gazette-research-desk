@@ -35,7 +35,7 @@ test("presents metadata-only search as the normal archive experience", () => {
 });
 
 test("homepage explains the metadata-only indexed archive accurately", () => {
-  assert.ok(homepage.includes("Gazette metadata already collected in this"));
-  assert.ok(homepage.includes("database."));
+  assert.ok(homepage.includes("Use the Indexed archive for records"));
+  assert.ok(homepage.includes("already collected by Gazette Desk."));
   assert.ok(!homepage.includes("full-text and page-level search"));
 });
