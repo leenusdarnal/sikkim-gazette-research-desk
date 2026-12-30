@@ -202,9 +202,7 @@ test("official PDF actions open in a new tab and have clear labels", () => {
   }
 });
 
-test(
-  "archive and detail navigation stays on one compact row with a scrollable mobile nav",
-  () => {
+test("archive and detail navigation has a compact mobile layout", () => {
   assert.ok(
     sectionHeader.includes("flex flex-wrap items-center justify-between"),
   );
@@ -214,9 +212,7 @@ test(
   assert.ok(sectionHeader.includes('aria-label="Main navigation"'));
 });
 
-test(
-  "homepage keeps its controls compact and navigation on a separate mobile row",
-  () => {
+test("homepage header controls fit above the mobile navigation", () => {
   assert.ok(page.includes("justify-between gap-2 px-4 py-3"));
   assert.ok(
     page.includes("order-last flex w-full items-center gap-1 overflow-x-auto"),
@@ -224,9 +220,7 @@ test(
   assert.ok(page.includes('aria-label="Change colour theme"'));
 });
 
-test(
-  "PDF action label renders an ampersand instead of an escaped entity",
-  () => {
+test("PDF action label uses a literal ampersand", () => {
   assert.ok(page.includes('"Read & search PDF"'));
   assert.equal(page.includes("Read &amp; search PDF"), false);
 });
