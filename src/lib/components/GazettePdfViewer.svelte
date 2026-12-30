@@ -389,16 +389,20 @@
         <button
           class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-soft)]"
           type="button"
-          onclick={() => copyCitation(pageCount ? pageNumber : undefined)}
-          disabled={loading}>{copyMessage || "Copy page citation"}</button
+          onclick={() =>
+            window.dispatchEvent(
+              new CustomEvent("gazette-report-problem", {
+                detail: {
+                  category: error ? "pdf-rendering" : "pdf-reader",
+                  gazetteNumber: record.gazetteNumber,
+                  pdfPage: pageNumber,
+                  zoom,
+                },
+              }),
+            )}
         >
-        <span class="sr-only" role="status" aria-live="polite"
-          >{copyMessage}</span
-        >
-        <a
-          class="inline-flex min-h-10 items-center rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline"
-          href={proxyUrl}>Open PDF in app</a
-        >
+          Report issue
+        </button>
         <button
           class="grid size-10 place-items-center rounded-lg border border-[var(--line)] text-[var(--ink-secondary)] hover:bg-[var(--surface-soft)]"
           type="button"
