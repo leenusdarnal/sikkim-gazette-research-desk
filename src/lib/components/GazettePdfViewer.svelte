@@ -99,6 +99,7 @@ import { cancelAndSettlePdfRender } from "#lib/pdf-render-lifecycle.js";
     const requestedZoom = zoom;
     let page: any;
     let nextRenderTask: any;
+    let renderStarted = false;
 
     try {
       page = await document.getPage(requestedPageNumber);
@@ -138,6 +139,7 @@ import { cancelAndSettlePdfRender } from "#lib/pdf-render-lifecycle.js";
             : undefined,
       });
       renderTask = nextRenderTask;
+      renderStarted = true;
       await nextRenderTask.promise;
     } catch (cause) {
       if (
@@ -152,7 +154,7 @@ import { cancelAndSettlePdfRender } from "#lib/pdf-render-lifecycle.js";
           : "Unable to display this PDF page.";
     } finally {
       if (renderTask === nextRenderTask) renderTask = null;
-      page?.cleanup();
+      if (renderStarted) page?.cleanup();
     }
   }
 
