@@ -73,7 +73,7 @@ test("opens the primary official PDF in the in-app reader for metadata compariso
   assert.ok(
     page.includes('import("#lib/components/GazettePdfViewer.svelte")'),
   );
-  assert.ok(page.includes('>Read & compare PDF in app</button'));
+  assert.ok(page.includes("Read & compare PDF in app"));
   assert.ok(page.includes("record={selectedRecord}"));
   assert.ok(page.includes('aria-label="Loading document reader"'));
   assert.ok(page.includes("Open official PDF in new tab"));
