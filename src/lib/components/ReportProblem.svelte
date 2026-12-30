@@ -70,8 +70,15 @@
 
   onMount(() => {
     const handler = (event: Event) => openReport(event);
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && open && !submitting) open = false;
+    };
     window.addEventListener("gazette-report-problem", handler);
-    return () => window.removeEventListener("gazette-report-problem", handler);
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      window.removeEventListener("gazette-report-problem", handler);
+      window.removeEventListener("keydown", closeOnEscape);
+    };
   });
 </script>
 
@@ -82,7 +89,7 @@
 </div>
 
 {#if open}
-  <div class="fixed inset-0 z-[70] grid place-items-center overflow-y-auto bg-slate-950/65 p-3 backdrop-blur-sm sm:p-6" role="presentation" onclick={(event) => { if (event.target === event.currentTarget && !submitting) open = false; }} onkeydown={(event) => { if (event.key === "Escape" && !submitting) open = false; }}>
+  <div class="fixed inset-0 z-[70] grid place-items-center overflow-y-auto bg-slate-950/65 p-3 backdrop-blur-sm sm:p-6" role="presentation">
     <section class="my-auto w-full max-w-lg rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 text-[var(--ink)] shadow-2xl sm:p-6" role="dialog" aria-modal="true" aria-labelledby="report-problem-title" aria-describedby="report-problem-description" tabindex="-1">
       {#if submitted}
         <div class="flex items-start gap-3">
