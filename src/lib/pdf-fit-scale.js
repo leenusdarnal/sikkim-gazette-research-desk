@@ -3,7 +3,7 @@
  * the user's zoom multiplier. On desktop, pages wider than the viewport remain
  * bounded at their native width until the user zooms in.
  */
-export function getPdfViewportScale(pageWidth, availableWidth, zoom = 1) {
+export function getPdfViewportScale(pageWidth: number, availableWidth: number, zoom = 1) {
   if (
     !Number.isFinite(pageWidth) ||
     pageWidth <= 0 ||
