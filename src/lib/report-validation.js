@@ -24,6 +24,7 @@ export function validateReportPayload(value) {
     return { ok: false, message: "Invalid report submission." };
   }
 
+  /** @type {Record<string, unknown>} */
   const payload = value;
   if (typeof payload.website === "string" && payload.website.trim()) {
     return {
@@ -37,7 +38,7 @@ export function validateReportPayload(value) {
     };
   }
 
-  if (!REPORT_CATEGORIES.includes(payload.category)) {
+  if (typeof payload.category !== "string" || !REPORT_CATEGORIES.includes(payload.category)) {
     return { ok: false, message: "Select a valid problem category." };
   }
   if (typeof payload.description !== "string") {
@@ -52,9 +53,10 @@ export function validateReportPayload(value) {
     };
   }
 
+  /** @type {Record<string, unknown>} */
   const rawContext =
     payload.context && typeof payload.context === "object" && !Array.isArray(payload.context)
-      ? payload.context
+      ? /** @type {Record<string, unknown>} */ (payload.context)
       : {};
   const rawPath = boundedString(rawContext.path, 180) ?? "/";
   const path =
