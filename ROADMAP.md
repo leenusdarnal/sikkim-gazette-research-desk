@@ -126,3 +126,14 @@ Missing PDF relationships, duplicates, orphan rows and active ingestion states a
 - Archive completeness remains open: 4,480 records are without primary-PDF relationships. The scheduled worker is progressing; latest invocation archived 56 records from 61 attempts and reported more work remains.
 - Do not manually invoke cron, repair relationships speculatively, or classify the full historical corpus from a small URL sample.
 - Keep mobile viewport acceptance, full keyboard/screen-reader/contrast acceptance, independent security review, scheduled metadata ingestion progression, backup/restore rehearsal and formal product sign-off open.
+
+
+## Source-link investigation — 30 December 2026
+
+A bounded official-source review found one high-confidence correction candidate and two unresolved dead links:
+
+- **Gazette No. 52 / Home Department / 20 March 2025 / No. 26/HOME/2025:** old URL `52_20260805.pdf` returned 404. After verifying the official alternative `52_20250429.pdf` against the PDF heading, Gazette number, date, department and notification reference, one guarded update corrected record `63d95486-0780-4f17-a213-e53bc5fa4827` at 18:33:21 UTC. The SHA-256 document identity already exists and is linked to a sibling duplicate, but the corrected record still awaits its own primary-PDF relationship from the next scheduled worker run. No relationship rows were manually inserted.
+- **Gazette No. 152 / Finance Department / 21 May 2025 / Sikkim GST Act:** exact official listing continues to expose `152_20250802.pdf`, which returns 404 directly and 502 through the production proxy. No exact alternative was verified.
+- **Gazette No. 20 / Sikkim Legislative Assembly / 17 February 2025 / No. 713/COM/SLAS:** exact official listing continues to expose `20_20250328.pdf`, which returns 404 directly and 502 through the production proxy. No exact alternative was verified.
+
+Do not match or replace source PDFs by Gazette number alone. Match title, department, publication date and notification number; preserve the unresolved duplicate No. 52 portal entry as a source discrepancy. The No. 52 source URL is corrected; Nos. 152 and 20 remain unmodified. Verify the No. 52 relationship after the next scheduled worker run. The archive link coverage remains 38.28% in the last full audit; live URL probes do not alter that count.

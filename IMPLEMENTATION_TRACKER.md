@@ -1,6 +1,6 @@
 # Gazette Desk — Implementation Tracker
 
-**Reconciled:** 30 December 2026 (live production refresh after PR #142 preparation)  
+**Reconciled:** 30 December 2026 (verified source correction and follow-up)  
 
 This file is the repository-visible task register. Keep stable task IDs in use. A status is not upgraded without evidence for that exact task.
 
@@ -51,7 +51,7 @@ The following earlier descriptions are superseded and must not be used as curren
 | GD-302 | Metadata-only schema | Done |
 | GD-303 | Idempotent metadata backfill and incremental ingestion | In Progress — production archive has 7,258 records; latest queued ingestion cursor 734 (next page); modern portal terminal boundary and total still require a fresh authoritative reconciliation |
 | GD-304 | Scheduled metadata ingestion | In Progress — latest run remains queued at cursor 734; last attempt 30 Dec 14:12 UTC; no active lease; scheduled execution receipts still need direct Vercel verification |
-| GD-305 | Canonical official URL and SHA-256 duplicate detection | Verified by 30 Dec read-only audit — zero duplicate canonical URL/hash groups and zero invalid document metadata; 116 repeated record-level source PDF URL groups separately need review |
+| GD-305 | Canonical official URL and SHA-256 duplicate detection | Verified by 30 Dec read-only audit — zero duplicate canonical URL/hash groups and zero invalid document metadata; 119 repeated record-level source PDF URL groups separately need review |
 | GD-306 | Storage/provider evaluation | Done |
 | GD-307 | Metadata-only Gazette archive search and filters | Live route count requires a fresh live check; read-only production database currently contains 7,258 records; source structure reviewed; filter, pagination, URL-state and back/forward interactions still need browser QA |
 
@@ -710,10 +710,10 @@ Year-level coverage at the audit:
 
 Live checks of sampled official PDF URLs showed that the remaining queue contains both unavailable and still-accessible files.
 
-Confirmed HTTP 404 samples:
+Confirmed HTTP 404 samples before source correction:
 - `152_20250802.pdf` (record listed 21 May 2025).
-- `52_20260805.pdf` (record listed 20 March 2025).
 - `20_20250328.pdf` (record listed 17 February 2025).
+- `465_20240807.pdf` (record listed 4 December 2023).
 - `465_20240807.pdf` (record listed 4 December 2023).
 - `mmmm_20190409.pdf` (a repeated URL group from 2019).
 
@@ -733,3 +733,49 @@ The ingestion ledger remains separate from fingerprinting: run `dcccbcfd-a297-4a
 3. Keep sampled 404s as source-unavailable evidence, not repaired records; distinguish repeated 404s from transient timeouts and later recoveries.
 4. Continue the metadata backfill from cursor 734 on the existing twice-daily schedule.
 5. Do not close GD-1002 until reachable official PDFs are linked and remaining unavailable sources are separately documented.
+
+
+## Verified official-source link corrections — 30 December 2026
+
+This source-level review followed the 18:06 UTC production fingerprint audit. It used the Government of Sikkim Gazette search page, direct official PDF reads, the production PDF proxy and an indexed-archive search. One narrowly guarded production source-URL correction was applied after exact Gazette/date/department/notification and PDF-content verification; no document rows or relationship rows were manually inserted.
+
+### Verified source-URL correction — Gazette No. 52
+
+| Field | Database record | Official portal / PDF evidence |
+|---|---|---|
+| Record ID | `63d95486-0780-4f17-a213-e53bc5fa4827` | Same Gazette number, date and department |
+| Gazette number / date | 52 / 20 March 2025 | 52 / 20 March 2025 |
+| Department | Home Department | Home Department |
+| Notification reference | No. 26/HOME/2025 dated 20.03.2025 | PDF heading: No. 26/HOME/2025, dated 20/03/2025 |
+| Previous URL | `52_20260805.pdf` — HTTP 404 | Current portal exposes `52_20250429.pdf` |
+| Corrected URL | — | `https://sikkim.gov.in/uploads/Gazette/52_20250429.pdf` |
+
+The replacement is an official 2-page PDF (HTTP 200). Its first page identifies Gazette No. 52, 20 March 2025, Home Department and No. 26/HOME/2025; the notification text matches the stored record's committee/sub-committee subject. The production `/api/pdf` proxy independently returned HTTP 200 and parseable PDF content.
+
+The portal shows two similarly titled No. 52 / Home Department rows for the same publication date, one with the working `52_20250429.pdf` href and one with the 404 `52_20260805.pdf` href. The PDF's own Gazette number, date, issuing department and notification reference support the correction.
+
+**Guarded production update applied at 2026-12-30T18:33:21.500Z UTC:** record `63d95486-0780-4f17-a213-e53bc5fa4827` was updated only when its ID, Gazette No. 52, Home Department, listed date 2025-03-20, previous URL and absence of a primary-PDF relationship all matched. Its `source_pdf_url` is now `https://sikkim.gov.in/uploads/Gazette/52_20250429.pdf`; `updated_at` was refreshed. No source-document or primary-PDF relationship was inserted manually.
+
+A read-only verification found the matching source-document row already exists: document `a08b9ae5-0f6c-4d51-b362-59258546eb61`, SHA-256 `a8899696766769a8aa7cff5a2cb7ab1cf7e382f2c995728f18aaa0e6a97795fe`, 36,340 bytes, PDF content type, fetched 20 Dec 2026. It is currently linked to the sibling duplicate record `82a25885-b5d9-403c-b5cb-03df60881dc8`. The corrected target record still has no primary relationship, so the existing scheduled fingerprint worker can reuse the same content-hash identity and create its own relationship on a later scheduled pass. Production aggregate coverage did not change in the immediate post-update check: 2,778 linked; 4,480 missing.
+
+The portal duplicate/title variant remains a provenance discrepancy and is documented rather than concealed.
+
+### Confirmed unavailable official URLs — Gazette Nos. 152 and 20
+
+| Record ID | Matching official entry | Current official PDF href | Current result |
+|---|---|---|---|
+| `9fac9a42-c727-4194-a54d-9d98350d5e9f` | Gazette 152, 21 May 2025, Finance Department, “The Sikkim Goods and Service Tax Act NO: 22/2024-GST/SIKKIM 152” | `https://sikkim.gov.in/uploads/Gazette/152_20250802.pdf` | Official portal exposes the same href; direct fetch 404; production PDF proxy returns 502 with upstream 404 |
+| `1817ca52-664b-45e7-894e-661b776e05c1` | Gazette 20, 17 February 2025, Sikkim Legislative Assembly, Notification No. 713/COM/SLAS dated 14.02.2025, Committee on Estimates 2024–2025 | `https://sikkim.gov.in/uploads/Gazette/20_20250328.pdf` | Official portal exposes the same href; direct fetch 404; production PDF proxy returns 502 with upstream 404 |
+
+The official portal search for Gazette No. 152 with its exact Finance Department record returns the same broken href; no alternate official file was exposed. Search results for Gazette No. 20 with the exact notification/title/date also return the same broken href. An indexed-archive search did not locate an exact copy of either target record. Do not substitute another Gazette solely because its Gazette number, publication day or subject is similar.
+
+### Disposition and safe next action
+
+- Keep the 4,480-record missing-link count from the 18:06 UTC audit unchanged until the scheduled worker creates the corrected row's primary-PDF relationship and a fresh database audit confirms it.
+- Classify record No. 52 as **source URL corrected; primary-PDF relationship pending scheduled fingerprinting**.
+- Classify records No. 152 and No. 20 as **official listing found; current official PDF unavailable; no alternate verified**.
+- Escalate the two dead-link records to the Gazette/issuing department source owner for re-publication or a corrected official download link.
+- Do not attach a different PDF, use an Archive.org derivative as the canonical official source, or manufacture a primary-PDF relationship.
+- No further manual relationship insert is required or authorized for No. 52; allow the existing scheduled fingerprint worker to reuse the existing SHA-256 row and attach the target record through its normal path.
+
+This investigation does not change GD-1002 acceptance: fingerprint coverage remains incomplete and reachable/unavailable records still require full reconciliation.
