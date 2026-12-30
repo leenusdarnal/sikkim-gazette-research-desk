@@ -44,11 +44,13 @@ test("keeps PDF controls and preview responsive", () => {
   assert.doesNotMatch(viewer, /target=["']_blank["']/);
   assert.ok(
     viewer.includes(
-      "grid-rows-[minmax(0,0.9fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1",
+      "grid-rows-[minmax(18rem,auto)_minmax(16rem,auto)] overflow-y-auto lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1 lg:overflow-hidden",
     ),
   );
-  assert.ok(viewer.includes("relative min-h-0 min-w-0 overflow-auto"));
-  assert.ok(viewer.includes("min-h-0 min-w-0 overflow-auto border-t"));
+  assert.ok(viewer.includes("relative min-h-[18rem] min-w-0 overflow-auto"));
+  assert.ok(
+    viewer.includes("min-h-[16rem] min-w-0 overflow-auto border-t"),
+  );
   assert.ok(
     viewer.includes('class="mx-auto w-full max-w-full bg-white shadow-xl"'),
   );
