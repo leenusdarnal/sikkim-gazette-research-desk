@@ -8,13 +8,16 @@ const detail = await readFile(
   "utf8",
 );
 
-const additionalDocumentsExpression =
-  /const additionalDocuments = \$derived\([\s\S]*?data\.documents\.filter\([\s\S]*?document\.sourcePdfUrl !== data\.record\?\.sourcePdfUrl/;
-
 test(
   "Gazette detail lists only source PDFs additional to the primary PDF",
   () => {
-    assert.match(detail, additionalDocumentsExpression);
+    assert.ok(detail.includes("const additionalDocuments = $derived("));
+    assert.ok(detail.includes("data.documents.filter("));
+    assert.ok(
+      detail.includes(
+        "(document) => document.sourcePdfUrl !== data.record?.sourcePdfUrl",
+      ),
+    );
     assert.ok(detail.includes("{#if additionalDocuments.length === 0}"));
     assert.ok(
       detail.includes(
