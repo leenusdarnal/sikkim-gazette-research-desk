@@ -502,10 +502,10 @@
     </div>
 
     <div
-      class="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,0.9fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1"
+      class="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(18rem,auto)_minmax(16rem,auto)] overflow-y-auto lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1 lg:overflow-hidden"
     >
       <div
-        class="relative min-h-0 min-w-0 overflow-auto bg-[var(--surface-soft)] p-3 sm:p-6"
+        class="relative min-h-[18rem] min-w-0 overflow-auto bg-[var(--surface-soft)] p-3 sm:p-6 lg:min-h-0"
       >
         {#if loading}
           <div
@@ -541,7 +541,7 @@
       </div>
 
       <aside
-        class="min-h-0 min-w-0 overflow-auto border-t border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5 lg:border-l lg:border-t-0"
+        class="min-h-[16rem] min-w-0 overflow-auto border-t border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5 lg:min-h-0 lg:border-l lg:border-t-0"
       >
         <h3 class="text-sm font-semibold text-[var(--ink)]">
           Document text search
