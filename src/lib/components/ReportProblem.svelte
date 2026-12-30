@@ -273,11 +273,7 @@
           <div class="sr-only" aria-hidden="true">
             <label>
               Leave this field empty
-              <input
-                bind:value={website}
-                tabindex="-1"
-                autocomplete="off"
-              />
+              <input bind:value={website} tabindex="-1" autocomplete="off" />
             </label>
           </div>
 
