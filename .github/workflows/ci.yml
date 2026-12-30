@@ -26,6 +26,12 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check
+      - name: Diagnose Gazette detail reader formatting
+        run: |
+          for file in 'src/routes/gazette/[id]/+page.svelte' tests/gazette-detail-navigation.test.js; do
+            npx prettier "$file" > /tmp/formatted-file
+            diff -u "$file" /tmp/formatted-file || true
+          done
       - run: npm run lint
       - run: npm test
       - run: npm run build
