@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - feat/gazette-search-improvements
   pull_request:
 
 permissions:
