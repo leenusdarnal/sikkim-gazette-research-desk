@@ -426,19 +426,19 @@
       class="mx-auto flex min-h-[76px] max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-3 sm:gap-5 sm:px-8 sm:py-0 xl:px-12"
     >
       <a
-        class="group flex min-h-11 items-center gap-3 text-inherit no-underline"
+        class="group flex min-w-0 items-center gap-2 text-inherit no-underline"
         href="/"
         aria-label="Gazette Desk home"
       >
         <span
-          class="grid size-11 place-items-center rounded-2xl bg-[var(--accent)] text-lg font-bold text-[var(--accent-contrast)] shadow-lg shadow-indigo-950/15 transition-transform group-hover:-rotate-3"
+          class="grid size-10 shrink-0 place-items-center rounded-2xl bg-[var(--accent)] text-lg font-bold text-[var(--accent-contrast)] shadow-lg shadow-indigo-950/15 transition-transform group-hover:-rotate-3"
           >G</span
         >
         <span
           ><strong class="block text-[15px] font-bold tracking-[-0.04em]"
             >Gazette Desk</strong
           ><small
-            class="mt-0.5 block font-mono text-[9px] tracking-[0.18em] text-[var(--ink-muted)]"
+            class="mt-0.5 block truncate font-mono text-[8px] tracking-[0.12em] text-[var(--ink-muted)]"
             >SIKKIM · RESEARCH ARCHIVE</small
           ></span
         >
@@ -456,6 +456,7 @@
           href="/archive">Indexed archive</a
         >
       </nav>
+      <div class="ml-auto flex shrink-0 items-center gap-1">
       <button
         class="inline-flex min-h-11 items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
         type="button"
@@ -487,6 +488,7 @@
         >
       </button>
       <ThemeToggle />
+      </div>
     </div>
   </header>
 
