@@ -171,3 +171,16 @@ The 3 December 2026 Better Design audit records several checks as outstanding. D
 | Date | Change | Evidence |
 |---|---|---|
 | 29 December 2026 | Draft baseline created while adopting ForgeKit's design method. | `src/app.css`, route source and `.better-design/app-review.md` |
+
+
+## 6. UI consolidation pass — 30 December 2026
+
+**Status:** implementation candidate; verify in rendered browsers before acceptance.
+
+- The live-search error state keeps the user's filters and offers an explicit retry action.
+- The PDF reader's narrow-screen content area is vertically scrollable with minimum space for both the page canvas and the local text-search panel; wide layouts retain the side-by-side reader.
+- Global layout guardrails allow long Gazette titles and metadata to wrap instead of forcing horizontal overflow.
+- A high-contrast preference receives stronger borders and focus outlines while retaining the semantic light/dark token system.
+- Search and record actions retain their existing behavior and source-of-truth wording. No OCR, server-side PDF text storage, persistent page text or new dependency is introduced.
+
+This section records implementation intent, not measured WCAG conformance or completed device QA.
