@@ -217,7 +217,7 @@ test("homepage header controls fit above the mobile navigation", () => {
   assert.ok(
     page.includes("order-last flex w-full items-center gap-1 overflow-x-auto"),
   );
-  assert.ok(page.includes('aria-label="Change colour theme"'));
+  assert.ok(page.includes("<ThemeToggle />"));
 });
 
 test("PDF action label uses a literal ampersand", () => {
