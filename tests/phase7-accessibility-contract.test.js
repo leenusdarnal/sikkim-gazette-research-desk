@@ -10,6 +10,14 @@ const viewer = await readFile(
   new URL("../src/lib/components/GazettePdfViewer.svelte", import.meta.url),
   "utf8",
 );
+const archive = await readFile(
+  new URL("../src/routes/archive/+page.svelte", import.meta.url),
+  "utf8",
+);
+const detail = await readFile(
+  new URL("../src/routes/gazette/[id]/+page.svelte", import.meta.url),
+  "utf8",
+);
 const styles = await readFile(
   new URL("../src/app.css", import.meta.url),
   "utf8",
@@ -61,4 +69,34 @@ test("visible keyboard focus and reduced-motion preferences remain supported", (
 test("the layout supports narrow 320 CSS-pixel viewports without a larger minimum width", () => {
   assert.match(styles, /html\s*\{[^}]*min-width:\s*320px/s);
   assert.match(styles, /body\s*\{[^}]*min-width:\s*320px/s);
+});
+
+
+test("archive refinements remain visible without a disclosure interaction", () => {
+  assert.match(archive, /aria-labelledby="archive-refinements-title"/);
+  assert.match(archive, /id="archive-refinements-title"/);
+  assert.match(archive, /Filters and sorting/);
+  assert.doesNotMatch(archive, /<details[\\s\\S]*?name="department"/);
+  assert.match(archive, /name="department"/);
+  assert.match(archive, /name="classification"/);
+  assert.match(archive, /name="dateFrom"/);
+  assert.match(archive, /name="dateTo"/);
+});
+
+test("record links use colour and surface hover feedback rather than underline-only feedback", () => {
+  assert.match(archive, /hover:text-\\[var\\(--accent\\)\\]/);
+  assert.doesNotMatch(archive, /hover:underline/);
+  assert.match(detail, /hover:bg-\\[var\\(--surface-soft\\)\\]/);
+  assert.doesNotMatch(detail, /hover:underline/);
+});
+
+test("PDF page actions name their destination and text extraction is secondary", () => {
+  assert.match(viewer, />Previous page<\\/button/);
+  assert.match(viewer, />Next page<\\/button/);
+  assert.match(viewer, /aria-label="PDF page navigation"/);
+  assert.match(viewer, /aria-label="PDF zoom and text extraction controls"/);
+  assert.match(
+    viewer,
+    /bg-\\[var\\(--surface-soft\\)\\][\\s\\S]*?Extracting…/,
+  );
 });
