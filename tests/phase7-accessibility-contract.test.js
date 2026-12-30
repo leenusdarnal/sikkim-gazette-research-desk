@@ -95,13 +95,17 @@ test("record links use colour and surface hover feedback rather than underline-o
 
 test("live search failures offer a retry without discarding current filters", () => {
   assert.ok(page.includes('"Retry search"'));
-  assert.ok(page.includes('onclick={() => search(page)}'));
+  assert.ok(page.includes("onclick={() => search(page)}"));
   assert.ok(page.includes("filters are kept"));
 });
 
 test("PDF reader content remains reachable on short mobile viewports", () => {
-  assert.ok(viewer.includes("grid-rows-[minmax(18rem,auto)_minmax(16rem,auto)]"));
-  assert.ok(viewer.includes("overflow-y-auto lg:grid-cols-[minmax(0,1fr)_360px]"));
+  assert.ok(
+    viewer.includes("grid-rows-[minmax(18rem,auto)_minmax(16rem,auto)]"),
+  );
+  assert.ok(
+    viewer.includes("overflow-y-auto lg:grid-cols-[minmax(0,1fr)_360px]"),
+  );
   assert.ok(viewer.includes("min-h-[18rem]"));
   assert.ok(viewer.includes("min-h-[16rem]"));
 });
