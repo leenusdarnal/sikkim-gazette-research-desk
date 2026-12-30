@@ -308,20 +308,14 @@
                     </p>
                   {/if}
                 </div>
-                {#if document.sourcePdfUrl !== data.record.sourcePdfUrl}
-                  <a
-                    href={"/api/pdf?url=" +
-                      encodeURIComponent(document.sourcePdfUrl)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition-colors hover:bg-[var(--accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                    >Open additional source PDF</a
-                  >
-                {:else}
-                  <span class="text-xs text-[var(--ink-muted)]">
-                    Same as primary PDF above
-                  </span>
-                {/if}
+                <a
+                  href={"/api/pdf?url=" +
+                    encodeURIComponent(document.sourcePdfUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition-colors hover:bg-[var(--accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                  >Open additional source PDF</a
+                >
               </article>
             {/each}
           </div>
