@@ -278,7 +278,8 @@
             class="mt-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 text-sm text-[var(--ink-secondary)]"
           >
             No separate source-document fingerprint is recorded for this
-            Gazette. Use the official source PDF listed for this record when available.
+            Gazette. Use the official source PDF listed for this record when
+            available.
           </p>
         {:else}
           <div class="mt-4 space-y-3">
@@ -313,7 +314,9 @@
                     >Open additional source PDF in new tab</a
                   >
                 {:else}
-                  <span class="text-xs text-[var(--ink-muted)]">Same as primary PDF above</span>
+                  <span class="text-xs text-[var(--ink-muted)]">
+                    Same as primary PDF above
+                  </span>
                 {/if}
               </article>
             {/each}
