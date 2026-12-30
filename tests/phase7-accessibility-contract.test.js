@@ -209,12 +209,14 @@ test("official PDF actions open in a new tab and have clear labels", () => {
   }
 });
 
-test("archive and detail navigation has a compact mobile layout", () => {
-  assert.ok(sectionHeader.includes("flex-nowrap"));
-  assert.ok(sectionHeader.includes("max-w-[52vw]"));
+test("archive and detail navigation uses a dedicated mobile navigation row", () => {
+  assert.ok(sectionHeader.includes("flex-wrap"));
   assert.ok(sectionHeader.includes("sm:block"));
+  assert.ok(sectionHeader.includes("order-last"));
+  assert.ok(sectionHeader.includes("w-full"));
   assert.ok(sectionHeader.includes("overflow-x-auto"));
-  assert.equal(sectionHeader.includes("order-last"), false);
+  assert.ok(sectionHeader.includes("sm:order-none"));
+  assert.ok(sectionHeader.includes("sm:w-auto"));
   assert.ok(sectionHeader.includes('aria-label="Main navigation"'));
   assert.ok(sectionHeader.includes("<ThemeToggle />"));
 });

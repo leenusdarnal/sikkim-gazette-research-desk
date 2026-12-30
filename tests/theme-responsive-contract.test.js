@@ -16,13 +16,13 @@ const styles = await readFile(
   "utf8",
 );
 
-test("mobile navigation keeps live search, archive and theme control in one row", () => {
-  assert.ok(header.includes("flex-nowrap"));
-  assert.ok(header.includes("max-w-[52vw]"));
-  assert.ok(header.includes("sm:block"));
-  assert.ok(header.includes("flex-nowrap"));
+test("mobile archive navigation moves below the brand and theme controls", () => {
+  assert.ok(header.includes("flex-wrap"));
+  assert.ok(header.includes("order-last"));
+  assert.ok(header.includes("w-full"));
   assert.ok(header.includes("overflow-x-auto"));
-  assert.equal(header.includes("order-last"), false);
+  assert.ok(header.includes("sm:order-none"));
+  assert.ok(header.includes("sm:w-auto"));
   assert.ok(header.includes("<ThemeToggle />"));
 });
 
