@@ -417,3 +417,35 @@ A read-only live browser session completed 39 steps against the production alias
 - Browser result is a 39-step read-only run on the second TinyFish account.
 - Mobile screenshots and DOM measurements at 390px/320px were not available.
 - No UI source code was changed. The audit remains open; do not start styling fixes until the PDF reader and responsive evidence are complete.
+
+## Reconciliation of PDF reader browser findings and deployment drift — 30 December 2026
+
+Two additional targeted live browser runs resolved the route ambiguity in the initial report.
+
+### Correct route-specific result
+
+- The Gazette detail route `/gazette/:id` does **not** expose the in-app PDF reader. It only exposes external official PDF links, listing link and citation copy. The targeted detail-route run therefore found no modal, PDF proxy request, PDF.js worker or canvas. Escape/close tests are not applicable on that route.
+- The live search results route `/?SearchTerm=land&...` **does** expose the “Read & search PDF” action. A separate targeted run opened its modal successfully and reproduced the blank PDF page.
+- On that live search modal, both **Escape** and the visible **Close document viewer** button independently caused the entire page to be replaced by a visible **500 / Internal Error** screen at the same URL. This was reproduced twice, so the close failure is now a confirmed browser-observed critical defect on the live search route. Focus restoration could not be evaluated because the page was destroyed.
+- The live search modal showed page count 1 of 1, a blank page placeholder, and a metadata comparison status. The browser tool could not inspect the proxy request headers or worker network response; root cause remains unknown.
+- The live search modal also displayed “Run OCR on first page”. This conflicts with the repository's explicit OCR-out-of-scope policy and the current main source: current `GazettePdfViewer.svelte` contains no OCR execution implementation or “Run OCR” action (only explanatory copy stating scanned-page OCR is not supported). This is further evidence that the live alias is serving older code.
+
+### Deployment drift warning
+
+The Vercel production deployment query returned the latest main deployment as **CANCELED**, commit `ed61611db9d359655d1073bc0158bed23f6e84c2`, due to the configured Ignored Build Step. The live alias audited above is therefore not proven to represent the current `main` source. The live browser findings describe the currently served alias only; they must not be represented as current-main source behavior. No deployment settings were changed.
+
+### Corrected issue severity / acceptance
+
+- LIVE-UI-01: blank PDF page in the live search reader — High, confirmed on the current live alias.
+- LIVE-UI-02: Escape and Close button each cause a 500 / Internal Error page in the live search reader — Critical, reproduced twice.
+- LIVE-UI-03: back navigation from detail remains a suspicion; no further reproduction was done.
+- Detail route reader absence is expected based on the current source architecture; not a defect.
+- OCR action visible on the live alias is a deployment-drift / policy-conformance warning; current main source has no OCR execution action.
+- Current-main UI acceptance cannot be inferred from the live alias until a current-main production/preview deployment is available and tested.
+
+### What remains unverified
+
+- PDF proxy status, content type, range headers and PDF.js worker network response.
+- Why close triggers 500 (component teardown/focus restoration, framework runtime or deployment mismatch); no root cause is claimed.
+- Actual 390px / 320px viewport geometry, keyboard-only full flow, forward navigation, focus restoration, screen-reader output and contrast.
+- Lighthouse audit is pending; no score is claimed.
