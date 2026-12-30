@@ -10,6 +10,14 @@ const viewer = await readFile(
   new URL("../src/lib/components/GazettePdfViewer.svelte", import.meta.url),
   "utf8",
 );
+const archive = await readFile(
+  new URL("../src/routes/archive/+page.svelte", import.meta.url),
+  "utf8",
+);
+const detail = await readFile(
+  new URL("../src/routes/gazette/[id]/+page.svelte", import.meta.url),
+  "utf8",
+);
 const styles = await readFile(
   new URL("../src/app.css", import.meta.url),
   "utf8",
@@ -42,7 +50,7 @@ test("PDF viewer is a named modal with keyboard escape and tab containment", () 
   assert.match(viewer, /aria-labelledby="pdf-title"/);
   assert.match(viewer, /id="pdf-title"/);
   assert.match(viewer, /onkeydown={handleDialogKeydown}/);
-  assert.match(viewer, /event\.key === "Escape"[\s\S]*?onClose\(\)/);
+  assert.match(viewer, /event\.key === "Escape"[\s\S]*?closeViewer\(\)/);
   assert.match(viewer, /event\.key === "Tab"/);
   assert.match(viewer, /getFocusTrapDestination/);
   assert.match(viewer, /previouslyFocusedElement\.focus/);
@@ -61,4 +69,36 @@ test("visible keyboard focus and reduced-motion preferences remain supported", (
 test("the layout supports narrow 320 CSS-pixel viewports without a larger minimum width", () => {
   assert.match(styles, /html\s*\{[^}]*min-width:\s*320px/s);
   assert.match(styles, /body\s*\{[^}]*min-width:\s*320px/s);
+});
+
+test("archive refinements remain visible without a disclosure interaction", () => {
+  assert.match(archive, /aria-labelledby="archive-refinements-title"/);
+  assert.match(archive, /id="archive-refinements-title"/);
+  assert.ok(archive.includes("Filters and sorting"));
+  assert.equal(archive.includes("<details"), false);
+  assert.ok(archive.includes('name="department"'));
+  assert.ok(archive.includes('name="classification"'));
+  assert.ok(archive.includes('name="dateFrom"'));
+  assert.ok(archive.includes('name="dateTo"'));
+});
+
+test("record links use colour and surface hover feedback rather than underline-only feedback", () => {
+  assert.ok(archive.includes("hover:text-[var(--accent)]"));
+  assert.equal(archive.includes("hover:underline"), false);
+  const relatedRecordLink = detail.slice(
+    detail.indexOf("{#if relation.relatedRecord}"),
+    detail.indexOf("{:else}", detail.indexOf("{#if relation.relatedRecord}")),
+  );
+  assert.ok(relatedRecordLink.includes("hover:bg-[var(--surface-soft)]"));
+  assert.equal(relatedRecordLink.includes("hover:underline"), false);
+});
+
+test("PDF page actions name their destination and text extraction is secondary", () => {
+  assert.ok(viewer.includes("Previous page</button"));
+  assert.ok(viewer.includes("Next page</button"));
+  assert.ok(viewer.includes('aria-label="PDF page navigation"'));
+  assert.ok(
+    viewer.includes('aria-label="PDF zoom and text extraction controls"'),
+  );
+  assert.ok(viewer.includes("bg-[var(--surface-soft)]"));
 });

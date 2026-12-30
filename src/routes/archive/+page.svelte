@@ -184,27 +184,25 @@
         >
       </div>
 
-      <details
+      <section
         class="mt-4 rounded-xl border border-[var(--line)] bg-[var(--page)]/60 p-3"
-        open={Boolean(
-          data.search.department ||
-          data.search.classification ||
-          data.search.dateFrom ||
-          data.search.dateTo,
-        )}
+        aria-labelledby="archive-refinements-title"
       >
-        <summary
-          class="min-h-10 cursor-pointer select-none py-2 text-sm font-semibold text-[var(--ink-secondary)] marker:text-[var(--accent)]"
-        >
-          Filters and sorting
-          <span class="ml-2 text-xs font-normal text-[var(--ink-muted)]">
+        <div class="flex flex-wrap items-center justify-between gap-2 py-2">
+          <h2
+            id="archive-refinements-title"
+            class="text-sm font-semibold text-[var(--ink-secondary)]"
+          >
+            Filters and sorting
+          </h2>
+          <span class="text-xs text-[var(--ink-muted)]">
             {#if data.search.department || data.search.classification || data.search.dateFrom || data.search.dateTo}
               Active refinements applied
             {:else}
               Optional refinements
             {/if}
           </span>
-        </summary>
+        </div>
         <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label class="block">
             <span
@@ -291,7 +289,7 @@
             >Clear all</a
           >
         </div>
-      </details>
+      </section>
     </form>
 
     {#if data.search.query || data.search.department || data.search.classification || data.search.dateFrom || data.search.dateTo}
@@ -454,7 +452,7 @@
                 <div class="min-w-0 flex-1">
                   <a
                     href={"/gazette/" + record.id}
-                    class="block break-words text-base font-semibold leading-6 text-[var(--ink)] underline-offset-4 hover:text-[var(--accent)] hover:underline sm:text-[17px]"
+                    class="block break-words text-base font-semibold leading-6 text-[var(--ink)] underline-offset-4 transition-colors hover:text-[var(--accent)] sm:text-[17px]"
                   >
                     {record.title}
                   </a>
