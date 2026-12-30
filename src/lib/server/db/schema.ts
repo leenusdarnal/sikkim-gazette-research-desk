@@ -278,14 +278,16 @@ export type NewGazetteRecord = typeof gazetteRecords.$inferInsert;
 export type SourceDocument = typeof sourceDocuments.$inferSelect;
 export type IngestionRun = typeof ingestionRuns.$inferSelect;
 
-
 export const reportSubmissions = pgTable(
   "report_submissions",
   {
     id: uuid("id").defaultRandom().primaryKey(),
     category: text("category").notNull(),
     description: text("description").notNull(),
-    context: jsonb("context").$type<Record<string, unknown>>().default({}).notNull(),
+    context: jsonb("context")
+      .$type<Record<string, unknown>>()
+      .default({})
+      .notNull(),
     status: text("status").default("new").notNull(),
     createdAt: createdAt(),
   },
