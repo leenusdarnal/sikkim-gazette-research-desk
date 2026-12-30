@@ -305,3 +305,147 @@ Used GitHub, Vercel, Neon, Firecrawl, Browserless and Better Design for reposito
 **Archive integrity checks: PASS for the measured document tables. Fingerprint coverage: INCOMPLETE. Metadata backfill: INCOMPLETE / current portal baseline stale. UI source review: PARTIAL; two serious structural findings and minor copy findings recorded. Manual accessibility, interactive browser and performance acceptance: NOT VERIFIED. Current main deployment: NOT DEPLOYED. Project release: NOT ACCEPTED.**
 
 No production rows, schedules, deployment configuration or secrets were changed.
+
+
+## Full ForgeKit UI audit — 30 December 2026
+
+A route-complete source and live-page audit was performed with Better Design. The earlier feature map was schema-invalid and contradicted metadata-only scope; a new version-1 map has been generated and read successfully on branch `audit/ui-map-2026-12-30`.
+
+- Public routes found: `/`, `/archive`, `/gazette/:id`; shared shell, theme toggle, PDF reader and state surfaces included in source review.
+- Better Design structural checks: homepage PASS; PDF reader PASS; archive FAIL (serious `visible-sections` and `underline-hover`); Gazette detail FAIL (serious `underline-hover`). These are source checks, not rendered visual approval.
+- UI findings: two serious issues (archive filter discovery; hover-underlining of record/detail links), two minor copy/comprehension issues (unexplained “metadata”; archive introduction too long), plus feature-map drift/schema failure now corrected on audit branch.
+- Better Design design/UX principles reviewed: hierarchy, spacing, typography, color, accessibility, archive search, navigation and data states. Existing `DESIGN.md` and `src/app.css` remain the design authority; no catalog system was imposed.
+- Not yet verified: rendered geometry at 1440/1728/390/320, interactive first-visit walks, search/pagination/back-forward behavior, keyboard-only task, Escape/focus restoration, screen-reader output, contrast ratios, mobile tap targets and Lighthouse scores. Do not claim WCAG or visual acceptance.
+- Detailed ranked report: `.better-design/app-review.md` on branch `audit/full-ui-audit-2026-12-30`.
+- Schema-valid metadata-only feature map: `.better-design/feature-map.json` on branch `audit/ui-map-2026-12-30`.
+
+### UI acceptance status
+
+GD-006: Needs Verification; GD-007: Needs Verification; GD-202/GD-203: Needs Verification; GD-206: In Progress; GD-307: route/source reviewed, interaction QA pending; GD-401/GD-403: live detail links/citation control checked, interaction QA pending; GD-503: Not Accepted; GD-504: Not Measured / pending. No UI fixes were applied because this turn was an audit-first pass. Production data and deployment configuration remain unchanged.
+
+## Expanded Better Design checks — 30 December 2026
+
+Primary account tool limits were worked around using the connected second Better Design account. This expanded the source review with independent hierarchy, spacing, typography, color, accessibility, search, navigation and data-state principles, screen-level comprehension and first-visit task script generation.
+
+### Additional comprehension findings (tool read source text, not rendered text)
+
+- Homepage: 372 words counted, heuristic explanation time about 132 seconds; four visible form fields; serious findings for long sentences, excessive introductory copy and search setup crowding the main task; minor “metadata” terminology and an overly styled saved-record block.
+- Archive: 205 words, heuristic explanation time about 91 seconds; five filter fields, seven actions counted, serious findings for long copy, too many simultaneous actions/filters and a crowded result-row action hierarchy; minor “metadata” terminology. The six filter fields are in a collapsed disclosure; actual first-screen field visibility must be verified in a browser.
+- Gazette detail: 157 words, heuristic explanation time about 57 seconds; serious icon-only action finding; minor “metadata” terminology. Source review shows the main Copy citation button already has visible text. The potential icon-only finding is therefore likely the dynamic related-record link whose accessible name is generated from the relationship type; the rendered target must be identified before changing it.
+- These comprehension findings are source-text heuristics. They are not real visitor timing or visual measurement, and the checker accidentally included some Svelte source fragments in the homepage sentence count. Treat the visible-copy and field-count figures as provisional, not as measured screen geometry.
+
+### First-visit walkthrough readiness
+
+Better Design successfully generated five task-walk scripts: hurry, doubt, small-screen, literal and breaker. Its own instructions require those steps to be executed in a real browser, with saved screenshots and actual observations. They were not executed because TinyFish could not start (wallet below zero) and Browser Use did not supply an interactive session. The scripts are not evidence of successful or failed user journeys.
+
+### Design-system direction
+
+Better Design confirms this is an existing screen set: retain its own design. It returned no catalog matches and expressly advises against imposing a catalog system. Keep `DESIGN.md`, `src/app.css`, the institutional palette, type, radius and spacing tokens. Apply principles to the existing design, not a wholesale restyle.
+
+### Full rendered checks still missing
+
+- `inspect-spacing` returned capture scripts but no measured states. Do not claim a geometry score.
+- Required states at 1440, 1728, 390 and 320px were not captured and submitted.
+- WCAG text and non-text contrast ratios, tap target dimensions and focus-ring geometry remain unmeasured.
+- First-visit scripts remain unrun; route, filter, pagination, back/forward, PDF dialog, Escape and focus restoration remain unverified.
+- No interactive UI edits were made in this audit pass.
+
+## Live browser QA — 30 December 2026 (TinyFish second account)
+
+A read-only live browser session completed 39 steps against the production alias. The run inspected the homepage, live search results, indexed archive, two Gazette detail records and the in-app PDF reader. This is real interaction evidence, distinct from the earlier source-only review. The browser ran at approximately 1280px desktop width; it could not set 390px or 320px viewport widths.
+
+### Confirmed successful checks
+
+- Homepage hero hierarchy, main navigation, theme control, search input, refine disclosure, reset and official portal link.
+- Refine disclosure reveals Department, Classification and Gazette date filters; controls observed at 48px height.
+- Live search query is represented in URL parameters and survives reload.
+- Sort changed newest to oldest, updated URL and reordered results.
+- Pagination advanced to page 2 and updated URL.
+- Gazette detail breadcrumb, four-field metadata grid, official PDF links and citation action.
+- Copy citation displayed an `aria-live="polite"` success message without navigation.
+- Detail and related-record empty-state messaging rendered.
+- PDF reader dialog opens with `aria-modal="true"`, an accessible title, navigation and zoom controls.
+- Normal navigation showed no visible console errors.
+- Archive desktop page had no visible clipping or horizontal overflow in the tested state.
+- Skip link and a logical keyboard tab sequence were observed.
+
+### New live-browser defects requiring investigation
+
+#### LIVE-UI-01 — PDF reader content remains blank
+
+- **Severity:** High (browser-observed)
+- **Route:** Gazette detail → “Read & search PDF”
+- **Observed:** PDF reader opens and exposes metadata, page controls and zoom controls, but the document canvas area remains blank and shows a placeholder graphic instead of the PDF page.
+- **Source review:** `GazettePdfViewer.svelte` uses PDF.js `getDocument({ url: proxyUrl, rangeChunkSize: 65536 })`, awaits `task.promise`, mounts a canvas, then calls `renderPage()`. Errors are caught and assigned to the reader error state. The live result does not yet identify whether the failure is the proxy response, worker loading, PDF.js page render or an environment-specific rendering issue.
+- **Next diagnostic:** inspect browser network response for `proxyUrl`, PDF content-type/status/range headers, worker URL and canvas render errors using a second instrumented browser run. Do not change PDF dependencies or proxy behavior before evidence.
+
+#### LIVE-UI-02 — Escape from PDF reader led to a 500 page
+
+- **Severity:** Critical (browser-observed; root cause unconfirmed)
+- **Route:** Gazette detail → PDF reader → Escape
+- **Observed:** Pressing Escape, which should call `onClose()`, resulted in a visible 500 Internal Server Error page.
+- **Source review:** `handleDialogKeydown` calls `event.preventDefault(); onClose(); return;` for Escape. The 500 may be a route transition/exception or browser-run issue; the source handler itself does not show a server request.
+- **Next diagnostic:** reproduce Escape and separately click the “Close document viewer” button; capture URL, response and console/network errors. Check focus restoration only after a clean close is established.
+- **Do not assume** the handler is the root cause from this single observed run.
+
+#### LIVE-UI-03 — Back navigation did not visibly return from detail
+
+- **Severity:** Medium (suspected)
+- **Observed:** Alt+ArrowLeft did not visibly change the detail page. Browser forward was not tested.
+- **Next diagnostic:** use browser-native Back and inspect history entries after archive → detail; distinguish no history entry from an app router issue.
+
+### Additional unconfirmed risks
+
+- No 390px or 320px viewport could be selected. Header has several `shrink-0` elements and no hamburger menu; 320px horizontal overflow is a risk, not a confirmed defect.
+- Focus ring visibility was not confirmed from DOM inspection. Keyboard order was logical, but the full end-to-end keyboard task was not completed.
+- Filter disclosure was tested, but selecting a department/classification and submitting a filtered query was not completed.
+- Close button, browser Forward and focus restoration were not tested because Escape produced the 500 page first.
+- A title containing `1976-1`980` appears to be an upstream/source-data typo, not a rendering defect.
+
+### Updated acceptance status
+
+- GD-006 responsive/accessibility: still Needs Verification (desktop interaction evidence improved; narrow widths and assistive technology not tested).
+- GD-007 URL filters/pagination/back-forward: partial pass for query/sort/pagination/reload; Back/Forward and selected department/classification remain unverified.
+- GD-202/203 PDF viewer: Not Accepted pending blank canvas and Escape/500 investigation.
+- GD-206 browser-side PDF metadata comparison: In Progress; viewer render issue blocks acceptance.
+- GD-503 accessibility: Not Accepted; keyboard sequence observed but focus visibility, screen-reader and full keyboard flow incomplete.
+- GD-504 performance: Pending; Lighthouse mobile audit started but its scorecard remains pending. No scores are reported.
+
+### Evidence / limits
+
+- Browser run: `https://agent.tinyfish.ai/runs/aa003a53-3d8b-43c8-bfbb-ffa9a9299255`
+- Browser result is a 39-step read-only run on the second TinyFish account.
+- Mobile screenshots and DOM measurements at 390px/320px were not available.
+- No UI source code was changed. The audit remains open; do not start styling fixes until the PDF reader and responsive evidence are complete.
+
+## Reconciliation of PDF reader browser findings and deployment drift — 30 December 2026
+
+Two additional targeted live browser runs resolved the route ambiguity in the initial report.
+
+### Correct route-specific result
+
+- The Gazette detail route `/gazette/:id` does **not** expose the in-app PDF reader. It only exposes external official PDF links, listing link and citation copy. The targeted detail-route run therefore found no modal, PDF proxy request, PDF.js worker or canvas. Escape/close tests are not applicable on that route.
+- The live search results route `/?SearchTerm=land&...` **does** expose the “Read & search PDF” action. A separate targeted run opened its modal successfully and reproduced the blank PDF page.
+- On that live search modal, both **Escape** and the visible **Close document viewer** button independently caused the entire page to be replaced by a visible **500 / Internal Error** screen at the same URL. This was reproduced twice, so the close failure is now a confirmed browser-observed critical defect on the live search route. Focus restoration could not be evaluated because the page was destroyed.
+- The live search modal showed page count 1 of 1, a blank page placeholder, and a metadata comparison status. The browser tool could not inspect the proxy request headers or worker network response; root cause remains unknown.
+- The live search modal also displayed “Run OCR on first page”. This conflicts with the repository's explicit OCR-out-of-scope policy and the current main source: current `GazettePdfViewer.svelte` contains no OCR execution implementation or “Run OCR” action (only explanatory copy stating scanned-page OCR is not supported). This is further evidence that the live alias is serving older code.
+
+### Deployment drift warning
+
+The Vercel production deployment query returned the latest main deployment as **CANCELED**, commit `ed61611db9d359655d1073bc0158bed23f6e84c2`, due to the configured Ignored Build Step. The live alias audited above is therefore not proven to represent the current `main` source. The live browser findings describe the currently served alias only; they must not be represented as current-main source behavior. No deployment settings were changed.
+
+### Corrected issue severity / acceptance
+
+- LIVE-UI-01: blank PDF page in the live search reader — High, confirmed on the current live alias.
+- LIVE-UI-02: Escape and Close button each cause a 500 / Internal Error page in the live search reader — Critical, reproduced twice.
+- LIVE-UI-03: back navigation from detail remains a suspicion; no further reproduction was done.
+- Detail route reader absence is expected based on the current source architecture; not a defect.
+- OCR action visible on the live alias is a deployment-drift / policy-conformance warning; current main source has no OCR execution action.
+- Current-main UI acceptance cannot be inferred from the live alias until a current-main production/preview deployment is available and tested.
+
+### What remains unverified
+
+- PDF proxy status, content type, range headers and PDF.js worker network response.
+- Why close triggers 500 (component teardown/focus restoration, framework runtime or deployment mismatch); no root cause is claimed.
+- Actual 390px / 320px viewport geometry, keyboard-only full flow, forward navigation, focus restoration, screen-reader output and contrast.
+- Lighthouse audit is pending; no score is claimed.
