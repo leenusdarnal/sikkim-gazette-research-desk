@@ -26,10 +26,6 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check
-      - name: Diagnose accessibility test formatting
-        run: |
-          npx prettier tests/phase7-accessibility-contract.test.js > /tmp/phase7-accessibility-contract.test.js
-          diff -u tests/phase7-accessibility-contract.test.js /tmp/phase7-accessibility-contract.test.js || true
       - run: npm run lint
       - run: npm test
       - run: npm run build
