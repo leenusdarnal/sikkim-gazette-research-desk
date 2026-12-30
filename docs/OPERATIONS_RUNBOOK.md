@@ -246,3 +246,26 @@ The missing 4,536 links are not yet classified by reachability. Do not mark fing
 PR #140 merged as `49ba47a6322b46a8ae7bc738a52fee55bed00028`. PR CI #934 and main CI #935 passed install, Svelte check, Prettier lint, tests and build. Vercel production deployment `dpl_7XfBs6J7KMmCvJ4JTTHP96y6ShTD` is READY for that exact commit.
 
 Post-deployment browser verification on Gazette No. 384 confirmed first-open PDF rendering without the prior canvas-in-use error, metadata comparison, zoom in/out, close-button dismissal and Escape dismissal. The underlying detail page remained intact after both close paths. The browser reported a 1920×972 viewport despite a mobile-emulation request, so this is functional desktop verification only; it is not a measured mobile geometry pass. A mobile screenshot capture contained rendering artefacts and is not valid visual evidence.
+
+
+## Fingerprinting batch and reachability update — 30 December 2026, 18:06 UTC
+
+A read-only production audit after the scheduled fingerprinting invocation recorded 7,258 Gazette records, all with official PDF URLs; 2,694 source-document identities; 2,778 primary-PDF relationships covering 2,778 records; and 4,480 records still unlinked (38.28% coverage). Integrity remained clean: zero orphan document rows, duplicate canonical URL groups, duplicate SHA-256 groups or invalid document metadata. There are 119 repeated record-level PDF URL groups covering 271 records; 179 of those records remain unlinked.
+
+Vercel runtime logs recorded the scheduled event `gazette_pdf_fingerprinting_batch` at `2026-12-30T18:05:56.052Z` on production deployment `dpl_7XfBs6J7KMmCvJ4JTTHP96y6ShTD`:
+- `status=partial`, 61 records processed, 56 archived and 5 failed.
+- `hasMoreRecords=true`; the worker reached its 50-second work budget.
+- Sanitized failures: four `PDF_SOURCE_UNAVAILABLE`, one `PDF_TIMEOUT`.
+- The runtime event intentionally contains no record IDs or URLs; do not correlate a particular error code to a Gazette based on timestamp/order alone.
+
+The primary-PDF coverage by year is now 2026: 327/327; 2025: 463/466; 2024: 565/565; 2023: 517/518; 2022: 561/561; 2021: 345/426. The 2020–2013 cohorts remain unlinked at this snapshot. This is the worker's current queue frontier, not a declaration that every older source PDF is unavailable.
+
+Bounded live probes found both dead links and accessible files among the unlinked queue. Four recent unlinked samples returned HTTP 404: `152_20250802.pdf`, `52_20260805.pdf`, `20_20250328.pdf` and `465_20240807.pdf`. A repeated 2019 source URL `mmmm_20190409.pdf` also returned 404. In contrast, 2021 files `85_20240706.pdf`, `83_20240706.pdf`, `82_20240706.pdf`, `81_20240706.pdf`, `80_20240706.pdf`, `335_20240715.pdf`, `74_20240706.pdf`, and the 2020 file `457_20240703.pdf` returned valid PDFs (HTTP 200). The production `/api/pdf` proxy separately returned HTTP 200 for 85, 83 and 457. These probes are read-only and do not insert archive links.
+
+Operational interpretation:
+1. The scheduled worker is executing and advancing through the unlinked queue; 56 records were archived in the latest invocation.
+2. Permanent-looking 404 samples and transient timeouts must remain distinct. A single 404 probe is current availability evidence, not proof that the file can never be restored.
+3. Do not invoke `/api/cron/archive-documents` manually. Allow the six-hour Vercel schedule to continue and perform later SELECT-only audits.
+4. Reconcile coverage and integrity again after a subsequent scheduled batch. Do not mark GD-1002 complete until reachable official PDFs are linked and unavailable sources are classified separately.
+
+The metadata ingestion ledger is independent: run `dcccbcfd-a297-4a90-95e1-b05fbc7c752b` remains queued at cursor page 734 (next page), 7,258 seen, 7,227 inserted, 31 updated and zero failed; active lease is null; last attempt is `2026-12-30T14:12:24.802Z`. The existing twice-daily schedule remains responsible for continuing that backfill.

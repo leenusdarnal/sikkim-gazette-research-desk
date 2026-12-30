@@ -1,6 +1,6 @@
 # Gazette Desk — Implementation Roadmap
 
-**Baseline:** 29 December 2026  
+**Baseline:** 30 December 2026  
 **Platform:** SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS v4, Vercel and Neon PostgreSQL.
 
 This roadmap is sequence-driven. Status is evidence-based; a merged change, a green CI run, a READY deployment, a production data backfill and user acceptance are distinct milestones.
@@ -25,6 +25,17 @@ Consequences for scope:
 
 ## Current implementation and evidence snapshot
 
+## Current production progress — 30 December 2026, 18:06 UTC
+
+A fresh read-only Neon audit after the latest scheduled PDF fingerprint batch records 7,258 Gazette metadata rows (all with official PDF URLs), 2,694 source-document identities and 2,778 primary-PDF relationships covering 2,778 records. **4,480 records remain unlinked; coverage is 38.28%.** There are zero orphan documents, duplicate canonical URL groups, duplicate SHA-256 groups or invalid document metadata rows. There are 119 repeated record-level PDF URL groups across 271 records, 179 of which remain unlinked.
+
+Vercel recorded a scheduled production fingerprinting batch at 18:05:56 UTC: 61 records processed, 56 archived, 5 failed (4 source-unavailable, 1 timeout), more records remain, and the worker reached its 50-second budget. This is verified worker activity; it is not a completion signal.
+
+Coverage by year: 2026 327/327; 2025 463/466; 2024 565/565; 2023 517/518; 2022 561/561; 2021 345/426. The 2020–2013 cohorts currently have no primary-PDF links. Bounded live probes show a mixed queue: four unlinked 2025/2023 source URLs and a repeated 2019 URL returned 404, while several sampled 2021 URLs and a 2020 URL returned valid PDFs, including through the production PDF proxy. Continue the scheduled worker; do not classify all older files as unavailable or manually create links.
+
+The separate metadata ingestion run remains queued at cursor 734 (next page), with 7,258 records seen, 7,227 inserted, 31 updated, zero failed and no active lease. Its last attempt was 30 December 2026 14:12 UTC. Historical portal reconciliation and terminal-page confirmation remain outstanding.
+
+
 The indexed archive is deployed and connected to Neon. Earlier production smoke evidence recorded HTTP 200 for the homepage, `/archive`, `/api/health` and `/api/ready`, and HTTP 401 for unauthenticated cron access. These checks establish route availability, readiness and auth gating—not corpus completeness.
 
 The 23 December 2026 01:10 UTC read-only production audit, compared with the 22 December portal review, recorded:
@@ -41,9 +52,9 @@ The database-to-source comparison is 3,290 / 12,015 = **27.4% by raw row count**
 
 Twenty-five source-document identities are linked to two Gazette records each because the repository deduplicates by SHA-256. Thirteen of those relationships have a record-level official URL that differs from the single canonical URL stored on the shared content identity; each Gazette record still retains its own official PDF URL. This is expected for content-identical PDFs and is not an invalid-metadata finding.
 
-**Historical-ingestion evidence:** the ingestion ledger's `cursor_page` is the *next page to request*, not the last page completed. The latest saved cursor is page 334 (after page 333). The unfiltered official portal returned ten rows on pages 333, 334 and 335. Page 334 contains repeated Gazette numbers (66, 69 and 70) with different titles/classifications and separate official PDF URLs; nine of its rows are dated 28 February–5 March 2020, earlier than the database's oldest `listed_date` of 12 March 2020. Page 335 also contains further February 2020 entries. These rows must be reconciled using full listing identity, never Gazette number alone.
+**Historical-ingestion evidence:** the ingestion ledger's `cursor_page` is the *next page to request*, not the last page completed. The latest saved cursor is page 334 in the 23 December historical observation; the current production cursor is page 734. The unfiltered official portal returned ten rows on pages 333, 334 and 335. Page 334 contains repeated Gazette numbers (66, 69 and 70) with different titles/classifications and separate official PDF URLs; nine of its rows are dated 28 February–5 March 2020, earlier than the database's oldest `listed_date` of 12 March 2020. Page 335 also contains further February 2020 entries. These rows must be reconciled using full listing identity, never Gazette number alone.
 
-The unfiltered portal HTML reports `totalRecords=12015` on pages 334 and 1202. Page 1201 has ten rows, page 1202 has five, and page 1203 returns no records. This confirms page 1202 as the final page. There are 869 pages from cursor 334 through page 1202. At the configured maximum of 25 pages per invocation and two metadata invocations per day, at least 18 fully productive calendar days are required; upstream latency, the 50-second budget and retries can extend the duration. Once the run reaches page 1202 and completes, a later scheduled invocation starts a fresh scan from page 1. The final-page boundary is confirmed, but production ingestion still needs to advance through the remaining pages and record terminal ledger status.
+The unfiltered portal HTML reports `totalRecords=12015` on pages 334 and 1202. Page 1201 has ten rows, page 1202 has five, and page 1203 returns no records. This confirms page 1202 as the final page. There are 469 pages from cursor 734 through page 1202 in the current production snapshot. At the configured maximum of 25 pages per invocation and two metadata invocations per day, at least 18 fully productive calendar days are required; upstream latency, the 50-second budget and retries can extend the duration. Once the run reaches page 1202 and completes, a later scheduled invocation starts a fresh scan from page 1. The final-page boundary is confirmed, but production ingestion still needs to advance through the remaining pages and record terminal ledger status.
 
 The Government portal links to a separate official Old Durbar Gazette Notification page. Its HTML was retrievable on 22 December 2026 and exposes a GET form with `SearchTerm`, `searchMonth` and `searchYear`; the year selector includes at least 1850–1863. The initial grid and sampled year/month requests (2024, 1975, 1850, January 2024, 1890, 1900, 1931, 1950 and 1974) returned “Oops! No Record found.” This is an observation of the page response, not proof that the historical collection is empty. The page's result schema, successful query format, pagination, document links and coverage remain unverified.
 
@@ -88,7 +99,7 @@ Missing PDF relationships, duplicates, orphan rows and active ingestion states a
 
 ## Remaining release gates
 
-1. Finish the modern Gazette portal backfill from cursor page 334 through the confirmed final page 1202; verify terminal ledger status, reconcile the 12,015 listing rows against archive identities, and preserve source discrepancies. Continue GD-111 separately; do not ingest Old Durbar until its result contract and official document links are verified.
+1. Finish the modern Gazette portal backfill from cursor page 734 through the confirmed final page 1202; verify terminal ledger status, reconcile the 12,015 listing rows against archive identities, and preserve source discrepancies. Continue GD-111 separately; do not ingest Old Durbar until its result contract and official document links are verified.
 2. Verify the twice-daily metadata ingestion schedule on its next run, then confirm cursor progression, retry behavior, idempotency and terminal status. Fingerprinting activity has been observed in two post-deployment time windows; continue to monitor coverage.
 3. Measure fingerprint coverage and investigate missing/invalid source relationships.
 4. Complete real-browser, physical Android/iOS, keyboard, screen-reader and WCAG 2.2 AA verification.
@@ -106,3 +117,12 @@ Missing PDF relationships, duplicates, orphan rows and active ingestion states a
 - **Deployed** means Vercel reports the corresponding production deployment READY.
 - **Data complete** requires source reconciliation and terminal ingestion evidence.
 - **Accepted** requires documented product/operational QA. Do not collapse these states into one.
+
+
+## Updated release gates — 30 December 2026
+
+- PR #140 fixed the PDF.js canvas render race; PR CI #934 and main CI #935 passed, the corresponding Vercel deployment is READY, and post-deployment Gazette No. 384 functional QA verified first render, metadata comparison, zoom, close and Escape.
+- PR #141 reconciled the main tracker and runbook to the 30 December snapshot. This update refreshes the production archive evidence after the 18:05 UTC fingerprint batch.
+- Archive completeness remains open: 4,480 records are without primary-PDF relationships. The scheduled worker is progressing; latest invocation archived 56 records from 61 attempts and reported more work remains.
+- Do not manually invoke cron, repair relationships speculatively, or classify the full historical corpus from a small URL sample.
+- Keep mobile viewport acceptance, full keyboard/screen-reader/contrast acceptance, independent security review, scheduled metadata ingestion progression, backup/restore rehearsal and formal product sign-off open.

@@ -1,6 +1,6 @@
 # Gazette Desk — Implementation Tracker
 
-**Reconciled:** 30 December 2026 (live refresh after PR #140)  
+**Reconciled:** 30 December 2026 (live production refresh after PR #142 preparation)  
 
 This file is the repository-visible task register. Keep stable task IDs in use. A status is not upgraded without evidence for that exact task.
 
@@ -91,12 +91,12 @@ The following earlier descriptions are superseded and must not be used as curren
 | ID | Scope | Status |
 |---|---|---|
 | GD-1001 | Read-only archive audit CLI | Implemented; repository CI passed on main commit `7367bc5` |
-| GD-1002 | Fingerprinting worker backfills missing primary-PDF relationships, continues after per-record failures and retries failures on a later schedule | In Progress — 30 Dec audit: 2,722 records linked (2,640 unique SHA-256 identities), 4,536 of 7,258 records missing links (37.51% coverage); fresh read-only audit at 30 Dec 18:02 UTC |
+| GD-1002 | Fingerprinting worker backfills missing primary-PDF relationships, continues after per-record failures and retries failures on a later schedule | In Progress — 30 Dec 18:06 UTC read-only audit: 2,778 records linked (2,694 source-document identities), 4,480 of 7,258 records missing links (38.28% coverage). Latest scheduled Vercel batch at 18:05:56 UTC processed 61 records, archived 56, failed 5 (4 source-unavailable, 1 timeout), and reported more work remaining. |
 | GD-1003 | SHA-256, official URL and file-size integrity checks | Implemented and freshly verified 30 Dec — 0 invalid hashes, non-official canonical URLs, null/negative sizes or wrong content types |
-| GD-1004 | Duplicate URL/hash and orphan-document diagnostics | Implemented and freshly verified 30 Dec — 0 duplicate canonical URL/hash groups and 0 orphans; 116 repeated record-level source_pdf_url groups across 265 records (179 unlinked) require separate reconciliation |
+| GD-1004 | Duplicate URL/hash and orphan-document diagnostics | Implemented and freshly verified 30 Dec — 0 duplicate canonical URL/hash groups and 0 orphans; 119 repeated record-level source_pdf_url groups across 271 records (179 unlinked) require separate reconciliation |
 | GD-1005 | Separate active lease from last-attempt time; compare-and-set run transitions and queued/stale diagnostics | Partially verified 30 Dec — latest run queued with `started_at=NULL`, `last_attempt_at=2026-12-29T14:12:24Z`; deployed compare-and-set, stale reclaim and concurrency behavior not exercised |
 | GD-1006 | Regression tests for missing links, duplicate documents and incomplete ingestion | Implemented; main CI #798 passed on `7fc9c96` after PR #119; regression suite is covered by the passing baseline workflow |
-| GD-1007 | Audit output, tracker and runbook reconciled to measured production state | Updated with 30 Dec fresh read-only production snapshot and UI review; this tracker update is the first reconciliation step, runbook/roadmap refresh remains pending |
+| GD-1007 | Audit output, tracker and runbook reconciled to measured production state | Tracker, runbook and roadmap are refreshed with the 30 Dec live archive snapshot and observed scheduled fingerprint batch; data completeness and source reachability remain in progress |
 
 ## Operational evidence and caveats
 
@@ -672,3 +672,64 @@ The 4,536 missing primary-PDF links are not automatically source failures: the a
 - GD-601/GD-602/GD-603/GD-604: public indexing decision, full end-to-end acceptance, operations/rollback runbook and product-owner sign-off remain outstanding.
 
 Do not close the master issue based on PR #140, green CI or a READY deployment. Those prove the specific code change is merged, built and deployed; they do not establish archive completeness or product acceptance.
+
+
+## Live fingerprint progress — 30 December 2026, 18:06 UTC
+
+This snapshot supersedes the 18:02 UTC counts above. It was gathered using read-only Neon SQL and Vercel's recent runtime logs. No production rows were changed and no cron endpoint was manually invoked.
+
+| Measure | 30 Dec 18:06 UTC |
+|---|---:|
+| Gazette metadata records | 7,258 |
+| Records without an official PDF URL | 0 |
+| Source-document identities | 2,694 |
+| Primary-PDF relationships | 2,778 |
+| Gazette records linked | 2,778 |
+| Gazette records missing a primary-PDF relationship | 4,480 |
+| Primary-PDF coverage | 38.28% |
+| Orphan source documents | 0 |
+| Duplicate canonical URL groups | 0 |
+| Duplicate SHA-256 groups | 0 |
+| Invalid hash / URL / content type / byte size rows | 0 |
+| Repeated record-level PDF URL groups | 119 groups / 271 records / 179 unlinked |
+| Recorded Gazette relationship-evidence rows | 0 |
+
+The scheduled fingerprint worker emitted `gazette_pdf_fingerprinting_batch` at `2026-12-30T18:05:56.052Z` from production deployment `dpl_7XfBs6J7KMmCvJ4JTTHP96y6ShTD`:
+
+- Status: `partial`; 61 records processed, 56 archived, 5 failed.
+- Continuation: `hasMoreRecords=true`; the 50-second work budget was reached.
+- Sanitized failure counts: 4 `PDF_SOURCE_UNAVAILABLE`, 1 `PDF_TIMEOUT`.
+- Runtime logs intentionally omit record IDs and source URLs, so individual batch failures cannot be correlated to a particular Gazette from this event.
+
+Year-level coverage at the audit:
+- 2026: 327/327; 2025: 463/466; 2024: 565/565.
+- 2023: 517/518; 2022: 561/561; 2021: 345/426.
+- 2020 through 2013: zero primary-PDF relationships so far.
+
+### Bounded source availability probes
+
+Live checks of sampled official PDF URLs showed that the remaining queue contains both unavailable and still-accessible files.
+
+Confirmed HTTP 404 samples:
+- `152_20250802.pdf` (record listed 21 May 2025).
+- `52_20260805.pdf` (record listed 20 March 2025).
+- `20_20250328.pdf` (record listed 17 February 2025).
+- `465_20240807.pdf` (record listed 4 December 2023).
+- `mmmm_20190409.pdf` (a repeated URL group from 2019).
+
+Confirmed HTTP 200 PDF samples:
+- 2021: `85_20240706.pdf`, `83_20240706.pdf`, `82_20240706.pdf`, `81_20240706.pdf`, `80_20240706.pdf`, `335_20240715.pdf`, and `74_20240706.pdf`.
+- 2020: `457_20240703.pdf`.
+- The production `/api/pdf` proxy independently returned HTTP 200 and parseable PDF content for `85_20240706.pdf`, `83_20240706.pdf`, and `457_20240703.pdf`.
+
+Some accessible samples remain unlinked in the database at the time of the check. This is not proof of a worker defect: the scheduled worker is traversing the queue in bounded batches, and the 18:05 UTC run reported additional work remaining. One transient timeout was recorded; inaccessible source URLs remain eligible for a later scheduled retry. Do not fabricate links or permanently classify a URL from one probe.
+
+The ingestion ledger remains separate from fingerprinting: run `dcccbcfd-a297-4a90-95e1-b05fbc7c752b` is queued at cursor 734 (next page), 7,258 seen, 7,227 inserted, 31 updated and zero failed; `started_at=NULL`; last attempt `2026-12-30T14:12:24.802Z`.
+
+### Operational next steps
+
+1. Continue allowing the existing six-hour fingerprint schedule to run; do not manually invoke the protected cron route.
+2. Re-run the read-only archive audit after a later scheduled batch and compare linked/missing counts and integrity metrics.
+3. Keep sampled 404s as source-unavailable evidence, not repaired records; distinguish repeated 404s from transient timeouts and later recoveries.
+4. Continue the metadata backfill from cursor 734 on the existing twice-daily schedule.
+5. Do not close GD-1002 until reachable official PDFs are linked and remaining unavailable sources are separately documented.
