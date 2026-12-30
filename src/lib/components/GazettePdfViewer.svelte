@@ -2,7 +2,7 @@
   import { onMount, onDestroy, tick } from "svelte";
   import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
   import { compareGazetteMetadata } from "#lib/gazette-metadata.js";
-import { disposePdfViewerResources } from "#lib/pdf-viewer-lifecycle.js";
+  import { disposePdfViewerResources } from "#lib/pdf-viewer-lifecycle.js";
   import {
     joinPdfTextItems,
     MAX_PDF_PAGE_TEXT_CHARACTERS,
