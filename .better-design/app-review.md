@@ -261,3 +261,82 @@ The Vercel production deployment query returned the latest main deployment as **
 - Why close triggers 500 (component teardown/focus restoration, framework runtime or deployment mismatch); no root cause is claimed.
 - Actual 390px / 320px viewport geometry, keyboard-only full flow, forward navigation, focus restoration, screen-reader output and contrast.
 - Lighthouse audit is pending; no score is claimed.
+
+## Current-main production deployment and post-deploy smoke test — 30 December 2026
+
+### Deployment authorization and result
+
+The user explicitly approved a production deployment for continued UI work. The Vercel project-level Ignored Build Step was cleared (`commandForIgnoringBuildStep: null`) because it had been canceling main deployments. No other project settings were changed.
+
+- Deployed commit: `9bb800881da7c26a8ba7336d711950868397bb6e` (PR #123 merge).
+- GitHub main CI: run #804 passed.
+- Vercel deployment: `dpl_5JK4gEUf9vwHhmLPazwK2PtiygQu`.
+- State: **READY**.
+- Production alias assigned: `https://gazette-desk.vercel.app`.
+- Deployment URL: `https://gazette-desk-cgvszajww-leenusdarnals-projects.vercel.app`.
+- Build: `npm run build` succeeded; Vercel reported “Deployment completed”.
+- Vercel runtime error aggregation (15-minute post-deploy window): no runtime errors found. Runtime log query returned no records.
+
+### Current-main live verification
+
+- `/archive` and live search route returned rendered content through Browserless.
+- Archive shows record links and original PDF links; live search results show “Read & search PDF”, Save, and “Open PDF in app”.
+- Browserless homepage request hit its own HTTP 429 rate limit; this is a test-tool limit, not a verified application error.
+- TinyFish second-account smoke test on the newly deployed production alias completed. Dialog opened successfully for Gazette No. 339 (PDF URL `339_20260812.pdf`), but PDF page canvas remained blank.
+- The visible Close document viewer button still caused a 500 / Internal Error screen, destroying the search results. This is confirmed on current main production, not merely the previously stale deployment.
+- No OCR execution button was present; explanatory copy says scanned-page OCR is not supported.
+- The metadata comparison message indicated insufficient readable header text. This PDF contains a scanned image XObject; that is a plausible explanation for unavailable text comparison, but not for the blank rendered page.
+
+### Remaining diagnosis
+
+- PDF proxy response was independently fetched through Vercel and returned HTTP 200 with a valid `%PDF-1.4` signature and `application/pdf` body. Therefore the failure is not simply a missing official file or a failed proxy GET.
+- Runtime error aggregation found no server-side error cluster in the post-deploy window. The 500 screen may be a client-side application error or an unobserved server request; root cause is not yet established.
+- Next diagnostic must inspect PDF.js worker loading, page render/canvas dimensions, browser console, and component teardown/unhandled promise behavior. Test a second known text-based PDF to separate scan-specific behavior from general rendering.
+- Do not claim the close defect is fixed; it remains critical.
+- Do not make additional production changes without the user's explicit approval. Any UI fixes should be developed on a branch, pass CI, and be reviewed on a preview first.
+
+### Current UI gate
+
+- Deployment: **READY / current main**.
+- PDF rendering: **FAIL**.
+- Close viewer: **FAIL / critical**.
+- Responsive 390px/320px geometry: **not measured**.
+- Full keyboard, screen-reader, contrast and Lighthouse acceptance: **pending**.
+
+## Follow-up PDF viewer smoke tests and fix PR — 30 December 2026
+
+### Second document comparison on current-main production
+
+A second current-main production smoke test used Gazette No. 384 (27 Nov 2026; official source `384_20261127.pdf`):
+
+- PDF viewer opened and rendered the actual scanned Gazette page, including text and the State emblem.
+- Browser-side metadata comparison completed and flagged a potential date discrepancy: PDF heading/footer 10 Aug 2026 vs portal listing 27 Nov 2026. The UI correctly advises manual verification and says the comparison does not determine legal effect.
+- Close document viewer again crashed the whole SvelteKit page with 500 Internal Error; all search results and controls disappeared.
+- A focused DOM run confirmed the opener existed before opening and was removed with the entire DOM after the crash. DevTools console and stack trace were inaccessible to the browser agent.
+
+This narrows PDF rendering: Gazette 384 renders correctly; Gazette 339 remains blank. The blank canvas is document-specific or dependent on that source PDF, not a universal PDF.js failure.
+
+### Runtime and proxy evidence
+
+- The official PDF proxy for Gazette 339 returned HTTP 200 with `%PDF-1.4` signature and `application/pdf` body.
+- Vercel runtime error aggregation and production runtime logs showed no errors in the queried 15-minute post-deployment window. The visible 500 may be a client-side Svelte error boundary; exact exception remains unknown.
+- No OCR execution control is present in current-main production.
+
+### Critical close-lifecycle fix in review
+
+PR #124: https://github.com/leenusdarnal/sikkim-gazette-research-desk/pull/124
+
+- Adds idempotent PDF.js resource disposal: cancel/settle active render before destroying document; contain expected cancellation/destruction promise rejections.
+- Routes Escape, close button and backdrop dismissal through one async close function.
+- Restores focus after the dialog is removed and ignores late load/render errors after closing starts.
+- Adds four lifecycle regression tests.
+- CI run #807 passed all five gates: install, check (0 errors/0 warnings), lint, tests and build.
+- PR #124 remains open. It has not been merged or deployed to production.
+
+### Preview deployment attempt
+
+Two preview deployment attempts for PR #124 failed before build with Vercel `BUILD_FAILED: Resource provisioning failed`. No preview became available. Production remains on the approved current-main deployment `dpl_5JK4gEUf9vwHhmLPazwK2PtiygQu` and has not been updated with PR #124.
+
+### Deployment approval boundary
+
+The user approved the current-main production deployment on 30 Dec 2026. That deployment is READY and live. Do not merge/deploy PR #124 to production, promote, or alter deployment settings for another production release without the user's explicit approval for that release.
