@@ -271,28 +271,34 @@ Operational interpretation:
 The metadata ingestion ledger is independent: run `dcccbcfd-a297-4a90-95e1-b05fbc7c752b` remains queued at cursor page 734 (next page), 7,258 seen, 7,227 inserted, 31 updated and zero failed; active lease is null; last attempt is `2026-12-30T14:12:24.802Z`. The existing twice-daily schedule remains responsible for continuing that backfill.
 
 
-## Verified Gazette source-link correction candidates — 30 December 2026
+## Verified Gazette source-link correction cases — 30 December 2026
 
-This review used the official Gazette listing/search, direct PDF fetches, production PDF proxy and indexed-archive search. It was read-only: **no production database values or PDF relationships were changed**.
+This review used the official Gazette listing/search, direct PDF fetches, production PDF proxy and indexed-archive search. One narrowly guarded production `source_pdf_url` correction was applied after exact source identity and PDF-content verification. No source-document or relationship rows were manually inserted.
 
-### Gazette No. 52 — high-confidence alternate source URL
+### Gazette No. 52 — source URL corrected; fingerprint relationship pending
 
-Production record `63d95486-0780-4f17-a213-e53bc5fa4827` is Gazette No. 52, Home Department, listed 20 March 2025. Its stored official URL `https://sikkim.gov.in/uploads/Gazette/52_20260805.pdf` returns HTTP 404.
+Production record `63d95486-0780-4f17-a213-e53bc5fa4827` is Gazette No. 52, Home Department, listed 20 March 2025. Its old official URL `https://sikkim.gov.in/uploads/Gazette/52_20260805.pdf` returned HTTP 404.
 
-The current official Gazette search shows a same-date, same-department entry with href `https://sikkim.gov.in/uploads/Gazette/52_20250429.pdf`. The PDF itself is HTTP 200, two pages, and its first page identifies Gazette No. 52, 20 March 2025, Home Department and **No. 26/HOME/2025 dated 20/03/2025**. The production PDF proxy also returns HTTP 200 and parseable PDF content. This is a high-confidence alternate source URL for that exact record, although the portal currently displays two similar No. 52 rows with different download URLs. Retain that source discrepancy in the audit.
+The current official Gazette search shows a same-date, same-department entry with href `https://sikkim.gov.in/uploads/Gazette/52_20250429.pdf`. The replacement is an official 2-page PDF (HTTP 200); its first page identifies Gazette No. 52, 20 March 2025, Home Department and **No. 26/HOME/2025 dated 20/03/2025**. The production PDF proxy independently returned HTTP 200 and parseable PDF content.
+
+**Guarded update applied at 2026-12-30T18:33:21.500Z UTC:** only the identified row was updated, conditional on its ID, Gazette number, department, listed date, exact old URL and absence of a primary-PDF relationship. Its `source_pdf_url` now points to `https://sikkim.gov.in/uploads/Gazette/52_20250429.pdf`. No primary-PDF relationship was inserted manually.
+
+A read-only post-update check confirmed the SHA-256 identity already exists: document `a08b9ae5-0f6c-4d51-b362-59258546eb61`, SHA-256 `a8899696766769a8aa7cff5a2cb7ab1cf7e382f2c995728f18aaa0e6a97795fe`, 36,340 bytes, `application/pdf`, fetched 20 December 2026. It is currently linked to a sibling record `82a25885-b5d9-403c-b5cb-03df60881dc8` with the same Gazette/date/department/notification. The corrected target row still lacks its own primary-PDF relationship. The scheduled fingerprint worker should fetch/hash or reuse the existing hash and create the target relationship through the normal path. Immediately after the URL correction the aggregate remained 2,778 linked / 4,480 missing.
+
+The official portal displays two similar No. 52 / Home Department rows for the same date with different download URLs. Preserve this source duplication as a provenance discrepancy.
 
 ### Gazette No. 152 — exact record still unavailable
 
-Production record `9fac9a42-c727-4194-a54d-9d98350d5e9f` is Gazette No. 152, Finance Department, 21 May 2025, title `The Sikkim Goods and Service Tax Act NO: 22/2024-GST/SIKKIM 152`. The official portal returns the same href as the database, `https://sikkim.gov.in/uploads/Gazette/152_20250802.pdf`; direct fetch is HTTP 404 and the production PDF proxy returns HTTP 502 because the upstream is 404. A search result for Gazette No. 150 on the same day is a different record and must not be substituted.
+Production record `9fac9a42-c727-4194-a54d-9d98350d5e9f` is Gazette No. 152, Finance Department, 21 May 2025, title `The Sikkim Goods and Service Tax Act NO: 22/2024-GST/SIKKIM 152`. The official portal exposes the same href as the database, `https://sikkim.gov.in/uploads/Gazette/152_20250802.pdf`; direct fetch is HTTP 404 and the production PDF proxy returns HTTP 502 because the upstream is 404. A search result for Gazette No. 150 on the same day is a different record and must not be substituted. No exact alternate was verified.
 
 ### Gazette No. 20 — exact record still unavailable
 
-Production record `1817ca52-664b-45e7-894e-661b776e05c1` is Gazette No. 20, Sikkim Legislative Assembly, 17 February 2025, Notification No. 713/COM/SLAS dated 14.02.2025 (Committee on Estimates 2024–2025). The official portal exposes the same href as the database, `https://sikkim.gov.in/uploads/Gazette/20_20250328.pdf`; direct fetch returns HTTP 404 and the production PDF proxy returns HTTP 502. Indexed-archive searching did not identify an exact alternate copy.
+Production record `1817ca52-664b-45e7-894e-661b776e05c1` is Gazette No. 20, Sikkim Legislative Assembly, 17 February 2025, Notification No. 713/COM/SLAS dated 14.02.2025 (Committee on Estimates 2024–2025). The official portal exposes the same href as the database, `https://sikkim.gov.in/uploads/Gazette/20_20250328.pdf`; direct fetch returns HTTP 404 and the production PDF proxy returns HTTP 502. Indexed-archive searching did not identify an exact alternate copy. No source URL or relationship was changed for this record.
 
 ### Handling
 
-- Keep No. 52 as `verified alternate-source candidate — not applied`. A separate authorized correction would update only the record's `source_pdf_url`; the existing scheduled fingerprint worker should then create the normal SHA-256 identity and primary-PDF relationship.
+- Allow the next scheduled fingerprint run to process the corrected No. 52 row; verify that its primary-PDF relationship appears before reducing the missing-link count.
 - Keep Nos. 152 and 20 as `official listing found; current PDF unavailable; no alternate verified`. Escalate to the issuing/source department for corrected official links or re-publication.
 - Never match or replace a Gazette using its number alone; require title, department, publication date and, where available, notification number to agree.
-- Do not create a source-document row or primary-PDF relationship manually, use a derivative archive copy as the canonical official source, or reduce the missing-link counter based on a candidate URL.
-- A fresh read-only audit is still required after a later scheduled fingerprint batch. GD-1002 remains In Progress.
+- Do not manually insert source-document or primary-PDF relationship rows, use a derivative archive copy as the canonical official source, or reduce the missing-link count based on a candidate URL.
+- A fresh read-only audit is required after the next scheduled fingerprint batch. GD-1002 remains In Progress.
