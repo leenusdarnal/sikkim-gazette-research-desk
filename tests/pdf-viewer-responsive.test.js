@@ -58,9 +58,13 @@ test("re-renders the PDF when the available page width changes", () => {
   assert.ok(viewer.includes("new ResizeObserver"));
   assert.ok(viewer.includes("resizeObserver.observe(pageFrame)"));
   assert.ok(viewer.includes("resizeObserver?.disconnect()"));
-  assert.ok(
-    viewer.includes(
-      "getPdfViewportScale(baseViewport.width, availableWidth, zoom)",
-    ),
+  const renderPage = viewer.slice(
+    viewer.indexOf("async function renderPage()"),
+    viewer.indexOf("async function retryRender()"),
   );
+  assert.ok(renderPage.includes("getPdfViewportScale("));
+  assert.ok(renderPage.includes("baseViewport.width,"));
+  assert.ok(renderPage.includes("availableWidth,"));
+  assert.ok(renderPage.includes("requestedZoom,"));
+
 });
