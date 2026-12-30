@@ -2,6 +2,7 @@
   import { onMount, onDestroy, tick } from "svelte";
   import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
   import { compareGazetteMetadata } from "#lib/gazette-metadata.js";
+  import { disposePdfViewerResources } from "#lib/pdf-viewer-lifecycle.js";
   import {
     joinPdfTextItems,
     MAX_PDF_PAGE_TEXT_CHARACTERS,
@@ -54,6 +55,8 @@
   let pdfDocument = $state<any>(null);
   let renderTask = $state<any>(null);
   let destroyed = false;
+  let closing = $state(false);
+  let disposePromise: Promise<void> | null = null;
   let dialogElement: HTMLDivElement | undefined = $state(undefined);
   let previouslyFocusedElement: HTMLElement | null = null;
 
@@ -64,7 +67,8 @@
   const matches = $derived(findPdfTextMatches(extractedPages, findTerm));
 
   async function renderPage() {
-    if (!pdfDocument || !canvas || destroyed) return;
+    const document = pdfDocument;
+    if (!document || !canvas || destroyed) return;
     try {
       if (renderTask) {
         try {
@@ -73,7 +77,11 @@
           /* A completed render cannot be cancelled. */
         }
       }
-      const page = await pdfDocument.getPage(pageNumber);
+      const page = await document.getPage(pageNumber);
+      if (destroyed) {
+        page.cleanup();
+        return;
+      }
       const viewport = page.getViewport({ scale: zoom });
       const outputScale = Math.min(window.devicePixelRatio || 1, 2);
       const context = canvas.getContext("2d");
@@ -98,6 +106,7 @@
         cause.name === "RenderingCancelledException"
       )
         return;
+      if (destroyed) return;
       error =
         cause instanceof Error
           ? cause.message
@@ -203,7 +212,7 @@
   function handleDialogKeydown(event: KeyboardEvent) {
     if (event.key === "Escape") {
       event.preventDefault();
-      onClose();
+      void closeViewer();
       return;
     }
 
@@ -277,6 +286,7 @@
       await renderPage();
       void checkFirstPageMetadata();
     } catch (cause) {
+      if (destroyed) return;
       loading = false;
       error =
         cause instanceof Error
@@ -285,17 +295,43 @@
     }
   });
 
+  function disposeResources() {
+    if (!disposePromise) {
+      const activeRenderTask = renderTask;
+      const activeDocument = pdfDocument;
+      renderTask = null;
+      pdfDocument = null;
+      disposePromise = disposePdfViewerResources(
+        activeRenderTask,
+        activeDocument,
+      );
+    }
+    return disposePromise;
+  }
+
+  function restoreFocus() {
+    if (!previouslyFocusedElement?.isConnected) return;
+    try {
+      previouslyFocusedElement.focus({ preventScroll: true });
+    } catch {
+      // Focus restoration is best-effort when the opener is no longer focusable.
+    }
+  }
+
+  async function closeViewer() {
+    if (closing) return;
+    closing = true;
+    destroyed = true;
+    await disposeResources();
+    onClose();
+    await tick();
+    restoreFocus();
+  }
+
   onDestroy(() => {
     destroyed = true;
-    try {
-      renderTask?.cancel();
-    } catch {
-      /* Ignore cleanup errors. */
-    }
-    if (pdfDocument) void pdfDocument.destroy();
-    if (previouslyFocusedElement?.isConnected) {
-      previouslyFocusedElement.focus({ preventScroll: true });
-    }
+    void disposeResources();
+    if (!closing) restoreFocus();
   });
 </script>
 
@@ -303,7 +339,7 @@
   class="fixed inset-0 z-50 flex items-stretch justify-center bg-black/60 p-0 backdrop-blur-sm sm:p-4"
   role="presentation"
   onclick={(event) => {
-    if (event.target === event.currentTarget) onClose();
+    if (event.target === event.currentTarget) void closeViewer();
   }}
 >
   <div
@@ -353,7 +389,8 @@
           class="grid size-10 place-items-center rounded-lg border border-[var(--line)] text-[var(--ink-secondary)] hover:bg-[var(--surface-soft)]"
           type="button"
           aria-label="Close document viewer"
-          onclick={onClose}>×</button
+          onclick={() => void closeViewer()}
+          disabled={closing}>×</button
         >
       </div>
     </header>
