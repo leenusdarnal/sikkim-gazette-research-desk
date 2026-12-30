@@ -415,6 +415,21 @@
             )}
         >Report issue</button>
         <button
+          class="min-h-10 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--surface-soft)]"
+          type="button"
+          onclick={() =>
+            window.dispatchEvent(
+              new CustomEvent("gazette-report-problem", {
+                detail: {
+                  category: error ? "pdf-rendering" : "pdf-reader",
+                  gazetteNumber: record.gazetteNumber,
+                  pdfPage: pageNumber,
+                  zoom,
+                },
+              }),
+            )}
+        >Report issue</button>
+        <button
           class="grid size-10 place-items-center rounded-lg border border-[var(--line)] text-[var(--ink-secondary)] hover:bg-[var(--surface-soft)]"
           type="button"
           aria-label="Close document viewer"
