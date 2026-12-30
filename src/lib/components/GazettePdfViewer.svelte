@@ -55,7 +55,7 @@ import { disposePdfViewerResources } from "#lib/pdf-viewer-lifecycle.js";
   let pdfDocument = $state<any>(null);
   let renderTask = $state<any>(null);
   let destroyed = false;
-  let closing = false;
+  let closing = $state(false);
   let disposePromise: Promise<void> | null = null;
   let dialogElement: HTMLDivElement | undefined = $state(undefined);
   let previouslyFocusedElement: HTMLElement | null = null;
