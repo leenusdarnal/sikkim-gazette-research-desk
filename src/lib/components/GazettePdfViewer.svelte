@@ -2,6 +2,7 @@
   import { onMount, onDestroy, tick } from "svelte";
   import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
   import { compareGazetteMetadata } from "#lib/gazette-metadata.js";
+  import { getPdfViewportScale } from "#lib/pdf-fit-scale.js";
   import { disposePdfViewerResources } from "#lib/pdf-viewer-lifecycle.js";
   import {
     joinPdfTextItems,
@@ -86,9 +87,8 @@
       }
       const baseViewport = page.getViewport({ scale: 1 });
       const availableWidth = pageFrame?.clientWidth || window.innerWidth;
-      const fitScale = Math.min(1, availableWidth / baseViewport.width);
       const viewport = page.getViewport({
-        scale: Math.max(0.25, fitScale * zoom),
+        scale: getPdfViewportScale(baseViewport.width, availableWidth, zoom),
       });
       const outputScale = Math.min(window.devicePixelRatio || 1, 2);
       const context = canvas.getContext("2d");
