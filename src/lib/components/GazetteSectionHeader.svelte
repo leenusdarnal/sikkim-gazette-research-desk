@@ -50,7 +50,9 @@
         href={active === "search" ? "#search" : "/#search"}
         aria-current={active === "search" ? "page" : undefined}
         class={linkBase +
-          (active === "search" ? " bg-[var(--accent-soft)] text-[var(--accent)] md:bg-transparent" : "")}
+          (active === "search"
+            ? " bg-[var(--accent-soft)] text-[var(--accent)] md:bg-transparent"
+            : "")}
         >Live search</a
       >
       <a
