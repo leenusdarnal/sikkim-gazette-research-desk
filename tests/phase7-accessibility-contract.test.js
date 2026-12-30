@@ -152,9 +152,7 @@ test("failed live searches clear stale results and separate validation errors", 
 
 test("live result count uses singular grammar for one record", () => {
   assert.ok(page.includes("{records.length}"));
-  assert.ok(
-    page.includes('{records.length === 1 ? "record" : "records"}'),
-  );
+  assert.ok(page.includes('{records.length === 1 ? "record" : "records"}'));
   assert.ok(page.includes("on this page"));
 });
 
@@ -168,9 +166,7 @@ test("recent search labels omit unset department and classification placeholders
 test("detail records can be saved and verification timestamps are unambiguous", () => {
   assert.ok(detail.includes("Save Gazette"));
   assert.ok(detail.includes('localStorage.setItem("gazette-desk-saved"'));
-  assert.ok(
-    detail.includes("formatVerifiedAt(data.record.lastVerifiedAt)"),
-  );
+  assert.ok(detail.includes("formatVerifiedAt(data.record.lastVerifiedAt)"));
   assert.ok(detail.includes('month: "short"'));
   assert.ok(detail.includes('minute: "2-digit"'));
 });
