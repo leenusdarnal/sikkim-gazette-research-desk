@@ -376,9 +376,6 @@
     class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--surface)] focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[var(--ink)] focus:shadow-lg"
     href="#main-content">Skip to main content</a
   >
-  <div
-    class="pointer-events-none fixed inset-x-0 top-0 z-0 h-80 bg-[radial-gradient(ellipse_at_top,var(--accent-soft),transparent_68%)] opacity-70"
-  ></div>
   <header
     class="relative z-10 border-b border-[var(--line)] bg-[var(--page)]/90 backdrop-blur-xl"
   >
@@ -469,7 +466,7 @@
           class="max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.06em] sm:text-6xl lg:text-[4.5rem]"
         >
           Find the record.<br /><span
-            class="bg-gradient-to-r from-[var(--accent)] to-violet-400 bg-clip-text text-transparent"
+            class="text-[var(--accent)]"
             >Follow the source.</span
           >
         </h1>
@@ -805,10 +802,18 @@
             >Search unavailable</strong
           ><span class="mt-1 block text-[var(--ink-secondary)]">{error}</span>
         </div>
-        <span class="text-xs text-[var(--ink-muted)]"
-          >The live listing is retrieved server-side from the official Gazette
-          source. Retry the search when the source is available.</span
-        >
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="max-w-sm text-xs leading-5 text-[var(--ink-muted)]"
+            >The live listing is retrieved from the official Gazette source. Your
+            filters are kept so you can retry when the source is available.</span
+          >
+          <button
+            class="inline-flex min-h-11 items-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--accent)] transition hover:bg-[var(--accent-soft)]"
+            type="button"
+            onclick={() => search(page)}
+            disabled={loading}
+          >{loading ? "Retrying…" : "Retry search"}</button>
+        </div>
       </div>
     {/if}
     {#if searched}
