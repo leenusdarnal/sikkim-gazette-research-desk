@@ -191,11 +191,11 @@ test("archive pagination renders non-links at its boundaries", () => {
   assert.ok(archive.includes("{#if data.page >= totalPages}"));
 });
 
-test("official PDF links open in a separate tab with an explicit label", () => {
-  assert.ok(page.includes("Open official PDF in new tab"));
-  assert.ok(archive.includes("Open official PDF in new tab"));
-  assert.ok(page.includes('target="_blank"'));
-  assert.ok(archive.includes('target="_blank"'));
-  assert.ok(page.includes('rel="noopener noreferrer"'));
-  assert.ok(archive.includes('rel="noopener noreferrer"'));
+test("official PDF actions stay in-app and have clear labels", () => {
+  assert.ok(page.includes("Open official PDF"));
+  assert.ok(archive.includes("Open official PDF"));
+  assert.ok(page.includes('href={"/api/pdf?url="'));
+  assert.ok(archive.includes('href={"/api/pdf?url="'));
+  assert.equal(page.includes('target="_blank"'), false);
+  assert.equal(archive.includes('target="_blank"'), false);
 });
