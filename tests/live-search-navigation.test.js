@@ -51,8 +51,11 @@ test("omits inactive filters and falls back to a supported global sort", () => {
   assert.equal(url.searchParams.get("sort"), "newest");
 });
 
-test("live results identify page-local sorting and offer global archive sorting", () => {
-  assert.ok(home.includes("Sort this page"));
-  assert.ok(home.includes('href={indexedArchiveHref}'));
-  assert.ok(home.includes("Filter &amp; sort all indexed matches"));
-});
+test(
+  "live results identify page-local sorting and offer global archive sorting",
+  () => {
+    assert.ok(home.includes("Sort this page"));
+    assert.ok(home.includes('href={indexedArchiveHref}'));
+    assert.ok(home.includes("Filter &amp; sort all indexed matches"));
+  },
+);
