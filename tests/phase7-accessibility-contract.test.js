@@ -14,6 +14,10 @@ const archive = await readFile(
   new URL("../src/routes/archive/+page.svelte", import.meta.url),
   "utf8",
 );
+const sectionHeader = await readFile(
+  new URL("../src/lib/components/GazetteSectionHeader.svelte", import.meta.url),
+  "utf8",
+);
 const detail = await readFile(
   new URL("../src/routes/gazette/[id]/+page.svelte", import.meta.url),
   "utf8",
@@ -196,4 +200,12 @@ test("official PDF actions open in a new tab and have clear labels", () => {
     assert.ok(source.includes('target="_blank"'));
     assert.ok(source.includes('rel="noopener noreferrer"'));
   }
+});
+
+test("archive and detail navigation stays on one compact row with a scrollable mobile nav", () => {
+  assert.ok(sectionHeader.includes("flex flex-wrap items-center justify-between"));
+  assert.ok(sectionHeader.includes("order-last flex w-full"));
+  assert.ok(sectionHeader.includes("overflow-x-auto"));
+  assert.ok(sectionHeader.includes("sm:order-none sm:w-auto"));
+  assert.ok(sectionHeader.includes('aria-label="Main navigation"'));
 });
