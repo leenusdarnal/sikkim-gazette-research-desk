@@ -457,37 +457,37 @@
         >
       </nav>
       <div class="ml-auto flex shrink-0 items-center gap-1">
-      <button
-        class="inline-flex min-h-11 items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
-        type="button"
-        bind:this={savedToggleButton}
-        onclick={() => (showSaved = !showSaved)}
-        aria-expanded={showSaved}
-        aria-controls="saved-gazettes-panel"
-        aria-label={`Saved Gazettes (${savedRecords.length})`}
-        title="Saved Gazettes"
-        ><span class="hidden sm:inline">Saved</span><span
-          class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]"
-          >{savedRecords.length}</span
-        ></button
-      >
-      <button
-        class="inline-flex min-h-11 items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
-        type="button"
-        bind:this={recentToggleButton}
-        onclick={() => (showRecent = !showRecent)}
-        aria-expanded={showRecent}
-        aria-controls="recent-searches-panel"
-        aria-label={`Recent searches (${recentSearches.length})`}
-        title="Recent searches"
-      >
-        <span class="hidden sm:inline">Recent</span>
-        <span
-          class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]"
-          >{recentSearches.length}</span
+        <button
+          class="inline-flex min-h-11 items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+          type="button"
+          bind:this={savedToggleButton}
+          onclick={() => (showSaved = !showSaved)}
+          aria-expanded={showSaved}
+          aria-controls="saved-gazettes-panel"
+          aria-label={`Saved Gazettes (${savedRecords.length})`}
+          title="Saved Gazettes"
+          ><span class="hidden sm:inline">Saved</span><span
+            class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]"
+            >{savedRecords.length}</span
+          ></button
         >
-      </button>
-      <ThemeToggle />
+        <button
+          class="inline-flex min-h-11 items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+          type="button"
+          bind:this={recentToggleButton}
+          onclick={() => (showRecent = !showRecent)}
+          aria-expanded={showRecent}
+          aria-controls="recent-searches-panel"
+          aria-label={`Recent searches (${recentSearches.length})`}
+          title="Recent searches"
+        >
+          <span class="hidden sm:inline">Recent</span>
+          <span
+            class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]"
+            >{recentSearches.length}</span
+          >
+        </button>
+        <ThemeToggle />
       </div>
     </div>
   </header>
