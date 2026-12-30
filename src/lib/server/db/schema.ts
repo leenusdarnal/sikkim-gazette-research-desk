@@ -9,6 +9,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -276,3 +277,39 @@ export type GazetteRecord = typeof gazetteRecords.$inferSelect;
 export type NewGazetteRecord = typeof gazetteRecords.$inferInsert;
 export type SourceDocument = typeof sourceDocuments.$inferSelect;
 export type IngestionRun = typeof ingestionRuns.$inferSelect;
+
+
+export const reportSubmissions = pgTable(
+  "report_submissions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    category: text("category").notNull(),
+    description: text("description").notNull(),
+    context: jsonb("context").$type<Record<string, unknown>>().default({}).notNull(),
+    status: text("status").default("new").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    check(
+      "report_submissions_category",
+      sql\`\${table.category} IN (
+        'pdf-loading', 'pdf-rendering', 'pdf-reader', 'metadata',
+        'search', 'filters', 'interface', 'performance', 'other'
+      )\`,
+    ),
+    check(
+      "report_submissions_description_length",
+      sql\`length(\${table.description}) BETWEEN 10 AND 4000\`,
+    ),
+    check(
+      "report_submissions_status",
+      sql\`\${table.status} IN ('new', 'reviewing', 'resolved', 'duplicate', 'spam')\`,
+    ),
+    index("report_submissions_status_created_idx").on(
+      table.status,
+      table.createdAt,
+    ),
+  ],
+);
+
+export type ReportSubmission = typeof reportSubmissions.$inferSelect;
