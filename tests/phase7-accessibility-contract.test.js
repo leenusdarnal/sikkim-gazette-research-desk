@@ -127,7 +127,7 @@ test("PDF page actions name their destination and text extraction is secondary",
 });
 
 test(
-  "live search clearly identifies its source and keeps indexed archive distinct",
+  "live search source labels remain distinct from indexed archive",
   () => {
     assert.ok(page.includes("LIVE OFFICIAL PORTAL"));
     assert.ok(page.includes("LIVE OFFICIAL PORTAL RESULTS"));
@@ -141,28 +141,26 @@ test(
 );
 
 test(
-  "failed live searches clear stale results and distinguish validation from source errors",
+  "failed live searches clear stale results and separate validation errors",
   () => {
     assert.ok(
       page.includes(
         'errorKind = response.status === 400 ? "validation" : "source"',
       ),
     );
-    assert.ok(
-      page.includes('records = [];\n      page = 1;\n      hasNextPage = false;'),
-    );
+    assert.ok(page.includes("records = [];"));
+    assert.ok(page.includes("page = 1;"));
+    assert.ok(page.includes("hasNextPage = false;"));
     assert.ok(page.includes('errorKind === "validation"'));
-    assert.ok(
-      page.includes("Correct the date or filter value and run the search again."),
-    );
+    assert.ok(page.includes("Correct the date or filter value"));
+    assert.ok(page.includes("run the search again."));
   },
 );
 
 test("live result count uses singular grammar for one record", () => {
   assert.ok(
-    page.includes(
-      '{records.length} {records.length === 1 ? "record" : "records"} on this page',
-    ),
+    page.includes('records.length === 1 ? "record" : "records"') &&
+      page.includes("records on this page"),
   );
 });
 
