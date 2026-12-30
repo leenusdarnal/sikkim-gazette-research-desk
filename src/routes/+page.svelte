@@ -13,7 +13,7 @@
   } from "#lib/gazette-integrity.js";
   import { sortGazetteRecords } from "#lib/gazette-sort.js";
   import { buildIndexedArchiveHref } from "#lib/live-search-navigation.js";
-  import ThemeToggle from "#lib/components/ThemeToggle.svelte";
+  import GazetteSectionHeader from "#lib/components/GazetteSectionHeader.svelte";
 
   type GazetteSortMode = "newest" | "oldest" | "number" | "title";
 
@@ -436,78 +436,40 @@
     class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--surface)] focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[var(--ink)] focus:shadow-lg"
     href="#main-content">Skip to main content</a
   >
-  <header
-    class="relative z-10 border-b border-[var(--line)] bg-[var(--page)]/90 backdrop-blur-xl"
-  >
-    <div
-      class="mx-auto flex min-h-[76px] max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-3 sm:gap-5 sm:px-8 sm:py-0 xl:px-12"
-    >
-      <a
-        class="group flex min-w-0 items-center gap-2 text-inherit no-underline"
-        href="/"
-        aria-label="Gazette Desk home"
+  <GazetteSectionHeader active="search">
+    {#snippet actions()}
+      <button
+        class="inline-flex min-h-11 items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+        type="button"
+        bind:this={savedToggleButton}
+        onclick={() => (showSaved = !showSaved)}
+        aria-expanded={showSaved}
+        aria-controls="saved-gazettes-panel"
+        aria-label={`Saved Gazettes (${savedRecords.length})`}
+        title="Saved Gazettes"
+        ><span class="hidden sm:inline">Saved</span><span
+          class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]"
+          >{savedRecords.length}</span
+        ></button
       >
-        <span
-          class="grid size-10 shrink-0 place-items-center rounded-2xl bg-[var(--accent)] text-lg font-bold text-[var(--accent-contrast)] shadow-lg shadow-indigo-950/15 transition-transform group-hover:-rotate-3"
-          >G</span
-        >
-        <span
-          ><strong class="block text-[15px] font-bold tracking-[-0.04em]"
-            >Gazette Desk</strong
-          ><small
-            class="mt-0.5 block truncate font-mono text-[8px] tracking-[0.12em] text-[var(--ink-muted)]"
-            >SIKKIM · RESEARCH ARCHIVE</small
-          ></span
-        >
-      </a>
-      <nav
-        class="order-last flex w-full items-center gap-1 overflow-x-auto pb-1 md:order-none md:w-auto md:gap-7 md:overflow-visible md:pb-0"
-        aria-label="Main navigation"
+      <button
+        class="inline-flex min-h-11 items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+        type="button"
+        bind:this={recentToggleButton}
+        onclick={() => (showRecent = !showRecent)}
+        aria-expanded={showRecent}
+        aria-controls="recent-searches-panel"
+        aria-label={`Recent searches (${recentSearches.length})`}
+        title="Recent searches"
       >
-        <a
-          class="inline-flex min-h-10 shrink-0 items-center rounded-lg px-3 text-xs font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--accent)] md:min-h-0 md:rounded-none md:px-0 md:text-sm md:hover:bg-transparent"
-          href="#search">Live search</a
+        <span class="hidden sm:inline">Recent</span>
+        <span
+          class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]"
+          >{recentSearches.length}</span
         >
-        <a
-          class="inline-flex min-h-10 shrink-0 items-center rounded-lg px-3 text-xs font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--accent)] md:min-h-0 md:rounded-none md:px-0 md:text-sm md:hover:bg-transparent"
-          href="/archive">Indexed archive</a
-        >
-      </nav>
-      <div class="ml-auto flex shrink-0 items-center gap-1">
-        <button
-          class="inline-flex min-h-11 items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
-          type="button"
-          bind:this={savedToggleButton}
-          onclick={() => (showSaved = !showSaved)}
-          aria-expanded={showSaved}
-          aria-controls="saved-gazettes-panel"
-          aria-label={`Saved Gazettes (${savedRecords.length})`}
-          title="Saved Gazettes"
-          ><span class="hidden sm:inline">Saved</span><span
-            class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]"
-            >{savedRecords.length}</span
-          ></button
-        >
-        <button
-          class="inline-flex min-h-11 items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
-          type="button"
-          bind:this={recentToggleButton}
-          onclick={() => (showRecent = !showRecent)}
-          aria-expanded={showRecent}
-          aria-controls="recent-searches-panel"
-          aria-label={`Recent searches (${recentSearches.length})`}
-          title="Recent searches"
-        >
-          <span class="hidden sm:inline">Recent</span>
-          <span
-            class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]"
-            >{recentSearches.length}</span
-          >
-        </button>
-        <ThemeToggle />
-      </div>
-    </div>
-  </header>
+      </button>
+    {/snippet}
+  </GazetteSectionHeader>
 
   <main
     id="main-content"
