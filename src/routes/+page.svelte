@@ -12,6 +12,7 @@
     getKnownAttachmentIssue,
   } from "#lib/gazette-integrity.js";
   import { sortGazetteRecords } from "#lib/gazette-sort.js";
+  import { buildIndexedArchiveHref } from "#lib/live-search-navigation.js";
   import ThemeToggle from "#lib/components/ThemeToggle.svelte";
 
   type GazetteSortMode = "newest" | "oldest" | "number" | "title";
@@ -62,6 +63,22 @@
 
   const repeatedPdfUrls = $derived.by(() => findRepeatedPdfUrls(records));
   const sortedRecords = $derived(sortGazetteRecords(records, sortMode));
+  const indexedArchiveHref = $derived(
+    buildIndexedArchiveHref({
+      query: searchTerm,
+      department:
+        department === "0"
+          ? ""
+          : (departments.find((item) => item.id === department)?.name ?? ""),
+      classification:
+        classification === "0"
+          ? ""
+          : (classifications.find((item) => item.id === classification)?.name ??
+            ""),
+      date: gazetteDate,
+      sort: sortMode,
+    }),
+  );
 
   const activeFilters = $derived(
     [
@@ -886,7 +903,9 @@
             search completes.
           </p>
         {/if}
-        <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div
+          class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
+        >
           <div>
             <span
               class="font-mono text-[10px] tracking-[0.15em] text-[var(--ink-muted)]"
@@ -898,32 +917,40 @@
             >
               Gazette records
             </h2>
-          </div>
-          <label
-            class="flex items-center gap-2 text-xs text-[var(--ink-secondary)]"
-          >
-            <span class="sr-only">Sort Gazette records on this page</span>
-            <select
-              class="min-h-10 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2 text-xs text-[var(--ink-secondary)]"
-              aria-label="Sort Gazette records on this page"
-              value={sortMode}
-              onchange={(event) => setSortMode(event.currentTarget.value)}
+            <span
+              class="mt-2 block font-mono text-xs tabular-nums text-[var(--ink-muted)]"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
             >
-              <option value="newest">Newest first</option>
-              <option value="oldest">Oldest first</option>
-              <option value="number">Gazette number</option>
-              <option value="title">Title A–Z</option>
-            </select>
-          </label>
-          <span
-            class="font-mono text-xs tabular-nums text-[var(--ink-muted)]"
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            {records.length}
-            {records.length === 1 ? "record" : "records"} on this page
-          </span>
+              {records.length}
+              {records.length === 1 ? "record" : "records"} on this page
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <label
+              class="flex items-center gap-2 text-xs text-[var(--ink-secondary)]"
+            >
+              <span>Sort this page</span>
+              <select
+                class="min-h-10 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2 text-xs text-[var(--ink-secondary)]"
+                aria-label="Sort Gazette records on this page"
+                value={sortMode}
+                onchange={(event) => setSortMode(event.currentTarget.value)}
+              >
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="number">Gazette number</option>
+                <option value="title">Title A–Z</option>
+              </select>
+            </label>
+            <a
+              class="inline-flex min-h-10 items-center justify-center rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              href={indexedArchiveHref}
+            >
+              Filter &amp; sort all indexed matches →
+            </a>
+          </div>
         </div>
         {#if loading && records.length === 0}
           <div

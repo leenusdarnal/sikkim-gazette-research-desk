@@ -176,10 +176,15 @@ test("detail records can be saved and verification timestamps are unambiguous", 
 });
 
 test("duplicate primary PDF action is not repeated in source document list", () => {
+  assert.ok(detail.includes("data.documents.filter("));
   assert.ok(
-    detail.includes("document.sourcePdfUrl !== data.record.sourcePdfUrl"),
+    detail.includes("document.sourcePdfUrl !== data.record?.sourcePdfUrl"),
   );
-  assert.ok(detail.includes("Same as primary PDF above"));
+  assert.ok(detail.includes("{#if additionalDocuments.length === 0}"));
+  assert.ok(
+    detail.includes("{#each additionalDocuments as document, documentIndex}"),
+  );
+  assert.equal(detail.includes("Same as primary PDF above"), false);
   assert.ok(detail.includes('target="_blank"'));
 });
 
