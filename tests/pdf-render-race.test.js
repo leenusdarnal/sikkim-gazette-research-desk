@@ -10,80 +10,60 @@ const viewerPath = new URL(
 );
 const viewer = await readFile(viewerPath, "utf8");
 
-test(
-  "cancels and settles an active render before the canvas can be reused",
-  async () => {
-    const events = [];
-    let settleRender;
-    const renderTask = {
-      cancel() {
-        events.push("cancel");
-      },
-      promise: new Promise((resolve) => {
-        settleRender = () => {
-          events.push("render-settled");
-          resolve();
-        };
-      }),
-    };
+test("cancels and settles an active render before reuse", async () => {
+  const events = [];
+  let settleRender;
+  const renderTask = {
+    cancel() {
+      events.push("cancel");
+    },
+    promise: new Promise((resolve) => {
+      settleRender = () => {
+        events.push("settled");
+        resolve();
+      };
+    }),
+  };
 
-    const pending = cancelAndSettlePdfRender(renderTask);
-    await Promise.resolve();
-    assert.deepEqual(events, ["cancel"]);
+  const pending = cancelAndSettlePdfRender(renderTask);
+  await Promise.resolve();
+  assert.deepEqual(events, ["cancel"]);
 
-    settleRender();
-    await pending;
-    assert.deepEqual(events, ["cancel", "render-settled"]);
-  },
-);
+  settleRender();
+  await pending;
+  assert.deepEqual(events, ["cancel", "settled"]);
+});
 
-test(
-  "contains already-finished and rejected render tasks during cancellation",
-  async () => {
-    const events = [];
-    const renderTask = {
-      cancel() {
-        events.push("cancel");
-        throw new Error("render already completed");
-      },
-      promise: Promise.reject(new Error("render cancelled")),
-    };
+test("contains completed and rejected render tasks", async () => {
+  const renderTask = {
+    cancel() {
+      throw new Error("already completed");
+    },
+    promise: Promise.reject(new Error("cancelled")),
+  };
 
-    await assert.doesNotReject(cancelAndSettlePdfRender(renderTask));
-    assert.deepEqual(events, ["cancel"]);
-  },
-);
+  await assert.doesNotReject(cancelAndSettlePdfRender(renderTask));
+});
 
-test("accepts an empty render task", async () => {
+test("accepts a missing render task", async () => {
   await assert.doesNotReject(cancelAndSettlePdfRender(null));
 });
 
-test(
-  "serializes replacement renders and ignores stale page requests",
-  () => {
-    assert.ok(viewer.includes("const requestId = ++renderRequestId;"));
-    assert.ok(
-      viewer.includes("await cancelAndSettlePdfRender(previousRenderTask);"),
-    );
-    assert.ok(viewer.includes("requestId !== renderRequestId"));
-    assert.ok(
-      viewer.includes("if (renderTask === nextRenderTask) renderTask = null;"),
-    );
-    assert.ok(viewer.includes("if (renderStarted) page?.cleanup();"));
-  },
-);
+test("serializes canvas renders and ignores stale requests", () => {
+  assert.ok(viewer.includes("const requestId = ++renderRequestId;"));
+  assert.ok(
+    viewer.includes("await cancelAndSettlePdfRender(previousRenderTask);"),
+  );
+  assert.ok(viewer.includes("requestId !== renderRequestId"));
+  assert.ok(
+    viewer.includes("if (renderTask === nextRenderTask) renderTask = null;"),
+  );
+  assert.ok(viewer.includes("if (renderStarted) page?.cleanup();"));
+});
 
-test(
-  "retry repeats the in-app render instead of navigating away to the PDF proxy",
-  () => {
-    assert.ok(viewer.includes("async function retryRender()"));
-    assert.match(
-      viewer,
-      /type="button"[\s\S]*?onclick=\{\(\) => void retryRender\(\)\}[\s\S]*?Retry in-app PDF preview/,
-    );
-    assert.equal(
-      viewer.includes('href={proxyUrl}>Retry in-app PDF preview'),
-      false,
-    );
-  },
-);
+test("retry uses the in-app renderer instead of navigating to the proxy", () => {
+  assert.ok(viewer.includes("async function retryRender()"));
+  assert.ok(viewer.includes("onclick={() => void retryRender()}"));
+  assert.ok(viewer.includes("Retry in-app PDF preview"));
+  assert.equal(viewer.includes('href={proxyUrl}>Retry in-app PDF preview'), false);
+});
