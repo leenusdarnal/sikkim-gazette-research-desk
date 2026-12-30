@@ -16,7 +16,7 @@
   class="sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--surface)]/95 shadow-sm backdrop-blur-xl"
 >
   <div
-    class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+    class="mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-5 sm:px-6"
   >
     <a
       href="/"
@@ -38,7 +38,10 @@
       </span>
     </a>
 
-    <nav class="flex flex-wrap items-center gap-1" aria-label="Main navigation">
+    <nav
+      class="order-last flex w-full items-center gap-1 overflow-x-auto pb-1 sm:order-none sm:w-auto sm:gap-2 sm:overflow-visible sm:pb-0"
+      aria-label="Main navigation"
+    >
       <a href="/" aria-label="Live portal search" class={linkBase}
         >Live search</a
       >
