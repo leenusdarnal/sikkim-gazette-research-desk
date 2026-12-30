@@ -349,3 +349,69 @@ The user approved the current-main production deployment on 30 Dec 2026. That de
 - The production Ignored Build Step is set to `exit 0` so Git-triggered deployments are skipped by default. A specific user approval is required before the next production deployment.
 - The browser-observed close crash remains a release blocker until the merged fix is deployed with approval and re-tested. Gazette 384 renders; Gazette 339 was blank on the baseline and still needs document-specific diagnosis.
 - The audit is not complete: responsive 390/320 measurements, full keyboard/screen-reader/contrast acceptance, Lighthouse, and post-fix live close/focus verification remain open.
+
+## Production UI audit refresh — 30 December 2026
+
+### Deployment baseline
+- Production is READY at `https://gazette-desk.vercel.app`.
+- Deployed `main` commit: `4a35e59accba22811ebb1a7c738b5ba2f6b5bf89`.
+- GitHub main CI run #812 passed.
+- The deployment includes PR #124's PDF.js lifecycle fix. This is the first post-deployment audit of that revision.
+
+### Screens and routes
+- `/` — live official portal search, saved Gazettes and recent searches.
+- `/archive` — indexed metadata search, optional filters/sort, result list and pagination.
+- `/gazette/:id` — Gazette detail, official source documents, citation and evidenced relationships.
+- In-app PDF reader dialog — reachable from live search result cards; not a separate route.
+- Feature map now explicitly includes the PDF research reader flow.
+
+### Verified observations
+- Homepage visible text and navigation rendered; clear purpose and prominent search. Better Design comprehension check passed after evaluating visible copy separately from component source. One minor heuristic finding: about 25 seconds to explain vs 15-second target.
+- Indexed archive rendered 7,008 records, 20 per page, 351 pages. Gazette No. 384 appeared as first result. Archive page content and direct detail route were visible.
+- Direct Gazette detail for record `9916702c-060c-4195-ba42-f4ea542f0430` rendered title, detail fields, official source documents, related records and clearly named actions to open the PDF and copy a citation.
+- Search API `/api/gazettes?...SearchTerm=water...` returned HTTP 200 and records, including Gazette No. 384. This contradicts the earlier TinyFish run's transient “search unavailable” observation; that earlier run is not evidence of a persistent search outage.
+- PDF proxy for Gazette No. 384 returned HTTP 502 with `Could not connect to the official Gazette PDF server` at audit time. This is an upstream connectivity/source availability blocker, not evidence of the lifecycle fix failing.
+- The TinyFish close regression run could not open the in-app viewer because its live search path returned a transient no-results/portal-unavailable state. It found no reader action on detail/archive routes, where the reader is not implemented as a route. Therefore the close fix remains **not verified in production**; do not call it passed or failed from that run.
+- Screenshots captured at Browserless desktop (1350x940) and mobile (412x823 CSS viewport, full-page image). These are visual references, not geometry measurements.
+- Browserless reached HTTP 429 on one route-map and detail-page call. The detail route was subsequently retrieved successfully using the second Browserless account.
+
+### Better Design source review
+- Screen-structure review: homepage **PASS**; PDF reader **PASS**.
+- Archive source review reported two findings: collapsible optional filters and underline-on-hover links. Filters are intentionally optional and use native `details/summary`; retain as a usability choice unless discoverability testing shows a problem. Archive title links and related-record links use `hover:underline`; replace with existing row/link colour hover while preserving visible focus in a future visual polish pass.
+- Detail source review reported underline-on-hover on related-record links. Same low-risk polish candidate.
+- Visible-copy comprehension:
+  - Home: pass, one minor (25-second explanation heuristic).
+  - Archive: pass, two minor (internal term “metadata”; 25-second explanation heuristic).
+  - Detail: pass, two minor (internal term “metadata”; 65-word / 30-second explanation heuristic).
+  - PDF reader: revise, one serious (seven visible actions compete), four minor (metadata term, OCR acronym, 77 words, “Next” label lacks destination context). The reader's controls are operationally distinct; action count is a heuristic. Consider grouping navigation/zoom as toolbars and using “Next page”, but don't remove required controls.
+- Initial source-code-based copy checks falsely counted script code as visible words and raised a critical icon-only-control flag on the detail page. A subsequent visible-copy-only check did not reproduce the critical flag. Excluded from confirmed findings.
+- No independent visual design system was selected: Better Design confirmed this is an existing screen and advised preserving its own tokens, typography and identity. No catalog system or dependencies should be added.
+
+### Accessibility and responsive verification
+- Existing automated regression contracts from PR #100 remain in place.
+- Current page text exposes skip navigation, named navigation landmarks, labelled search, buttons and result links.
+- The PDF reader uses a labelled modal dialog, named controls and a close button with an accessible name in source.
+- Actual 320px geometry, 390px geometry, target hit areas, contrast ratios, keyboard-only full flow, screen-reader output, zoom/reflow and reduced-motion rendering were not measured.
+- No WCAG 2.2 AA conformance claim is made.
+
+### Performance
+- Mobile and desktop Lighthouse audits were started and are pending in Browserless inline widgets. No category score or Core Web Vital is claimed. Do not repeat or poll these runs; use existing audit references if result widgets complete.
+
+### Prioritised findings
+1. **High / external dependency:** official PDF proxy returned HTTP 502 for Gazette 384. Retry/source availability and user-facing recovery need verification.
+2. **High / unverified regression:** post-merge PDF reader close lifecycle has not been re-tested because the live browser run could not reach the dialog.
+3. **Moderate / UI polish:** group PDF reader controls by purpose and consider renaming “Next” to “Next page”; retain all essential controls.
+4. **Low / UI polish:** replace underline-only hover treatment on archive and related-record links with consistent accent/row hover while keeping focus rings.
+5. **Low / UX:** define and measure 320px/390px breakpoints, touch targets, contrast and keyboard/screen-reader behavior.
+
+### Checks not completed
+- In-app PDF open/close/Escape/focus restoration: blocked by transient live portal no-results state; no pass/fail.
+- PDF render on production alias: blocked by PDF proxy 502 at the time checked.
+- 320px and 390px geometry/spacing capture: not run; Browserless screenshot alone is not a DOM measurement.
+- Contrast ratios and exact target sizes: not measured.
+- Full keyboard-only and screen-reader walk: not completed.
+- Lighthouse mobile/desktop: pending; no scores available.
+- Full five-walk first-visit rank pass: brief generated, walks not all executed/ranked.
+
+### Audit disposition
+Homepage, archive and detail route are available. The PDF reader close fix remains unverified; official PDF access was unavailable at the time of proxy check. Keep release acceptance open. No production data, ingestion state or secrets were changed.

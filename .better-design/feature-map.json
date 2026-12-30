@@ -76,6 +76,55 @@
         }
       ],
       "components": []
+    },
+    {
+      "id": "pdf-research-reader",
+      "name": "PDF research reader",
+      "description": "Open official Gazette PDFs from live portal search results for in-browser reading, bounded selectable-text extraction, source comparison and page citations. Scanned-page OCR is out of scope.",
+      "flows": [
+        {
+          "id": "read-and-research-an-official-pdf",
+          "name": "Read and research an official PDF",
+          "description": "Open a PDF from a live search result, inspect pages and selectable text, compare listing details, copy a page citation, then return to the search.",
+          "steps": [
+            {
+              "name": "Live Gazette search",
+              "route": "/",
+              "screen": "src/routes/+page.svelte",
+              "action": "Search the official Gazette portal and select a result.",
+              "components": [
+                "src/lib/components/GazettePdfViewer.svelte"
+              ],
+              "data": [
+                "src/routes/api/gazettes/+server.ts"
+              ]
+            },
+            {
+              "name": "PDF reader dialog",
+              "route": "/",
+              "screen": "src/lib/components/GazettePdfViewer.svelte",
+              "action": "Read pages, navigate and zoom, search extracted text, compare listing metadata and copy a page citation.",
+              "components": [
+                "src/lib/pdf-viewer-lifecycle.js",
+                "src/lib/viewer-keyboard.js"
+              ],
+              "data": [
+                "src/routes/api/pdf/+server.ts"
+              ]
+            },
+            {
+              "name": "Return to search",
+              "route": "/",
+              "screen": "src/routes/+page.svelte",
+              "action": "Close the reader and restore focus to the originating result action.",
+              "components": [
+                "src/lib/components/GazettePdfViewer.svelte"
+              ],
+              "data": []
+            }
+          ]
+        }
+      ]
     }
   ]
 }
