@@ -93,6 +93,25 @@ test("record links use colour and surface hover feedback rather than underline-o
   assert.equal(relatedRecordLink.includes("hover:underline"), false);
 });
 
+test("live search failures offer a retry without discarding current filters", () => {
+  assert.ok(page.includes('>Retry search</button>'));
+  assert.ok(page.includes('onclick={() => search(page)}'));
+  assert.ok(page.includes("Your filters are kept"));
+});
+
+test("PDF reader content remains reachable on short mobile viewports", () => {
+  assert.ok(viewer.includes("grid-rows-[minmax(18rem,auto)_minmax(16rem,auto)]"));
+  assert.ok(viewer.includes("overflow-y-auto lg:grid-cols-[minmax(0,1fr)_360px]"));
+  assert.ok(viewer.includes("min-h-[18rem]"));
+  assert.ok(viewer.includes("min-h-[16rem]"));
+});
+
+test("high contrast and long record content have resilient global styling", () => {
+  assert.ok(styles.includes("@media (prefers-contrast: more)"));
+  assert.ok(styles.includes("overflow-wrap: anywhere"));
+  assert.ok(styles.includes("outline-width: 4px"));
+});
+
 test("PDF page actions name their destination and text extraction is secondary", () => {
   assert.ok(viewer.includes("Previous page</button"));
   assert.ok(viewer.includes("Next page</button"));
