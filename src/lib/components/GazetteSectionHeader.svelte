@@ -28,7 +28,8 @@
         >G</span
       >
       <span class="min-w-0">
-        <strong class="block truncate text-xs font-bold tracking-tight sm:text-sm"
+        <strong
+          class="block truncate text-xs font-bold tracking-tight sm:text-sm"
           >Gazette Desk</strong
         >
         <span
