@@ -261,3 +261,44 @@ The Vercel production deployment query returned the latest main deployment as **
 - Why close triggers 500 (component teardown/focus restoration, framework runtime or deployment mismatch); no root cause is claimed.
 - Actual 390px / 320px viewport geometry, keyboard-only full flow, forward navigation, focus restoration, screen-reader output and contrast.
 - Lighthouse audit is pending; no score is claimed.
+
+## Current-main production deployment and post-deploy smoke test — 30 December 2026
+
+### Deployment authorization and result
+
+The user explicitly approved a production deployment for continued UI work. The Vercel project-level Ignored Build Step was cleared (`commandForIgnoringBuildStep: null`) because it had been canceling main deployments. No other project settings were changed.
+
+- Deployed commit: `9bb800881da7c26a8ba7336d711950868397bb6e` (PR #123 merge).
+- GitHub main CI: run #804 passed.
+- Vercel deployment: `dpl_5JK4gEUf9vwHhmLPazwK2PtiygQu`.
+- State: **READY**.
+- Production alias assigned: `https://gazette-desk.vercel.app`.
+- Deployment URL: `https://gazette-desk-cgvszajww-leenusdarnals-projects.vercel.app`.
+- Build: `npm run build` succeeded; Vercel reported “Deployment completed”.
+- Vercel runtime error aggregation (15-minute post-deploy window): no runtime errors found. Runtime log query returned no records.
+
+### Current-main live verification
+
+- `/archive` and live search route returned rendered content through Browserless.
+- Archive shows record links and original PDF links; live search results show “Read & search PDF”, Save, and “Open PDF in app”.
+- Browserless homepage request hit its own HTTP 429 rate limit; this is a test-tool limit, not a verified application error.
+- TinyFish second-account smoke test on the newly deployed production alias completed. Dialog opened successfully for Gazette No. 339 (PDF URL `339_20260812.pdf`), but PDF page canvas remained blank.
+- The visible Close document viewer button still caused a 500 / Internal Error screen, destroying the search results. This is confirmed on current main production, not merely the previously stale deployment.
+- No OCR execution button was present; explanatory copy says scanned-page OCR is not supported.
+- The metadata comparison message indicated insufficient readable header text. This PDF contains a scanned image XObject; that is a plausible explanation for unavailable text comparison, but not for the blank rendered page.
+
+### Remaining diagnosis
+
+- PDF proxy response was independently fetched through Vercel and returned HTTP 200 with a valid `%PDF-1.4` signature and `application/pdf` body. Therefore the failure is not simply a missing official file or a failed proxy GET.
+- Runtime error aggregation found no server-side error cluster in the post-deploy window. The 500 screen may be a client-side application error or an unobserved server request; root cause is not yet established.
+- Next diagnostic must inspect PDF.js worker loading, page render/canvas dimensions, browser console, and component teardown/unhandled promise behavior. Test a second known text-based PDF to separate scan-specific behavior from general rendering.
+- Do not claim the close defect is fixed; it remains critical.
+- Do not make additional production changes without the user's explicit approval. Any UI fixes should be developed on a branch, pass CI, and be reviewed on a preview first.
+
+### Current UI gate
+
+- Deployment: **READY / current main**.
+- PDF rendering: **FAIL**.
+- Close viewer: **FAIL / critical**.
+- Responsive 390px/320px geometry: **not measured**.
+- Full keyboard, screen-reader, contrast and Lighthouse acceptance: **pending**.
