@@ -1,0 +1,36 @@
+name: Temporary report formatting
+
+on:
+  push:
+    branches:
+      - feat/report-a-problem
+
+permissions:
+  contents: write
+
+concurrency:
+  group: temporary-report-format-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: feat/report-a-problem
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22.17.0
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx prettier --write src/lib/components/ReportProblem.svelte
+      - name: Commit formatting
+        run: |
+          if ! git diff --quiet -- src/lib/components/ReportProblem.svelte; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/lib/components/ReportProblem.svelte
+            git commit -m "style: apply Prettier to report dialog"
+            git push origin HEAD:feat/report-a-problem
+          fi
