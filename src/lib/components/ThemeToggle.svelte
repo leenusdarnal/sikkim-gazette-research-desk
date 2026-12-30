@@ -86,7 +86,7 @@
       /></svg
     >
   {/if}
-  <span class="inline"
+  <span class="hidden sm:inline"
     >{themePreference === "system"
       ? "System"
       : themePreference === "dark"

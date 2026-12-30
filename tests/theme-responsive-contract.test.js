@@ -18,7 +18,9 @@ const styles = await readFile(
 
 test("mobile navigation keeps live search, archive and theme control in one row", () => {
   assert.ok(header.includes("flex-nowrap"));
-  assert.ok(header.includes("max-w-[38vw]"));
+  assert.ok(header.includes("max-w-[52vw]"));
+  assert.ok(header.includes("sm:block"));
+  assert.ok(header.includes("flex-nowrap"));
   assert.ok(header.includes("overflow-x-auto"));
   assert.equal(header.includes("order-last"), false);
   assert.ok(header.includes("<ThemeToggle />"));
@@ -26,7 +28,7 @@ test("mobile navigation keeps live search, archive and theme control in one row"
 
 test("theme state remains visible and operable at mobile widths", () => {
   assert.ok(toggle.includes("min-h-9"));
-  assert.ok(toggle.includes('<span class="inline"'));
+  assert.ok(toggle.includes('<span class="hidden sm:inline"'));
   assert.ok(toggle.includes('aria-label="Change colour theme"'));
   assert.ok(
     toggle.includes('document.documentElement.classList.toggle("dark", dark)'),
