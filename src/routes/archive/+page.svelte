@@ -557,8 +557,10 @@
                 <a
                   href={"/api/pdf?url=" +
                     encodeURIComponent(record.sourcePdfUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-medium text-[var(--ink-muted)] underline underline-offset-4 transition hover:text-[var(--accent)]"
-                  >Original PDF ↗</a
+                  >Open official PDF in new tab</a
                 >
               </div>
             </article>
@@ -569,17 +571,19 @@
           class="mt-6 flex flex-wrap items-center justify-between gap-3"
           aria-label="Archive result pages"
         >
-          <a
-            href={pageHref(Math.max(1, data.page - 1))}
-            aria-disabled={data.page <= 1}
-            tabindex={data.page <= 1 ? -1 : undefined}
-            aria-label="Go to previous results page"
-            class={"inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold no-underline transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] " +
-              (data.page <= 1
-                ? "pointer-events-none opacity-40"
-                : "text-[var(--ink-secondary)] hover:bg-[var(--surface)]")}
-            >Previous</a
-          >
+          {#if data.page <= 1}
+            <span
+              aria-disabled="true"
+              aria-label="Previous results page unavailable"
+              class="inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-muted)] opacity-40"
+            >Previous</span>
+          {:else}
+            <a
+              href={pageHref(data.page - 1)}
+              aria-label="Go to previous results page"
+              class="inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-secondary)] no-underline transition hover:bg-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            >Previous</a>
+          {/if}
           <span
             class="text-xs tabular-nums text-[var(--ink-muted)]"
             aria-current="page"
@@ -587,17 +591,19 @@
           >
             Page {data.page} of {totalPages}
           </span>
-          <a
-            href={pageHref(data.page + 1)}
-            aria-disabled={data.page >= totalPages}
-            tabindex={data.page >= totalPages ? -1 : undefined}
-            aria-label="Go to next results page"
-            class={"inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold no-underline transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] " +
-              (data.page >= totalPages
-                ? "pointer-events-none opacity-40"
-                : "text-[var(--ink-secondary)] hover:bg-[var(--surface)]")}
-            >Next</a
-          >
+          {#if data.page >= totalPages}
+            <span
+              aria-disabled="true"
+              aria-label="Next results page unavailable"
+              class="inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-muted)] opacity-40"
+            >Next</span>
+          {:else}
+            <a
+              href={pageHref(data.page + 1)}
+              aria-label="Go to next results page"
+              class="inline-flex min-h-10 items-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-secondary)] no-underline transition hover:bg-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            >Next</a>
+          {/if}
         </nav>
       {/if}
     {/if}
