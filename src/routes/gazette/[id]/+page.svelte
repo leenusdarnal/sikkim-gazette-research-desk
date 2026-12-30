@@ -230,10 +230,8 @@
           <a
             href={"/api/pdf?url=" +
               encodeURIComponent(data.record.sourcePdfUrl)}
-            target="_blank"
-            rel="noopener noreferrer"
             class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] no-underline transition hover:brightness-110"
-            >Open official Gazette PDF in new tab</a
+            >Open official Gazette PDF</a
           >
           <button
             type="button"
@@ -309,10 +307,8 @@
                   <a
                     href={"/api/pdf?url=" +
                       encodeURIComponent(document.sourcePdfUrl)}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition-colors hover:bg-[var(--accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                    >Open additional source PDF in new tab</a
+                    >Open additional source PDF</a
                   >
                 {:else}
                   <span class="text-xs text-[var(--ink-muted)]">
