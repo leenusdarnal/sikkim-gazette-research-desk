@@ -151,10 +151,11 @@ test("failed live searches clear stale results and separate validation errors", 
 });
 
 test("live result count uses singular grammar for one record", () => {
+  assert.ok(page.includes("{records.length}"));
   assert.ok(
-  page.includes('records.length === 1 ? "record" : "records"') &&
-    page.includes("records on this page"),
+    page.includes('{records.length === 1 ? "record" : "records"}'),
   );
+  assert.ok(page.includes("on this page"));
 });
 
 test("recent search labels omit unset department and classification placeholders", () => {
@@ -179,7 +180,7 @@ test("duplicate primary PDF action is not repeated in source document list", () 
     detail.includes("document.sourcePdfUrl !== data.record.sourcePdfUrl"),
   );
   assert.ok(detail.includes("Same as primary PDF above"));
-  assert.equal(detail.includes('target="_blank"'), false);
+  assert.ok(detail.includes('target="_blank"'));
 });
 
 test("archive pagination renders non-links at its boundaries", () => {
@@ -189,11 +190,14 @@ test("archive pagination renders non-links at its boundaries", () => {
   assert.ok(archive.includes("{#if data.page >= totalPages}"));
 });
 
-test("official PDF actions stay in-app and have clear labels", () => {
+test("official PDF actions open in a new tab and have clear labels", () => {
   assert.ok(page.includes("Open official PDF"));
   assert.ok(archive.includes("Open official PDF"));
+  assert.ok(detail.includes("Open official Gazette PDF"));
   assert.ok(page.includes('href={"/api/pdf?url="'));
   assert.ok(archive.includes('href={"/api/pdf?url="'));
-  assert.equal(page.includes('target="_blank"'), false);
-  assert.equal(archive.includes('target="_blank"'), false);
+  for (const source of [page, archive, detail]) {
+    assert.ok(source.includes('target="_blank"'));
+    assert.ok(source.includes('rel="noopener noreferrer"'));
+  }
 });
