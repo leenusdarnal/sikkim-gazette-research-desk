@@ -34,6 +34,11 @@
       ),
     ),
   );
+  const additionalDocuments = $derived(
+    data.documents.filter(
+      (document) => document.sourcePdfUrl !== data.record?.sourcePdfUrl,
+    ),
+  );
 
   onMount(() => {
     try {
@@ -274,17 +279,15 @@
           Government source. Gazette Desk indexes metadata and fingerprints
           only; PDF contents are not copied into the archive database.
         </p>
-        {#if data.documents.length === 0}
+        {#if additionalDocuments.length === 0}
           <p
             class="mt-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 text-sm text-[var(--ink-secondary)]"
           >
-            No separate source-document fingerprint is recorded for this
-            Gazette. Use the official source PDF listed for this record when
-            available.
+            No additional source PDFs are linked to this Gazette record.
           </p>
         {:else}
           <div class="mt-4 space-y-3">
-            {#each data.documents as document, documentIndex}
+            {#each additionalDocuments as document, documentIndex}
               <article
                 class="flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:flex-row sm:items-center sm:justify-between"
               >
