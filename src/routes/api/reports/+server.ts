@@ -35,7 +35,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
     return json({ error: "The report must contain valid JSON." }, { status: 400, headers: NO_STORE });
   }
   const validated = validateReportPayload(payload);
-  if (!validated.ok) {
+  if (!validated.ok || !validated.value) {
     return json({ error: validated.message }, { status: 400, headers: NO_STORE });
   }
   if (validated.honeypot) return json({ success: true }, { status: 202, headers: NO_STORE });
