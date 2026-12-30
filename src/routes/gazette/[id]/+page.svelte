@@ -58,7 +58,7 @@
     }
   }
 
-  function formatVerifiedAt(value: string) {
+  function formatVerifiedAt(value: Date | string) {
     const date = new Date(value);
     if (!Number.isFinite(date.getTime())) return "Not recorded";
     return new Intl.DateTimeFormat("en-IN", {
