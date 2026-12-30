@@ -850,7 +850,8 @@
           <div class="flex flex-wrap items-center gap-2">
             <span class="max-w-sm text-xs leading-5 text-[var(--ink-muted)]"
               >The live listing is retrieved from the official Gazette source.
-              Your filters are kept so you can retry when the source is available.</span
+              Your filters are kept so you can retry when the source is
+              available.</span
             >
             <button
               class="inline-flex min-h-11 items-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--accent)] transition hover:bg-[var(--accent-soft)]"
