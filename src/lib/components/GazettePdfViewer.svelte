@@ -4,7 +4,7 @@
   import { compareGazetteMetadata } from "#lib/gazette-metadata.js";
   import { getPdfViewportScale } from "#lib/pdf-fit-scale.js";
   import { disposePdfViewerResources } from "#lib/pdf-viewer-lifecycle.js";
-import { cancelAndSettlePdfRender } from "#lib/pdf-render-lifecycle.js";
+  import { cancelAndSettlePdfRender } from "#lib/pdf-render-lifecycle.js";
   import {
     joinPdfTextItems,
     MAX_PDF_PAGE_TEXT_CHARACTERS,
