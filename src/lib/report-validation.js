@@ -10,11 +10,15 @@ export const REPORT_CATEGORIES = Object.freeze([
   "other",
 ]);
 
+/** @param {unknown} value @param {number} maxLength @returns {string | undefined} */
 function boundedString(value, maxLength) {
   if (typeof value !== "string") return undefined;
   return value.slice(0, maxLength);
 }
 
+/** @param {unknown} value
+ * @returns {{ ok: false, message: string } | { ok: true, honeypot: boolean, value: { category: string, description: string, context: Record<string, unknown> & { path: string } } }}
+ */
 export function validateReportPayload(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return { ok: false, message: "Invalid report submission." };
