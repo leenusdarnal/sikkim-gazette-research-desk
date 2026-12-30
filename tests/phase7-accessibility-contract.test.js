@@ -127,61 +127,59 @@ test("PDF page actions name their destination and text extraction is secondary",
 });
 
 test("live search source labels remain distinct from indexed archive", () => {
-    assert.ok(page.includes("LIVE OFFICIAL PORTAL"));
-    assert.ok(page.includes("LIVE OFFICIAL PORTAL RESULTS"));
-    assert.ok(page.includes(">Live search</a"));
-    assert.ok(
-      page.includes("Use the Indexed archive for records"),
-    );
-    assert.ok(page.includes("already collected by Gazette Desk."));
-    assert.equal(page.includes("ARCHIVE SEARCH"), false);
-    assert.ok(page.includes("LIVE SOURCE"));
+  assert.ok(page.includes("LIVE OFFICIAL PORTAL"));
+  assert.ok(page.includes("LIVE OFFICIAL PORTAL RESULTS"));
+  assert.ok(page.includes(">Live search</a"));
+  assert.ok(page.includes("Use the Indexed archive for records"));
+  assert.ok(page.includes("already collected by Gazette Desk."));
+  assert.equal(page.includes("ARCHIVE SEARCH"), false);
+  assert.ok(page.includes("LIVE SOURCE"));
 });
 
 test("failed live searches clear stale results and separate validation errors", () => {
-    assert.ok(
-      page.includes(
-        'errorKind = response.status === 400 ? "validation" : "source"',
-      ),
-    );
-    assert.ok(page.includes("records = [];"));
-    assert.ok(page.includes("page = 1;"));
-    assert.ok(page.includes("hasNextPage = false;"));
-    assert.ok(page.includes('errorKind === "validation"'));
-    assert.ok(page.includes("Correct the date or filter value"));
-    assert.ok(page.includes("run the search again."));
+  assert.ok(
+    page.includes(
+      'errorKind = response.status === 400 ? "validation" : "source"',
+    ),
+  );
+  assert.ok(page.includes("records = [];"));
+  assert.ok(page.includes("page = 1;"));
+  assert.ok(page.includes("hasNextPage = false;"));
+  assert.ok(page.includes('errorKind === "validation"'));
+  assert.ok(page.includes("Correct the date or filter value"));
+  assert.ok(page.includes("run the search again."));
 });
 
 test("live result count uses singular grammar for one record", () => {
   assert.ok(
-    page.includes('records.length === 1 ? "record" : "records"') &&
-      page.includes("records on this page"),
+  page.includes('records.length === 1 ? "record" : "records"') &&
+    page.includes("records on this page"),
   );
 });
 
 test("recent search labels omit unset department and classification placeholders", () => {
-    assert.ok(page.includes('params.get("deptId") !== "0"'));
-    assert.ok(page.includes('params.get("ClassificationID") !== "0"'));
-    assert.ok(page.includes("label: recentSearchLabel(item.query)"));
-    assert.ok(page.includes("formatTimestamp(item.searchedAt)"));
+  assert.ok(page.includes('params.get("deptId") !== "0"'));
+  assert.ok(page.includes('params.get("ClassificationID") !== "0"'));
+  assert.ok(page.includes("label: recentSearchLabel(item.query)"));
+  assert.ok(page.includes("formatTimestamp(item.searchedAt)"));
 });
 
 test("detail records can be saved and verification timestamps are unambiguous", () => {
-    assert.ok(detail.includes("Save Gazette"));
-    assert.ok(detail.includes('localStorage.setItem("gazette-desk-saved"'));
-    assert.ok(
-      detail.includes("formatVerifiedAt(data.record.lastVerifiedAt)"),
-    );
-    assert.ok(detail.includes('month: "short"'));
-    assert.ok(detail.includes('minute: "2-digit"'));
+  assert.ok(detail.includes("Save Gazette"));
+  assert.ok(detail.includes('localStorage.setItem("gazette-desk-saved"'));
+  assert.ok(
+    detail.includes("formatVerifiedAt(data.record.lastVerifiedAt)"),
+  );
+  assert.ok(detail.includes('month: "short"'));
+  assert.ok(detail.includes('minute: "2-digit"'));
 });
 
 test("duplicate primary PDF action is not repeated in source document list", () => {
-    assert.ok(
-      detail.includes("document.sourcePdfUrl !== data.record.sourcePdfUrl"),
-    );
-    assert.ok(detail.includes("Same as primary PDF above"));
-    assert.equal(detail.includes('target="_blank"'), false);
+  assert.ok(
+    detail.includes("document.sourcePdfUrl !== data.record.sourcePdfUrl"),
+  );
+  assert.ok(detail.includes("Same as primary PDF above"));
+  assert.equal(detail.includes('target="_blank"'), false);
 });
 
 test("archive pagination renders non-links at its boundaries", () => {
