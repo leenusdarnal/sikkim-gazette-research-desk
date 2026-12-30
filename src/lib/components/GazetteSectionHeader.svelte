@@ -33,14 +33,14 @@
           >Gazette Desk</strong
         >
         <span
-          class="mt-0.5 hidden truncate font-mono text-[8px] tracking-[0.1em] text-[var(--ink-muted)] min-[360px]:block sm:text-[9px] sm:tracking-[0.14em]"
+          class="mt-0.5 hidden truncate font-mono text-[9px] tracking-[0.14em] text-[var(--ink-muted)] sm:block"
           >{sectionLabel}</span
         >
       </span>
     </a>
 
     <nav
-      class="ml-auto flex min-w-0 max-w-[38vw] items-center gap-0.5 overflow-x-auto whitespace-nowrap sm:ml-0 sm:max-w-none sm:gap-2 sm:overflow-visible"
+      class="ml-auto flex min-w-0 max-w-[52vw] shrink items-center gap-0.5 overflow-x-auto whitespace-nowrap sm:ml-0 sm:max-w-none sm:gap-2 sm:overflow-visible"
       aria-label="Main navigation"
     >
       <a href="/" aria-label="Live portal search" class={linkBase}
