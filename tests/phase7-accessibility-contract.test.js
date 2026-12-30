@@ -154,6 +154,9 @@ test("archive pagination renders non-links at its boundaries", () => {
 
 test("official PDF links open in a separate tab with an explicit label", () => {
   assert.ok(page.includes("Open official PDF in new tab"));
+  assert.ok(archive.includes("Open official PDF in new tab"));
   assert.ok(page.includes('target="_blank"'));
+  assert.ok(archive.includes('target="_blank"'));
   assert.ok(page.includes('rel="noopener noreferrer"'));
+  assert.ok(archive.includes('rel="noopener noreferrer"'));
 });
