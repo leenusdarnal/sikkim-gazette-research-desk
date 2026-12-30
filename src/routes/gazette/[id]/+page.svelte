@@ -28,10 +28,10 @@
   const isSaved = $derived(
     Boolean(
       bookmarkRecord &&
-        savedRecords.some(
-          (item) =>
-            getGazetteRecordKey(item) === getGazetteRecordKey(bookmarkRecord),
-        ),
+      savedRecords.some(
+        (item) =>
+          getGazetteRecordKey(item) === getGazetteRecordKey(bookmarkRecord),
+      ),
     ),
   );
 
@@ -240,7 +240,8 @@
             onclick={toggleSavedRecord}
             aria-pressed={isSaved}
             class="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)]"
-          >{isSaved ? "Saved ✓" : "Save Gazette"}</button>
+            >{isSaved ? "Saved ✓" : "Save Gazette"}</button
+          >
           <button
             type="button"
             onclick={() => copyCitation()}
