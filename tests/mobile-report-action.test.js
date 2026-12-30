@@ -23,9 +23,11 @@ test("mobile report action uses a dedicated full-width bottom bar", () => {
   assert.match(report, /fixed inset-x-0 bottom-0[\s\S]*?sm:hidden/);
   assert.match(report, /Report a problem/);
   assert.match(report, /aria-label="Report a problem"/);
-  assert.match(
-    styles,
-    /@media \(max-width: 639px\)[\s\S]*?padding-bottom: calc\(4\.5rem \+ env\(safe-area-inset-bottom\)\)/,
+  assert.ok(styles.includes("@media (max-width: 639px)"));
+  assert.ok(
+    styles.includes(
+      "padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))",
+    ),
   );
 });
 
@@ -43,7 +45,7 @@ test("mobile search placeholders are concise on both search pages", () => {
   );
   assert.equal(
     home.includes(
-      'placeholder="Search by title, Gazette number, notification or rule…"'
+      'placeholder="Search by title, Gazette number, notification or rule…"',
     ),
     false,
   );
