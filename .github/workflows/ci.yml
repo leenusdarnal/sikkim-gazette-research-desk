@@ -26,6 +26,12 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check
+      - name: Diagnose Prettier formatting
+        run: |
+          for file in tests/gazette-detail-source-documents.test.js tests/live-search-navigation.test.js; do
+            npx prettier "$file" > "/tmp/$(basename "$file")"
+            diff -u "$file" "/tmp/$(basename "$file")" || true
+          done
       - run: npm run lint
       - run: npm test
       - run: npm run build
