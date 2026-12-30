@@ -24,7 +24,7 @@ test("mobile report action is a compact floating icon, not a bottom strip", () =
     report,
     /fixed bottom-\[calc\(env\(safe-area-inset-bottom\)\+0\.75rem\)\] right-3 z-40 sm:hidden/,
   );
-  assert.match(report, /grid size-10 place-items-center rounded-full/);
+  assert.match(report, /grid size-9 place-items-center rounded-full/);
   assert.match(report, /aria-label="Report a problem"/);
   assert.equal(report.includes("fixed inset-x-0 bottom-0"), false);
   assert.ok(styles.includes("@media (max-width: 639px)"));
