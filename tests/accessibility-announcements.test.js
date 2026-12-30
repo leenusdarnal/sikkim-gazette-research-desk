@@ -10,7 +10,9 @@ test("announces search result count changes politely", () => {
   assert.ok(page.includes('role="status"'));
   assert.ok(page.includes('aria-live="polite"'));
   assert.ok(page.includes('aria-atomic="true"'));
-  assert.ok(page.includes("{records.length} records on this page"));
+  assert.ok(page.includes("{records.length}"));
+  assert.ok(page.includes('{records.length === 1 ? "record" : "records"}'));
+  assert.ok(page.includes("on this page"));
 });
 
 test("exposes current saved and recent counts in toggle labels", () => {
