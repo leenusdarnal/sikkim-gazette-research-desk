@@ -99,7 +99,6 @@
     const requestedZoom = zoom;
     let page: any;
     let nextRenderTask: any;
-    let renderStarted = false;
 
     try {
       page = await document.getPage(requestedPageNumber);
@@ -139,7 +138,6 @@
             : undefined,
       });
       renderTask = nextRenderTask;
-      renderStarted = true;
       await nextRenderTask.promise;
     } catch (cause) {
       if (
