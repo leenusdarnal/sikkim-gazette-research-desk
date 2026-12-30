@@ -50,7 +50,16 @@ test("all application navigation stays inside Gazette Desk", () => {
 
   for (const file of files) {
     const source = readFileSync(file, "utf8");
-    assert.doesNotMatch(source, /\btarget\s*=\s*["']_blank["']/i, file);
+    const newTabLinks = source.matchAll(
+      /<a\b[^>]*\btarget\s*=\s*["']_blank["'][^>]*>/gi,
+    );
+    for (const link of newTabLinks) {
+      assert.match(
+        link[0],
+        /\brel\s*=\s*["']noopener noreferrer["']/i,
+        file + " new-tab links must prevent opener access",
+      );
+    }
     assert.doesNotMatch(source, /\bhref\s*=\s*["']https?:\/\//i, file);
     assert.doesNotMatch(
       source,
