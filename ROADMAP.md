@@ -1,6 +1,6 @@
 # Gazette Desk — Implementation Roadmap
 
-**Baseline:** 30 December 2026  
+**Baseline:** 31 December 2026  
 **Platform:** SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS v4, Vercel and Neon PostgreSQL.
 
 This roadmap is sequence-driven. Status is evidence-based; a merged change, a green CI run, a READY deployment, a production data backfill and user acceptance are distinct milestones.
@@ -25,7 +25,20 @@ Consequences for scope:
 
 ## Current implementation and evidence snapshot
 
-## Current production progress — 30 December 2026, 18:06 UTC
+## Current production progress — 31 December 2026, 01:01 IST
+
+A read-only audit on the correct Neon production branch (`green-rain-40783204` / `br-still-firefly-bcnlwgae`) records 7,258 Gazette rows; 2,694 source-document identities; 2,778 primary-PDF relationships; and 4,480 unlinked records (38.28% coverage). All records have official PDF URLs. Integrity checks found zero orphan source documents, duplicate canonical URL groups, duplicate SHA-256 groups or invalid document metadata. There are 120 repeated record-level PDF URL groups across 273 records; 180 records within those groups remain unlinked.
+
+**A useful queue finding:** 19 unlinked Gazette records already have an exact matching canonical URL in `source_documents` and are linked to another record through the same URL. The No. 52 correction is one of these. It is currently second in the fingerprint queue, after the known 404 No. 152 record; the worker's per-record source-error handling should allow it to continue to No. 52 on the next scheduled pass.
+
+The last scheduled fingerprint event was at 18:05:56 UTC on 30 December: 61 processed, 56 archived, 5 failed (4 source-unavailable, 1 timeout), more work remained. Database fetch timestamps show activity in all eight six-hour windows from 29 Dec 00:00 UTC through 30 Dec 18:00 UTC: 413 source-document rows total, averaging about 51.6 per window. The next scheduled fingerprint invocation is 31 Dec 00:00 UTC (05:30 IST, subject to Vercel jitter).
+
+The latest metadata ingestion ledger row remains queued at cursor 734 (next page), with 7,258 seen, 7,227 inserted, 31 updated and zero failed; no active lease; last attempt 30 Dec 14:12:24 UTC. The next scheduled metadata invocation is 31 Dec 02:00 UTC (07:30 IST, subject to Vercel jitter). A queued row with no active lease is a continuation awaiting the schedule, not a stuck running worker.
+
+Production main is `bb8d81328260051e147b9f49cfe08f57ceed70a1` (PR #147); CI #960 passed all five gates; Vercel deployment `dpl_GLUCPgV5XHs6F2KQDtgpfs3xU63M` is READY on the production alias. Public `/api/health` and `/api/ready` checks return 200; both unauthenticated cron routes return 401. These checks do not establish archive completeness.
+
+
+## Historical production progress — 30 December 2026, 18:06 UTC
 
 A fresh read-only Neon audit after the latest scheduled PDF fingerprint batch records 7,258 Gazette metadata rows (all with official PDF URLs), 2,694 source-document identities and 2,778 primary-PDF relationships covering 2,778 records. **4,480 records remain unlinked; coverage is 38.28%.** There are zero orphan documents, duplicate canonical URL groups, duplicate SHA-256 groups or invalid document metadata rows. There are 119 repeated record-level PDF URL groups across 271 records, 179 of which remain unlinked.
 
@@ -137,3 +150,12 @@ A bounded official-source review found one high-confidence correction candidate 
 - **Gazette No. 20 / Sikkim Legislative Assembly / 17 February 2025 / No. 713/COM/SLAS:** exact official listing continues to expose `20_20250328.pdf`, which returns 404 directly and 502 through the production proxy. No exact alternative was verified.
 
 Do not match or replace source PDFs by Gazette number alone. Match title, department, publication date and notification number; preserve the unresolved duplicate No. 52 portal entry as a source discrepancy. The No. 52 source URL is corrected; Nos. 152 and 20 remain unmodified. Verify the No. 52 relationship after the next scheduled worker run. The archive link coverage remains 38.28% in the last full audit; live URL probes do not alter that count.
+
+
+## Operational follow-through — 31 December 2026
+
+- Verify the next six-hour fingerprint run after the corrected Gazette No. 52 URL update. Its current queue position is second; the top record's 404 should be isolated by the worker's per-record error handling.
+- Confirm the corrected target row acquires a primary-PDF relationship before updating linked/missing counts.
+- Verify cursor advancement for the 02:00 UTC metadata ingestion schedule; do not manually invoke either protected cron route.
+- Preserve the source-unavailable dispositions for Gazette Nos. 152 and 20 pending official re-publication or corrected URLs.
+- Keep mobile UI unchanged and preserve the current accepted header and Report a Problem button.
