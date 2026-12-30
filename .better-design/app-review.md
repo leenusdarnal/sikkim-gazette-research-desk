@@ -340,3 +340,12 @@ Two preview deployment attempts for PR #124 failed before build with Vercel `BUI
 ### Deployment approval boundary
 
 The user approved the current-main production deployment on 30 Dec 2026. That deployment is READY and live. Do not merge/deploy PR #124 to production, promote, or alter deployment settings for another production release without the user's explicit approval for that release.
+
+## Post-merge status — 30 December 2026
+
+- PR #124 merged as `a6f53b134eec957cafab2634d60128b60cfa8a1a`; main CI #810 passed all five gates.
+- The PDF viewer close lifecycle fix is now in current `main`: active PDF.js render is cancelled/settled before document destruction; teardown rejections are contained; Escape, close button and backdrop share one close path; focus restoration occurs after dialog removal.
+- The fix is **not deployed to production**. Vercel preview/staging attempts failed before build with `Resource provisioning failed`. Production remains on approved READY baseline `9bb800881da7c26a8ba7336d711950868397bb6e`.
+- The production Ignored Build Step is set to `exit 0` so Git-triggered deployments are skipped by default. A specific user approval is required before the next production deployment.
+- The browser-observed close crash remains a release blocker until the merged fix is deployed with approval and re-tested. Gazette 384 renders; Gazette 339 was blank on the baseline and still needs document-specific diagnosis.
+- The audit is not complete: responsive 390/320 measurements, full keyboard/screen-reader/contrast acceptance, Lighthouse, and post-fix live close/focus verification remain open.
