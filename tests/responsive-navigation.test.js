@@ -40,7 +40,8 @@ test("keeps PDF controls and preview responsive", () => {
   assert.ok(viewer.includes("goToPage(pageNumber + 1)"));
   assert.ok(viewer.includes("onclick={extractText}"));
   assert.ok(viewer.includes('placeholder="Search extracted text…"'));
-  assert.ok(viewer.includes("href={proxyUrl}"));
+  assert.ok(viewer.includes("onclick={() => void retryRender()}"));
+  assert.equal(viewer.includes("href={proxyUrl}"), false);
   assert.doesNotMatch(viewer, /target=["']_blank["']/);
   assert.ok(
     viewer.includes(
@@ -53,7 +54,7 @@ test("keeps PDF controls and preview responsive", () => {
     viewer.includes('class="mx-auto w-full max-w-full bg-white shadow-xl"'),
   );
   assert.ok(viewer.includes('class="mx-auto block max-w-full"'));
-  assert.ok(viewer.includes('canvas.style.height = "auto"'));
+  assert.ok(viewer.includes('targetCanvas.style.height = "auto"'));
 });
 
 test("keeps the shared theme control compact on narrow headers", () => {
