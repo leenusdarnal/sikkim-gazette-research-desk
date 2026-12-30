@@ -143,7 +143,7 @@
   class="fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] right-3 z-40 sm:hidden"
 >
   <button
-    class="grid size-10 place-items-center rounded-full border border-[var(--line-strong)] bg-[var(--surface)] text-sm text-[var(--ink-secondary)] shadow-lg transition hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+    class="grid size-9 place-items-center rounded-full border border-[var(--line-strong)] bg-[var(--surface)] text-sm text-[var(--ink-secondary)] shadow-lg transition hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
     type="button"
     onclick={openReport}
     aria-label="Report a problem"
