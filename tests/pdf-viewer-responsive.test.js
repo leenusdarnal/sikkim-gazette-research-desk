@@ -29,18 +29,14 @@ test("returns a safe default for invalid PDF dimensions", () => {
 });
 
 test("keeps mobile page navigation in one compact row", () => {
-  assert.ok(
-    viewer.includes("flex w-full min-w-0 flex-nowrap items-center justify-between"),
-  );
+  assert.ok(viewer.includes("flex w-full min-w-0 flex-nowrap items-center justify-between"));
   assert.ok(viewer.includes('<span class="sm:hidden">Previous</span>'));
   assert.ok(viewer.includes('<span class="sm:hidden">Next</span>'));
   assert.ok(viewer.includes('aria-label="Current PDF page number"'));
 });
 
 test("keeps zoom and document search controls in a single mobile row", () => {
-  assert.ok(
-    viewer.includes("flex w-full min-w-0 flex-nowrap items-center justify-between"),
-  );
+  assert.ok(viewer.includes("flex w-full min-w-0 flex-nowrap items-center justify-between"));
   assert.ok(viewer.includes('aria-label="PDF zoom and text extraction controls"'));
   assert.ok(viewer.includes("Search document"));
   assert.ok(viewer.includes('aria-label="Zoom out"'));
