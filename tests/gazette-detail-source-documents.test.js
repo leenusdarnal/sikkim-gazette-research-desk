@@ -8,21 +8,24 @@ const detail = await readFile(
   "utf8",
 );
 
-test("Gazette detail lists only source PDFs additional to the primary PDF", () => {
-  assert.match(
-    detail,
-    /const additionalDocuments = \$derived\([\s\S]*?data\.documents\.filter\([\s\S]*?document\.sourcePdfUrl !== data\.record\?\.sourcePdfUrl/,
-  );
-  assert.ok(detail.includes("{#if additionalDocuments.length === 0}"));
-  assert.ok(
-    detail.includes(
-      "{#each additionalDocuments as document, documentIndex}",
-    ),
-  );
-  assert.ok(
-    detail.includes(
-      "No additional source PDFs are linked to this Gazette record.",
-    ),
-  );
-  assert.doesNotMatch(detail, /Same as primary PDF above/);
-});
+const additionalDocumentsExpression =
+  /const additionalDocuments = \$derived\([\s\S]*?data\.documents\.filter\([\s\S]*?document\.sourcePdfUrl !== data\.record\?\.sourcePdfUrl/;
+
+test(
+  "Gazette detail lists only source PDFs additional to the primary PDF",
+  () => {
+    assert.match(detail, additionalDocumentsExpression);
+    assert.ok(detail.includes("{#if additionalDocuments.length === 0}"));
+    assert.ok(
+      detail.includes(
+        "{#each additionalDocuments as document, documentIndex}",
+      ),
+    );
+    assert.ok(
+      detail.includes(
+        "No additional source PDFs are linked to this Gazette record.",
+      ),
+    );
+    assert.doesNotMatch(detail, /Same as primary PDF above/);
+  },
+);
