@@ -3,6 +3,7 @@
  * reusing the same canvas. PDF.js rejects overlapping render() calls on one
  * canvas, even when the earlier task has already been asked to cancel.
  */
+/** @param {{ cancel(): void, promise: Promise<unknown> } | null | undefined} renderTask */
 export async function cancelAndSettlePdfRender(renderTask) {
   if (!renderTask) return;
 
