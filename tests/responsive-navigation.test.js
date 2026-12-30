@@ -48,9 +48,7 @@ test("keeps PDF controls and preview responsive", () => {
     ),
   );
   assert.ok(viewer.includes("relative min-h-[18rem] min-w-0 overflow-auto"));
-  assert.ok(
-    viewer.includes("min-h-[16rem] min-w-0 overflow-auto border-t"),
-  );
+  assert.ok(viewer.includes("min-h-[16rem] min-w-0 overflow-auto border-t"));
   assert.ok(
     viewer.includes('class="mx-auto w-full max-w-full bg-white shadow-xl"'),
   );
