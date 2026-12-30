@@ -94,7 +94,7 @@ test("record links use colour and surface hover feedback rather than underline-o
 });
 
 test("live search failures offer a retry without discarding current filters", () => {
-  assert.ok(page.includes('>Retry search</button>'));
+  assert.ok(page.includes('> {loading ? "Retrying…" : "Retry search"}</button>'));
   assert.ok(page.includes('onclick={() => search(page)}'));
   assert.ok(page.includes("Your filters are kept"));
 });
