@@ -180,8 +180,7 @@ test("duplicate primary PDF action is not repeated in source document list", () 
       detail.includes("document.sourcePdfUrl !== data.record.sourcePdfUrl"),
     );
     assert.ok(detail.includes("Same as primary PDF above"));
-    assert.ok(detail.includes('target="_blank"'));
-    assert.ok(detail.includes('rel="noopener noreferrer"'));
+    assert.equal(detail.includes('target="_blank"'), false);
 });
 
 test("archive pagination renders non-links at its boundaries", () => {
