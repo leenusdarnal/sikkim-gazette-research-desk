@@ -235,7 +235,7 @@
                 <a
                   href={"/api/pdf?url=" +
                     encodeURIComponent(document.sourcePdfUrl)}
-                  class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--accent)] no-underline hover:bg-[var(--accent-soft)]"
+                  class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition-colors hover:bg-[var(--accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                   >Open source PDF in Gazette Desk</a
                 >
               </article>
