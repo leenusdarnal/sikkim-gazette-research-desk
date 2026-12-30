@@ -66,5 +66,4 @@ test("re-renders the PDF when the available page width changes", () => {
   assert.ok(renderPage.includes("baseViewport.width,"));
   assert.ok(renderPage.includes("availableWidth,"));
   assert.ok(renderPage.includes("requestedZoom,"));
-
 });
