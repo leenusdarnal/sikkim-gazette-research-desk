@@ -26,10 +26,6 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check
-      - name: Diagnose shared header and navigation test formatting
-        run: |
-          npx prettier --write src/lib/components/GazetteSectionHeader.svelte tests/responsive-navigation.test.js
-          git diff --no-color -- src/lib/components/GazetteSectionHeader.svelte tests/responsive-navigation.test.js
       - run: npm run lint
       - run: npm test
       - run: npm run build
