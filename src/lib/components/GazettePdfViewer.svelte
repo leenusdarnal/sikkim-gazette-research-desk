@@ -154,7 +154,7 @@
           : "Unable to display this PDF page.";
     } finally {
       if (renderTask === nextRenderTask) renderTask = null;
-      if (renderStarted) page?.cleanup();
+      page?.cleanup();
     }
   }
 
