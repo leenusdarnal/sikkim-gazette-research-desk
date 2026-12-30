@@ -4,6 +4,7 @@
   import { compareGazetteMetadata } from "#lib/gazette-metadata.js";
   import { getPdfViewportScale } from "#lib/pdf-fit-scale.js";
   import { disposePdfViewerResources } from "#lib/pdf-viewer-lifecycle.js";
+import { cancelAndSettlePdfRender } from "#lib/pdf-render-lifecycle.js";
   import {
     joinPdfTextItems,
     MAX_PDF_PAGE_TEXT_CHARACTERS,
@@ -57,6 +58,7 @@
   let copyMessage = $state("");
   let pdfDocument = $state<any>(null);
   let renderTask = $state<any>(null);
+  let renderRequestId = 0;
   let destroyed = false;
   let closing = $state(false);
   let disposePromise: Promise<void> | null = null;
@@ -70,35 +72,64 @@
   const matches = $derived(findPdfTextMatches(extractedPages, findTerm));
 
   async function renderPage() {
+    const requestId = ++renderRequestId;
     const document = pdfDocument;
-    if (!document || !canvas || destroyed) return;
+    const targetCanvas = canvas;
+    if (!document || !targetCanvas || destroyed) return;
+
+    // A new resize/page/zoom request supersedes the previous one. Keep the
+    // task visible until its promise settles so concurrent requests all wait
+    // for the same canvas to become available.
+    const previousRenderTask = renderTask;
+    if (previousRenderTask) {
+      await cancelAndSettlePdfRender(previousRenderTask);
+      if (renderTask === previousRenderTask) renderTask = null;
+    }
+
+    if (
+      destroyed ||
+      requestId !== renderRequestId ||
+      document !== pdfDocument ||
+      targetCanvas !== canvas
+    ) {
+      return;
+    }
+
+    const requestedPageNumber = pageNumber;
+    const requestedZoom = zoom;
+    let page: any;
+    let nextRenderTask: any;
+
     try {
-      if (renderTask) {
-        try {
-          renderTask.cancel();
-        } catch {
-          /* A completed render cannot be cancelled. */
-        }
-      }
-      const page = await document.getPage(pageNumber);
-      if (destroyed) {
-        page.cleanup();
+      page = await document.getPage(requestedPageNumber);
+      if (
+        destroyed ||
+        requestId !== renderRequestId ||
+        document !== pdfDocument ||
+        targetCanvas !== canvas
+      ) {
         return;
       }
+
       const baseViewport = page.getViewport({ scale: 1 });
       const availableWidth = pageFrame?.clientWidth || window.innerWidth;
       const viewport = page.getViewport({
-        scale: getPdfViewportScale(baseViewport.width, availableWidth, zoom),
+        scale: getPdfViewportScale(
+          baseViewport.width,
+          availableWidth,
+          requestedZoom,
+        ),
       });
       const outputScale = Math.min(window.devicePixelRatio || 1, 2);
-      const context = canvas.getContext("2d");
+      const context = targetCanvas.getContext("2d");
       if (!context)
         throw new Error("Canvas rendering is unavailable in this browser.");
-      canvas.width = Math.ceil(viewport.width * outputScale);
-      canvas.height = Math.ceil(viewport.height * outputScale);
-      canvas.style.width = viewport.width + "px";
-      canvas.style.height = "auto";
-      renderTask = page.render({
+      targetCanvas.width = Math.ceil(viewport.width * outputScale);
+      targetCanvas.height = Math.ceil(viewport.height * outputScale);
+      targetCanvas.style.width = viewport.width + "px";
+      targetCanvas.style.height = "auto";
+
+      nextRenderTask = page.render({
         canvasContext: context,
         viewport,
         transform:
@@ -106,19 +137,30 @@
             ? [outputScale, 0, 0, outputScale, 0, 0]
             : undefined,
       });
-      await renderTask.promise;
+      renderTask = nextRenderTask;
+      await nextRenderTask.promise;
     } catch (cause) {
       if (
         cause instanceof Error &&
         cause.name === "RenderingCancelledException"
       )
         return;
-      if (destroyed) return;
+      if (destroyed || requestId !== renderRequestId) return;
       error =
         cause instanceof Error
           ? cause.message
           : "Unable to display this PDF page.";
+    } finally {
+      if (renderTask === nextRenderTask) renderTask = null;
+      page?.cleanup();
     }
+  }
+
+  async function retryRender() {
+    if (destroyed || !pdfDocument) return;
+    error = "";
+    await tick();
+    if (!destroyed) await renderPage();
   }
 
   async function readPageText(
@@ -335,6 +377,7 @@
     if (closing) return;
     closing = true;
     destroyed = true;
+    renderRequestId += 1;
     await disposeResources();
     onClose();
     await tick();
@@ -343,6 +386,7 @@
 
   onDestroy(() => {
     destroyed = true;
+    renderRequestId += 1;
     resizeObserver?.disconnect();
     void disposeResources();
     if (!closing) restoreFocus();
@@ -544,9 +588,11 @@
           >
             <strong class="text-[var(--ink)]">PDF preview unavailable</strong>
             <p class="mt-2 text-[var(--ink-secondary)]">{error}</p>
-            <a
-              class="mt-4 inline-flex min-h-10 items-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] no-underline"
-              href={proxyUrl}>Retry in-app PDF preview</a
+            <button
+              class="mt-4 inline-flex min-h-10 items-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)]"
+              type="button"
+              onclick={() => void retryRender()}
+              >Retry in-app PDF preview</button
             >
           </div>
         {:else}
