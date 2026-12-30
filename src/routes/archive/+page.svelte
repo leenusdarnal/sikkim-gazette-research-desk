@@ -154,7 +154,7 @@
           aria-keyshortcuts="/"
           maxlength="120"
           value={data.search.query}
-          placeholder="Gazette number, order title, department or phrase…"
+          placeholder="Gazette number, title or department…"
           class="min-h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-4 text-sm text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30"
         />
       </label>
