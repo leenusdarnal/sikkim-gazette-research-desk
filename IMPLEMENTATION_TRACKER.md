@@ -1,6 +1,6 @@
 # Gazette Desk — Implementation Tracker
 
-**Reconciled:** 30 December 2026 (verified source correction and follow-up)  
+**Reconciled:** 31 December 2026, 01:01 IST (fresh read-only production audit)  
 
 This file is the repository-visible task register. Keep stable task IDs in use. A status is not upgraded without evidence for that exact task.
 
@@ -49,8 +49,8 @@ The following earlier descriptions are superseded and must not be used as curren
 |---|---|---|
 | GD-301 | Provider selection and provisioning | Done |
 | GD-302 | Metadata-only schema | Done |
-| GD-303 | Idempotent metadata backfill and incremental ingestion | In Progress — production archive has 7,258 records; latest queued ingestion cursor 734 (next page); modern portal terminal boundary and total still require a fresh authoritative reconciliation |
-| GD-304 | Scheduled metadata ingestion | In Progress — latest run remains queued at cursor 734; last attempt 30 Dec 14:12 UTC; no active lease; scheduled execution receipts still need direct Vercel verification |
+| GD-303 | Idempotent metadata backfill and incremental ingestion | In Progress — fresh 31 Dec audit still shows 7,258 records; ingestion cursor 734 (next page), 7,227 inserted, 31 updated, zero failed; modern portal terminal boundary and final reconciliation remain open |
+| GD-304 | Scheduled metadata ingestion | In Progress — queued continuation at cursor 734, no active lease; last attempt 30 Dec 14:12:24 UTC; next scheduled invocation is 31 Dec 02:00 UTC (07:30 IST, subject to Vercel schedule jitter); verify its receipt and cursor movement |
 | GD-305 | Canonical official URL and SHA-256 duplicate detection | Verified by 30 Dec read-only audit — zero duplicate canonical URL/hash groups and zero invalid document metadata; 119 repeated record-level source PDF URL groups separately need review |
 | GD-306 | Storage/provider evaluation | Done |
 | GD-307 | Metadata-only Gazette archive search and filters | Live route count requires a fresh live check; read-only production database currently contains 7,258 records; source structure reviewed; filter, pagination, URL-state and back/forward interactions still need browser QA |
@@ -91,7 +91,7 @@ The following earlier descriptions are superseded and must not be used as curren
 | ID | Scope | Status |
 |---|---|---|
 | GD-1001 | Read-only archive audit CLI | Implemented; repository CI passed on main commit `7367bc5` |
-| GD-1002 | Fingerprinting worker backfills missing primary-PDF relationships, continues after per-record failures and retries failures on a later schedule | In Progress — 30 Dec 18:06 UTC read-only audit: 2,778 records linked (2,694 source-document identities), 4,480 of 7,258 records missing links (38.28% coverage). Latest scheduled Vercel batch at 18:05:56 UTC processed 61 records, archived 56, failed 5 (4 source-unavailable, 1 timeout), and reported more work remaining. |
+| GD-1002 | Fingerprinting worker backfills missing primary-PDF relationships, continues after per-record failures and retries failures on a later schedule | In Progress — fresh 31 Dec 01:01 IST audit: 2,778/7,258 linked (38.28%), 4,480 missing; 2,694 source documents; zero orphan/duplicate/invalid document rows. 19 unlinked rows already match an existing canonical source-document URL. Last scheduled batch (30 Dec 18:05:56 UTC) processed 61, archived 56, failed 5 (4 source-unavailable, 1 timeout). Next run due 31 Dec 00:00 UTC (05:30 IST, subject to Vercel jitter). |
 | GD-1003 | SHA-256, official URL and file-size integrity checks | Implemented and freshly verified 30 Dec — 0 invalid hashes, non-official canonical URLs, null/negative sizes or wrong content types |
 | GD-1004 | Duplicate URL/hash and orphan-document diagnostics | Implemented and freshly verified 30 Dec — 0 duplicate canonical URL/hash groups and 0 orphans; 119 repeated record-level source_pdf_url groups across 271 records (179 unlinked) require separate reconciliation |
 | GD-1005 | Separate active lease from last-attempt time; compare-and-set run transitions and queued/stale diagnostics | Partially verified 30 Dec — latest run queued with `started_at=NULL`, `last_attempt_at=2026-12-29T14:12:24Z`; deployed compare-and-set, stale reclaim and concurrency behavior not exercised |
@@ -779,3 +779,80 @@ The official portal search for Gazette No. 152 with its exact Finance Department
 - No further manual relationship insert is required or authorized for No. 52; allow the existing scheduled fingerprint worker to reuse the existing SHA-256 row and attach the target record through its normal path.
 
 This investigation does not change GD-1002 acceptance: fingerprint coverage remains incomplete and reachable/unavailable records still require full reconciliation.
+
+
+## Production archive refresh — 31 December 2026, 01:01 IST (19:31 UTC on 30 December)
+
+This refresh was performed against the correct Neon organization `Vercel: leenusdarnal's projects`, project `green-rain-40783204` (`neon-gazzete`), production branch `br-still-firefly-bcnlwgae`, database `neondb`. All SQL below was SELECT-only. No production data or worker state was changed.
+
+### Current archive snapshot
+
+| Measure | 31 Dec 01:01 IST |
+|---|---:|
+| Gazette metadata records | 7,258 |
+| Records without official PDF URLs | 0 |
+| Source-document identities | 2,694 |
+| Primary-PDF relationship rows | 2,778 |
+| Gazette records with a primary-PDF relationship | 2,778 |
+| Gazette records missing a primary-PDF relationship | 4,480 |
+| Primary-PDF coverage | 38.28% |
+| Unlinked records whose exact URL already has a source-document identity | 19 |
+| Unlinked records sharing a URL with a linked Gazette row | 19 |
+| Unlinked records without an exact-URL document row | 4,461 |
+| Orphan source documents | 0 |
+| Duplicate canonical URL groups | 0 |
+| Duplicate SHA-256 groups | 0 |
+| Invalid hash / URL / content type / byte-size rows | 0 |
+| Repeated record-level PDF URL groups | 120 groups / 273 records / 180 unlinked |
+| Explicit Gazette relationship evidence rows | 0 |
+
+The year-level split is unchanged from the 30 December 18:06 audit: 2026 327/327; 2025 463/466; 2024 565/565; 2023 517/518; 2022 561/561; 2021 345/426; 2020–2013 currently 0 primary-PDF links. These zero-link historical cohorts do not prove the source files are unavailable; representative older PDFs were previously confirmed reachable.
+
+### Scheduled fingerprinting evidence and next run
+
+The latest scheduled batch was logged at `2026-12-30T18:05:56.052Z`:
+- 61 records processed, 56 archived, 5 failed.
+- 4 `PDF_SOURCE_UNAVAILABLE`, 1 `PDF_TIMEOUT`.
+- `hasMoreRecords=true`; the 50-second budget was reached.
+
+Database `fetched_at` evidence shows source-document fetch activity in all eight six-hour windows from 29 Dec 00:00 UTC through 30 Dec 18:00 UTC: 59, 53, 40, 49, 55, 61, 42 and 54 source-document rows respectively (413 total; approximately 51.6 per six-hour window). This is database evidence of scheduled progress, not a substitute for the invocation response. The current one-hour Vercel runtime-error query returned no error clusters; the 50-minute individual-log query was empty. No missed-run conclusion is drawn from an empty log window.
+
+The next fingerprint invocation is scheduled for **31 December 2026 at 00:00 UTC (05:30 IST)**, with Vercel schedule delivery jitter. Do not manually call the protected route.
+
+### Gazette No. 52 — pending at queue position 2
+
+The corrected record `63d95486-0780-4f17-a213-e53bc5fa4827` still has no `primary_pdf` relationship. Its corrected official URL is `52_20250429.pdf`; its 36,340-byte SHA-256 identity already exists and is linked to a sibling row.
+
+The live queue query mirrors `findNextGazetteRecordNeedingPdf`: unlinked records are ordered by descending `listed_date`, then descending `created_at`. Its first three rows are currently:
+1. Gazette No. 152, Finance Department, 21 May 2025 — official PDF currently returns 404.
+2. Gazette No. 52, Home Department, 20 March 2025 — corrected official PDF is verified HTTP 200 and is next in queue.
+3. Gazette No. 20, Sikkim Legislative Assembly, 17 February 2025 — official PDF currently returns 404.
+
+The worker catches per-record `GazettePdfSourceError` failures, excludes the failed record only for that invocation, and continues to later queue items. Therefore the No. 152 404 should not block the No. 52 attempt. The 18:05 UTC batch predates the guarded No. 52 source URL correction at 18:33 UTC, so the absence of its link is expected until the next scheduled invocation. Verify the row after the 00:00 UTC batch before changing the coverage count.
+
+### Metadata ingestion
+
+The sole cron ingestion run remains queued:
+- Run ID: `dcccbcfd-a297-4a90-95e1-b05fbc7c752b`.
+- Cursor page: 734 (the next page to request).
+- Records seen: 7,258; inserted: 7,227; updated: 31; failed: 0.
+- `started_at=NULL`; no active lease.
+- Last attempt: `2026-12-30T14:12:24.802Z`.
+
+The next metadata invocation is scheduled for **31 December 2026 at 02:00 UTC (07:30 IST)**, subject to Vercel schedule jitter. The queued state with null lease is a continuation awaiting the next scheduled invocation, not a running worker.
+
+### Production application and release evidence
+
+- Main commit: `bb8d81328260051e147b9f49cfe08f57ceed70a1` (PR #147).
+- Main CI #960 passed all five gates: dependency install, Svelte check, Prettier, tests and production build.
+- Production deployment `dpl_GLUCPgV5XHs6F2KQDtgpfs3xU63M` is READY and aliased to `gazette-desk.vercel.app`.
+- Public smoke checks: `/api/health` HTTP 200; `/api/ready` HTTP 200; unauthenticated `/api/cron/archive-documents` and `/api/cron/ingest` both HTTP 401. This verifies liveness/readiness and cron auth guards, not archive completeness.
+- The accepted mobile UI baseline remains unchanged. The Report a Problem button was not modified.
+
+### Next operational checks
+
+1. After the 00:00 UTC fingerprint batch, rerun the SELECT-only archive audit and confirm whether Gazette No. 52 now has its own primary-PDF relationship.
+2. Reconcile source-document and relationship totals after the next fingerprint batch; do not manually insert relationships.
+3. After the 02:00 UTC metadata ingestion schedule, check whether cursor 734 advances and whether the ledger moves from queued to a checkpointed continuation.
+4. Keep Nos. 152 and 20 classified as currently unavailable until corrected official files are published. Do not substitute a similarly numbered Gazette.
+5. Continue GD-1002 until all reachable official PDFs are linked and source-unavailable records are separately identified.
