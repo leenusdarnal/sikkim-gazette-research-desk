@@ -423,7 +423,7 @@
     class="relative z-10 border-b border-[var(--line)] bg-[var(--page)]/90 backdrop-blur-xl"
   >
     <div
-      class="mx-auto flex min-h-[76px] max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-5 sm:px-8 sm:py-0 xl:px-12"
+      class="mx-auto flex min-h-[76px] max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-3 sm:gap-5 sm:px-8 sm:py-0 xl:px-12"
     >
       <a
         class="group flex min-h-11 items-center gap-3 text-inherit no-underline"
@@ -457,7 +457,7 @@
         >
       </nav>
       <button
-        class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+        class="inline-flex min-h-11 items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 text-xs font-semibold text-[var(--ink-secondary)] shadow-sm transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
         type="button"
         bind:this={savedToggleButton}
         onclick={() => (showSaved = !showSaved)}
@@ -1075,7 +1075,7 @@
                       disabled={Boolean(getKnownAttachmentIssue(record))}
                       >{getKnownAttachmentIssue(record)
                         ? "PDF quarantined"
-                        : "Read &amp; search PDF"}</button
+                        : "Read & search PDF"}</button
                     ><button
                       class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink-secondary)]"
                       type="button"
