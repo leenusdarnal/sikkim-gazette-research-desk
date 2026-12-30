@@ -208,13 +208,12 @@ test("official PDF actions open in a new tab and have clear labels", () => {
 });
 
 test("archive and detail navigation has a compact mobile layout", () => {
-  assert.ok(
-    sectionHeader.includes("flex flex-wrap items-center justify-between"),
-  );
-  assert.ok(sectionHeader.includes("order-last flex w-full"));
+  assert.ok(sectionHeader.includes("flex-nowrap"));
+  assert.ok(sectionHeader.includes("max-w-[38vw]"));
   assert.ok(sectionHeader.includes("overflow-x-auto"));
-  assert.ok(sectionHeader.includes("sm:order-none sm:w-auto"));
+  assert.equal(sectionHeader.includes("order-last"), false);
   assert.ok(sectionHeader.includes('aria-label="Main navigation"'));
+  assert.ok(sectionHeader.includes("<ThemeToggle />"));
 });
 
 test("homepage header actions stay grouped above the mobile navigation", () => {
