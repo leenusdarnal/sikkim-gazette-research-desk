@@ -42,6 +42,7 @@
   let loading = $state(false);
   let searched = $state(false);
   let error = $state("");
+  let errorKind = $state<"validation" | "source">("source");
   let filtersOpen = $state(false);
   let lastQuery = $state("");
   let savedRecords = $state<Gazette[]>([]);
@@ -79,9 +80,14 @@
     const query = params.toString();
     const parts = [
       params.get("SearchTerm")?.trim(),
-      departments.find((item) => item.id === params.get("deptId"))?.name,
-      classifications.find((item) => item.id === params.get("ClassificationID"))
-        ?.name,
+      params.get("deptId") !== "0"
+        ? departments.find((item) => item.id === params.get("deptId"))?.name
+        : "",
+      params.get("ClassificationID") !== "0"
+        ? classifications.find(
+            (item) => item.id === params.get("ClassificationID"),
+          )?.name
+        : "",
       params.get("SDate")?.trim(),
     ].filter(Boolean);
     const item: RecentSearch = {
@@ -98,6 +104,36 @@
     } catch {
       /* Recent searches are a convenience and must not block search. */
     }
+  }
+
+  function recentSearchLabel(query: string) {
+    const params = new URLSearchParams(query);
+    const parts = [
+      params.get("SearchTerm")?.trim(),
+      params.get("deptId") !== "0"
+        ? departments.find((item) => item.id === params.get("deptId"))?.name
+        : "",
+      params.get("ClassificationID") !== "0"
+        ? classifications.find(
+            (item) => item.id === params.get("ClassificationID"),
+          )?.name
+        : "",
+      params.get("SDate")?.trim(),
+    ].filter(Boolean);
+    return parts.length ? parts.join(" · ") : "All Gazette records";
+  }
+
+  function formatTimestamp(value: string) {
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return "Time not recorded";
+    return new Intl.DateTimeFormat("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h12",
+    }).format(date);
   }
 
   function runRecentSearch(item: RecentSearch) {
@@ -146,6 +182,7 @@
 
     loading = true;
     error = "";
+    errorKind = "source";
     searched = true;
     const params = new URLSearchParams({
       deptId: department,
@@ -171,6 +208,7 @@
       const data = await response.json();
       if (requestId !== searchRequestId) return;
       if (!response.ok) {
+        errorKind = response.status === 400 ? "validation" : "source";
         throw new Error(data.error || "Unable to retrieve Gazette records.");
       }
       records = Array.isArray(data.records) ? data.records : [];
@@ -179,6 +217,8 @@
     } catch (cause) {
       if (requestId !== searchRequestId || controller.signal.aborted) return;
       error = cause instanceof Error ? cause.message : "Something went wrong.";
+      records = [];
+      page = 1;
       hasNextPage = false;
     } finally {
       if (requestId === searchRequestId) {
@@ -339,7 +379,10 @@
       const recent = JSON.parse(
         localStorage.getItem("gazette-desk-recent-searches") ?? "[]",
       );
-      recentSearches = sanitizeRecentSearches(recent);
+      recentSearches = sanitizeRecentSearches(recent).map((item) => ({
+        ...item,
+        label: recentSearchLabel(item.query),
+      }));
     } catch {
       /* Ignore malformed recent-search history. */
     }
@@ -406,7 +449,7 @@
       >
         <a
           class="inline-flex min-h-10 shrink-0 items-center rounded-lg px-3 text-xs font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--accent)] md:min-h-0 md:rounded-none md:px-0 md:text-sm md:hover:bg-transparent"
-          href="#search">Search archive</a
+          href="#search">Live search</a
         >
         <a
           class="inline-flex min-h-10 shrink-0 items-center rounded-lg px-3 text-xs font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--accent)] md:min-h-0 md:rounded-none md:px-0 md:text-sm md:hover:bg-transparent"
@@ -575,7 +618,7 @@
                     {item.label}
                   </p>
                   <p class="mt-1 text-[10px] text-[var(--ink-muted)]">
-                    {new Date(item.searchedAt).toLocaleString()}
+                    {formatTimestamp(item.searchedAt)}
                   </p>
                 </div>
                 <button
@@ -616,7 +659,7 @@
           <div>
             <span
               class="font-mono text-[9px] tracking-[0.15em] text-[var(--ink-muted)]"
-              >ARCHIVE SEARCH</span
+              >LIVE OFFICIAL PORTAL</span
             >
             <div>
               <h2 class="mt-0.5 text-lg font-semibold tracking-tight">
@@ -625,16 +668,16 @@
               <p
                 class="mt-1 max-w-xl text-xs leading-5 text-[var(--ink-muted)]"
               >
-                Search the official Gazette portal live. Use the Indexed archive
-                to search the Gazette metadata already collected in this
-                database.
+                Search current listings directly from the official Sikkim
+                Government Gazette portal. Use the Indexed archive for records
+                already collected by Gazette Desk.
               </p>
             </div>
           </div>
         </div>
         <span
           class="rounded-full bg-[var(--surface-soft)] px-3 py-1.5 font-mono text-[9px] tracking-wider text-[var(--ink-muted)]"
-          >OFFICIAL REGISTER</span
+          >LIVE SOURCE</span
         >
       </div>
 
@@ -789,7 +832,7 @@
 
     {#if error}
       <div
-        class="mt-7 flex flex-wrap items-center gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/5 p-5 text-sm"
+        class="mt-7 flex flex-wrap items-start gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/5 p-5 text-sm leading-6 sm:p-6"
         role="alert"
       >
         <span
@@ -798,21 +841,31 @@
         >
         <div class="min-w-0 flex-1">
           <strong class="block font-semibold text-[var(--ink)]"
-            >Search unavailable</strong
+            >{errorKind === "validation"
+              ? "Check your search filters"
+              : "Search unavailable"}</strong
           ><span class="mt-1 block text-[var(--ink-secondary)]">{error}</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="max-w-sm text-xs leading-5 text-[var(--ink-muted)]"
-            >The live listing is retrieved from the official Gazette source.
-            Your filters are kept so you can retry when the source is available.</span
-          >
-          <button
-            class="inline-flex min-h-11 items-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--accent)] transition hover:bg-[var(--accent-soft)]"
-            type="button"
-            onclick={() => search(page)}
-            disabled={loading}>{loading ? "Retrying…" : "Retry search"}</button
-          >
-        </div>
+        {#if errorKind === "source"}
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="max-w-sm text-xs leading-5 text-[var(--ink-muted)]"
+              >The live listing is retrieved from the official Gazette source.
+              Your filters are kept so you can retry when the source is
+              available.</span
+            >
+            <button
+              class="inline-flex min-h-11 items-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--accent)] transition hover:bg-[var(--accent-soft)]"
+              type="button"
+              onclick={() => search(page)}
+              disabled={loading}
+              >{loading ? "Retrying…" : "Retry search"}</button
+            >
+          </div>
+        {:else}
+          <span class="max-w-sm text-xs leading-5 text-[var(--ink-muted)]">
+            Correct the date or filter value and run the search again.
+          </span>
+        {/if}
       </div>
     {/if}
     {#if searched}
@@ -835,7 +888,7 @@
           <div>
             <span
               class="font-mono text-[10px] tracking-[0.15em] text-[var(--ink-muted)]"
-              >SEARCH RESULTS</span
+              >LIVE OFFICIAL PORTAL RESULTS</span
             >
             <h2
               id="results-title"
@@ -866,7 +919,8 @@
             aria-live="polite"
             aria-atomic="true"
           >
-            {records.length} records on this page
+            {records.length}
+            {records.length === 1 ? "record" : "records"} on this page
           </span>
         </div>
         {#if loading && records.length === 0}
@@ -1030,9 +1084,11 @@
                     ><a
                       class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition hover:brightness-95"
                       href={"/api/pdf?url=" + encodeURIComponent(record.pdfUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       >{getKnownAttachmentIssue(record)
-                        ? "View quarantined source"
-                        : "Open PDF in app"}</a
+                        ? "Open quarantined source"
+                        : "Open official PDF"}</a
                     >
                   </div>
                 </div>

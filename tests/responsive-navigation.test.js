@@ -27,7 +27,7 @@ test("keeps primary Gazette navigation available on narrow screens", () => {
   assert.ok(navigation[1].includes("w-full"));
   assert.ok(navigation[1].includes("overflow-x-auto"));
   assert.ok(!navigation[1].split(/\s+/).includes("hidden"));
-  assert.ok(home.includes('href="#search">Search archive'));
+  assert.ok(home.includes('href="#search">Live search'));
   assert.ok(home.includes('href="/archive">Indexed archive'));
   assert.doesNotMatch(home, /href=["']https?:\/\//);
 });
