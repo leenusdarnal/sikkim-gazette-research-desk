@@ -1,6 +1,6 @@
 # Gazette Desk — Implementation Tracker
 
-**Reconciled:** 30 December 2026  
+**Reconciled:** 30 December 2026 (live refresh after PR #140)  
 
 This file is the repository-visible task register. Keep stable task IDs in use. A status is not upgraded without evidence for that exact task.
 
@@ -49,11 +49,11 @@ The following earlier descriptions are superseded and must not be used as curren
 |---|---|---|
 | GD-301 | Provider selection and provisioning | Done |
 | GD-302 | Metadata-only schema | Done |
-| GD-303 | Idempotent metadata backfill and incremental ingestion | In Progress — production archive has 6,759 records; ingestion cursor 684 (next page); current official portal total not freshly exposed by static scrape; historical 12,015 / 1,202-page boundary needs refresh |
-| GD-304 | Scheduled metadata ingestion | In Progress — latest run remains queued at cursor 684; last attempt 29 Dec 14:12 UTC; no active lease at 30 Dec audit; scheduled execution receipts still need direct Vercel verification |
+| GD-303 | Idempotent metadata backfill and incremental ingestion | In Progress — production archive has 7,258 records; latest queued ingestion cursor 734 (next page); modern portal terminal boundary and total still require a fresh authoritative reconciliation |
+| GD-304 | Scheduled metadata ingestion | In Progress — latest run remains queued at cursor 734; last attempt 30 Dec 14:12 UTC; no active lease; scheduled execution receipts still need direct Vercel verification |
 | GD-305 | Canonical official URL and SHA-256 duplicate detection | Verified by 30 Dec read-only audit — zero duplicate canonical URL/hash groups and zero invalid document metadata; 116 repeated record-level source PDF URL groups separately need review |
 | GD-306 | Storage/provider evaluation | Done |
-| GD-307 | Metadata-only Gazette archive search and filters | Live route returns 6,759 records / 338 pages; source structure reviewed; filter, pagination, URL-state and back/forward interactions still need browser QA |
+| GD-307 | Metadata-only Gazette archive search and filters | Live route count requires a fresh live check; read-only production database currently contains 7,258 records; source structure reviewed; filter, pagination, URL-state and back/forward interactions still need browser QA |
 
 ## Phase 4 — research workflow
 
@@ -91,7 +91,7 @@ The following earlier descriptions are superseded and must not be used as curren
 | ID | Scope | Status |
 |---|---|---|
 | GD-1001 | Read-only archive audit CLI | Implemented; repository CI passed on main commit `7367bc5` |
-| GD-1002 | Fingerprinting worker backfills missing primary-PDF relationships, continues after per-record failures and retries failures on a later schedule | In Progress — 30 Dec audit: 2,566 records linked (2,488 unique SHA-256 identities), 4,193 of 6,759 records missing links (37.96% coverage); 196 new document rows in 24h and 1,565 in 7d |
+| GD-1002 | Fingerprinting worker backfills missing primary-PDF relationships, continues after per-record failures and retries failures on a later schedule | In Progress — 30 Dec audit: 2,722 records linked (2,640 unique SHA-256 identities), 4,536 of 7,258 records missing links (37.51% coverage); fresh read-only audit at 30 Dec 18:02 UTC |
 | GD-1003 | SHA-256, official URL and file-size integrity checks | Implemented and freshly verified 30 Dec — 0 invalid hashes, non-official canonical URLs, null/negative sizes or wrong content types |
 | GD-1004 | Duplicate URL/hash and orphan-document diagnostics | Implemented and freshly verified 30 Dec — 0 duplicate canonical URL/hash groups and 0 orphans; 116 repeated record-level source_pdf_url groups across 265 records (179 unlinked) require separate reconciliation |
 | GD-1005 | Separate active lease from last-attempt time; compare-and-set run transitions and queued/stale diagnostics | Partially verified 30 Dec — latest run queued with `started_at=NULL`, `last_attempt_at=2026-12-29T14:12:24Z`; deployed compare-and-set, stale reclaim and concurrency behavior not exercised |
@@ -625,3 +625,50 @@ No dependencies, database schema, production data, ingestion workers/schedules, 
 
 ### Acceptance status
 This is source-level implementation, not proof of rendered-device acceptance. Re-run responsive geometry at 320/375/390/768/1440px, keyboard and screen-reader checks, contrast inspection, PDF reader lifecycle with an available official PDF, and Lighthouse mobile/desktop before closing GD-006 or claiming WCAG 2.2 AA conformance.
+
+
+## Live production reconciliation — 30 December 2026, approximately 18:02 UTC
+
+This is a fresh read-only audit of the production Neon branch after PR #140. It supersedes the earlier 30 December counts above where the same measure is repeated. No production rows were inserted, updated or deleted by this audit, and no authenticated cron route was invoked.
+
+### Production archive snapshot
+
+| Measure | Observed value |
+|---|---:|
+| Gazette metadata records | 7,258 |
+| Source-document identities | 2,640 |
+| Primary-PDF relationship rows | 2,722 |
+| Gazette records with a primary-PDF relationship | 2,722 |
+| Gazette records missing a primary-PDF relationship | 4,536 |
+| Primary-PDF coverage | 37.51% |
+| Orphan source-document rows | 0 |
+| Duplicate canonical URL groups | 0 |
+| Duplicate SHA-256 groups | 0 |
+| Invalid hash / canonical URL / content type / byte-size rows | 0 |
+| Explicit Gazette relationship evidence rows | 0 |
+
+The latest ingestion ledger row is `dcccbcfd-a297-4a90-95e1-b05fbc7c752b`, status `queued`, trigger `cron`, cursor page **734** (the next page to request), 7,258 records seen, 7,227 inserted, 31 updated and zero failed. `started_at` is null; `last_attempt_at` is 30 December 2026 14:12:24 UTC. A queued row with a null active lease is a continuation awaiting a later scheduled invocation, not proof of a currently running worker or a stuck worker.
+
+The 4,536 missing primary-PDF links are not automatically source failures: the audit does not yet classify each unlinked record as reachable, inaccessible, invalid or pending. Do not fabricate relationships or mark fingerprinting complete. The fingerprint worker remains scheduled and its durable coverage must be observed through later read-only audits. No production repair/backfill was attempted during this audit.
+
+### PR #140 — PDF canvas render race
+
+- PR #140 merged as `49ba47a6322b46a8ae7bc738a52fee55bed00028`.
+- PR CI #934 passed all five gates: install, Svelte check, Prettier lint, tests and build.
+- Main CI #935 passed all five gates on the merge commit.
+- Production Vercel deployment `dpl_7XfBs6J7KMmCvJ4JTTHP96y6ShTD` reports READY for the exact merge commit.
+- The fix serializes PDF.js render cancellation/settlement before canvas reuse, ignores stale page/zoom/resize requests, and uses an in-app retry button instead of navigating away to the PDF proxy.
+- Post-deployment browser QA on Gazette No. 384 confirmed first-open rendering without a canvas-in-use error, one-page navigation, metadata comparison, zoom in/out, close-button dismissal and Escape dismissal. The underlying detail page remained intact after both close paths.
+- The browser session reported a 1920×972 viewport even when mobile emulation was requested. Therefore this run is desktop functional verification, **not** a 390px/mobile geometry pass. The screenshot capture returned severe rendering artefacts and is not valid visual evidence.
+
+### Remaining acceptance gaps
+
+- GD-303/GD-304: historical portal reconciliation and scheduled ingestion progression through the confirmed terminal page remain incomplete.
+- GD-1002: 4,536 missing primary-PDF relationships remain; reachability and failure categories are not yet fully reconciled.
+- GD-006/GD-007/GD-307: measured narrow-device layout, URL filter state and browser history interactions remain outstanding.
+- GD-202/GD-203/GD-206: representative multi-page, large and malformed PDF behavior, browser-local extraction boundaries and comparison edge cases remain outstanding.
+- GD-503/GD-504: full keyboard/screen-reader/contrast acceptance and reliable Lighthouse/Core Web Vitals evidence remain outstanding. No WCAG 2.2 AA conformance claim is made.
+- GD-502/GD-505/GD-506: independent security review, alert ownership and isolated backup/restore evidence remain outstanding.
+- GD-601/GD-602/GD-603/GD-604: public indexing decision, full end-to-end acceptance, operations/rollback runbook and product-owner sign-off remain outstanding.
+
+Do not close the master issue based on PR #140, green CI or a READY deployment. Those prove the specific code change is merged, built and deployed; they do not establish archive completeness or product acceptance.

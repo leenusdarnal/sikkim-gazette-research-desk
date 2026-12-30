@@ -43,3 +43,15 @@ Do not add routine typos, speculative diagnoses, transient third-party outages, 
 Recheck a lesson when its workflow, tool, dependency, architecture or policy changes. Update existing entries instead of creating duplicates. Retire obsolete operational detail instead of keeping a growing incident diary.
 
 This file is engineering memory, not an execution log, tracker, roadmap or substitute for tests. It does not authorize destructive actions, dependency changes, deployments or permission changes.
+
+
+### Serialize PDF.js canvas rendering before reuse
+
+- **Status:** active
+- **Scope / trigger:** PDF viewer page navigation, zoom, resize, retry and teardown when a previous PDF.js render may still be active.
+- **Observed:** On 30 December 2026, production browser QA on Gazette No. 384 reproduced a first-open canvas-in-use failure. A subsequent retry rendered the PDF; close and Escape dismissal preserved the underlying detail page.
+- **Root cause:** The viewer called `renderTask.cancel()` but did not await the render promise settling before another render reused the same canvas. PDF.js rejects concurrent render operations targeting the same canvas. Existing retry behavior also navigated to the PDF proxy rather than restarting the embedded render.
+- **Fix:** PR #140 (`49ba47a6322b46a8ae7bc738a52fee55bed00028`) added a cancel-and-settle helper, serialized replacement renders, stale request guards, page cleanup and a real in-app retry button.
+- **Prevention:** Any page/zoom/resize/retry render must await cancellation/settlement of the active render before reusing the canvas. Keep stale request guards and exercise first-open, rapid resize/page/zoom, retry, close and Escape paths. Do not treat a later retry success as proof that first-open rendering is healthy.
+- **Verification:** PR CI #934 and main CI #935 passed all five gates. Post-deployment Gazette No. 384 QA confirmed first-open rendering, zoom, metadata comparison, close and Escape. Mobile geometry remains unverified because the browser session reported desktop viewport dimensions.
+- **Reviewed:** 2026-12-30
