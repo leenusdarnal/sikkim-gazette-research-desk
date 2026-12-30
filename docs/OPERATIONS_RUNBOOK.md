@@ -302,3 +302,23 @@ Production record `1817ca52-664b-45e7-894e-661b776e05c1` is Gazette No. 20, Sikk
 - Never match or replace a Gazette using its number alone; require title, department, publication date and, where available, notification number to agree.
 - Do not manually insert source-document or primary-PDF relationship rows, use a derivative archive copy as the canonical official source, or reduce the missing-link count based on a candidate URL.
 - A fresh read-only audit is required after the next scheduled fingerprint batch. GD-1002 remains In Progress.
+
+
+## Production archive operational check — 31 December 2026, 01:01 IST
+
+A read-only SELECT audit on production Neon project `green-rain-40783204`, default branch `br-still-firefly-bcnlwgae`, database `neondb` recorded 7,258 Gazette records, 2,694 source-document rows, 2,778 primary-PDF links and 4,480 records without a primary link (38.28% coverage). All Gazette rows have official PDF URLs. Integrity checks: zero orphan source documents, duplicate canonical URL groups, duplicate SHA-256 groups or invalid document metadata. Repeated record-level URL groups: 120 groups / 273 records / 180 unlinked.
+
+Nineteen unlinked records already have an exact URL match in the source-document table, and those URLs are already linked to another Gazette row. This includes the corrected Gazette No. 52 record. Do not create relationships manually; let the regular fingerprint worker process these rows.
+
+The latest metadata ingestion ledger row is still queued at cursor 734 (next page), records seen 7,258, inserted 7,227, updated 31, failed 0, no active lease, last attempt `2026-12-30T14:12:24.802Z`. The next scheduled invocation is 31 Dec 02:00 UTC (07:30 IST, plus schedule jitter). The cursor has not yet been observed advancing.
+
+Database `fetched_at` records show eight consecutive six-hour fingerprint windows through 30 Dec 18:00 UTC, totaling 413 source-document rows (about 51.6 per scheduled window). The last Vercel batch receipt in the retained project log was 30 Dec 18:05:56 UTC: 61 records processed, 56 archived, 5 source failures/timeouts, more work remaining. The current time is before the next scheduled 00:00 UTC invocation (05:30 IST, plus schedule jitter). Do not call the protected cron route manually. The current one-hour aggregated runtime error query returned no error clusters; the 50-minute individual-log window contained no log records and is not used to infer a missed run.
+
+Queue selection uses descending `listed_date` and then descending `created_at`. The three current top pending rows are:
+1. Gazette No. 152 (Finance, 21 May 2025), whose official PDF returns 404.
+2. Gazette No. 52 (Home Department, 20 March 2025), whose corrected `52_20250429.pdf` has already been verified HTTP 200 and has an existing SHA-256 identity.
+3. Gazette No. 20 (Assembly, 17 February 2025), whose official PDF returns 404.
+
+The fingerprint worker treats source unavailability as a per-record error, excludes that ID only for the current invocation and continues with later rows. Thus No. 152 should not block No. 52. The last batch predates the No. 52 URL correction (applied 30 Dec 18:33:21 UTC), so it is expected that the correction has not yet been fingerprint-linked. Re-audit after the 00:00 UTC schedule and only then adjust coverage.
+
+Production deployment remains READY on main commit `bb8d81328260051e147b9f49cfe08f57ceed70a1`; GitHub main CI #960 passed all five gates. Smoke checks at 31 Dec 01:01 IST returned health 200, readiness 200 and 401 for both unauthenticated cron endpoints. No deployment was triggered for this operational review; no production data was modified.
