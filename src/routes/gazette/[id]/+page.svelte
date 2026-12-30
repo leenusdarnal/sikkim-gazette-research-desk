@@ -1,11 +1,75 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import type { PageData } from "./$types";
+  import { getGazetteRecordKey } from "#lib/gazette-identity.js";
+  import {
+    sanitizeSavedGazetteRecord,
+    sanitizeSavedGazetteRecords,
+  } from "#lib/gazette-bookmarks.js";
   import { buildGazetteCitation } from "#lib/gazette-citation.js";
   import GazetteSectionHeader from "#lib/components/GazetteSectionHeader.svelte";
   import GazetteSectionFooter from "#lib/components/GazetteSectionFooter.svelte";
 
   let { data }: { data: PageData } = $props();
   let citationStatus = $state("");
+  let savedRecords = $state<ReturnType<typeof sanitizeSavedGazetteRecords>>([]);
+  const bookmarkRecord = $derived(
+    data.record
+      ? sanitizeSavedGazetteRecord({
+          title: data.record.title,
+          gazetteNumber: data.record.gazetteNumber,
+          date: data.record.listedDateDisplay,
+          department: data.record.department,
+          classification: data.record.classification,
+          pdfUrl: data.record.sourcePdfUrl,
+        })
+      : null,
+  );
+  const isSaved = $derived(
+    Boolean(
+      bookmarkRecord &&
+        savedRecords.some(
+          (item) =>
+            getGazetteRecordKey(item) === getGazetteRecordKey(bookmarkRecord),
+        ),
+    ),
+  );
+
+  onMount(() => {
+    try {
+      savedRecords = sanitizeSavedGazetteRecords(
+        JSON.parse(localStorage.getItem("gazette-desk-saved") ?? "[]"),
+      );
+    } catch {
+      savedRecords = [];
+    }
+  });
+
+  function toggleSavedRecord() {
+    if (!bookmarkRecord) return;
+    const key = getGazetteRecordKey(bookmarkRecord);
+    savedRecords = isSaved
+      ? savedRecords.filter((item) => getGazetteRecordKey(item) !== key)
+      : sanitizeSavedGazetteRecords([bookmarkRecord, ...savedRecords]);
+    try {
+      localStorage.setItem("gazette-desk-saved", JSON.stringify(savedRecords));
+    } catch {
+      /* Local bookmarks are a convenience and must not block research. */
+    }
+  }
+
+  function formatVerifiedAt(value: Date | string) {
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return "Not recorded";
+    return new Intl.DateTimeFormat("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h12",
+    }).format(date);
+  }
 
   function citation(
     record: NonNullable<PageData["record"]>,
@@ -155,7 +219,7 @@
             </dt>
             <dd class="mt-1 text-sm text-[var(--ink)]">
               {data.record.lastVerifiedAt
-                ? new Date(data.record.lastVerifiedAt).toLocaleString("en-IN")
+                ? formatVerifiedAt(data.record.lastVerifiedAt)
                 : "Not recorded"}
             </dd>
           </div>
@@ -166,9 +230,17 @@
           <a
             href={"/api/pdf?url=" +
               encodeURIComponent(data.record.sourcePdfUrl)}
+            target="_blank"
+            rel="noopener noreferrer"
             class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] no-underline transition hover:brightness-110"
-            >Open original Gazette PDF in app</a
+            >Open official Gazette PDF in new tab</a
           >
+          <button
+            type="button"
+            onclick={toggleSavedRecord}
+            aria-pressed={isSaved}
+            class="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--line)] px-4 text-xs font-semibold text-[var(--ink-secondary)] transition hover:bg-[var(--surface-soft)]"
+          >{isSaved ? "Saved ✓" : "Save Gazette"}</button>
           <button
             type="button"
             onclick={() => copyCitation()}
@@ -206,8 +278,7 @@
             class="mt-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 text-sm text-[var(--ink-secondary)]"
           >
             No separate source-document fingerprint is recorded for this
-            Gazette. Use the original official PDF link above to inspect the
-            document.
+            Gazette. Use the official source PDF listed for this record when available.
           </p>
         {:else}
           <div class="mt-4 space-y-3">
@@ -232,12 +303,18 @@
                     </p>
                   {/if}
                 </div>
-                <a
-                  href={"/api/pdf?url=" +
-                    encodeURIComponent(document.sourcePdfUrl)}
-                  class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition-colors hover:bg-[var(--accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                  >Open source PDF in Gazette Desk</a
-                >
+                {#if document.sourcePdfUrl !== data.record.sourcePdfUrl}
+                  <a
+                    href={"/api/pdf?url=" +
+                      encodeURIComponent(document.sourcePdfUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--accent)] no-underline transition-colors hover:bg-[var(--accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                    >Open additional source PDF in new tab</a
+                  >
+                {:else}
+                  <span class="text-xs text-[var(--ink-muted)]">Same as primary PDF above</span>
+                {/if}
               </article>
             {/each}
           </div>
