@@ -26,10 +26,6 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check
-      - name: Diagnose shared header formatting
-        run: |
-          npx prettier --write src/lib/components/GazetteSectionHeader.svelte
-          git diff --no-color -- src/lib/components/GazetteSectionHeader.svelte
       - run: npm run lint
       - run: npm test
       - run: npm run build
