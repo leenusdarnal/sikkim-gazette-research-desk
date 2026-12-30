@@ -26,10 +26,6 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check
-      - name: Diagnose PDF reader test formatting
-        run: |
-          npx prettier tests/pdf-viewer-responsive.test.js > /tmp/pdf-viewer-responsive.test.js
-          diff -u tests/pdf-viewer-responsive.test.js /tmp/pdf-viewer-responsive.test.js || true
       - run: npm run lint
       - run: npm test
       - run: npm run build
