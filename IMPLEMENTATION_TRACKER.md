@@ -349,3 +349,71 @@ Better Design confirms this is an existing screen set: retain its own design. It
 - WCAG text and non-text contrast ratios, tap target dimensions and focus-ring geometry remain unmeasured.
 - First-visit scripts remain unrun; route, filter, pagination, back/forward, PDF dialog, Escape and focus restoration remain unverified.
 - No interactive UI edits were made in this audit pass.
+
+## Live browser QA — 30 December 2026 (TinyFish second account)
+
+A read-only live browser session completed 39 steps against the production alias. The run inspected the homepage, live search results, indexed archive, two Gazette detail records and the in-app PDF reader. This is real interaction evidence, distinct from the earlier source-only review. The browser ran at approximately 1280px desktop width; it could not set 390px or 320px viewport widths.
+
+### Confirmed successful checks
+
+- Homepage hero hierarchy, main navigation, theme control, search input, refine disclosure, reset and official portal link.
+- Refine disclosure reveals Department, Classification and Gazette date filters; controls observed at 48px height.
+- Live search query is represented in URL parameters and survives reload.
+- Sort changed newest to oldest, updated URL and reordered results.
+- Pagination advanced to page 2 and updated URL.
+- Gazette detail breadcrumb, four-field metadata grid, official PDF links and citation action.
+- Copy citation displayed an `aria-live="polite"` success message without navigation.
+- Detail and related-record empty-state messaging rendered.
+- PDF reader dialog opens with `aria-modal="true"`, an accessible title, navigation and zoom controls.
+- Normal navigation showed no visible console errors.
+- Archive desktop page had no visible clipping or horizontal overflow in the tested state.
+- Skip link and a logical keyboard tab sequence were observed.
+
+### New live-browser defects requiring investigation
+
+#### LIVE-UI-01 — PDF reader content remains blank
+
+- **Severity:** High (browser-observed)
+- **Route:** Gazette detail → “Read & search PDF”
+- **Observed:** PDF reader opens and exposes metadata, page controls and zoom controls, but the document canvas area remains blank and shows a placeholder graphic instead of the PDF page.
+- **Source review:** `GazettePdfViewer.svelte` uses PDF.js `getDocument({ url: proxyUrl, rangeChunkSize: 65536 })`, awaits `task.promise`, mounts a canvas, then calls `renderPage()`. Errors are caught and assigned to the reader error state. The live result does not yet identify whether the failure is the proxy response, worker loading, PDF.js page render or an environment-specific rendering issue.
+- **Next diagnostic:** inspect browser network response for `proxyUrl`, PDF content-type/status/range headers, worker URL and canvas render errors using a second instrumented browser run. Do not change PDF dependencies or proxy behavior before evidence.
+
+#### LIVE-UI-02 — Escape from PDF reader led to a 500 page
+
+- **Severity:** Critical (browser-observed; root cause unconfirmed)
+- **Route:** Gazette detail → PDF reader → Escape
+- **Observed:** Pressing Escape, which should call `onClose()`, resulted in a visible 500 Internal Server Error page.
+- **Source review:** `handleDialogKeydown` calls `event.preventDefault(); onClose(); return;` for Escape. The 500 may be a route transition/exception or browser-run issue; the source handler itself does not show a server request.
+- **Next diagnostic:** reproduce Escape and separately click the “Close document viewer” button; capture URL, response and console/network errors. Check focus restoration only after a clean close is established.
+- **Do not assume** the handler is the root cause from this single observed run.
+
+#### LIVE-UI-03 — Back navigation did not visibly return from detail
+
+- **Severity:** Medium (suspected)
+- **Observed:** Alt+ArrowLeft did not visibly change the detail page. Browser forward was not tested.
+- **Next diagnostic:** use browser-native Back and inspect history entries after archive → detail; distinguish no history entry from an app router issue.
+
+### Additional unconfirmed risks
+
+- No 390px or 320px viewport could be selected. Header has several `shrink-0` elements and no hamburger menu; 320px horizontal overflow is a risk, not a confirmed defect.
+- Focus ring visibility was not confirmed from DOM inspection. Keyboard order was logical, but the full end-to-end keyboard task was not completed.
+- Filter disclosure was tested, but selecting a department/classification and submitting a filtered query was not completed.
+- Close button, browser Forward and focus restoration were not tested because Escape produced the 500 page first.
+- A title containing `1976-1`980` appears to be an upstream/source-data typo, not a rendering defect.
+
+### Updated acceptance status
+
+- GD-006 responsive/accessibility: still Needs Verification (desktop interaction evidence improved; narrow widths and assistive technology not tested).
+- GD-007 URL filters/pagination/back-forward: partial pass for query/sort/pagination/reload; Back/Forward and selected department/classification remain unverified.
+- GD-202/203 PDF viewer: Not Accepted pending blank canvas and Escape/500 investigation.
+- GD-206 browser-side PDF metadata comparison: In Progress; viewer render issue blocks acceptance.
+- GD-503 accessibility: Not Accepted; keyboard sequence observed but focus visibility, screen-reader and full keyboard flow incomplete.
+- GD-504 performance: Pending; Lighthouse mobile audit started but its scorecard remains pending. No scores are reported.
+
+### Evidence / limits
+
+- Browser run: `https://agent.tinyfish.ai/runs/aa003a53-3d8b-43c8-bfbb-ffa9a9299255`
+- Browser result is a 39-step read-only run on the second TinyFish account.
+- Mobile screenshots and DOM measurements at 390px/320px were not available.
+- No UI source code was changed. The audit remains open; do not start styling fixes until the PDF reader and responsive evidence are complete.
