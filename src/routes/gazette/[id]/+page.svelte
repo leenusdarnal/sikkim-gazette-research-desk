@@ -278,7 +278,7 @@
             onclick={openDocumentReader}
             disabled={viewerLoading}
             class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
-            >
+          >
             {viewerLoading
               ? "Preparing reader…"
               : "Read & compare PDF in app"}</button
